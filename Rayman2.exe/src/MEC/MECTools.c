@@ -202,7 +202,7 @@ void __cdecl MEC_fn_vDeleteWallEdge ( long lObstacle, DNM_tdstMecObstacle *p_stO
 		{
 			if (MEC_fn_bWallObstacle(p_stDynamic,p_stTmpObstacle))
 			{
-				if ( (DNM_M_xObstacleGetCollidedEntity(p_stTmpObstacle)==COL_C_xLowEdgeEntity) )
+				if ( DNM_M_xObstacleGetCollidedEntity(p_stTmpObstacle)==COL_C_xLowEdgeEntity )
 				{
 					if (!MEC_fn_bIsDoubleEdge(p_stTmpObstacle))
 					{
@@ -291,7 +291,7 @@ DNM_tdstMecObstacle * __cdecl MEC_fn_pSelectGround (
 	DNM_tdstMecObstacle *p_stTmpObstacle;
 	MTH3D_tdstVector stVector;
 	DNM_tdstMecObstacle *p_stGroundObstacle = NULL;
-	MTH_tdxReal xGroundDeltaRate, xDeltaRate;
+	MTH_tdxReal xGroundDeltaRate = 0.0f, xDeltaRate;
 
 	*bFirstGround = TRUE;
 
@@ -524,7 +524,6 @@ void __cdecl MEC_fn_vAdjustSpeed (struct DNM_stDynamics *p_stDynamic, MTH_tdxRea
 	POS_tdxHandleToPosition hPreviousMatrix, hCurrentMatrix;
 	MTH3D_tdstVector *p_stPreviousPosition, *p_stCurrentPosition;
 	MTH3D_tdstVector stTranslation;
-	MTH_tdxReal xDotProd;
 
 	hCurrentMatrix = DNM_M_p_stDynamicsGetCurrentMatrix (p_stDynamic);
 	hPreviousMatrix = DNM_M_p_stDynamicsGetPreviousMatrix (p_stDynamic);
@@ -575,7 +574,6 @@ void __cdecl MEC_fn_vAdjustSpeed (struct DNM_stDynamics *p_stDynamic, MTH_tdxRea
 MTH_tdxReal __cdecl MEC_fn_vRoundReal (MTH_tdxReal xReal, MTH_tdxReal xEpsilon)
 {
 	long lValue;
-	MTH_tdxReal xValue;
 
 	/* the retail compiler truncates the quotient from the x87 stack (53 bits), unrounded
 	 * (MTH/MTH_def.h; docs/DEVIATIONS.md 38) */

@@ -1159,7 +1159,7 @@ long SND_fn_lSendRequestSound(SND_tdxHandle indice,long type,SND_tduRefEvt evt,l
 
 /* 0x00452D50 */
 long __cdecl SND_fn_lSendRequestChannelSound(
-    long lPcExtra, SND_tdxHandle indice, long type, SND_tduRefEvt evt, long prio, void *proc)
+    long lPcExtra, SND_tdxHandle indice, long type, SND_tduRefEvt evt, long prio, SND_td_pfn_vSoundCallback proc)
 {
 	SoundParam		*pstSoundParam;
 	SoundParam		stSoundParam;

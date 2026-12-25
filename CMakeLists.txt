@@ -29,22 +29,37 @@ if(WIN32)
   enable_language(RC)
 endif()
 
-# Compiler forms used below: MSVC's optimisation flags or gcc/clang's; the warning policy of the
-# compilers that make these C89-era forms errors (clang, clang-cl, gcc 14 and later).
+# Compiler forms used below: MSVC's optimisation flags or gcc/clang's; the warnings.
 if(MSVC)
   set(R2_OPT_FLAGS /O2 /Gy)
 else()
   # MSVC's semantics, which the engine's code relies on: values read through a pointer of another
   # type (*(long *)&xFloat, everywhere in the math and the renderer), signed overflow that wraps,
   # a global defined in several files (its link merges them), and a signed plain char (ARM's is
-  # unsigned)
-  set(R2_OPT_FLAGS -O2 -fno-strict-aliasing -fwrapv -fcommon -fsigned-char)
+  # unsigned), and a product rounded before it is added (gcc fuses the two into one operation where
+  # the processor has it, as on aarch64: other last bits)
+  set(R2_OPT_FLAGS -O2 -fno-strict-aliasing -fwrapv -fcommon -fsigned-char -ffp-contract=off)
 endif()
-set(R2_LAX_FLAGS)
-if(CMAKE_C_COMPILER_ID MATCHES "Clang|GNU")
-  # MSVC only warns on these (C4133, C4013, C4047): Phase 4 cleans them.
-  set(R2_LAX_FLAGS -Wno-error=incompatible-pointer-types -Wno-error=implicit-function-declaration
-    -Wno-error=int-conversion)
+# Every warning is an error on every target (cmake --compile-no-warning-as-error: not). Off are only the classes that object to the original
+# engine's way of writing, not to a possible fault:
+#   parameters a function of a common signature does not use (C4100, unused-parameter)
+#   a value stored in a narrower type without a cast (C4244, C4267), a constant cut by its cast (C4310)
+#   a block's variable named as an outer one (C4456, C4459), a union without a name (C4201: C11)
+#   gcc and clang: a switch over some of an enumeration's values, a case that runs into the next, a
+#   structure's last fields left to be 0, "register" after "static", a char as an index, indentation,
+#   a file read without a check, a value stored and not read again, strncpy without its final 0
+set(CMAKE_COMPILE_WARNING_AS_ERROR ON)
+if(MSVC)
+  set(R2_WARN_FLAGS /W4 /wd4100 /wd4201 /wd4244 /wd4267 /wd4310 /wd4456 /wd4459)
+else()
+  set(R2_WARN_FLAGS -Wall -Wextra -Wno-unused-parameter -Wno-switch -Wno-implicit-fallthrough
+    -Wno-missing-field-initializers -Wno-missing-braces -Wno-char-subscripts
+    -Wno-misleading-indentation -Wno-unused-result -Wno-unused-but-set-variable)
+  if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
+    list(APPEND R2_WARN_FLAGS -Wno-old-style-declaration -Wno-stringop-truncation)
+  else()
+    list(APPEND R2_WARN_FLAGS -Wno-string-concatenation)   # "\xE9" "CRAN": ends the character's code
+  endif()
 endif()
 if(NOT MSVC)
   # gnu17, not the compiler's default (gcc 15: C23, where an empty parameter list means void and
@@ -266,7 +281,7 @@ foreach(drv WAVMWBVR APMmxBVR)
   target_include_directories(${drv} PRIVATE ${CMAKE_SOURCE_DIR}/${drv}.dll/include ${CMAKE_SOURCE_DIR}/WAVMWBVR.dll/include
     ${R2_DIR}/include)   # cpa_std.h
   target_compile_definitions(${drv} PRIVATE _CRT_SECURE_NO_WARNINGS)
-  target_compile_options(${drv} PRIVATE $<$<NOT:$<CONFIG:Debug>>:${R2_OPT_FLAGS}> ${R2_LAX_FLAGS})
+  target_compile_options(${drv} PRIVATE $<$<NOT:$<CONFIG:Debug>>:${R2_OPT_FLAGS}> ${R2_WARN_FLAGS})
   if(R2_TARGET_PREFIX)
     target_compile_options(${drv} PRIVATE ${R2_TARGET_PREFIX} -idirafter ${R2_FWD_DIR})
   endif()
@@ -314,7 +329,7 @@ function(r2_renderer_library name)
   elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_compile_definitions(${name} PRIVATE LINUX)
   endif()
-  target_compile_options(${name} PRIVATE $<$<NOT:$<CONFIG:Debug>>:${R2_OPT_FLAGS}> ${R2_LAX_FLAGS}
+  target_compile_options(${name} PRIVATE $<$<NOT:$<CONFIG:Debug>>:${R2_OPT_FLAGS}> ${R2_WARN_FLAGS}
     ${R2_TARGET_PREFIX})
   target_link_libraries(${name} PUBLIC SDL3::SDL3)
   if(R2_PROFILER)
@@ -372,7 +387,7 @@ if(CMAKE_SIZEOF_VOID_P EQUAL 8)
 endif()
 # Debug (--config Debug): CMake's /Od /RTC1 instead, to run the regression with run-time checks
 # (docs/BUGS.md). /O2 would conflict with /RTC1.
-target_compile_options(Rayman2 PRIVATE $<$<NOT:$<CONFIG:Debug>>:${R2_OPT_FLAGS}> ${R2_LAX_FLAGS} ${R2_TARGET_PREFIX})
+target_compile_options(Rayman2 PRIVATE $<$<NOT:$<CONFIG:Debug>>:${R2_OPT_FLAGS}> ${R2_WARN_FLAGS} ${R2_TARGET_PREFIX})
 if(WIN32)
   # /MANIFEST:NO: the linker's default manifest (UAC only) would clash with the one in Rayman2.rc,
   # which makes the exe DPI aware.

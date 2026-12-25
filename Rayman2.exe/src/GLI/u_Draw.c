@@ -32,7 +32,6 @@ unsigned char g_GLI_ForcedAAAColor[3];	/* 0x00503748 */
 
 #include "GLI/GLI_BigGlobals.h"
 
-#pragma intrinsic(memcpy)
 
 #include "GLI/VisuS_st.h"
 
@@ -140,7 +139,7 @@ void __cdecl GLI_vDrawLensFlare(struct GLD_tdstViewportAttributes_ *p_stVpt,
     cIndex = (char)GLI_lLensFlareExist(gp_vLensFlareRef);
     ulTrame = fn_ulGetTrameNumber();
 
-    if ((ulTrame & 1) != (cIndex & 1))
+    if ((ulTrame & 1) != (unsigned long)(cIndex & 1))
     {
         bIntersect = HIE_fn_bIsSegmentIntersectedInCameraSector(p_stGlobaleMT->gs_st_CameraMatrix, p_stGlobaleMT->gs_st_CurrentMatrix);
         if (cIndex >= 0)

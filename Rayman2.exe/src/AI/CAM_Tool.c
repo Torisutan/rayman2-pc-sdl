@@ -277,7 +277,6 @@ double CAM_fn_dComputeRotation(
 {
 
     MTH_tdxReal			xCos;
-	MTH_tdxReal			xDenom, xNumer;
 
 	if( MTH3D_M_bIsNullVector(_p_stSrcVector) || MTH3D_M_bIsNullVector(_p_stDestVector) )
 		return MTH_C_ZERO;

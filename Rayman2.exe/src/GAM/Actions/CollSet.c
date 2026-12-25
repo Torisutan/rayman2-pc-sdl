@@ -423,7 +423,7 @@ ZDX_tdxHandleToZoneSetList __cdecl fn_hGetCurrentZoneSetOfType(unsigned char _uc
       return( _hCollSet->hZdmCurrentActivation );
       break;
    }
-   return (ZDX_tdxHandleToZoneSetList)(unsigned int)_ucZoneType;
+   return (ZDX_tdxHandleToZoneSetList)(uintptr_t)_ucZoneType;
 }
 
 unsigned long __cdecl CS_fn_ulGetPrivilegedActivationZoneInCollSet(unsigned char _ucZoneType, MS_tdxHandleToCollSet _hCollSet)

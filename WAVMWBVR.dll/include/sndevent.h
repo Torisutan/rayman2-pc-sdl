@@ -8,9 +8,6 @@
 
 #include "sndhard.h"
 
-#pragma pack(push)
-#pragma pack(M_SET_ALIGNMENT)
-
 typedef enum {
         EVT_INVALID,
 		EVT_SON_PLAY ,
@@ -103,7 +100,5 @@ struct _tdstSndPolyEvent {
 
 	SNDLST2_M_StaticParentDeclaration(SND_tdstBlockEvent*)
 };
-
-#pragma pack(pop)
 
 #endif

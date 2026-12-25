@@ -59,7 +59,7 @@ long RetObjetSonoreVZMusic(SND_tdxHandle indice)
 }
 
 /* 0x00455060 */
-unsigned char RetObjetSonoreREVERBMusic(long indice)
+unsigned char RetObjetSonoreREVERBMusic(SND_tdxHandle indice)
 {
         return 0;
 }
@@ -147,7 +147,7 @@ long __cdecl RetObjetSonoreVZAnim(SND_tdxHandle indice)
 	return (long)M_Fixed1616ToRealSnd(MTH_M_xRealToFixed16_16(stVertex.xZ));
 }
 
-unsigned char RetObjetSonoreREVERBAnim(long indice)
+unsigned char RetObjetSonoreREVERBAnim(SND_tdxHandle indice)
 {
         return 0;
 }
@@ -313,9 +313,16 @@ SndBool __cdecl RetObjetSonoreLinkAnim(SND_tdxHandle objet, SND_tdxHandle micro)
      }
      return TRUE;
 }
-/* 0x0040A280 */
-void __cdecl RetObjetInfoAnim(HIE_tdstSuperObject *hObj, char *pszBuffer, int iSize)
+/* music and menu sounds: every micro hears them */
+static SndBool RetObjetSonoreLinkMusic(SND_tdxHandle indice, SND_tdxHandle micro)
 {
+    return TRUE;
+}
+
+/* 0x0040A280 */
+void __cdecl RetObjetInfoAnim(SND_tdxHandle indice, char *pszBuffer, long iSize)
+{
+    HIE_tdstSuperObject *hObj = (HIE_tdstSuperObject *)indice;
     struct tdstEngineObject_ *p_stEngine;
 
     if (hObj == (void *)-1)
@@ -387,7 +394,7 @@ void __cdecl fn_lInitSoundForAnim(void)
 
     g_lSoundVolumeLineSound=SND_fn_lAddVolumeLineSound();
     g_lSoundObjectTypeAnim = SND_fn_lAddObjectTypeSound2(&st_pfnRetObjectSound,g_lSoundVolumeLineSound);
-    SND_fn_vSetInfoForTypeSound(g_lSoundObjectTypeAnim,(td_pfn_vCopyString)RetObjetInfoAnim);
+    SND_fn_vSetInfoForTypeSound(g_lSoundObjectTypeAnim,RetObjetInfoAnim);
 
     memset(&st_pfnRetObjectSound,0,sizeof(st_pfnRetObjectSound));
 
@@ -400,7 +407,7 @@ void __cdecl fn_lInitSoundForAnim(void)
     st_pfnRetObjectSound.REVERB = RetObjetSonoreREVERBMusic;
     st_pfnRetObjectSound.ExtraCoef = RetObjetSonoreExtraCoefMusic;
     st_pfnRetObjectSound.Switch = RetObjetSonoreSwitchMusic;
-    st_pfnRetObjectSound.MicroLink = (td_pfn_bRetSoundLink)SND_fn_bCanSetOptions;
+    st_pfnRetObjectSound.MicroLink = RetObjetSonoreLinkMusic;
 
     g_lSoundVolumeLineMusic=SND_fn_lAddVolumeLineSound();
     g_lSoundObjectTypeMusic = SND_fn_lAddObjectTypeSound2(&st_pfnRetObjectSound,g_lSoundVolumeLineMusic);
@@ -417,7 +424,7 @@ void __cdecl fn_lInitSoundForAnim(void)
     st_pfnRetObjectSound.REVERB = RetObjetSonoreREVERBMusic;
     st_pfnRetObjectSound.ExtraCoef = RetObjetSonoreExtraCoefMusic;
     st_pfnRetObjectSound.Switch = RetObjetSonoreSwitchMusic;
-    st_pfnRetObjectSound.MicroLink = (td_pfn_bRetSoundLink)SND_fn_bCanSetOptions;
+    st_pfnRetObjectSound.MicroLink = RetObjetSonoreLinkMusic;
 
     g_lSoundObjectTypeMenu = SND_fn_lAddObjectTypeSound2(&st_pfnRetObjectSound,g_lSoundVolumeLineSound);
     SND_fn_vSetInfoForTypeSound(g_lSoundObjectTypeMenu,RetObjetInfoMenu);

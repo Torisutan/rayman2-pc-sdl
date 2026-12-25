@@ -104,7 +104,7 @@ typedef struct SECT_tdstActorColour_
 	unsigned char		ucColour;
 } SECT_tdstActorColour;
 static SECT_tdstActorColour gs_a_stActorColour[C_lNbActorColours];
-#define M_lActorColourSlot(hActor)	((long)(((unsigned long)(hActor) >> 4) & (C_lNbActorColours - 1)))
+#define M_lActorColourSlot(hActor)	((long)(((uintptr_t)(hActor) >> 4) & (C_lNbActorColours - 1)))
 
 /* per family type of the level: its entry in the table + 1, 0 none; made again at a level */
 static unsigned char gs_a_ucFamilyEntry[C_lMaxFamilies];

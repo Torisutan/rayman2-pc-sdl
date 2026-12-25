@@ -87,7 +87,7 @@ void __cdecl GLD_vCompressLineAddToDestAA(float *p_xTable, float *p_xOut,
 {
     float xStep;
     float xPos;
-    float xPrevPos;
+    float xPrevPos = 0.0f;
     float xFactor;
     float xRed, xGreen, xBlue;
     float xFrac;
@@ -453,7 +453,7 @@ void __cdecl GLD_vGetFrontBufferIn24BitsAA(
                 for (ulY = 0; ulY < lHeight; ulY++)
                 {
                     lIndex = (long)xPos;
-                    if (lIndex != ulPrevIndex)
+                    if ((unsigned long)lIndex != ulPrevIndex)
                     {
                         p_usSrc += lPitch;
                         ulPrevIndex = lIndex;

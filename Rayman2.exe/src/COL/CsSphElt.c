@@ -53,10 +53,7 @@ COL_CT_ASSERT(cs_off_cases, offsetof(COL_tdstGVForCollision, ulSelectedCollision
 
 void __cdecl COL_fn_vEnlargeSphereIfNecessary(COL_tdstGVForCollision *p_stGV)
 {
-    MTH_tdxReal      xSqrDistance;
-    MTH_tdxReal      xDistance;
     MTH_tdxReal      xNewRadius;
-    MTH_tdxReal      xCoef;
     MTH3D_tdstVector stDeplacement;
 
     p_stGV->xSwapRadius = p_stGV->xDynamicRadius;

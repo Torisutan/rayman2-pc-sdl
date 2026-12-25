@@ -119,7 +119,7 @@ void __cdecl GLI_FatalExitOrSleep(void)
 }
 
 /* 0x401540 */
-unsigned int fn_uiEngineMainLoop(void)
+void fn_uiEngineMainLoop(void)
 {
 
     GLI_fn_vNonOptimizedWindowedMode();        /* 0x422040 */
@@ -142,7 +142,6 @@ unsigned int fn_uiEngineMainLoop(void)
         } while (GAM_PC_fn_bExitEventOrEndOfGame() == 0);
     }
     GAM_PC_fn_vEngineThreadExit();             /* 0x401090 */
-
 }
 
 /* 0x00401340 */

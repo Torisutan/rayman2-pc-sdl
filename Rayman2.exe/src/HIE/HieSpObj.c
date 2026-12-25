@@ -203,7 +203,7 @@ void HIE_fn_vDestroySuperObject(HIE_tdstSuperObject *hOldSuperObject)
 
 HIE_tdxHandleToSuperObjectTab HIE_fn_p_stCreateSuperObjectTab(long lSize)
 {
-	struct HIE_tdstSuperObject_* hNewSuperObjectTab;
+	struct HIE_tdstSuperObject_* hNewSuperObjectTab = NULL;
 	struct HIE_tdstSuperObject_* hNewSuperObject;
 	long lIndex;
 

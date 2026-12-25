@@ -72,7 +72,6 @@ long __cdecl COL_lHaveITakeSThgIntoTheMug(DNM_tdstMecObstacle *_a_stResultObstac
    static MTH_tdxReal xReboundCoef = MTH_C_ZERO;
 
    ACP_tdxIndex               i;
-   MTH3D_tdstVector *         p_stAxis = DNM_M_p_stObstacleGetNorm(& _a_stResultObstacle [0]);
    MTH3D_tdstVector           stDummy;
    long                       lResult = 0;
    long						  lParameter2 = 0;
@@ -350,8 +349,8 @@ void __cdecl COL_fn_vNewStaticCollisionForCharacter(HIE_tdxHandleToSuperObject _
     GEO_tdxHandleToParallelBox hParallelBoxStatic = NULL;
     GEO_tdxHandleToBoundingSphere hBoundingSphereStatic = NULL;
     MTH3D_tdstVector stMove;
-    GEO_tdstParallelBox stBackupParallelBox;
-    MTH_tdxReal xBackupSphereRadius;
+    GEO_tdstParallelBox stBackupParallelBox = { 0 };
+    MTH_tdxReal xBackupSphereRadius = 0.0f;
 
     long i, j;
 

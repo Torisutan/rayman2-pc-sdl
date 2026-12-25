@@ -3,9 +3,6 @@
 
 #include "SND\snddef.h"
 
-#pragma pack(push)
-#pragma pack(M_SET_ALIGNMENT)
-
 #include "SND\sndhandl.h"
 
 typedef long SndReal;
@@ -286,7 +283,5 @@ typedef struct _SND_tdstCallback {
 typedef struct _virtual_module *SND_tdhVirtualModule;
 
 typedef const char * (*tdpfnResNameCallback)(unsigned long);
-
-#pragma pack(pop)
 
 #endif

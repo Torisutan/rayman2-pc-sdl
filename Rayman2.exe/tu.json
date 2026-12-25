@@ -1190,11 +1190,6 @@
    "src": "src/SAI/MmgSai.c",
    "flags": [],
    "toolchain": "vc5sp3"
-  },
-  {
-   "src": "src/standalone/Specif/PC_Globals.c",
-   "flags": [],
-   "toolchain": "vc5sp3"
   }
  ]
 }

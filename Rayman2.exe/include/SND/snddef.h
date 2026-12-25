@@ -8,7 +8,6 @@
 
 #define NB_MICRO_MAX 2
 
-#define M_SET_ALIGNMENT 4
 
 #define SND_C_RES_FANTOME_PTR NULL
 #define SND_C_RES_FANTOME_ID -1

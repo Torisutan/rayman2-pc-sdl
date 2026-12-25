@@ -20,7 +20,7 @@ long HIE_g_lNbMatrixInCameraStack;   /* 0x0051606C */
 
 GEO_tdxHandleToMatrix GEO_fn_hCreateMatrix(void)
 {
-	GEO_tdxHandleToMatrix hReturn;
+	GEO_tdxHandleToMatrix hReturn = NULL;
 
 	GEO_M_CPAMalloc(hReturn, GEO_tdxHandleToMatrix, sizeof(POS_tdstCompletePosition), E_uwGEONotEnoughtMemory);
 		POS_fn_vSetIdentityMatrix(hReturn);

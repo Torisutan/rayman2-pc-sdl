@@ -1567,7 +1567,7 @@ void __cdecl PLA_fn_vDesInitAllChildOfCharacter(HIE_tdxHandleToSuperObject p_stS
 
     if (p_stCurrentFrame3d->p_stAngularSpeedMatrix != NULL)
     {
-        TMP_fn_vFree(&p_stCurrentFrame3d->p_stAngularSpeedMatrix);
+        TMP_fn_vFree((void **)&p_stCurrentFrame3d->p_stAngularSpeedMatrix);
         p_stCurrentFrame3d->p_stAngularSpeedMatrix = NULL;
     }
 

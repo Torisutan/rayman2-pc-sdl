@@ -12,7 +12,7 @@
 
 #define C_uaCleanKeyForBlockWithoutFree (0XAA)
 
-#define C_FirstFreeValueForBlockWithoutFree ((char *)0XFFFFFFFF)
+#define C_FirstFreeValueForBlockWithoutFree ((char *)(uintptr_t)0XFFFFFFFF)
 
 #define C_TypeOfOverflowCheckKeyForBlockWithoutFree unsigned long
 #define C_ulOverflowCheckKey				(0XE123456E)

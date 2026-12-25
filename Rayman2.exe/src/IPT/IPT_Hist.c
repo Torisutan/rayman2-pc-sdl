@@ -34,7 +34,7 @@ void __cdecl IPT_fn_vActualizeHistoric(void)
     short           swKey;
     unsigned short  uwJustReleased;
     unsigned short  uwJustPressed;
-    struct IPT_tdstHistoricElement_ hHistoricElement;
+    struct IPT_tdstHistoricElement_ hHistoricElement = { 0 };
 
     hKeyboardDevice = IPT_g_hInputStructure.a_hINODevice[IPT_E_KeyboardDeviceEvent];
 

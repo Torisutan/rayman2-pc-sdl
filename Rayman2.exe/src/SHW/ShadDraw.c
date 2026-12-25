@@ -111,7 +111,7 @@ void __cdecl SHW_fn_vSentToViewPort(struct GLD_tdstViewportAttributes_ *_p_stVpt
 {
 	register long							lAdditionnalDrawMask = 0;
 	register ACP_tdxBool					bTransparenceSetting = FALSE;
-	register MTH_tdxReal					fGlobalAlphaTemp;
+	register MTH_tdxReal					fGlobalAlphaTemp = 0.0f;
     MTH_tdxReal xTransparence;
 
     g_hShadowPolygonGameMaterial = fn_x3dDataGetShadowMaterialFromSO(_hHandleOfCharacter);
@@ -167,13 +167,13 @@ void SHW_fn_vDrawShadow (	struct GLD_tdstViewportAttributes_ *_p_stVpt,
 							HIE_tdxHandleToSuperObject			_hSprObjSector,
 							long								_lSectorDrawmask)
 {
-	MTH3D_tdstVector                stGlobalNormalOfPickedFace,stStartPicking,stVertexAB,stPickedPoint;
+	MTH3D_tdstVector                stGlobalNormalOfPickedFace = { 0 },stStartPicking,stVertexAB,stPickedPoint = { 0 };
 	GEO_tdxHandleToMatrix           hGlobalMatrixOfCharacter;
 	MTH_tdxReal                     xCoefAltitude;
 	MTH_tdxReal                     xScaleX;
 	MTH_tdxReal                     xScaleY;
 	ACP_tdxHandleOfObject			hHandleOfGeometricShadowObject = NULL;
-	HIE_tdxHandleToSuperObject		hTest;
+	HIE_tdxHandleToSuperObject		hTest = NULL;
 
 	if (fn_x3dDataGetShadowMaterialFromSO(_hHandleOfCharacter) == 0)
 		return;

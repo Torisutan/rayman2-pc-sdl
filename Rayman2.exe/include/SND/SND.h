@@ -15,5 +15,5 @@
 SndBool __stdcall SND_fn_bCanFreeDataMPEG(void);
 
 #ifndef abss
-#define abss(a) abs(a)
+#define abss(a) labs(a)
 #endif

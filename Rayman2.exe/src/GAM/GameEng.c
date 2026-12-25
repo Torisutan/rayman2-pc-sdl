@@ -536,12 +536,15 @@ void fn_vEngine(void)
 
     PRF_fn_vStartChrono(PRF_C_ulFctFlip, PRF_C_pvMisc);
     M_IfCanDoDraw()
-    GAM_PC_M_ulWaitDrawSemaphore(g_stEngineStructure.hDrawSem);
+    {
+        GAM_PC_M_ulWaitDrawSemaphore(g_stEngineStructure.hDrawSem);
 
-    M_IfCanDoDraw()
-    M_IfCanShowLastDraw()
-    if (!GLD_bFlipDeviceWithSynchro(g_stEngineStructure.hGLDDevice, C_DefaultSynchro))
-        M_GameFatalError(E_uwGameCantFlipDevice);
+        M_IfCanShowLastDraw()
+        {
+            if (!GLD_bFlipDeviceWithSynchro(g_stEngineStructure.hGLDDevice, C_DefaultSynchro))
+                M_GameFatalError(E_uwGameCantFlipDevice);
+        }
+    }
     PRF_fn_vStopChrono(PRF_C_ulFctFlip, PRF_C_pvMisc);
     M_IfCanDoDraw()
     {
@@ -554,15 +557,17 @@ void fn_vEngine(void)
     fn_vActualizeEngineClock();
 
     M_IfCanDoDraw()
-    if (gc_EraseBackground)
     {
-        if (!GLD_bClearViewportWithChoice(g_stEngineStructure.hGLDDevice, g_stEngineStructure.hGLDFixViewport, GLD_C_CLEAR_BACKBUF | GLD_C_CLEAR_ZBUF))
-            M_GameFatalError(E_uwGameCantClearViewPort);
-    }
-    else
-    {
-        if (!GLD_bClearViewportWithChoice(g_stEngineStructure.hGLDDevice, g_stEngineStructure.hGLDFixViewport, GLD_C_CLEAR_ZBUF))
-            M_GameFatalError(E_uwGameCantClearViewPort);
+        if (gc_EraseBackground)
+        {
+            if (!GLD_bClearViewportWithChoice(g_stEngineStructure.hGLDDevice, g_stEngineStructure.hGLDFixViewport, GLD_C_CLEAR_BACKBUF | GLD_C_CLEAR_ZBUF))
+                M_GameFatalError(E_uwGameCantClearViewPort);
+        }
+        else
+        {
+            if (!GLD_bClearViewportWithChoice(g_stEngineStructure.hGLDDevice, g_stEngineStructure.hGLDFixViewport, GLD_C_CLEAR_ZBUF))
+                M_GameFatalError(E_uwGameCantClearViewPort);
+        }
     }
 
     M_IfCanDoDraw()

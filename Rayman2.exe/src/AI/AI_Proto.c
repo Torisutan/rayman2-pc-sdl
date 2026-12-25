@@ -572,7 +572,6 @@ void __cdecl fn_vReinitAI(AI_tdxHandleToMind p_stMind)
 
 void __cdecl fn_vReinitAIComportWithFlags(AI_tdxHandleToMind p_stMind, tdeObjectTreeInit eObjIniType)
 {
-    eObjIniType = eObjIniType;
     fn_vReinitAIComport(p_stMind);
 }
 

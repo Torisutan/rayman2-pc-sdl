@@ -162,7 +162,7 @@ void Mmg_fn_vInitSpecificBlock (unsigned char _ucBlockId, unsigned char _ucModul
 				p_stInfoBlockHeader->ucAlignment = ucAlignment;
 				p_stInfoBlockHeader->ucMode = _ucMode;
 
-				if ((p_stMyBlockInfo->p_cEndBlock - p_stMyBlockInfo->p_cMaxMem)>= sizeof (C_TypeOfOverflowCheckKeyForBlockWithoutFree)){
+				if ((p_stMyBlockInfo->p_cEndBlock - p_stMyBlockInfo->p_cMaxMem)>= (long)sizeof (C_TypeOfOverflowCheckKeyForBlockWithoutFree)){
 					Mmg_fn_vWriteOverflowCheckKey(p_stMyBlockInfo->p_cMaxMem+1);
 				}
 
@@ -206,7 +206,7 @@ void Mmg_fn_vFreeBlock (unsigned char ucBlockId, unsigned char ucModuleId, struc
 			}
 
 			if ((p_stInfoBlockHeader->ucMode & C_Check_OverflowFlag) &&
-				(p_stMyBlockInfo->p_cEndBlock - p_stMyBlockInfo->p_cMaxMem)>= sizeof (C_TypeOfOverflowCheckKeyForBlockWithoutFree)){
+				(p_stMyBlockInfo->p_cEndBlock - p_stMyBlockInfo->p_cMaxMem)>= (long)sizeof (C_TypeOfOverflowCheckKeyForBlockWithoutFree)){
 				Mmg_fn_vWriteOverflowCheckKey(p_stMyBlockInfo->p_cMaxMem+1);
 			}
 
@@ -442,7 +442,7 @@ void *__cdecl fn_p_vStaAlloc (unsigned long ulSize, unsigned char ucChannel){
 			}
 
 			if ((p_stInfoHeaderBolck->ucMode & C_Check_OverflowFlag) &&
-				(ulI >= sizeof (C_TypeOfOverflowCheckKeyForBlockWithoutFree)) &&
+				(ulI >= (long)sizeof (C_TypeOfOverflowCheckKeyForBlockWithoutFree)) &&
 				(!Mmg_fn_b_cIsItEqualToOverflowCheckKey(p_stMyBlockInfo->p_cMaxMem+1)) ) {
 				Mmg_M_UpdateLastErrorWithCurrentModeInfo (E_uwMmgPbOverFlowBeforeOnTheRemainTag, NULL, ucChannel);
 			}
@@ -470,7 +470,7 @@ void *__cdecl fn_p_vStaAlloc (unsigned long ulSize, unsigned char ucChannel){
 
 			p_stMyBlockInfo->p_cMaxMem += ulSize;
 
-			if ((p_stMyBlockInfo->p_cEndBlock - p_stMyBlockInfo->p_cMaxMem) >= sizeof(C_TypeOfOverflowCheckKeyForBlockWithoutFree)){
+			if ((p_stMyBlockInfo->p_cEndBlock - p_stMyBlockInfo->p_cMaxMem) >= (long)sizeof (C_TypeOfOverflowCheckKeyForBlockWithoutFree)){
 				Mmg_fn_vWriteOverflowCheckKey(p_stMyBlockInfo->p_cMaxMem+1);
 			}
 			Mmg_MLeaveCriticalSection();
@@ -558,7 +558,7 @@ void * fn_p_vStaRealloc (void *p_vMemBlock, unsigned long ulSize, unsigned char 
         unitAlloc *p_uaBeforeFreeSpace;
         unitAlloc *p_uaAfterFreeSpace;
         unitAlloc *p_uaAfterAfterFreeSpace;
-        unitAlloc uaBeforeFreeSize, uaAfterFreeSize;
+        unitAlloc uaBeforeFreeSize = 0, uaAfterFreeSize;
         long lDiffSize;
         unsigned char b_ucFound = C_ucFalse;
 

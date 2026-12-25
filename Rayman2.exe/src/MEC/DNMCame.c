@@ -192,11 +192,9 @@ void __cdecl DNM_fn_vDynamicsCameraPositionParsing (
 	MTH3D_tdstVector *_p_stActualPos, MTH3D_tdstVector *_p_stShiftingSrc,
 	MTH3D_tdstVector *_p_stDestPos, MTH3D_tdstVector *_p_stShiftingResult)
 {
-	MTH_tdxReal xNorm, xNormSrc, xTmpNorm;
-	MTH_tdxReal xFactAccel, xInt;
+	MTH_tdxReal xNorm, xNormSrc;
 	MTH_tdxReal xNormWanted;
 	ACP_tdxBool bNormWantedIsModified = FALSE;
-	MTH_tdxReal xScale;
 
 	xNormWanted = xNormSrc = MTH3D_M_xNormVector(_p_stShiftingSrc);
 
@@ -273,7 +271,7 @@ MTH_tdxReal __cdecl DNM_fn_xDynamicsCameraAngleParsing (
 	MTH_tdxReal _xRequestAngle, MTH_tdxReal _xLastAngle,
 	char _cIgnoreParsing, char _cIgnoreInertia)
 {
-	MTH_tdxReal xRetAngle, xInt, xAngle, xFactAccel;
+	MTH_tdxReal xRetAngle, xAngle;
 
 	if (_cIgnoreParsing || MTH_M_bLess(_xRequestAngle, MTH_M_xConstFloatToReal(0.001f)))
 		return _xRequestAngle;
@@ -464,7 +462,7 @@ long CAM_lHaveITakeSThgIntoTheMug(
 	long lCounter;
 	long lCollision;
 	DNM_tdstMecObstacle *p_stObstacle;
-	DNM_tdstMecObstacle *p_stReturnObstacle;
+	DNM_tdstMecObstacle *p_stReturnObstacle = NULL;
 	GMT_tdxHandleToGameMaterial hGameMat;
 	GMT_tdxHandleToCollideMaterial hCollMat;
 	GMT_tdxMask xCollMask;

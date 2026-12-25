@@ -6,7 +6,6 @@
 #include "CMP/Specif/PC_Diff.h"
 
 /* 0x004A6794 */
-static char *CompressionName = "Differential method";
 
 unsigned char SAI_PC_g_ucScrambleKey = 0x53;          /* 0x004A6798 */
 /* 0x4B9C38 */
@@ -57,8 +56,10 @@ void SAI_PC_fn_vWriteScrambledByteAtStart(unsigned char b, FILE *f)
 /* 0x0048D4B0 */
 unsigned long SAI_PC_fn_ulReadScrambledLong(FILE *f)
 {
-    fread(&f, 4, 1, f);
-    return (unsigned long)f ^ 0x54555657UL;
+    unsigned int ulValue = 0;
+
+    fread(&ulValue, 4, 1, f);
+    return ulValue ^ 0x54555657UL;
 }
 
 /* 0x0048D4D0 */

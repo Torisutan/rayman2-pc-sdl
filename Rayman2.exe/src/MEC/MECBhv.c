@@ -59,7 +59,7 @@ MTH3D_tdstVector g_stFirstMove;   /* 0x0050AC20 */
 
 void __cdecl MEC_fn_vCollideBaseMechanic ( struct DNM_stDynamics *p_stDynamic, HIE_tdxHandleToSuperObject hSupObj, long lObstacle, DNM_tdstMecObstacle *a_stObstacle, MTH_tdxReal xDT )
 {
-	POS_tdxHandleToPosition hCurrentMatrix, hPreviousMatrix, hAbsolutePreviousMatrix;
+	POS_tdxHandleToPosition hCurrentMatrix, hPreviousMatrix, hAbsolutePreviousMatrix = NULL;
 	MTH3D_tdstVector stIncidentVector, stResultantVector;
 	MTH3D_tdstVector stNormalizeResultantVector;
 	MTH3D_tdstVector stNormalizeIncidentVector;
@@ -78,7 +78,6 @@ void __cdecl MEC_fn_vCollideBaseMechanic ( struct DNM_stDynamics *p_stDynamic, H
 	MTH_tdxReal xNorm;
 	MTH_tdxReal xRate;
 	MTH_tdxReal xZWater;
-	MTH_tdxReal xOneMinusRate;
 	MTH_tdxReal xRealTmp;
 	ACP_tdxBool bWallObstacle, bGroundObstacle;
 	ACP_tdxBool bOnlyEdge = TRUE;
@@ -95,8 +94,8 @@ void __cdecl MEC_fn_vCollideBaseMechanic ( struct DNM_stDynamics *p_stDynamic, H
 	HIE_tdstSuperObject *hSupObjCol;
 	long lCounter;
 
-	long lObstacleCounter;
-	long lGroundObstacle;
+	long lObstacleCounter = 0;
+	long lGroundObstacle = 0;
 	long lWaterObstacle;
 
 	hPreviousMatrix = DNM_M_p_stDynamicsGetPreviousMatrix (p_stDynamic);
@@ -892,7 +891,6 @@ void __cdecl MEC_fn_vClimbObstacleManagement ( struct DNM_stDynamics *p_stDynami
 	MTH3D_tdstVector *p_stBackTranslation;
 	MTH3D_tdstVector *p_stFrontTranslation;
 	MTH3D_tdstVector *p_stNormal;
-	MTH3D_tdstVector *p_stCollideSlideObstacle = NULL;
 
 	MTH3D_tdstVector stVector;
 	MTH3D_tdstVector stAdjustVector;
@@ -1271,7 +1269,6 @@ void __cdecl MEC_fn_vGroundObstacleManagement ( struct DNM_stDynamics *p_stDynam
 	ACP_tdxBool bFirstGround;
 	ACP_tdxBool bOk = TRUE;
 	ACP_tdxBool bWallCheck = FALSE;
-	ACP_tdxBool bCorner = FALSE;
 
 	MTH_tdxReal xMinSlope;
 	MTH_tdxReal xMaxSlope;
@@ -1280,7 +1277,7 @@ void __cdecl MEC_fn_vGroundObstacleManagement ( struct DNM_stDynamics *p_stDynam
 	MTH_tdxReal xWallDistance = MTH_C_InfinitPlus;
 	MTH_tdxReal xTmpReal;
 
-	DNM_tdstMecObstacle *p_stGroundObstacle, *p_stWallObstacle, *p_stTmpObstacle, *p_stWallObstacle2, *p_stWallEdgeObstacle, *p_stMobileObstacle, stGroundObstacle;
+	DNM_tdstMecObstacle *p_stGroundObstacle, *p_stWallObstacle, *p_stTmpObstacle, *p_stWallEdgeObstacle, *p_stMobileObstacle;
 	DNM_tdstObstacle *p_stObstacle;
 	HIE_tdxHandleToSuperObject hSupObjCol;
 

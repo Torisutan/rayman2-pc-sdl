@@ -29,7 +29,6 @@
 /* 0x004A05C0 */
 char GLI_PC_g_aszTexArchiveFileName[0x100] = "BINARY_TEX_GLOBALS.BIN";
 
-#pragma intrinsic(memcpy)
 
 #include "GLI/VisuS_st.h"
 

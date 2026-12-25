@@ -37,7 +37,7 @@ void fn_vDisplayFix(void)
     GLI_xClearViewingList();
 
     if (GLD_bRequestWriteToViewport(g_stEngineStructure.hGLDDevice, g_stEngineStructure.hGLDFixViewport,
-                                    &g_stEngineStructure.stFixViewportAttr, (unsigned long *)&bEnabledWrite) == 0)
+                                    &g_stEngineStructure.stFixViewportAttr, &bEnabledWrite) == 0)
     {
         M_GameFatalError(E_uwGameCantWriteToViewPort);
     }

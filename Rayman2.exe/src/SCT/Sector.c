@@ -38,7 +38,7 @@ void SECT_fn_vGetCenterOfBorder (SECT_tdxHandleOfSectorObject _hSector,
 
 SECT_tdxHandleOfElementLstCharacter __cdecl SECT_fn_hCreateElementLstCharacter(void)
 {
-  SECT_tdxHandleOfElementLstCharacter hCharacterElement;
+  SECT_tdxHandleOfElementLstCharacter hCharacterElement = NULL;
 
   GEO_M_CPAMalloc( hCharacterElement, SECT_tdxHandleOfElementLstCharacter, sizeof(SECT_tdstListOfSOCharacters), E_uwGEONotEnoughtMemory);
 
@@ -49,7 +49,7 @@ SECT_tdxHandleOfElementLstCharacter __cdecl SECT_fn_hCreateElementLstCharacter(v
 /* 0x0044BCC0 */
 SECT_tdxHandleOfElementLstDNMLights SECT_fn_hCreateElementLstDNMLights(void)
 {
-    SECT_tdxHandleOfElementLstDNMLights hDNMLightsElement;
+    SECT_tdxHandleOfElementLstDNMLights hDNMLightsElement = NULL;
 
     GEO_M_CPAMalloc(hDNMLightsElement, SECT_tdxHandleOfElementLstDNMLights,
                     sizeof(struct SECT_tdstListOfDNMLights_), E_uwGEONotEnoughtMemory);

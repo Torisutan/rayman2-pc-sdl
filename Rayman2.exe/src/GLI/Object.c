@@ -367,7 +367,7 @@ void __cdecl GLI_xSendObjectToViewportWithLights(
 {
     GEO_tdstGeometricObject          *p_stGeo;
     GLI_tdstSpecificAttributesFor3D  *p_stSpecific;
-    POS_tdstCompletePosition          stSavedMatrix;
+    POS_tdstCompletePosition          stSavedMatrix = { 0 };
     MTH_tdxReal                       xSavedRadius;
     float                            *p_xColor, *p_xEndColor;
     GLI_tdstAligned2DVector          *p_stPoint, *p_stEndPoint;
@@ -479,8 +479,6 @@ void __cdecl GLI_xSendObjectToViewportWithLights(
 
 void GLI_xComputeLightForObject(GEO_tdstGeometricObject *p_stObj, GEO_tdstColor *Tab_stColor)
 {
-    p_stObj = p_stObj;
-    Tab_stColor = Tab_stColor;
 }
 
 void GLI_vCreateObjectsReference()

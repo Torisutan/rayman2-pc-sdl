@@ -97,45 +97,6 @@ unsigned long g_ulCollideTimeCounter=0;
 
 void __cdecl fn_vReinitActors(HIE_tdxHandleToSuperObject hSuperObj);
 
-static void
-AI_fn_v_RayTestPersoAndStoreActorHit(HIE_tdstSuperObject *hCurrentPerso)
-{
-    HIE_tdstSuperObject *hSuperObjectHit = NULL;
-
-    if (HIE_bIntersectSegmentWithFirstSuperObject(
-            &g_stCollideParameterPoint,
-            &g_stCollideParameterVector,
-            hCurrentPerso,
-            &g_stCollideResultPoint,
-            &g_stCollideResultVector,
-            &hSuperObjectHit))
-    {
-        while (HIE_fn_bIsSuperObjectValid (hSuperObjectHit) && HIE_fn_ulGetSuperObjectType(hSuperObjectHit)!=HIE_C_ulActor)
-        {
-            hSuperObjectHit = HIE_fn_hGetSuperObjectFather(hSuperObjectHit);
-        }
-        if (hSuperObjectHit != NULL)
-            g_hSuperObjectHit = hSuperObjectHit;
-    }
-}
-
-static ACP_tdxBool
-AI_fn_b_PersoIsRayTarget(HIE_tdstSuperObject *hCurrentPerso,
-                        HIE_tdstSuperObject *hSender)
-{
-    if (hCurrentPerso == hSender)
-        return 0;
-
-    if ((fn_ulStandardGameGetCustomBitsSO(hCurrentPerso)
-         & GAM_C_CustBitRayHit) == 0)
-        return 0;
-
-    if (!fn_bf1StandardGameGetIsActive(M_GetMSHandle(hCurrentPerso, StandardGame)))
-        return 0;
-
-    return 1;
-}
-
 #include "SCT/Sector.h"
 
 #include "COL/Inters.h"
@@ -236,20 +197,7 @@ void fn_vInternGetZDxCenter( HIE_tdxHandleToSuperObject _hCharacter, GMT_tdxMask
 
 ACP_tdxBool __cdecl fn_vGetZoneCenter(ACP_tdxHandleOfObject _hGeoObj, MTH3D_tdstVector *_hZoneCenter);
 
-static void *AI_fr2_p_stGetMindOfSuperObj(HIE_tdstSuperObject *p_stPerso)
-{
-    return AI_M_stGetMindOfSuperObj(p_stPerso);
-}
-
 #define AI_FUNC_ulInfinitPlus   (0x7F7FFFF8u)
-
-static unsigned long AI_fn_ulQuickSqrtBits(float xSq)
-{
-    unsigned long ulBits = MTH_M_ulInterpretFloatAsLong(xSq);
-    return (unsigned long)
-        ((int)((((ulBits & 0x7f800000) + 0x3f800000) >> 1) & 0x7f800000)
-       + (int)MTH_g_a2048_fSquareRootTable[(ulBits & 0xffe000) >> 0xd]);
-}
 
 #include "AI/List.h"
 
@@ -4065,7 +4013,6 @@ tdstNodeInterpret *__cdecl fn_p_stComputeRebondVector(
     MTH3D_tdstVector stNormalVector;
     MTH3D_tdstVector stInitVector;
     MTH_tdxReal      xCoefAbsorption;
-    MTH_tdxReal      xReactionNorm;
     MTH3D_tdstVector stReactionVector;
 
     M_EvalNextParameter(p_stValue);
@@ -4564,9 +4511,7 @@ tdstNodeInterpret *__cdecl fn_p_ComputeJumpImpulsion(
 	MTH_tdxReal						xDeltaZ;
 	MTH_tdxReal						xZmax;
 	MTH_tdxReal						xG;
-	MTH_tdxReal						xDelta;
-	MTH_tdxReal						xt;
-	MTH_tdxReal						xa, xb, xc;
+	MTH_tdxReal xa, xb;
 	struct DNM_stDynamics			*p_stDynamic;
 	MS_tdxHandleToDynam				h_Dynam;
 
@@ -5044,7 +4989,6 @@ tdstNodeInterpret *__cdecl fn_p_stComputeXor(
     tdstGetSetParam       stParam1, stParam2;
     enum tdeFuncId_       eFuncId = M_eFuncIdInterpret(p_stTree-1);
     unsigned long         ulResult = 0;
-    unsigned long         ulModule;
     unsigned long         ulValue1;
 
     AI_fn_vSetProtectionActor(p_SuperObjPerso);
@@ -5731,7 +5675,6 @@ tdstNodeInterpret *__cdecl fn_p_stVectorFunction(HIE_tdxHandleToSuperObject p_Su
 
     case eFunc_VectorContribution:
         {
-            MTH_tdxReal xScalar;
 
             MTH3D_tdstVector stProjectedVector = *p_stVector;
 
@@ -5840,7 +5783,7 @@ tdstNodeInterpret *__cdecl fn_p_stRealFunction(
     HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 
-	MTH_tdxReal xValue1, xValue2, xCoeff, xResult, xTmp;
+	MTH_tdxReal xValue1, xValue2, xCoeff, xResult;
 	int iNbFrames;
 
 	M_EvalNextParameter(p_stValue);
@@ -6517,8 +6460,6 @@ tdstNodeInterpret *__cdecl fn_p_stSaveGameFunction(
         {
             long               lSlotId;
 
-            char              *pszSlotName = NULL;
-            long               lNbOfLums = 0;
 
             tdstGetSetParam stParam;
             M_EvalNextParameter(&stParam);

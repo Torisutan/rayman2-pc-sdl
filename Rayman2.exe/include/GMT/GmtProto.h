@@ -23,7 +23,7 @@ typedef struct GMT_tdstGameMaterial_
 
 #define GMT_C_InvalidSoundMaterial ((SND_tdxHandleToSoundMaterial)(-1))
 #define GMT_C_InvalidCollideMaterial ((GMT_tdxHandleToCollideMaterial)(-1))
-#define GMT_C_ulInvalidHandle (GMT_tdxHandleToGameMaterial)(0xcdcdcdcd)
+#define GMT_C_ulInvalidHandle ((GMT_tdxHandleToGameMaterial)(uintptr_t)0xcdcdcdcd)
 
 #define	GMT_C_wZDM (short)0
 #define GMT_C_wZDR (short)1

@@ -302,7 +302,7 @@ long __cdecl fn_lGetNbAvailableSlots(void)
 
     FIL_fn_ulGetCurrentDirectory(sizeof(szCwd), szCwd);
     lNbSlots = GAM_PC_fn_lCountSaveSlotDirs(FIL_PC_fn_szGetDirectoryOfSaveGame());
-    FIL_PC_M_bSetCurrentDirectory(szCwd);
+    (void)FIL_PC_M_bSetCurrentDirectory(szCwd);
     GAM_PC_fn_ucGrowSaveSlotList(lNbSlots);
     return lNbSlots;
 }
@@ -433,7 +433,7 @@ void __cdecl fn_vChangeDetailsValue(unsigned long _ulValue)
 
 void __cdecl fn_vChangeMusicVolumeValue(unsigned long _ulValue)
 {
-    _ulValue = max(0,min(127,_ulValue));
+    _ulValue = min(127,_ulValue);
     g_stGameOptions.ulMusicVolume = _ulValue;
     SND_fn_vSetVolumeLineSound(g_lSoundVolumeLineMusic,g_stGameOptions.ulMusicVolume);
 }
@@ -441,7 +441,7 @@ void __cdecl fn_vChangeMusicVolumeValue(unsigned long _ulValue)
 /* 0x00408550 */
 void __cdecl fn_vChangeFxVolumeValue(unsigned long _ulValue)
 {
-    _ulValue = max(0,min(127,_ulValue));
+    _ulValue = min(127,_ulValue);
     g_stGameOptions.ulFxVolume = _ulValue;
     SND_fn_vSetVolumeLineSound(g_lSoundVolumeLineSound, _ulValue);
 }

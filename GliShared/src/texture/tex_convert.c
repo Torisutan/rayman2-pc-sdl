@@ -209,7 +209,7 @@ void __cdecl GLI_fn_vConvertTextureLevel(const unsigned int *p_ulSource, unsigne
                                          unsigned char *p_ucTexture)
 {
     int lRShift, lGShift, lBShift, lAShift, lRAdjust, lGAdjust, lBAdjust, lAAdjust;
-    unsigned long ulKey = 0, ulPacked;
+    unsigned long ulKey = 0, ulPacked = 0;
     long bKey;
     long i;
     tdstWidenTable a_stLocal[4];

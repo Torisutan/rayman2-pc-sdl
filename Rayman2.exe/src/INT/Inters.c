@@ -27,10 +27,6 @@ static unsigned char ucPlaneCrossingdetect(MTH3D_tdstVector *p_stVertex1, MTH3D_
     {   (p_stDest)->xX = (MTH_tdxReal)( (dScalar) * (p_stA)->xX );                           \
         (p_stDest)->xY = (MTH_tdxReal)( (dScalar) * (p_stA)->xY );                           \
         (p_stDest)->xZ = (MTH_tdxReal)( (dScalar) * (p_stA)->xZ ); }
-#define MTH3D_M_vMulAddVector(p_stDest, xK, p_stA, p_stB)                               \
-    {   (p_stDest)->xX = (MTH_tdxReal)( (double)(xK) * (p_stA)->xX + (p_stB)->xX );          \
-        (p_stDest)->xY = (MTH_tdxReal)( (double)(xK) * (p_stA)->xY + (p_stB)->xY );          \
-        (p_stDest)->xZ = (MTH_tdxReal)( (double)(xK) * (p_stA)->xZ + (p_stB)->xZ ); }
 
 /* 0x00490050 */
 ACP_tdxIndex
@@ -38,8 +34,6 @@ INT_fn_xTrinomeResolution(MTH_tdxReal xA, MTH_tdxReal xB, MTH_tdxReal xC,
                           MTH_tdxReal *p_xT1, MTH_tdxReal *p_xT2)
 {
     MTH_tdxReal xDelta;
-    MTH_tdxReal xDeltaSqrt;
-    MTH_tdxReal xDiv;
 
     if (MTH_M_bDifferentZero(xA))
     {
@@ -506,7 +500,7 @@ static unsigned char ucPlaneCrossingdetect(MTH3D_tdstVector	*p_stVertex1,
 										   char				cFace)
 
 {
-	unsigned long idx1,idx2;
+	unsigned long idx1 = 0,idx2 = 0;
 	MTH_tdxReal xTmp;
 
 	switch (cFace)
@@ -1161,7 +1155,6 @@ INT_fn_bIntersectSegmentWithCylinder(MTH3D_tdstVector *p_stVertex1,
     MTH_tdxReal      xT1;
     MTH_tdxReal      xT2;
 
-    MTH_tdxReal      xTmp;
 
     MTH_tdxReal      xMin;
     MTH_tdxReal      xMax;
@@ -1281,7 +1274,6 @@ INT_fn_bIntersectSegmentWithCylinder(MTH3D_tdstVector *p_stVertex1,
     {
         return FALSE;
     }
-    return FALSE;
 }
 
 ACP_tdxBool INT_fn_bGetInclusionPointInCone ( MTH3D_tdstVector *p_stPoint,

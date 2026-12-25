@@ -340,11 +340,11 @@ void __cdecl VIG_fn_vRefreshBarToVignette(GLI_PC_tdstProgressUi *p_stUi,
     {
         ulWidth  = p_stUi->lBarXEnd - p_stUi->lBarXStart;
         ulHeight = p_stUi->lBarYEnd - p_stUi->lBarYStart;
-        for (ulY = p_stUi->lBarYStart + 2; ulY <= p_stUi->lBarYEnd - 2U; ulY++)
+        for (ulY = p_stUi->lBarYStart + 2; ulY <= (unsigned long)p_stUi->lBarYEnd - 2; ulY++)
         {
             ulYUp   = ulY - p_stUi->lBarYStart;
             ulYDown = p_stUi->lBarYEnd - ulY;
-            for (ulX = p_stUi->lBarXStart + old_progress + 2; ulX <= p_stUi->lBarXStart + new_progress + 1; ulX++)
+            for (ulX = p_stUi->lBarXStart + old_progress + 2; ulX <= (unsigned long)(p_stUi->lBarXStart + new_progress + 1); ulX++)
             {
                 ulXLeft  = ulX - p_stUi->lBarXStart;
                 ulXRight = p_stUi->lBarXEnd - ulX;
@@ -364,7 +364,7 @@ void __cdecl VIG_fn_vRefreshBarToVignette(GLI_PC_tdstProgressUi *p_stUi,
                             + p_stUi->a_xCornerBlend[1][3] * (float)((ulWidth - ulXRight) * (ulHeight - ulYUp)) / (float)(ulWidth * ulHeight)
                             + p_stUi->a_xCornerBlend[2][3] * (float)((ulWidth - ulXLeft) * (ulHeight - ulYDown)) / (float)(ulWidth * ulHeight)
                             + p_stUi->a_xCornerBlend[3][3] * (float)((ulWidth - ulXRight) * (ulHeight - ulYDown)) / (float)(ulWidth * ulHeight);
-                if (ulX <= p_stUi->lBarXEnd - 2U)
+                if (ulX <= (unsigned long)p_stUi->lBarXEnd - 2)
                     VIG_fn_vSetPointToMemoryBuffer(p_stUi, ulX, ulY, a_xColor);
             }
         }

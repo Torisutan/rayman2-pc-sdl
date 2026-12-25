@@ -125,19 +125,6 @@ extern HIE_tdstSuperObject *g_hCurrentSuperObjPerso;
 
 extern unsigned long g_ulOverRideRayTraceSpoMask;
 
-/* 0x004825B0 */
-static HIE_tdstSuperObject *AI_p_stResolveUltraPerso(
-    unsigned char ucUltra, HIE_tdstSuperObject *p_SuperObjPerso)
-{
-    HIE_tdstSuperObject *p_stResult = p_SuperObjPerso;
-    if (g_hCurrentSuperObjPerso != NULL && ucUltra != 0)
-    {
-        p_stResult = g_hCurrentSuperObjPerso;
-        g_hCurrentSuperObjPerso = NULL;
-    }
-    return p_stResult;
-}
-
 #include "GLI/watrplan.h"
 
 #include "GAM/PlayAnim/PlayAnim.h"
@@ -1221,7 +1208,7 @@ tdstNodeInterpret *__cdecl fn_p_stBuildObjectTableFromTableAndStringProcedure(
 tdstNodeInterpret *__cdecl fn_p_stModuleControlProcedure(
     HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree)
 {
-	tdstGetSetParam stParam1;
+	tdstGetSetParam stParam1 = { 0 };
 	enum tdeProcedureId_ eProcedureId = M_eProcedureIdInterpret(p_stTree-1);
 	long lModuleId;
 
@@ -2060,7 +2047,7 @@ tdstNodeInterpret *__cdecl fn_p_stIntToText(
 	M_EvalNextParameter(&stParam);
 	iValue = M_ReturnParam_lValue (&stParam);
 
-	itoa ( iValue, pszString, 10 );
+	sprintf(pszString, "%d", iValue);
 
 	return(p_stTree);
 }
@@ -2158,7 +2145,7 @@ tdstNodeInterpret *__cdecl fn_p_st3DProc_ForReorientation(
 	HIE_tdxHandleToSuperObject hNewSuperObjPerso = p_SuperObjPerso, hChannelSuperObject = NULL, hCharSO = p_SuperObjPerso;
 	POS_tdstCompletePosition *hGLobalMovedMatrix;
 	unsigned char uwChannel = C_ucUnknownChannel, uwSecondaryMode = 0;
-	MTH3D_tdstVector stImposedAxis, stProposedAxis, stGlobalTranslation, stInducedTranslation;
+	MTH3D_tdstVector stImposedAxis, stProposedAxis, stGlobalTranslation, stInducedTranslation = { 0 };
 	ACP_tdxBool bTranslationChanged = 0, bGlobalVectors = 1;
 
 	fn_vGetUltraOperatorPerso(fn_ucGetProcedureUltraOperator(eProcedureId),p_SuperObjPerso,&hNewSuperObjPerso);
@@ -2514,7 +2501,7 @@ tdstNodeInterpret *__cdecl fn_p_st3DProc(
 	HIE_tdxHandleToSuperObject hNewSuperObjPerso = p_SuperObjPerso, hChannelSuperObject = NULL, hCharSO = p_SuperObjPerso;
 
 	POS_tdstCompletePosition stPersoToWorldMatrix, *hGLobalMovedMatrix, *hPersoGlobalMatrix = NULL;
-	MTH3D_tdstVector stPositionToReach, stTempVector, stGlobalTranslation;
+	MTH3D_tdstVector stPositionToReach, stTempVector = { 0 }, stGlobalTranslation;
 	ACP_tdxBool bGlobalAxis = 0, bTranslationChanged = 0, bRotationChanged = 0, bScaleChanged = 0;
 	unsigned char ucChannel = C_ucUnknownChannel;
 	MTH_tdxReal xAngle = MTH_C_ZERO;
@@ -5767,7 +5754,6 @@ tdstNodeInterpret *__cdecl fn_p_stMiscProtectProcedure(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree)
 {
     enum tdeProcedureId_  eProcedureId = M_eProcedureIdInterpret(p_stTree-1);
-    unsigned long         ulModule;
     AI_tdstMind          *p_stMind;
     unsigned char         ucVarId;
     tdstGetSetParam    stParam;
@@ -7232,11 +7218,6 @@ tdstNodeInterpret *__cdecl fn_p_stPlayDemo(
     {
         strcpy(szMapName, fn_p_szGetLevelName());
         p_cDollar = strchr(p_cMapName, '$');
-        if (p_cDollar != NULL)
-        {
-            if (p_cDollar[1] != '*')
-                atol(p_cDollar + 1);
-        }
     }
     else
     {
@@ -7245,8 +7226,6 @@ tdstNodeInterpret *__cdecl fn_p_stPlayDemo(
         if (p_cDollar != NULL)
         {
             *p_cDollar = '\0';
-            if (p_cDollar[1] != '*')
-                atol(p_cDollar + 1);
         }
     }
 
@@ -8116,7 +8095,6 @@ tdstNodeInterpret *__cdecl fn_p_stBreakKeyword(
 tdstNodeInterpret *__cdecl fn_p_stNoneProcedure(
     HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree)
 {
-  p_SuperObjPerso=p_SuperObjPerso;
   return(p_stTree);
 }
 

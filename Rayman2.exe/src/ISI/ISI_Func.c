@@ -67,7 +67,7 @@ ISI_tdstColor *ISI_fn_hCreateISILOD(ACP_tdxHandleToRadiosity hRLI, ACP_tdxIndex 
 /* 0x00430F90 */
 ACP_tdxHandleToRadiosity ISI_fn_hCreateISI(ACP_tdxIndex xNbLOD)
 {
-    ISI_tdstRLI *p_stRLI;
+    ISI_tdstRLI *p_stRLI = NULL;
     ACP_tdxIndex xLOD;
 
     GEO_M_CPAMalloc(p_stRLI, ISI_tdstRLI *, sizeof(ISI_tdstRLI), E_uwGEONotEnoughtMemory);

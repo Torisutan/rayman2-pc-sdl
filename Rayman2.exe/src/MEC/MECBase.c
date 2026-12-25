@@ -138,8 +138,8 @@ struct DNM_stDynamics * __cdecl MEC_p_stDynamicsBaseMechanics(
     POS_tdxHandleToPosition hGlobalMatrix;
     POS_tdxHandleToPosition hCurrentMatrix;
     POS_tdxHandleToPosition hPreviousMatrix;
-    POS_tdxHandleToPosition hPrevPreviousMatrix;
-    POS_tdxHandleToPosition hAbsolutePreviousMatrix;
+    POS_tdxHandleToPosition hPrevPreviousMatrix = NULL;
+    POS_tdxHandleToPosition hAbsolutePreviousMatrix = NULL;
     POS_tdxHandleToPosition hPreviousReferenceMatrix;
     POS_tdxHandleToPosition hInvPreviousReferenceMatrix;
     POS_tdxHandleToPosition hPrevPreviousReferenceMatrix;

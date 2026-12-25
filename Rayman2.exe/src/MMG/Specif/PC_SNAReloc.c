@@ -80,7 +80,7 @@ static const char SNA_C_szModeRb[] = "rb";   /* 0x0049F75C */
 #include "SND/snddef.h"
 #include "SND/sndldbin.h"
 FILE  *SNA_g_pSndFile;   /* 0x005149B8 */
-#define SNA_p_pGetBinEvent(ulId) ((int)SND_fn_pGetBinEvent((unsigned long)(ulId)))
+#define SNA_p_pGetBinEvent(ulId) ((int)(intptr_t)SND_fn_pGetBinEvent((unsigned long)(ulId)))
 
 extern char *SNA_PC_a_pszLevelFile[24];   /* 0x004A2090 */
 char *SNA_PC_a_pszLevelFile[24] = {

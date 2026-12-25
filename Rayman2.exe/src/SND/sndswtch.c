@@ -81,7 +81,6 @@ tduRefRes SND_fn_tdGetEffectiveResourceSwitch(tduRefRes res_switch,SoundParam *p
 			}
 		}
 	}
-	return uRes;
 }
 
 #include "SND/sndmem.h"

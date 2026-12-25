@@ -319,7 +319,7 @@ void __cdecl fn_vPlayEvent( tdstEvent * p_stEvent, unsigned char ucMode ,HIE_tdx
 
 			HIE_tdxHandleToSuperObject hSupObjTakenObject;
 
-			lEvent=(long)GAM_fn_p_xGetEventOfEvent(p_stEvent);
+			lEvent=(long)(intptr_t)GAM_fn_p_xGetEventOfEvent(p_stEvent);
 			ucTypeOfEvent=(unsigned char)(lEvent&0xff);
 
 			if ( (ucTypeOfEvent >= C_ucEvent_User0) && (ucTypeOfEvent <= C_ucEvent_User7) )

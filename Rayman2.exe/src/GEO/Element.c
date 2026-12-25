@@ -57,7 +57,7 @@ GEO_tdstElementIndexedTriangles *GEO_p_stAllocElementIndexedTriangles(
     ACP_tdxIndex xNbFaces,
     ACP_tdxIndex xNbElementUV)
 {
-    GEO_tdstElementIndexedTriangles *p_stLocalElement;
+    GEO_tdstElementIndexedTriangles *p_stLocalElement = NULL;
 
     if (xNbElementUV == 0)
         xNbElementUV = 1;
@@ -182,7 +182,7 @@ void GEO_xCreateElementPoints(
 /* 0x0041e3e0 */
 GEO_tdstElementPoints *GEO_p_stAllocElementPoints(ACP_tdxIndex xNumberOfPoints)
 {
-    GEO_tdstElementPoints *p_stLocalElement;
+    GEO_tdstElementPoints *p_stLocalElement = NULL;
 
     GEO_M_CPAMalloc(p_stLocalElement, GEO_tdstElementPoints *,
         sizeof(GEO_tdstElementPoints), E_uwGEONotEnoughtMemory);
@@ -230,7 +230,7 @@ void GEO_vCreateElementSpheres(
 /* 0x0041ead0 */
 GEO_tdstElementSpheres *GEO_p_stAllocElementSpheres(ACP_tdxIndex xNbSpheres)
 {
-    GEO_tdstElementSpheres *p_stLocalElement;
+    GEO_tdstElementSpheres *p_stLocalElement = NULL;
 
     GEO_M_CPAMalloc(p_stLocalElement, GEO_tdstElementSpheres *,
         sizeof(GEO_tdstElementSpheres), E_uwGEONotEnoughtMemory);
@@ -347,7 +347,7 @@ void GEO_vCreateElementAlignedBoxes(
 /* 0x0041e810 */
 GEO_tdstElementAlignedBoxes *GEO_p_stAllocElementAlignedBoxes(ACP_tdxIndex xNbAlignedBoxes)
 {
-    GEO_tdstElementAlignedBoxes *p_stLocalElement;
+    GEO_tdstElementAlignedBoxes *p_stLocalElement = NULL;
 
     GEO_M_CPAMalloc(p_stLocalElement, GEO_tdstElementAlignedBoxes *,
         sizeof(GEO_tdstElementAlignedBoxes), E_uwGEONotEnoughtMemory);
@@ -410,7 +410,7 @@ void GEO_vCreateElementCones(
 /* 0x0041ead0 */
 GEO_tdstElementCones *GEO_p_stAllocElementCones( ACP_tdxIndex xNbCones )
 {
-  GEO_tdstElementCones *p_stLocalElement;
+  GEO_tdstElementCones *p_stLocalElement = NULL;
 
   GEO_M_CPAMalloc (
         p_stLocalElement ,

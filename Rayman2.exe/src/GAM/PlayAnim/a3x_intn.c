@@ -21,8 +21,7 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
     static tdxQuater4   a4_xQuatI, a4_xQuatS1, a4_xQuatS2;   /* 0x004A7180 */
     static tdxMatrix33  a3a3_xMtxOriSca, a3a3_xMtxSca;       /* 0x004A7110 */
     static tdxVector3   a3_xVecSca;                          /* 0x004A7138 */
-    SEB_xReal           xSinOmega;
-    SEB_xReal           xCoef1, xCoef2;
+    SEB_xReal xCoef1;
     tdxVector3         *p_Vect1, *p_Vect2;
     signed short			swOmega, swCosOmega, swTbyOmega;
 
@@ -264,7 +263,7 @@ void fn_vUpdateFrame(void * _p_stSuperObject,tdstFrame3d * _p_stFrame,tdstAnim3d
     if (p_stCurrentOnlyFrame->uwNumOfAngularSpeedQuat == SEB_Invalid)
     {
         if (_p_stFrame->p_stAngularSpeedMatrix != NULL)
-            TMP_fn_vFree(&_p_stFrame->p_stAngularSpeedMatrix);
+            TMP_fn_vFree((void **)&_p_stFrame->p_stAngularSpeedMatrix);
         _p_stFrame->p_stAngularSpeedMatrix = NULL;
     }
     else

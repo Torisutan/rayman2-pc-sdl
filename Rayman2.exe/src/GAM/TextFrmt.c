@@ -88,7 +88,7 @@ void __cdecl TFMT_vInitFormatterStatus(tdstTfmtStatus *_p_stStatus,
 {
 	OffsetObjectTable = 0;
 
-	if ( gs_hRandomHandleForTFMT == -1 )
+	if ( gs_hRandomHandleForTFMT == (RND_tdxHandleToRandomIndex)-1 )
 		gs_hRandomHandleForTFMT = RND_fn_hReserveANewHandleIndex();
 
   _p_stStatus->xScreenWidth = _xScreenWidth;
@@ -286,7 +286,7 @@ short __cdecl TFMT_wPositionModulesAccordingToText(
     tdxHandleToObjectsTablesList hTargetObjectTable = fn_h3dDataGetCurrentObjectsTable(M_GetMSHandle(_hSuperObjPerso,3dData));
     short wNbObjectsInTargetTable = fn_uwGetObjectTableNumberOfelements(hTargetObjectTable);
 
-    char *pszInitText = _pszText, *pszEndText = _pszText + (_lEnd >= 0 ? _lEnd : strlen(_pszText));
+    char *pszInitText = _pszText, *pszEndText = _pszText + (_lEnd >= 0 ? _lEnd : (long)strlen(_pszText));
 
     _pszText += _lStart;
 
@@ -846,7 +846,7 @@ unsigned long TFMT_wPositionModulesAccordingToText2(
 
     BOOL  bDisplayFullString = FALSE;
 
-    char *pszEndText  = _pszText + (_lEnd >= 0 ? _lEnd : strlen(_pszText));
+    char *pszEndText  = _pszText + (_lEnd >= 0 ? _lEnd : (long)strlen(_pszText));
 
     if (*bFirstTimeZ == TRUE)
     {

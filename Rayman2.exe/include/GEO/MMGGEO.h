@@ -72,7 +72,8 @@ __MMGGEO_EXTERN struct tdstBlockInfo_ g_a_stGEOBlocksInfo[E_ucGEOMaxBlocksNb];
       Erm_M_ClearLastError ( C_ucErmDefaultChannel );\
       Erm_M_UpdateLastError( GEO, C_ucErmDefaultChannel, (error), C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);\
     }\
-    memset((Var),0,ulSize);\
+    else\
+     memset((Var),0,ulSize);\
   }\
 }
 

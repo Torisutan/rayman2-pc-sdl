@@ -262,7 +262,7 @@ long GEO_lCullingBox(
 {
 
 	MTH3D_tdstVector				stMinWithCamera, stMaxWithCamera;
-	MTH_tdxReal						xCompute, xValue0, xValue1, xValue2, xValue3, xValue4, xValue5;
+	MTH_tdxReal						xCompute = 0.0f, xValue0, xValue1, xValue2, xValue3, xValue4, xValue5;
 	GLI_tdxHandleToCamera			hCamera;
 	ACP_tdxBool						bComputed = FALSE;
 

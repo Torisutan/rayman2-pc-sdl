@@ -81,7 +81,7 @@ SndVector __cdecl fn_vComputeRelToAbsCoord(SndVector stBase, SndVector stCoef,
     SndVector stAxisX, SndVector stAxisY, SndVector stAxisZ);
 
 /* 0x00452D50 */
-long __cdecl SND_fn_lSendRequestChannelSound(long lPcExtra,SND_tdxHandle indice,long type,SND_tduRefEvt evt,long prio,void *proc);
+long __cdecl SND_fn_lSendRequestChannelSound(long lPcExtra,SND_tdxHandle indice,long type,SND_tduRefEvt evt,long prio,SND_td_pfn_vSoundCallback proc);
 
 void desinit_object_type(void);                       /* 0x00452950 */
 

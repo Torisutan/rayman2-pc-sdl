@@ -20,7 +20,7 @@
 
 GMT_tdxHandleToGameMaterial __cdecl GMT_fn_hCreateFor3DOS(void)
 {
-    GMT_tdxHandleToGameMaterial hNewGameMaterial;
+    GMT_tdxHandleToGameMaterial hNewGameMaterial = NULL;
 
     GEO_M_CPAMalloc(hNewGameMaterial, GMT_tdxHandleToGameMaterial, sizeof(struct GMT_tdstGameMaterial_), E_uwGEONotEnoughtMemory);
 

@@ -29,7 +29,7 @@ unsigned char __cdecl SAI_fn_ucSaveAllGameTableValues(
     char                     szTmpPath[260];
 
     sprintf(szTmpPath, "%s/TT.tmp", FIL_PC_fn_szGetTempPath());
-    FIL_PC_M_bDeleteFile(szTmpPath);
+    (void)FIL_PC_M_bDeleteFile(szTmpPath);
     FIL_fn_bValidatePath(".", _p_cBuffer);
 
     p_File = fopen(szTmpPath, "wb");
@@ -49,7 +49,7 @@ unsigned char __cdecl SAI_fn_ucSaveAllGameTableValues(
     }
     else
         bReturn = SAI_FALSE;
-    FIL_PC_M_bDeleteFile(szTmpPath);
+    (void)FIL_PC_M_bDeleteFile(szTmpPath);
     return bReturn;
 }
 
@@ -120,7 +120,7 @@ static unsigned char __cdecl fn_ucSaveGameTableValue(SAI_tdxHandleToListEntry hL
                 if( uwBlocId == 0xFFFF )
                     p_vPointer  = (void*)p_vPointer;
                 else
-                    p_vPointer  = (void*)( (long)p_vPointer - (long)p_vBeginBloc );
+                    p_vPointer  = (void*)( (intptr_t)p_vPointer - (intptr_t)p_vBeginBloc );
             }
             else
                 uwBlocId = 0xffff;
@@ -199,7 +199,7 @@ unsigned char __cdecl SAI_fn_ucLoadAllGameTableValues(
     char                     szTmpPath[260];
 
     sprintf(szTmpPath, "%s/TT.tmp", FIL_PC_fn_szGetTempPath());
-    FIL_PC_M_bDeleteFile(szTmpPath);
+    (void)FIL_PC_M_bDeleteFile(szTmpPath);
 
     if (CMP_PC_fn_bDecodeFile(_p_cBuffer, szTmpPath, 2) &&
         (p_File = fopen(szTmpPath, "rb")) != NULL)
@@ -215,7 +215,7 @@ unsigned char __cdecl SAI_fn_ucLoadAllGameTableValues(
         fclose(p_File);
         bReturn = SAI_TRUE;
     }
-    FIL_PC_M_bDeleteFile(szTmpPath);
+    (void)FIL_PC_M_bDeleteFile(szTmpPath);
     return bReturn;
 }
 

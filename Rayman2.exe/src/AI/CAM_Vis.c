@@ -506,7 +506,7 @@ char CAM_fn_cFindCorrectPosWithDir
 MTH_tdxReal	CAM_fnx_ComputePosPound(CAM_tdstUpdateCamera *_pst_Struct, MTH3D_tdstVector *_pst_Dir)
 {
 
-	MTH_tdxReal								x_Pound, x_Angle, x_Angle1;
+	MTH_tdxReal x_Pound;
 	MTH_tdxReal								x_P1, x_P2, x_P3;
 	MTH3D_tdstVector						st_TempVector;
 	struct tdstInternalStructurCineinfo_	*pst_Memo;

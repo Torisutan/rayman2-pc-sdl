@@ -339,7 +339,7 @@ long AGO_ulGetElderOne(void)
 
     i = 0;
     p = g_AGO;
-    while ((p->ulType != AGO_STILL | AGO_REMANANCE3) && (i < AGO_MAX_NUMBER_OF_AGOS))
+    while (((p->ulType != AGO_STILL) | AGO_REMANANCE3) && (i < AGO_MAX_NUMBER_OF_AGOS))
     {
         i++;
         p++;
@@ -358,7 +358,7 @@ long AGO_ulGetElderOne(void)
         if (p->ulType & AGO_MUSTDIE)
             return i;
         if ((p->fCreationTime < fOldestTime) &&
-            (p->ulType != AGO_STILL | AGO_REMANANCE3))
+            ((p->ulType != AGO_STILL) | AGO_REMANANCE3))
         {
             ulOldestIndex = i;
             fOldestTime = p->fCreationTime;
@@ -2661,10 +2661,10 @@ void AGO_vAddParticleContd(unsigned long PartType,
             AGO_Part *p;
             int i;
 
-            for (i = 0 ; i < g_ulNumberOfAgos ; i++)
+            for (i = 0 ; i < (int)g_ulNumberOfAgos ; i++)
             {
                 p = &g_AGO[i];
-                if (p->ulType == AGO_STILL | AGO_REMANANCE3)
+                if ((p->ulType == AGO_STILL) | AGO_REMANANCE3)  /* as the original: every type */
                 {
                     if ((AGO_CompareVector(&p->vInitialPosition, &Pos)) &&
                         (AGO_CompareVector(&p->vPosition, &Direction))) return;
@@ -2793,9 +2793,9 @@ void AGO_vAddParticleContd(unsigned long PartType,
             unsigned long IntParam=(int)parameter;
 
             AGO_vCreateTriangle(
-                &AGO_gExtraParameter1.xX,
-                &AGO_gExtraParameter2.xX,
-                &Pos.xX,
+                (float *)&AGO_gExtraParameter1,
+                (float *)&AGO_gExtraParameter2,
+                (float *)&Pos,
                 AGO_gExtraMaterial,
                 0.0f,0.0f,
                 1.0f,0.0f,
@@ -2806,9 +2806,9 @@ void AGO_vAddParticleContd(unsigned long PartType,
             if (IntParam & 1)
             {
                 AGO_vCreateTriangle(
-                    &Direction.xX,
-                    &AGO_gExtraParameter1.xX,
-                    &Pos.xX,
+                    (float *)&Direction,
+                    (float *)&AGO_gExtraParameter1,
+                    (float *)&Pos,
                     AGO_gExtraMaterial,
                     0.0f,1.0f,
                     0.0f,0.0f,
@@ -3602,7 +3602,7 @@ void AGO_vDisplayTriangles(GLD_tdstViewportAttributes *p_stVpt)
 
     g_AGO_NbEngineFramesSinceStart++;
 
-    for (i = 0; i < g_NbAGO_Triangles; i++)
+    for (i = 0; i < (int)g_NbAGO_Triangles; i++)
     {
         p = &(g_pAGO_Triangles[i]);
 
@@ -3626,7 +3626,7 @@ void AGO_vDisplayTriangles(GLD_tdstViewportAttributes *p_stVpt)
     }
 
     i = 0;
-    while (i < g_NbAGO_Triangles)
+    while (i < (int)g_NbAGO_Triangles)
     {
         p = &(g_pAGO_Triangles[i]);
 
@@ -3636,7 +3636,7 @@ void AGO_vDisplayTriangles(GLD_tdstViewportAttributes *p_stVpt)
             AGO_Triangles *p1;
             AGO_Triangles *p2;
 
-            for (j = i + 1; j < g_NbAGO_Triangles; j++)
+            for (j = i + 1; j < (int)g_NbAGO_Triangles; j++)
             {
                 p1 = &(g_pAGO_Triangles[j - 1]);
                 p2 = &(g_pAGO_Triangles[j]);
@@ -3662,7 +3662,7 @@ static void AGO_vRedisplayAllParts(GLD_tdstViewportAttributes *p_stVpt)
     AGO_Part       stPart;
     AGO_Triangles *p;
     unsigned long  i;
-    float          fAlphaTemp;
+    float          fAlphaTemp = 0.0f;
 
     if (g_ulNumberOfAgos != 0)
     {

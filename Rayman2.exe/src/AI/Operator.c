@@ -11,8 +11,6 @@
 #include <math.h>
 
 /* 0x0049CD04 */
-static const unsigned long AI_OPER_xDivEpsilon_bits = 0x00800005u;
-static const unsigned long AI_OPER_xOne_bits        = 0x3F800000u;
 #define AI_OPER_xDivEpsilon  (*(const float *)&AI_OPER_xDivEpsilon_bits)
 #define AI_OPER_xOne         (*(const float *)&AI_OPER_xOne_bits)
 
@@ -42,7 +40,6 @@ extern void __cdecl fn_vSetVectorComponentForAffectOperator(unsigned char ucXYZf
 extern void __cdecl fn_vBuildVectorForAffectOperator(unsigned char ucXYZflag, tdstGetSetParam *p_stParam, MTH_tdxReal xReal);
 
 /* 0x0049CD0C */
-static const unsigned long AI_OPER_xZero_bits = 0x00000000u;
 #define AI_OPER_xZero        (*(const float *)&AI_OPER_xZero_bits)
 
 #include <stddef.h>

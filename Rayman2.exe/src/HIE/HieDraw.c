@@ -234,15 +234,15 @@ void HIE_fn_vSendCharacterToViewport
 {
     ACP_tdxIndex                        i;
     HIE_tdxHandleToSuperObject			hChild;
-    GLI_tdxHandleToLight				hLight;
+    GLI_tdxHandleToLight				hLight = NULL;
     GEO_tdxHandleToBoundingSphere       hBoundingSphere = NULL;
     ACP_tdxBool                         bCanComputeLight , bDisplayed , bOnPlatform;
-    MTH_tdxReal                         xTransparencyZoneLevel,xTransparencyZoneMax,xMaxZone,xMinZone;
-    unsigned long                       ulCustomBit , ulFlags , ulDrawMask;
+    MTH_tdxReal                         xTransparencyZoneLevel = 0.0f,xTransparencyZoneMax = 0.0f,xMaxZone,xMinZone;
+    unsigned long                       ulCustomBit , ulFlags = 0 , ulDrawMask = 0;
     unsigned char                       ucIndex1, ucIndex2, ucNbRLIUse ;
     MTH_tdxReal                         xPercent ;
-    MTH3D_tdstVector                    *p_stSphereCenter;
-    MTH_tdxReal                         xSphereRadius;
+    MTH3D_tdstVector                    *p_stSphereCenter = NULL;
+    MTH_tdxReal                         xSphereRadius = 0.0f;
     HIE_tdstSuperObject                 *hFather;
 
     MTH3D_tdstVector                    stTransformedCenter;
@@ -433,7 +433,7 @@ void HIE_fn_hFindAllMirrorsInHierarchy(GLD_tdxHandleToViewportAttributes hVpt, H
     HIE_tdstSuperObject             *hChild;
     GEO_tdxHandleToBoundingSphere   hBoundingSphere = NULL;
     MTH3D_tdstVector                stSphereCenter;
-    MTH_tdxReal                     xSphereRadius;
+    MTH_tdxReal                     xSphereRadius = 0.0f;
     GEO_tdxHandleToParallelBox      hParallelBox = NULL;
     MTH3D_tdstVector                stMinPoint;
     MTH3D_tdstVector                stMaxPoint;
@@ -525,7 +525,7 @@ void HIE_fn_vSendSPOToFixViewport
     GEO_tdxHandleToBoundingSphere       hBoundingSphere = NULL;
     ACP_tdxBool                         bDisplayed;
     MTH3D_tdstVector                    stSphereCenter;
-    MTH_tdxReal                         xSphereRadius;
+    MTH_tdxReal                         xSphereRadius = 0.0f;
     unsigned long                       ulCustomBit;
     unsigned char                       ucIndex1, ucIndex2, ucNbRLIUse ;
     MTH_tdxReal                         xPercent ;

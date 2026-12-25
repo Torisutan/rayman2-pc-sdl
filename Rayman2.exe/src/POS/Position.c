@@ -7,47 +7,6 @@
 
 #define CAM_C_xAngleEpsilon  ((MTH_tdxReal)1.0e-4f)
 
-static void POS_vSetBasisIVector(MTH3D_tdstVector *p_stVector)
-{
-    p_stVector->xX = 1.0f;
-    p_stVector->xY = 0.0f;
-    p_stVector->xZ = 0.0f;
-}
-
-static void POS_vSetBasisJVector(MTH3D_tdstVector *p_stVector)
-{
-    p_stVector->xX = 0.0f;
-    p_stVector->xY = 1.0f;
-    p_stVector->xZ = 0.0f;
-}
-
-static void POS_vSetBasisKVector(MTH3D_tdstVector *p_stVector)
-{
-    p_stVector->xX = 0.0f;
-    p_stVector->xY = 0.0f;
-    p_stVector->xZ = 1.0f;
-}
-
-static MTH_tdxReal POS_xDotProduct(const MTH3D_tdstVector *p_stA, const MTH3D_tdstVector *p_stB)
-{
-    return (p_stA->xX * p_stB->xX) + (p_stA->xY * p_stB->xY) + (p_stA->xZ * p_stB->xZ);
-}
-
-static void POS_vBuildScaleMatrix(MTH3D_tdstMatrix *p_stDest,
-                                  const MTH3D_tdstMatrix *p_stRotation,
-                                  const MTH3D_tdstMatrix *p_stTransform)
-{
-    p_stDest->stCol_0.xX = POS_xDotProduct(&p_stRotation->stCol_0, &p_stTransform->stCol_0);
-    p_stDest->stCol_0.xY = POS_xDotProduct(&p_stRotation->stCol_1, &p_stTransform->stCol_0);
-    p_stDest->stCol_0.xZ = POS_xDotProduct(&p_stRotation->stCol_2, &p_stTransform->stCol_0);
-    p_stDest->stCol_1.xX = POS_xDotProduct(&p_stRotation->stCol_0, &p_stTransform->stCol_1);
-    p_stDest->stCol_1.xY = POS_xDotProduct(&p_stRotation->stCol_1, &p_stTransform->stCol_1);
-    p_stDest->stCol_1.xZ = POS_xDotProduct(&p_stRotation->stCol_2, &p_stTransform->stCol_1);
-    p_stDest->stCol_2.xX = POS_xDotProduct(&p_stRotation->stCol_0, &p_stTransform->stCol_2);
-    p_stDest->stCol_2.xY = POS_xDotProduct(&p_stRotation->stCol_1, &p_stTransform->stCol_2);
-    p_stDest->stCol_2.xZ = POS_xDotProduct(&p_stRotation->stCol_2, &p_stTransform->stCol_2);
-}
-
 /* 0x00510BA0 */
 extern POS_tdstCompletePosition *POS_g_p_stIdentityMatrix;
 
@@ -91,7 +50,7 @@ void POS_fn_vMulMatrixVertex(MTH3D_tdstVector *_p_stDest,
         break;
 
     default:
-        * (long *) 0x00000000 = 5;
+        *(volatile long *)0x00000000 = 5;  /* no such matrix type: stops here, as the original */
         break;
     }
 }
@@ -124,7 +83,7 @@ void POS_fn_vMulMatrixVector(MTH3D_tdstVector *_p_stDest,
         break;
 
     default:
-        * (long *) 0x00000000 = 5;
+        *(volatile long *)0x00000000 = 5;  /* no such matrix type: stops here, as the original */
         break;
     }
 }
@@ -147,7 +106,7 @@ void POS_fn_vRotateVector(MTH3D_tdstVector *_p_stDest,
         break;
 
     default:
-        * (long *) 0x00000000 = 5;
+        *(volatile long *)0x00000000 = 5;  /* no such matrix type: stops here, as the original */
         break;
     }
 }

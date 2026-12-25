@@ -168,7 +168,7 @@ static ACP_tdxIndex fn_xIntersectSegmentWithRepositioningSuperObject(
     }
     else
     {
-        if (!fn_ulStandardGameGetCustomBitsSO(_hSprObj) & GAM_C_CustBitShadowOnMe)
+        if ((!fn_ulStandardGameGetCustomBitsSO(_hSprObj)) & GAM_C_CustBitShadowOnMe)  /* as the original */
         {
             return *p_xNbPickInfo;
         }

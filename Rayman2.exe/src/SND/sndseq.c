@@ -316,7 +316,7 @@ void SND_CALL SND_fn_vNextElement(SND_tdxHandle voice)
 
 												if (stActiveSequence[voice].uwNbLoops != (unsigned long)-1)
 												{
-													if (stActiveSequence[voice].lCurrentTrack < ulEndLoopingTrack)
+													if (stActiveSequence[voice].lCurrentTrack < (long)ulEndLoopingTrack)
 													{
 														pstNextRes = SNDLST2_M_StaticGetNextElement(stActiveSequence[voice].pstRefCurrentRes);
 														stActiveSequence[voice].lCurrentTrack++;
@@ -330,7 +330,7 @@ void SND_CALL SND_fn_vNextElement(SND_tdxHandle voice)
 												}
 												else
 												{
-													if (stActiveSequence[voice].lCurrentTrack < ulEndingTrack)
+													if (stActiveSequence[voice].lCurrentTrack < (long)ulEndingTrack)
 													{
 														pstNextRes = SNDLST2_M_StaticGetNextElement(stActiveSequence[voice].pstRefCurrentRes);
 														stActiveSequence[voice].lCurrentTrack++;
@@ -479,7 +479,7 @@ SndBool SND_CALL SND_fn_bTestIsPlayingSeq(SND_tdxHandle voice)
     return (stActiveSequence[voice].bActive);
 }
 
-SndReal SND_CALL SND_fn_rGetPosSeq(long voie)
+SndReal SND_CALL SND_fn_rGetPosSeq(SND_tdxHandle voie)
 {
 	return SND_C_POS_UNKNOWN;
 }

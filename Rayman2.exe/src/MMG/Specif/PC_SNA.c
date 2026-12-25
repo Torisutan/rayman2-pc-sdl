@@ -36,7 +36,7 @@ unsigned char __cdecl SNA_fn_bFOpen(const char *_szPath, char _cMode,
                                        unsigned char _ucFlags, void *_p_stFile)
 {
     SNA_PC_tdstStream *p_stStream;
-    unsigned long ulAccess;
+    unsigned long ulAccess = 0;
     unsigned long ulAttributes;
 
     p_stStream = (SNA_PC_tdstStream *)_p_stFile;
@@ -142,7 +142,7 @@ unsigned long __cdecl SNA_fn_bFseek(void *_p_stFile, long _lDistance, int _iOrig
     long           lDistance = _lDistance;
 
     if (_iOrigin == 1 && SNA_fn_bFileUseEncryption(_p_stFile) != 0) {
-        long lCount = abs(lDistance);
+        long lCount = labs(lDistance);
 
         if (lDistance > 0) {
             while (lCount--) {

@@ -7,7 +7,6 @@
 /* 0x00403290 */
 void fn_vSetFieldTypeVector(struct tdstGetSetParam_ *p_stGetSetParam)
 {
-	p_stGetSetParam=p_stGetSetParam;
 }
 
 void fn_vGetFieldTypeComport(struct tdstGetSetParam_ *p_stGetSetParam)

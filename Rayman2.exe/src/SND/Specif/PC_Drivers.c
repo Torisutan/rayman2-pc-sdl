@@ -17,7 +17,6 @@
 
 static char SND_PC_szDllDir[0x100] = ".";   /* 0x004A3E18 */
 
-#pragma intrinsic(strcmp)
 
 static long SND_PC_lMpegOn = 0;                 /* 0x004B94A0 */
 static long SND_PC_lCdOn = 0;                   /* 0x004B94A4 */

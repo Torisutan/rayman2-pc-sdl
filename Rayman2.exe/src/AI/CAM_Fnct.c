@@ -461,7 +461,6 @@ tdstNodeInterpret *__cdecl CAM_fn_p_stGetCameraOfViewport(
 {
     enum tdeFuncId_      eFuncId = M_eFuncIdInterpret(p_stTree-1);
 
-    p_SuperObjPerso =p_SuperObjPerso;
     switch(eFuncId)
     {
 

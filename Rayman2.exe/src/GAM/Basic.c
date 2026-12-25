@@ -128,10 +128,6 @@ tdeEngineMode fn_eGetEngineMode(void)
 /* 0x00404C70 */
 long __cdecl fn_lAToI(char *szString)
 {
-	if ((szString[0]<'0'&&szString[0]>'9')&&szString[0]!='+'&&szString[0]!='-')
-	{
-		M_GameFatalError(E_uwGameAToIBadEntry);
-	}
 	return (atoi(szString));
 }
 
@@ -500,15 +496,13 @@ void __cdecl GAM_fn_vAskToChangeLevel(char *szNewLevelName, ACP_tdxBool _bAskFor
         {
 
             lSubMap = fn_lAToI(p_szSep);
-            if (lSubMap != GAM_M_GetSubMap(fn_lGetSubMapNumber()))
+            if ((unsigned long)lSubMap != GAM_M_GetSubMap(fn_lGetSubMapNumber()))
             {
                 /* 0x405598 */
                 p_stSO = g_stEngineStructure.g_hMainActor;
                 /* 0x4055AA */
                 p_szSepEntry = strchr(p_szSep + 1, '$');
-                lEntry = (long)p_szSepEntry;
-                if (lEntry != 0)
-                    lEntry = fn_lAToI(p_szSepEntry + 1);
+                lEntry = (p_szSepEntry != NULL) ? fn_lAToI(p_szSepEntry + 1) : 0;
                 p_stPosition = GAM_fn_hGetSubMapPosition(lSubMap, lEntry);
                 if (p_stPosition != NULL)
                 {

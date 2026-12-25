@@ -82,7 +82,7 @@ MTH3D_tdstVector * __cdecl MTH_p_stRotationMulVector (MTH_tdstRotation *_p_stRot
 {
 	MTH3D_tdstVector stTmp0, stTmp1;
 	MTH3D_tdstVector *p_stAxis;
-	MTH_tdxReal xCos, xSin, xValue, xAngle;
+	MTH_tdxReal xCos, xSin, xAngle;
 
 	xAngle = MTH_M_xRotationGetAngle(_p_stRotation);
 	xCos = MTH_M_xCos(xAngle);

@@ -64,7 +64,7 @@ typedef type tdeWhatever;
 }
 
 #define M_VoidMiniStructurePointer(p_stObject,i) (*(((void **)(p_stObject))+i))
-#define M_ForAllMiniStructure(i) for (i=0;i<sizeof(tdstEngineObject)/sizeof(void*);i++)
+#define M_ForAllMiniStructure(i) for (i=0;i<(long)(sizeof(tdstEngineObject)/sizeof(void*));i++)
 #define M_ForAllMiniStructureExceptNULL(p_stObject,i) \
   M_ForAllMiniStructure(i) \
    if (M_VoidMiniStructurePointer(p_stObject,i)!=NULL)

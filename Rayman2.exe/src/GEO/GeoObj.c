@@ -7,7 +7,6 @@
 #include "MTH/MTH3D.h"
 #include "GMT/GmtFunct.h"
 #include <string.h>
-#pragma intrinsic(memcpy)
 
 #include "GEO/Fmd.h"
 
@@ -187,7 +186,7 @@ void GEO_xComputeIndexUsedByElements(GEO_tdstGeometricObject *p_stObj)
 ACP_tdxHandleOfObject GEO_hAllocGeometricObject(
     ACP_tdxIndex xNbPoints, ACP_tdxIndex xNbElements)
 {
-    GEO_tdstGeometricObject *p_stObjectToCreate;
+    GEO_tdstGeometricObject *p_stObjectToCreate = NULL;
 
     GEO_M_CPAMalloc(p_stObjectToCreate, GEO_tdstGeometricObject *,
         sizeof(GEO_tdstGeometricObject), E_uwGEONotEnoughtMemory);

@@ -19,15 +19,12 @@
 
 void __cdecl fn_vGetFieldTypeVector(struct tdstGetSetParam_ *p_stGetSetParam)
 {
-	p_stGetSetParam=p_stGetSetParam;
 }
 
 /* 0x00455060 */
 unsigned char __cdecl fn_ucSetFieldDefaultFunction(HIE_tdxHandleToSuperObject hSuperObjPerso,
                                                    tdstGetSetParam *p_stGetSetParam)
 {
-    hSuperObjPerso=hSuperObjPerso;
-    p_stGetSetParam=p_stGetSetParam;
     return(C_INVALID_SET);
 }
 
@@ -98,8 +95,6 @@ unsigned char __cdecl fn_ucGetFieldPosition(HIE_tdxHandleToSuperObject hSuperObj
 
 unsigned char fn_ucSetFieldOrientation(HIE_tdxHandleToSuperObject hSuperObjPerso, tdstGetSetParam *p_stGetSetParam)
 {
-    hSuperObjPerso=hSuperObjPerso;
-    p_stGetSetParam=p_stGetSetParam;
     return(C_INVALID_SET);
 }
 

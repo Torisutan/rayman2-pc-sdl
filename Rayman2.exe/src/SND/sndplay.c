@@ -89,8 +89,6 @@ static voice_description voice_snd[NB_VOICE_MAX];   /* 0x004B8C98 */
 static int g_lCurrentGlobalPauseInstance = 1;   /* 0x004A3CC8 */
 
 static SndBool g_iInitSxd;
-static SndBool g_iInitMidi;
-static SndBool g_iInitCD;
 
 #define SND_C_NB_ZONE_MAX		10
 
@@ -361,7 +359,7 @@ int __cdecl SND_PC_fn_lMatchIndexedZones(SND_tdstIndexedRequest *pReq, struct _S
 			pNew=SND_PC_fn_p_stAddIndexedInstance((SND_tdstIndexedOwner *)pReq);
 			pNew->pZone=aZone[k];
 			SND_PC_fn_vCopyParamWithVolumeLines(aZone[k],par,&stSoundParam);
-			pNew->lVoice=SND_fn_lPlaySnd(aZone[k]->uRes,&stSoundParam,(long)pReq->pParam1,NULL,0,(SndBool *)&pNew->bParamActive);
+			pNew->lVoice=SND_fn_lPlaySnd(aZone[k]->uRes,&stSoundParam,(long)(intptr_t)pReq->pParam1,NULL,0,(SndBool *)&pNew->bParamActive);
 		}
 	}
 
@@ -489,7 +487,7 @@ SND_tdxHandle SND_PC_fn_lPlaySplit(tduRefRes res,SoundParam* par,long prio,SND_t
 	SND_tdstIndexedRequest	*pReq;
 	int		iNbMatch;
 
-	pReq=(SND_tdstIndexedRequest *)SND_PC_fn_p_stAllocIndexedRequest(res.pstPtr,(void *)prio,valid);
+	pReq=(SND_tdstIndexedRequest *)SND_PC_fn_p_stAllocIndexedRequest(res.pstPtr,(void *)(intptr_t)prio,valid);
 	iNbMatch=SND_PC_fn_lMatchIndexedZones(pReq,par);
 
 	if ((iNbMatch==0) && !res.pstPtr->uRes.stSplit.bStayActive)
@@ -511,7 +509,7 @@ SndBool __stdcall SND_PC_fn_bSetParamSplit(SND_tdxHandle voie, struct _SoundPara
 		SND_PC_fn_vReleaseIndexedRequest(pReq);
 		return 0;
 	}
-	return (SndBool)pReq;
+	return 1;
 }
 
 SndBool __stdcall SND_PC_fn_bTestIsPlayingSplit(SND_tdxHandle voie)
@@ -1070,7 +1068,7 @@ int __cdecl SND_PC_fn_iSetResourceVolumeByType(tdstBlockResourceMem *pRes, long 
 }
 
 /* 0x00455CE0 */
-static void __stdcall SND_PC_fn_vNopStd4(long a)
+static void __stdcall SND_PC_fn_vNopStd4(SND_tdxHandle a)
 {
     (void)a;
 }

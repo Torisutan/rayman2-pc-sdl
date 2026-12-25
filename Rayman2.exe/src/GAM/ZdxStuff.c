@@ -41,8 +41,6 @@ void fn_vGetAllCharacterInContactWithThisGeoObj( HIE_tdxHandleToSuperObject _hSu
 #include "GAM/ChanList.h"
 #include "GAM/Collisio.h"
 
-#pragma warning (disable : 4706)
-#pragma warning (default : 4706)
 
 #include "GAM/Family.h"
 #include "GAM/Actions/3dData.h"

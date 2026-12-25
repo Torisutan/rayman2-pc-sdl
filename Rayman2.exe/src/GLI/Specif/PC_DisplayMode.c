@@ -225,6 +225,7 @@ long __cdecl GLI_fn_lRequestNewDisplayMode(long lSlot)
     GLI_gs_lRequestedDisplayMode = lSlot;
 
     GAM_PC_fn_vPostResumeAfterFocus();
+    return 1;
 }
 
 long GLI_fn_lRequestNewDriver(const GLI_tdstDriver *p_stDriver)

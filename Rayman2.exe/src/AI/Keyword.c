@@ -131,8 +131,6 @@ tdstNodeInterpret *__cdecl fn_p_stIfDebug(
     HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	enum tdeKeyWordId_	eKeyId=M_eKeyWordIdInterpret(p_stTree-1);
-	p_SuperObjPerso=p_SuperObjPerso;
-	p_stValue=p_stValue;
 	if((eKeyId == eKeyWord_IfDebug) && (gcSimulateRelease))
 	{
 		p_stTree = fn_p_stSkipThenElseParameter(p_stTree-1, p_stTree-1);
@@ -146,8 +144,6 @@ tdstNodeInterpret *__cdecl fn_p_stIfNotU64(
     HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	enum tdeKeyWordId_	eKeyId=M_eKeyWordIdInterpret(p_stTree-1);
-	p_SuperObjPerso=p_SuperObjPerso;
-	p_stValue=p_stValue;
 	if((eKeyId == eKeyWord_IfNotU64) && (gcSimulateNotU64))
 	{
 		p_stTree = fn_p_stSkipThenElseParameter(p_stTree-1, p_stTree-1);

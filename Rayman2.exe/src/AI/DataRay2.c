@@ -1,4 +1,3 @@
-#pragma warning (disable : 4514)
 
 #include "MTH/MTH3D.h"
 #include "AI/DataRay2.h"

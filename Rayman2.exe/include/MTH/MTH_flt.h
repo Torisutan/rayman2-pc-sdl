@@ -5,8 +5,6 @@
 
 #include "MTH/MTH_Real.h"
 
-#pragma intrinsic(sqrt, cos, sin, tan, atan)
-
 #include "MTH/MTH_def.h"
 
 #define MTH_M_vCHK(X) {}

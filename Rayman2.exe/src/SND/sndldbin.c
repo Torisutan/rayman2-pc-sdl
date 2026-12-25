@@ -140,6 +140,10 @@ int __cdecl fn_bLoadDataBankWithoutResolve(SND_PC_tdstBankDescElt *pElt)
     tdstSndBankHead stHead;
 #if defined(RAYMAN2_WIDE_LEVELS)
     unsigned char *p_ucRetail;
+#else /* RAYMAN2_WIDE_LEVELS */
+    unsigned long ulOffset;
+    SND_tdstBlockEvent *pEvent;
+    tduBlockResource *pRes;
 #endif /* RAYMAN2_WIDE_LEVELS */
     char szPath[256];
     unsigned long ulSec0;
@@ -148,9 +152,6 @@ int __cdecl fn_bLoadDataBankWithoutResolve(SND_PC_tdstBankDescElt *pElt)
     unsigned long ulSzSample;
     unsigned long ulSzAdpcm;
     unsigned long ulAcc;
-    unsigned long ulOffset;
-    SND_tdstBlockEvent *pEvent;
-    tduBlockResource *pRes;
 
     pElt->eState = BANK_LOADING;
     SND_fn_vResolveFileName((char *)pElt->szFileName, szPath);
@@ -174,7 +175,7 @@ int __cdecl fn_bLoadDataBankWithoutResolve(SND_PC_tdstBankDescElt *pElt)
 #else /* RAYMAN2_WIDE_LEVELS */
     SND_fn_dwReadFileSnd(hFile, sizeof(tdstSndBankHead), &stHead);
 #endif /* RAYMAN2_WIDE_LEVELS */
-    pElt->lBNMCheckVersion = (long)stHead.stEventList.hFirstElementOpt;
+    pElt->lBNMCheckVersion = (long)(intptr_t)stHead.stEventList.hFirstElementOpt;
     ulSzMpeg = stHead.ulOffsetMidi - stHead.ulOffsetMPEG;
     ulSzMidi = stHead.ulOffsetSample - stHead.ulOffsetMidi;
     ulSzSample = stHead.ulOffsetADPCM - stHead.ulOffsetSample;
@@ -756,7 +757,7 @@ tdstBlockResourceMem *__cdecl SND_PC_fn_pstFindBankItemById(long lKey)
         pHead = pElt->p_stData;
         SNDLST2_M_StaticForEachElementOf(&pHead->stResList, pRes, i)
         {
-            if (pRes->stMem.Id == lKey)
+            if (pRes->stMem.Id == (tdxId)lKey)
             {
                 return &pRes->stMem;
             }

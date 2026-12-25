@@ -575,7 +575,7 @@ void FUN_100089a0(short *pBuffer,unsigned long ulLength,long lThreshold)
 		{
 			if (ulLength > n * 4)
 			{
-				for (i = 1; i < n; i++)
+				for (i = 1; i < (long)n; i++)
 				{
 					*pBuffer = (short)((*pPrevL * (long)(n - i) + *pBuffer * i) >> sShift);
 					pBuffer += 2;
@@ -591,7 +591,7 @@ void FUN_100089a0(short *pBuffer,unsigned long ulLength,long lThreshold)
 		{
 			if (ulLength > n * 4)
 			{
-				for (i = 1; i < n; i++)
+				for (i = 1; i < (long)n; i++)
 				{
 					*pRight = (short)((*pPrevR * (long)(n - i) + *pRight * i) >> sShift);
 					pRight += 2;
@@ -936,7 +936,7 @@ SndBool FUN_100098b0(SND_tdxHandle voice,SampleParam *par)
 		pVoice->lNbIncSteps = 0;
 		if (pVoice->lIncRampLength)
 		{
-			lDelta = abs(lInc - pVoice->lInc);
+			lDelta = labs(lInc - pVoice->lInc);
 			lNbSteps = (lDelta + pVoice->lIncRampLength - 1) / pVoice->lIncRampLength;
 			if (lNbSteps)
 			{
@@ -1396,7 +1396,7 @@ SND_tdxHandle FUN_1000a4f0(SND_tdstFormat* pformat,SND_tdstCallback* pCallback,S
 	pBuffer->uCallback.stAsync.user_id = user_id;
 	pBuffer->uCallback.stAsync.ulLastPos = 0;
 	pBuffer->bPaused = FALSE;
-	pBuffer->pRes->Id = -1;
+	pBuffer->pRes->Id = (tdxId)-1;
 	pBuffer->stRes.eType = 1;
 	pBuffer->stRes.eStorage = 0;
 	pBuffer->stRes.ucVolume = 0x7F;
@@ -1446,7 +1446,7 @@ SND_tdxHandle FUN_1000a720(SND_tdstFormat* pformat,SND_tdstCallback* pCallback,S
 	pBuffer->uCallback.stSync.callback = pCallback->uCallback.CallbackSynchrone;
 	pBuffer->uCallback.stSync.user_id = user_id;
 	pBuffer->bPaused = FALSE;
-	pBuffer->pRes->Id = -1;
+	pBuffer->pRes->Id = (tdxId)-1;
 	pBuffer->stRes.eType = 1;
 	pBuffer->stRes.eStorage = 0;
 	pBuffer->stRes.ucVolume = 0x7F;

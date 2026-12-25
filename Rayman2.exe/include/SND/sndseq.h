@@ -16,6 +16,6 @@ void		SND_CALL	SND_fn_vPauseSeq(SND_tdxHandle voice);
 void		SND_CALL	SND_fn_vResumeSeq(SND_tdxHandle voice);
 
 void		SND_CALL	SND_fn_vStopSeq(SND_tdxHandle voice);
-SndReal		SND_CALL	SND_fn_rGetPosSeq(long voice);
+SndReal		SND_CALL	SND_fn_rGetPosSeq(SND_tdxHandle voice);
 
 #endif

@@ -39,7 +39,7 @@ void *fnp_vGameMallocInHLM(unsigned long ulSize)
 		M_GameFatalError(E_uwGameGameMallocBadSize);
 	}
 
-	if (GAM_g_ucHLMMemoryBlock<E_ucFirstMemoryBlock||GAM_g_ucHLMMemoryBlock>E_ucLastMemoryBlock)
+	if (GAM_g_ucHLMMemoryBlock>E_ucLastMemoryBlock)
 	{
 		M_GameFatalError(E_uwGameGameMallocBadBlock);
 	}

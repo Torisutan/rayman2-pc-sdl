@@ -145,15 +145,6 @@ void __cdecl GLI_fn_vCloseBigFileTextures(void)
     FIL_fn_vCloseConcatFile(&GLI_g_hConcatTexturesFile);  /* 0x00493590 */
 }
 
-static long gli_ftol_truncate(float xVal)
-{
-    long  lResult;
-    short uwOldCW, uwTrunCW;
-    uwOldCW = uwTrunCW = 0;
-    lResult = (long)xVal;
-    return lResult;
-}
-
 static __inline uint32_t GLI_AveragePair32(uint32_t ulA, uint32_t ulB)
 {
     return ((ulB >> 1) & GLI_HALF_SUM_MASK_32) +
@@ -202,6 +193,9 @@ static __inline uint32_t GLI_AveragePair32(uint32_t ulA, uint32_t ulB)
 long GLI_gs_lConvertBufferMipMappingSizeInBytes;
 
 #include "GLI/mater_st.h"
+#ifdef RAYMAN2_DREAMCAST_LEVELS
+#include "GLI/GLI_pvrtex.h"
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
 
 void __cdecl GLI_vResetNZProperties(uint32_t *pPixels,
                               int lHeight,
@@ -552,7 +546,7 @@ void __cdecl GLI_vDivideBitmapSurfaceBy2Palette(unsigned char *pIndexBuffer,
 
             xMin = 10000.0f;
             ulIndex = 0;
-            for (p_xPal = &a_xPal[0][0]; p_xPal < &a_xPal[256][0]; )
+            for (p_xPal = &a_xPal[0][0]; p_xPal < &a_xPal[0][0] + 256 * 3; )
             {
                 xDiff = a_xSum[0] - *p_xPal++;
                 xDist = xDiff * xDiff;
@@ -715,7 +709,12 @@ void __cdecl GLI_xLoadTextureTGA(struct GLI_tdstTexture_ *p_stTexture, char *p_s
         {
             Erm_M_UpdateLastError(GEO, C_ucErmDefaultChannel, E_uwGEOCanNotloadBitmap, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, p_szFileName);
         }
-        FIL_fn_vFreeBMP(&stGF.p_ucBitMap);
+        {
+            /* the header is packed: its pointer may lie unaligned */
+            unsigned char *p_ucBitMap = stGF.p_ucBitMap;
+
+            FIL_fn_vFreeBMP(&p_ucBitMap);
+        }
     }
 }
 

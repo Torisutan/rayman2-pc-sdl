@@ -129,7 +129,7 @@ int __cdecl GAM_PC_fn_bCopyDirectoryTree(char *pszSrc, char *pszDst)
         *pDstEnd = '\0';
         *pSrcEnd = '\0';
     } while (FIL_PC_M_bFindNextFile(hFind, &stFind));
-    FIL_PC_M_bFindClose(hFind);
+    (void)FIL_PC_M_bFindClose(hFind);
     return 1;
 }
 
@@ -164,10 +164,10 @@ int __cdecl GAM_PC_fn_bDeleteDirectoryTree(char *pszDir)
                 strcpy(pSuffix + 1, FIL_PC_M_szFindName(&stFind));
                 if (!GAM_PC_fn_bDeleteDirectoryTree(szPattern))
                     return 0;
-                FIL_PC_M_bRemoveDirectory(szPattern);
+                (void)FIL_PC_M_bRemoveDirectory(szPattern);
             }
         } while (FIL_PC_M_bFindNextFile(hFind, &stFind));
-        FIL_PC_M_bFindClose(hFind);
+        (void)FIL_PC_M_bFindClose(hFind);
     }
     return 1;
 }

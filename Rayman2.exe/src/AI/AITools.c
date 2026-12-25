@@ -85,7 +85,6 @@ MTH_tdxReal __cdecl fn_xDistanceBetweenPersoAndWP(HIE_tdxHandleToSuperObject p_S
 MTH_tdxReal fn_xInternalDistance(MTH3D_tdstVector *p_stVector, unsigned char ucFlags)
 {
     MTH_tdxReal xX, xY, xZ;
-    MTH3D_tdstVector stVec = *p_stVector;
 
     xX = MTH3D_M_xGetXofVector(p_stVector);
     xY = MTH3D_M_xGetYofVector(p_stVector);
@@ -239,8 +238,8 @@ unsigned char fn_ucIsThereFloatIfYesConvertItToInteger(tdstGetSetParam *p_stPara
 	{
 		long lValue;
 
-		if ((M_GetSetParam_xValue(p_stParam) < MTH_C_MAX_LONG) &&
-			(M_GetSetParam_xValue(p_stParam) > (-MTH_C_MAX_LONG)))
+		if ((M_GetSetParam_xValue(p_stParam) < (MTH_tdxReal)MTH_C_MAX_LONG) &&
+			(M_GetSetParam_xValue(p_stParam) > (MTH_tdxReal)(-MTH_C_MAX_LONG)))
 			lValue = MTH_M_xRealToLong(M_GetSetParam_xValue(p_stParam));
 		else if (M_GetSetParam_xValue(p_stParam) > 0)
 			lValue = MTH_C_MAX_LONG;

@@ -431,7 +431,7 @@ static void fn_vHookDevices(void)
    draw that follows it (further draws of the same step are not counted: REGRESS_fn_vBeforeDraw) */
 static unsigned long gs_ulCountSend = 1;
 static unsigned long gs_ulNbSendElement;   /* 3D elements: GLI_DRV_g_xSendElementTIToClip_TRIANGLES calls */
-static void (__cdecl *gs_pfnRealSendElement)(void *, void *);
+static void (*gs_pfnRealSendElement)(void *, struct GLI_tdstInternalGlobalValuesFor3dEngine_ *);
 
 static unsigned long gs_a_ulNbSend[REGRESS_C_lNbSend];
 
@@ -491,7 +491,7 @@ static void fn_vSendLine(struct GLD_tdstViewportAttributes_ *p_stVpt, struct GLI
 }
 
 /* Both callers pass two arguments (the element or a count, the globals): passed on as they come. */
-static void __cdecl fn_vSendElement(void *p_vElement, void *p_vGlobals)
+static void fn_vSendElement(void *p_vElement, struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_vGlobals)
 {
     gs_ulNbSendElement += gs_ulCountSend;
     gs_pfnRealSendElement(p_vElement, p_vGlobals);
@@ -524,11 +524,10 @@ static void fn_vHookDriver(void)
     if (gs_ulPresentEvery != 1) {
         REGRESS_M_HookSend(GLI_DRV_g_vFlipDeviceWithSyncro, gs_pfnRealFlip, fn_vFlip);
     }
-    /* declared void *, as the original keeps the pointers it only calls through a cast */
     if (GLI_DRV_g_xSendElementTIToClip_TRIANGLES != NULL
-        && GLI_DRV_g_xSendElementTIToClip_TRIANGLES != (void *)fn_vSendElement) {
-        gs_pfnRealSendElement = (void (__cdecl *)(void *, void *))GLI_DRV_g_xSendElementTIToClip_TRIANGLES;
-        GLI_DRV_g_xSendElementTIToClip_TRIANGLES = (void *)fn_vSendElement;
+        && GLI_DRV_g_xSendElementTIToClip_TRIANGLES != fn_vSendElement) {
+        gs_pfnRealSendElement = GLI_DRV_g_xSendElementTIToClip_TRIANGLES;
+        GLI_DRV_g_xSendElementTIToClip_TRIANGLES = fn_vSendElement;
     }
 }
 

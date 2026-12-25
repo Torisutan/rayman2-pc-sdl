@@ -29,7 +29,6 @@
 #include <string.h>
 #include <math.h>
 
-#line 25 "SndAdpcm.c"
 
 
 static SDL_Mutex					*SND_pc_s_stCriticalSectionADPCM = NULL;					/* 0x100163D0 */
@@ -50,7 +49,6 @@ static SndBool					SND_pc_s_bInMix = FALSE;								/* 0x100E66EC */
 static SND_pc_tdstVoiceADPCM	SND_pc_s_a_stThemeVoice[SND_pc_C_lNbThemeVoicesADPCM] = {0};	/* 0x100E66F0 */
 static SND_pc_tdstVoiceADPCM	SND_pc_s_a_stVoice[SND_pc_C_lNbVoicesADPCM] = {0};		/* 0x100E67D8 */
 static SndBool					SND_pc_s_bPausedADPCM = FALSE;							/* 0x100E8290 */
-static long						SND_pc_s_lE8294 = 0;									/* 0x100E8294 */
 static SND_tdxHandle			SND_pc_s_lBufferMemory = 0;								/* 0x100E8298 */
 static unsigned long			SND_pc_s_ulNbSamplesMemory = 0;							/* 0x100E829C */
 static unsigned long			SND_pc_s_ulTimeMemory = 0;								/* 0x100E82A0 */
@@ -104,7 +102,7 @@ long SND_pc_fn_lOpenStreamADPCM(char *szFileName,SND_pc_tdstVoiceADPCM *p_stVoic
 		if (lErr == 0)
 		{
 			SND_fn_dwReadFileSnd(p_stVoice->hFile,8,SND_pc_s_a_cStreamBuffer);
-			SND_fn_dwSeekFileSnd(p_stVoice->hFile,-8,1);
+			SND_fn_dwSeekFileSnd(p_stVoice->hFile,(unsigned long)-8,1);
 			p_stVoice->p_cData = SND_pc_s_a_cStreamBuffer;
 			p_stVoice->p_cCurrent = SND_pc_s_a_cStreamBuffer;
 			lErr = 0;
@@ -613,7 +611,7 @@ long FUN_10001cb0(SND_pc_tdstVoiceADPCM *p_stVoice,tdstBlockResourceMem *p_stRes
 		return 0xC;
 	p_stVoice->wNbChannels = p_stHeader->uwNbChannels;
 	ulNbSamples = p_stHeader->ulNbSamples;
-	if (p_stHeader->ulLoopStart != -1)
+	if (p_stHeader->ulLoopStart != (SND_pc_tdxULongADPCM)-1)
 	{
 		p_stVoice->bLoop = TRUE;
 		ulNbSamples = p_stHeader->ulLoopLength + p_stHeader->ulLoopStart;
@@ -985,7 +983,7 @@ long FUN_10002500(tdstBlockResourceDisk *p_stDisk,SND_pc_tdstHeaderADPCM *p_stHe
 				p_stDisk->ulDataSize = p_stHeader->ulNbSamples << 1;
 			else
 				p_stDisk->ulDataSize = p_stHeader->ulNbSamples << 2;
-			if (p_stHeader->ulLoopStart != -1)
+			if (p_stHeader->ulLoopStart != (SND_pc_tdxULongADPCM)-1)
 			{
 				p_stDisk->uRes.stSample.bLoop = TRUE;
 				p_stDisk->uRes.stSample.ulStartLoop = p_stHeader->ulLoopStart * p_stHeader->uwNbChannels * 2;
@@ -1006,7 +1004,7 @@ long FUN_100025a0(SND_pc_tdstHeaderADPCM *p_stHeader,void *p_vDest)
 	SND_pc_tdstDecoderStateADPCM	stState;
 	char							*p_cSrc;
 	long							*p_lBuffer;
-	long							*p_lEnd;
+	long							*p_lEnd = NULL;
 	long							*p_lOut;
 	long							lErr;
 
@@ -1107,8 +1105,8 @@ static char SND_pc_s_szBadFormatADPCM[] = "Bad format.";				/* 0x100110B0 */
 
 SND_tdxHandle SND_pc_fn_lPlayADPCM(tduRefRes res,SampleParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback)
 {
-	SND_pc_tdstVoiceADPCM	**pp_stHandle;
-	char					*szMessage;
+	SND_pc_tdstVoiceADPCM	**pp_stHandle = NULL;
+	char					*szMessage = "";
 
 	if (SND_pc_s_bInitADPCM)
 	{
@@ -1445,7 +1443,7 @@ SndBool SND_pc_fn_bLoadResScriptADPCM(tdstBlockResourceDisk *disk,tdstBlockResou
 				SND_fn_vResolveFileName(disk->uRes.stSample.szFileName,szPath);
 				if (!SND_fn_bLoadDataInMem(p_vData,disk->ulDataSize,szPath,disk->ulDataOffset))
 				{
-					sprintf(SND_pc_s_szError,"Src %s\nData %s\nDisk %x",SND_pc_s_szSourceFileADPCM,disk->uRes.stSample.szFileName,disk);
+					sprintf(SND_pc_s_szError,"Src %s\nData %s\nDisk %p",SND_pc_s_szSourceFileADPCM,disk->uRes.stSample.szFileName,(void *)disk);
 					SND_fn_vDisplayError(E_uwSndErrorReadingFile,SND_pc_s_szError);
 					SND_fn_vFreeSnd(p_vData);
 					p_vData = NULL;
@@ -1485,7 +1483,7 @@ SndBool SND_pc_fn_bLoadResBinaryADPCM(tdstBlockResourceDisk *disk,tdstBlockResou
 		SND_fn_vResolveFileName(disk->uRes.stSample.szFileName,szPath);
 		if (!SND_fn_bLoadDataInMem(p_vData,disk->ulDataSize,szPath,disk->ulDataOffset))
 		{
-			sprintf(SND_pc_s_szError,"Src %s\nData %s\nDisk %x",SND_pc_s_szSourceFileADPCM,disk->uRes.stSample.szFileName,disk);
+			sprintf(SND_pc_s_szError,"Src %s\nData %s\nDisk %p",SND_pc_s_szSourceFileADPCM,disk->uRes.stSample.szFileName,(void *)disk);
 			SND_fn_vDisplayError(E_uwSndErrorReadingFile,SND_pc_s_szError);
 			SND_fn_vFreeSnd(p_vData);
 			p_vData = NULL;
@@ -1514,7 +1512,7 @@ SndBool SND_pc_fn_bLoadResScriptAndConvertToWAVADPCM(tdstBlockResourceDisk *disk
 		SND_fn_vResolveFileName(szFileName,szPath);
 		if (!SND_fn_bLoadDataInMem(p_vData,disk->ulDataSize,szPath,disk->ulDataOffset))
 		{
-			sprintf(SND_pc_s_szError,"Src %s\nData %s\nDisk %x",SND_pc_s_szSourceFileADPCM,szFileName,disk);
+			sprintf(SND_pc_s_szError,"Src %s\nData %s\nDisk %p",SND_pc_s_szSourceFileADPCM,szFileName,(void *)disk);
 			SND_fn_vDisplayError(E_uwSndErrorReadingFile,SND_pc_s_szError);
 			SND_fn_vFreeSnd(p_vData);
 			return FALSE;
@@ -1522,7 +1520,7 @@ SndBool SND_pc_fn_bLoadResScriptAndConvertToWAVADPCM(tdstBlockResourceDisk *disk
 		stDiskPCM = *disk;
 		if (!FUN_10003600(disk,p_vData,&stDiskPCM))
 		{
-			sprintf(SND_pc_s_szError,"Src %s\nData %s\nDisk %x\nConvertion block res failed",SND_pc_s_szSourceFileADPCM,szFileName,disk);
+			sprintf(SND_pc_s_szError,"Src %s\nData %s\nDisk %p\nConvertion block res failed",SND_pc_s_szSourceFileADPCM,szFileName,(void *)disk);
 			SND_fn_vDisplayError(E_uwSndErrorReadingFile,SND_pc_s_szError);
 			SND_fn_vFreeSnd(p_vData);
 			return FALSE;
@@ -1530,7 +1528,7 @@ SndBool SND_pc_fn_bLoadResScriptAndConvertToWAVADPCM(tdstBlockResourceDisk *disk
 		p_vPCM = SND_fn_pvMallocSnd(stDiskPCM.ulDataSize);
 		if (!FUN_10003650(disk,p_vData,p_vPCM))
 		{
-			sprintf(SND_pc_s_szError,"Src %s\nData %s\nDisk %x\nConvertion data failed",SND_pc_s_szSourceFileADPCM,szFileName,disk);
+			sprintf(SND_pc_s_szError,"Src %s\nData %s\nDisk %p\nConvertion data failed",SND_pc_s_szSourceFileADPCM,szFileName,(void *)disk);
 			SND_fn_vDisplayError(E_uwSndErrorReadingFile,SND_pc_s_szError);
 			SND_fn_vFreeSnd(p_vData);
 			SND_fn_vFreeSnd(p_vPCM);
@@ -1564,7 +1562,7 @@ SndBool SND_pc_fn_bLoadResBinaryAndConvertToWAVADPCM(tdstBlockResourceDisk *disk
 			SND_fn_vResolveFileName(disk->uRes.stSample.szFileName,szPath);
 			if (!SND_fn_bLoadDataInMem(p_vData,disk->ulDataSize,szPath,disk->ulDataOffset))
 			{
-				sprintf(SND_pc_s_szError,"Src %s\nData %s\nDisk %x\nConvertion data failed",SND_pc_s_szSourceFileADPCM,disk->uRes.stSample.szFileName,disk);
+				sprintf(SND_pc_s_szError,"Src %s\nData %s\nDisk %p\nConvertion data failed",SND_pc_s_szSourceFileADPCM,disk->uRes.stSample.szFileName,(void *)disk);
 				SND_fn_vDisplayError(E_uwSndErrorReadingFile,SND_pc_s_szError);
 				SND_fn_vFreeSnd(p_vData);
 				return FALSE;
@@ -1573,7 +1571,7 @@ SndBool SND_pc_fn_bLoadResBinaryAndConvertToWAVADPCM(tdstBlockResourceDisk *disk
 		stDiskPCM = *disk;
 		if (!FUN_10003600(disk,p_vData,&stDiskPCM))
 		{
-			sprintf(SND_pc_s_szError,"Src %s\nData %s\nDisk %x\nConvertion block failed",SND_pc_s_szSourceFileADPCM,disk->uRes.stSample.szFileName,disk);
+			sprintf(SND_pc_s_szError,"Src %s\nData %s\nDisk %p\nConvertion block failed",SND_pc_s_szSourceFileADPCM,disk->uRes.stSample.szFileName,(void *)disk);
 			SND_fn_vDisplayError(E_uwSndErrorReadingFile,SND_pc_s_szError);
 			SND_fn_vFreeSnd(p_vData);
 			return FALSE;

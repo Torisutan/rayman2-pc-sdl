@@ -6,7 +6,6 @@
 #include "MTH/MTH3D.h"
 #include "GMT/GmtFunct.h"
 #include <string.h>
-#pragma intrinsic(memcpy)
 
 #include "GEO/Fmd.h"
 

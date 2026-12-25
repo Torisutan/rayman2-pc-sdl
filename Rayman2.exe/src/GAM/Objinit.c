@@ -36,7 +36,6 @@ void fn_vInitAllObjectsWhenNewGameStart(void)
 
 #include "SCT/Sector.h"
 
-#pragma intrinsic(memcpy)
 
 #include "SCT/SectExt.h"
 

@@ -234,7 +234,6 @@ SND_tdxHandle SND_CALL SND_fn_lPlaySxd(tduRefRes res,SoundParam *par,long prio,S
 {
     SND_tdxHandle   ret;
     sample_actif    *sample;
-	SampleParam		par2D;
 
 	switch (res.pstPtr->uRes.stSample.eZip)
 	{
@@ -283,7 +282,6 @@ void SND_CALL SND_fn_vRemoveCallbackSxd(SND_tdxHandle voice)
 SndBool SND_CALL SND_fn_bSetParamSxd(SND_tdxHandle voice,SoundParam *par)
 {
     SndBool ret;
-	SampleParam par2D;
 
 	switch (((sample_actif*)voice)->eZip)
 	{
@@ -856,8 +854,6 @@ SND_tdxHandle SND_CALL SND_fn_lPlayTransitionSxd(tduRefRes FirstRes,tduRefRes Ne
 SND_tdxHandle SND_CALL SND_fn_lPlayTransitionExSxd(tduRefRes FirstRes,tduRefRes NextRes,SND_td_pfn_vSoundCallback transition_callback,SND_tdxHandle param_callback,SoundParam* par)
 {
 	transition	*pTransition;
-	SampleParam	par2D;
-	SampleParam	*pPar2D;
 
 	pTransition=SND_fn_pvMallocSndEx(E_ucSndBlockMain,sizeof(transition));
 	switch (FirstRes.pstPtr->uRes.stSample.eZip)
@@ -883,8 +879,6 @@ SND_tdxHandle SND_CALL SND_fn_lPlayTransitionExSxd(tduRefRes FirstRes,tduRefRes 
 
 SndBool SND_CALL SND_fn_bSetParamTransitionSxd(SND_tdxHandle voice,SoundParam *par)
 {
-	SampleParam	par2D;
-	SampleParam	*pPar2D;
 
 	switch (((transition*)voice)->eZip)
 	{
