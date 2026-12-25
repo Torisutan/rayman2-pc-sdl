@@ -6,6 +6,9 @@ not listed here.
 
 ## Unreleased
 
+- **RecompLauncher settings**: the renderer (OpenGL or Vulkan) and all of v0.7.0's picture and lighting
+  options can be set on the game's page in the launcher, in the new groups Graphics and Lighting.
+
 ## v0.7.0 (2026-12-25)
 
 The stability release: 32-bit Windows, 64-bit Windows and 64-bit Linux now play exactly alike, checked frame by
