@@ -67,7 +67,7 @@ You need your own copy of the game. This repository contains no game data and no
 
 **In progress:**
 
-- Windows (32- and 64-bit) and Linux: builds released; per-target baselines open
+- Windows (32- and 64-bit) and Linux: builds released; all play identically (2026-12-25)
 - Code cleanup without new features: dead console and editor code, always-on options, DirectX 6 and the Windows sound backends; strict compiler warnings, one build description, the renderer switchable while the game runs: (since 2026-12-21)
 - Vulkan renderer: GPU transform and lighting, physics for particles and debris, ray and path tracing: first step done (Vulkan driver module, 2026-12-09); GPU transform and lighting done (2026-12-11); rest planned (2026-12-07; physics 2026-12-09)
 - Reading the Dreamcast level files: inventory done (2026-11-29), loading open
