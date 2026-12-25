@@ -33,6 +33,7 @@ You need your own copy of the game. This repository contains no game data and no
 
 **New since v0.7.2** (in the next release):
 
+- Port Options in pages
 - Fix: lens flares keep their own fade
 - Fix: erasing a save slot
 
@@ -118,11 +119,15 @@ Gamepad (Xbox layout, other pads by position):
 
 ## Options
 
-**Port Options** in the main menu: High FPS, VSync, FPS limit, Interpolation, Rumble, and the
-**Graphics** page with Widescreen, texture filtering, render scale, anti-aliasing, HDR and the **Lighting** page
-(dynamic lighting, per-pixel lighting, shadows, ambient occlusion, global illumination). Entries the
-renderer, the graphics card or a 32-bit build cannot do are greyed out. Except Widescreen, the picture
-options are off by default.
+**Port Options** in the main menu:
+
+- **Display**: High FPS, VSync, FPS limit, Interpolation, Widescreen
+- **Graphics**: anisotropy (texture filtering), render scale, anti-aliasing, HDR
+- **Lighting**: dynamic lighting, per-pixel lighting, shadows, ambient occlusion, global illumination
+- Rumble, Dreamcast levels
+
+Entries the renderer or the graphics card cannot do are greyed out; what a 32-bit build cannot do is not
+listed. The Graphics and Lighting options are off by default.
 
 Only in `ubi.ini`: `GLI_DllFile=GliVK` (Vulkan) or `GliGL3` (OpenGL), `Bloom=1` (with `HDR=1`),
 `MovingLights=1`. What each option does: [CHANGELOG.md](CHANGELOG.md), v0.7.0.

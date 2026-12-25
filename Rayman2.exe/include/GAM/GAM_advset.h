@@ -30,12 +30,13 @@
 #define GAM_C_hGraphicsAntiAliasing         19019   /* "Anti-aliasing" with its value (GLI/DevQual.c) */
 #define GAM_C_hGraphicsToneMap              19020   /* "HDR" with its value (GLI/DevQual.c) */
 #define GAM_C_hGraphicsPixelLighting        19021   /* "Per-pixel lighting" with its value (GLI/DevQual.c) */
-#define GAM_C_hLightingTitle                19022   /* Graphics entry and page title: the lighting's settings */
+#define GAM_C_hLightingTitle                19022   /* Port Options entry and page title: the lighting's settings */
 #define GAM_C_hLightingSceneryLights        19023   /* "Dynamic lighting" with its value (GLI/DevQual.c) */
 #define GAM_C_hLightingShadows              19024   /* "Shadows" with its value (GLI/DevQual.c) */
 #define GAM_C_hLightingAmbientOcclusion     19025   /* "Ambient occlusion" with its value (GLI/DevQual.c) */
 #define GAM_C_hLightingGlobalIllumination   19026   /* "Global illumination" with its value (GLI/DevQual.c) */
-#define GAM_C_lNbAdvancedSettingsTexts      27
+#define GAM_C_hDisplayTitle                 19027   /* Port Options entry and page title: the frames and the view */
+#define GAM_C_lNbAdvancedSettingsTexts      28
 
 /* ubi.ini key beside the original's Language, in its section: 0 or 1 */
 #define GAM_C_szIniDreamcastLevels          "DreamcastLevels"

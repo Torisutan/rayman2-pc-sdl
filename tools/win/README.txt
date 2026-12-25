@@ -25,9 +25,10 @@ Settings and saves: Documents\UbiSoft\Rayman 2. The first start copies the game 
 options and saves there once. An empty file named portable.txt in the game folder keeps them in
 the game folder instead.
 
-Port Options (main menu): High FPS, VSync, FPS limit, Interpolation, Rumble, and the Graphics page
-(Widescreen, texture filtering, render scale, anti-aliasing, HDR, Lighting). Entries this build,
-renderer or graphics card cannot do are greyed out.
+Port Options (main menu): the pages Display (High FPS, VSync, FPS limit, Interpolation, Widescreen),
+Graphics (anisotropy, render scale, anti-aliasing, HDR) and Lighting, then Rumble and Dreamcast
+levels. Entries the renderer or the graphics card cannot do are greyed out; what this build can never
+do is not listed.
 
 Gamepad (Xbox layout): A jump, X shoot, Y or LB+RB look, LB/RB and right stick camera, RT strafe,
 Start menu, d-pad or left stick move; menus A confirm, B back. Rebind the buttons in Options >

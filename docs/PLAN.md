@@ -141,7 +141,8 @@ Dreamcast's script calls over to the PC's matching behaviours.
 ## Advanced settings and Dreamcast levels
 
 "Port Options" takes the place of the main menu's website entry (`GAM/GAM_advset.c`): the original menu's
-own objects, filled with the fork's rows. New extras get an `ubi.ini` key only until the menu's redesign.
+own objects, filled with the fork's rows (`gs_a_stSettings`), on the pages Display, Graphics and Lighting. A page
+holds at most 7 entries. What a build can never do is not on its page; what cannot be used now is inactive.
 
 ## Dreamcast loading
 

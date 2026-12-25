@@ -70,6 +70,7 @@
 #define C_szDreamcastFix        "DCDATA/FIX.DAT"
 /* strings of procedure 0x171 in the pages' confirm rules that open a page (the settings' own:
    gs_a_stSettings) */
+#define C_szActionDisplay       "R2:AdvancedSettings:Display"
 #define C_szActionGraphics      "R2:AdvancedSettings:Graphics"
 #define C_szActionLighting      "R2:AdvancedSettings:Lighting"
 
@@ -96,6 +97,7 @@
 #define C_lEntryLastLine        850
 #define C_lMaxEntries           (1 + (C_lEntryLastLine - C_lEntryFirstLine) / C_lEntryLineStepDense)
 
+#define C_lNbPages              5       /* the pages with a behaviour of their own */
 #define C_lMaxPatchedTrees      8
 #define C_lMaxPageRules         8
 #define C_lMaxCameraRules       16      /* the camera target's behaviour, the page's rule included */
@@ -123,6 +125,16 @@ static long gs_lNbDsgLine;
 static unsigned long gs_ulDsgLastLine;      /* the cursor's last line (first model only) */
 static ACP_tdxBool gs_bDsgLastLine;
 
+/* the Display page: its entry on the Port Options page and its title */
+static char gs_szActionDisplay[] = C_szActionDisplay;
+static char *const gs_a_szDisplayTitle[] =
+{
+    "/C:DISPLAY",
+    "/C:AFFICHAGE",
+    "/C:PANTALLA",
+    "/C:SCHERMO",
+    "/C:ANZEIGE"
+};
 /* the Graphics page: its entry on the Port Options page and its title */
 static char gs_szActionGraphics[] = C_szActionGraphics;
 static char *const gs_a_szGraphicsTitle[] =
@@ -133,7 +145,7 @@ static char *const gs_a_szGraphicsTitle[] =
     "/C:GRAFICA",
     "/C:GRAFIK"
 };
-/* the Lighting page: its entry on the Graphics page and its title */
+/* the Lighting page: its entry on the Port Options page and its title */
 static char gs_szActionLighting[] = C_szActionLighting;
 static char *const gs_a_szLightingTitle[] =
 {
@@ -212,8 +224,9 @@ struct tdstSettingKind_
 /* A setting: its text's handle and its action, the string of procedure 0x171 (0 and NULL: no
    entry yet), its ubi.ini key, its kind, whether it can be used now (NULL: always; else its entry
    is inactive), the renderer's quality it is (GLI/DevQual.c) or C_lNoQuality, its own get and set
-   (NULL: the quality's), its text per language (%s: the value) and the text shown last: one per
-   setting, the menu may ask for every line's text before it draws them */
+   (NULL: the quality's), its text per language (%s: the value), the text shown last: one per
+   setting, the menu may ask for every line's text before it draws them, and whether its entry
+   was last written inactive (fn_vWriteEntryStates) */
 struct tdstSetting_
 {
     long                  hText;
@@ -226,6 +239,7 @@ struct tdstSetting_
     void                  (*p_fn_vSet)(long lValue);
     char                  *a_szText[C_lNbLanguages];
     char                  szText[64];
+    ACP_tdxBool           bInactive;
 };
 #define C_lNoQuality    (-1)
 
@@ -700,14 +714,14 @@ static long fn_lNextValue(const tdstSetting *p_stSetting)
     return p_stKind->lDefault;
 }
 
-/* A press on the setting's entry: the next value, kept in ubi.ini. Without its files or its
-   parent nothing; a driver's limit may change a frame after the entry was drawn, that press
-   still counts. */
+/* A press on the setting's entry: the next value, kept in ubi.ini. On an inactive entry, without
+   its files or its parent nothing; a driver's limit may change a frame after the entry was
+   drawn, that press still counts. */
 static void fn_vPressSetting(const tdstSetting *p_stSetting)
 {
     char szValue[16];
 
-    if (p_stSetting->lQuality == C_lNoQuality && !fn_bSettingAvailable(p_stSetting))
+    if (p_stSetting->bInactive || (p_stSetting->lQuality == C_lNoQuality && !fn_bSettingAvailable(p_stSetting)))
         return;
     fn_vSetSetting(p_stSetting, fn_lNextValue(p_stSetting));
     sprintf(szValue, "%ld", fn_lGetSetting(p_stSetting));
@@ -740,48 +754,60 @@ struct tdstPage_
     tdstTreeInterpret a_stCameraRules[C_lMaxCameraRules];
 };
 
-/* The Lighting page (docs/PLAN.md "Vulkan renderer" V4d, VKL), opened from the Graphics
-   page: the scenery lit by its lights (every driver), the hardware branch's lighting and its
-   ray-traced shadows (inactive while the bound driver cannot draw them) */
-static const tdstPageEntry gs_a_stLightingEntries[] =
-{
-    { GAM_C_hLightingSceneryLights, NULL, NULL },
-    { GAM_C_hGraphicsPixelLighting, NULL, NULL },
-    { GAM_C_hLightingShadows, NULL, NULL },
-    { GAM_C_hLightingAmbientOcclusion, NULL, NULL },
-    { GAM_C_hLightingGlobalIllumination, NULL, NULL }
-};
-#define C_lNbLightingEntries    ((long)(sizeof(gs_a_stLightingEntries) / sizeof(gs_a_stLightingEntries[0])))
-static tdstPage gs_stLighting = { gs_a_stLightingEntries, C_lNbLightingEntries, GAM_C_hLightingTitle, TRUE };
+/* An entry this build can never do is not on its page; one it cannot do now is inactive */
 
-/* The Graphics page (docs/PLAN.md "Vulkan renderer" VK3), opened from the Port Options page:
-   the picture's settings; the renderer's own inactive while the bound driver cannot do them */
-static const tdstPageEntry gs_a_stGraphicsEntries[] =
-{
-    { GAM_C_hAdvancedSettingsWidescreen, NULL, NULL },
-    { GAM_C_hGraphicsAnisotropy, NULL, NULL },
-    { GAM_C_hGraphicsRenderScale, NULL, NULL },
-    { GAM_C_hGraphicsAntiAliasing, NULL, NULL },
-    { GAM_C_hGraphicsToneMap, NULL, NULL },
-    { GAM_C_hLightingTitle, gs_szActionLighting, &gs_stLighting }
-};
-#define C_lNbGraphicsEntries    ((long)(sizeof(gs_a_stGraphicsEntries) / sizeof(gs_a_stGraphicsEntries[0])))
-static tdstPage gs_stGraphics = { gs_a_stGraphicsEntries, C_lNbGraphicsEntries, GAM_C_hGraphicsTitle, TRUE };
-
-/* Children right after their parent; the Dreamcast levels last (inactive without DCDATA/) */
-static const tdstPageEntry gs_a_stEntries[] =
+/* The Display page: the frames and the view; children right after their parent */
+static const tdstPageEntry gs_a_stDisplayEntries[] =
 {
     { GAM_C_hAdvancedSettingsHighFps, NULL, NULL },
     { GAM_C_hAdvancedSettingsVSync, NULL, NULL },
     { GAM_C_hAdvancedSettingsFrameLimit, NULL, NULL },
     { GAM_C_hAdvancedSettingsInterpolation, NULL, NULL },
+    { GAM_C_hAdvancedSettingsWidescreen, NULL, NULL }
+};
+static tdstPage gs_stDisplay = { gs_a_stDisplayEntries, M_lNbOf(gs_a_stDisplayEntries), GAM_C_hDisplayTitle, TRUE };
+
+/* The Graphics page (docs/PLAN.md "Vulkan renderer" VK3): the picture's settings; only the
+   Vulkan driver has the first three */
+static const tdstPageEntry gs_a_stGraphicsEntries[] =
+{
+#ifdef USE_GLI_VK
+    { GAM_C_hGraphicsAnisotropy, NULL, NULL },
+    { GAM_C_hGraphicsRenderScale, NULL, NULL },
+    { GAM_C_hGraphicsAntiAliasing, NULL, NULL },
+#endif /* USE_GLI_VK */
+    { GAM_C_hGraphicsToneMap, NULL, NULL }
+};
+static tdstPage gs_stGraphics = { gs_a_stGraphicsEntries, M_lNbOf(gs_a_stGraphicsEntries), GAM_C_hGraphicsTitle, TRUE };
+
+/* The Lighting page (docs/PLAN.md "Vulkan renderer" V4d, VKL): the scenery lit by its lights
+   (every driver), the hardware branch's lighting and shadows (the wide level loader's), its
+   ray-traced light (the Vulkan driver's) */
+static const tdstPageEntry gs_a_stLightingEntries[] =
+{
+    { GAM_C_hLightingSceneryLights, NULL, NULL },
+#ifdef RAYMAN2_WIDE_LEVELS
+    { GAM_C_hGraphicsPixelLighting, NULL, NULL },
+    { GAM_C_hLightingShadows, NULL, NULL },
+#ifdef USE_GLI_VK
+    { GAM_C_hLightingAmbientOcclusion, NULL, NULL },
+    { GAM_C_hLightingGlobalIllumination, NULL, NULL }
+#endif /* USE_GLI_VK */
+#endif /* RAYMAN2_WIDE_LEVELS */
+};
+static tdstPage gs_stLighting = { gs_a_stLightingEntries, M_lNbOf(gs_a_stLightingEntries), GAM_C_hLightingTitle, TRUE };
+
+/* The Port Options page: the pages it opens, then its own settings; the Dreamcast levels last
+   (inactive without DCDATA/) */
+static const tdstPageEntry gs_a_stEntries[] =
+{
+    { GAM_C_hDisplayTitle, gs_szActionDisplay, &gs_stDisplay },
     { GAM_C_hGraphicsTitle, gs_szActionGraphics, &gs_stGraphics },
+    { GAM_C_hLightingTitle, gs_szActionLighting, &gs_stLighting },
     { GAM_C_hAdvancedSettingsRumble, NULL, NULL },
     { GAM_C_hAdvancedSettingsDreamcast, NULL, NULL }
 };
-#define C_lNbEntries    ((long)(sizeof(gs_a_stEntries) / sizeof(gs_a_stEntries[0])))
-
-static tdstPage gs_stPortOptions = { gs_a_stEntries, C_lNbEntries, GAM_C_hAdvancedSettingsTitle, TRUE };
+static tdstPage gs_stPortOptions = { gs_a_stEntries, M_lNbOf(gs_a_stEntries), GAM_C_hAdvancedSettingsTitle, TRUE };
 
 /* The control page itself: Calibration, then the pad page's entry */
 static const tdstPageEntry gs_a_stControlEntries[] =
@@ -808,11 +834,17 @@ static tdstPage gs_stPadButtons = { gs_a_stPadEntries, GAM_C_lNbPadButtonLines, 
 #define M_lPageExtraNodes(p_stPage)     (5 * 6 * ((p_stPage)->lNbEntries - 1))
 
 /* the entry state constants of the copied setups (one per entry and copy) */
-#define C_lMaxStateNodes        (4 * (C_lMaxPatchedTrees + C_lMaxEntries) * C_lMaxEntries)
+#define C_lMaxStateNodes        (C_lNbPages * (C_lMaxPatchedTrees + C_lMaxEntries) * C_lMaxEntries)
 static tdstNodeInterpret *gs_a_p_stStateNode[C_lMaxStateNodes];
 static const tdstPage *gs_a_p_stStatePage[C_lMaxStateNodes];
 static long gs_a_lStateEntry[C_lMaxStateNodes];
 static long gs_lNbStateNodes;
+
+/* the cursor's constants of the setups that open a page (one or two per setup) */
+#define C_lMaxCursorNodes       (2 * C_lNbPages)
+static tdstNodeInterpret *gs_a_p_stCursorNode[C_lMaxCursorNodes];
+static const tdstPage *gs_a_p_stCursorPage[C_lMaxCursorNodes];
+static long gs_lNbCursorNodes;
 
 /*----------------------------------------------------------------------------------------*/
 char *GAM_fn_szGetAdvancedSettingsText(long hText)
@@ -824,6 +856,8 @@ char *GAM_fn_szGetAdvancedSettingsText(long hText)
         lLanguage = 0;
     if ((p_stSetting = fn_p_stSettingOfText(hText)) != NULL)
         return fn_szSettingText(p_stSetting, lLanguage);
+    if (hText == GAM_C_hDisplayTitle)
+        return gs_a_szDisplayTitle[lLanguage];
     if (hText == GAM_C_hGraphicsTitle)
         return gs_a_szGraphicsTitle[lLanguage];
     if (hText == GAM_C_hLightingTitle)
@@ -874,13 +908,46 @@ static char *fn_szEntryAction(const tdstPage *p_stPage, long lEntry)
     return (p_stSetting != NULL) ? p_stSetting->szAction : p_stEntry->szAction;
 }
 
-/* The entry states of every copied setup, from the settings as they are now */
+/* The entry a page opens on: the first that is not inactive */
+static long fn_lFirstActiveEntry(const tdstPage *p_stPage)
+{
+    long lEntry;
+
+    for (lEntry = 1; lEntry <= p_stPage->lNbEntries; lEntry++)
+    {
+        if (fn_lEntryState(p_stPage, lEntry) != C_lStateInactive)
+            return lEntry;
+    }
+    return 1;
+}
+
+/* The entry states of every copied setup and the entries the pages open on, from the settings
+   as they are now */
 static void fn_vWriteEntryStates(void)
 {
     long l;
 
+    for (l = 0; l < C_lNbSettings; l++)
+        gs_a_stSettings[l].bInactive = (ACP_tdxBool)!fn_bSettingAvailable(&gs_a_stSettings[l]);
+    for (l = 0; l < gs_lNbCursorNodes; l++)
+        gs_a_p_stCursorNode[l]->uParam.lValue = fn_lFirstActiveEntry(gs_a_p_stCursorPage[l]);
     for (l = 0; l < gs_lNbStateNodes; l++)
         gs_a_p_stStateNode[l]->uParam.lValue = fn_lEntryState(gs_a_p_stStatePage[l], gs_a_lStateEntry[l]);
+}
+
+/* Whether the action opens a page from the Port Options page */
+static ACP_tdxBool fn_bOpensPage(const char *szAction)
+{
+    long lEntry;
+
+    for (lEntry = 0; lEntry < gs_stPortOptions.lNbEntries; lEntry++)
+    {
+        const tdstPageEntry *p_stEntry = &gs_stPortOptions.a_stEntries[lEntry];
+
+        if (p_stEntry->p_stSubPage != NULL && strcmp(p_stEntry->szAction, szAction) == 0)
+            return TRUE;
+    }
+    return FALSE;
 }
 
 /*----------------------------------------------------------------------------------------*/
@@ -895,7 +962,7 @@ tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
     char                 *szString = fn_szGetStringFromTextOrStringParam(&stParam);
     const tdstSetting    *p_stSetting;
 
-    if (szString != NULL && (strcmp(szString, C_szActionGraphics) == 0 || strcmp(szString, C_szActionLighting) == 0))
+    if (szString != NULL && fn_bOpensPage(szString))
     {
         /* the page opens in the confirm rule's setup */
         fn_vWriteEntryStates();
@@ -929,8 +996,8 @@ tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
 /*----------------------------------------------------------------------------------------*/
 /* Trees */
 
-/* four pages with their behaviours and camera rules, the trees they are entered from */
-static tdstNodeInterpret *gs_a_p_stAllocated[4 * (C_lMaxPatchedTrees + C_lMaxPageRules + 1)];
+/* the pages with their behaviours and camera rules, the trees they are entered from */
+static tdstNodeInterpret *gs_a_p_stAllocated[C_lNbPages * (C_lMaxPatchedTrees + C_lMaxPageRules + 1)];
 static long gs_lNbAllocated;
 
 static tdstNodeInterpret *fn_p_stNewTree(long lNbNodes)
@@ -950,6 +1017,7 @@ static void fn_vFreeTrees(void)
     while (gs_lNbAllocated > 0)
         free(gs_a_p_stAllocated[--gs_lNbAllocated]);
     gs_lNbStateNodes = 0;
+    gs_lNbCursorNodes = 0;
 }
 
 /* FIX(BUGS.md#48): what the patch replaces in the models, put back when the level ends
@@ -971,7 +1039,7 @@ typedef struct tdstPatchedComport_
 /* a replaced rule has a tree of its own; one camera rule per page with a behaviour */
 static tdstPatchedRule gs_a_stPatchedRule[sizeof(gs_a_p_stAllocated) / sizeof(gs_a_p_stAllocated[0])];
 static long gs_lNbPatchedRules;
-static tdstPatchedComport gs_a_stPatchedComport[4];
+static tdstPatchedComport gs_a_stPatchedComport[C_lNbPages];
 static long gs_lNbPatchedComports;
 
 /* The model's rule gets the tree p_stNew; without room to note the original it keeps its own */
@@ -1227,6 +1295,24 @@ static void fn_vKeepEntryStates(const tdstPage *p_stPage, tdstNodeInterpret *p_s
             gs_a_p_stStateNode[gs_lNbStateNodes] = &p_stNodes[l + 4];
             gs_a_p_stStatePage[gs_lNbStateNodes] = p_stPage;
             gs_a_lStateEntry[gs_lNbStateNodes++] = p_stNodes[l + 3].uParam.lValue;
+        }
+    }
+}
+
+/* The statements "<selected entry> := constant" of a setup that opens a page, kept the same way */
+static void fn_vKeepCursor(const tdstPage *p_stPage, tdstNodeInterpret *p_stNodes, long lNb)
+{
+    long l;
+
+    for (l = 0; l + 2 < lNb && gs_lNbCursorNodes < C_lMaxCursorNodes; l++)
+    {
+        if (p_stNodes[l].eType == E_ti_Operator && M_eOperatorIdInterpret(&p_stNodes[l]) == C_ulOperatorAffect
+            && p_stNodes[l + 1].eType == E_ti_DsgVarRef && (unsigned long)M_lDsgVarIdInterpret(&p_stNodes[l + 1]) == gs_ulDsgSelected
+            && p_stNodes[l + 2].eType == E_ti_Constant
+            && p_stNodes[l + 1].ucDepth == p_stNodes[l].ucDepth + 1 && p_stNodes[l + 2].ucDepth == p_stNodes[l].ucDepth + 1)
+        {
+            gs_a_p_stCursorNode[gs_lNbCursorNodes] = &p_stNodes[l + 2];
+            gs_a_p_stCursorPage[gs_lNbCursorNodes++] = p_stPage;
         }
     }
 }
@@ -1503,28 +1589,21 @@ static ACP_tdxBool fn_bIsWayOut(tdstNodeInterpret *p_stTree, tdstComport *p_stFr
 }
 
 /*----------------------------------------------------------------------------------------*/
-/* A page opened by its entry on page p_stParent (the Graphics page from the Port Options
-   page, docs/PLAN.md "Vulkan renderer" VK3; the Lighting page from the Graphics page, V4d):
-   the options page's rules, its ways out (fn_bIsWayOut) made ways back to p_stParent with the
-   cursor on the page's entry, and the page's confirm rule. Made before p_stParent's confirm
+/* The page opened by entry lEntry of page p_stParent (docs/PLAN.md "Vulkan renderer" VK3): the
+   options page's rules, its ways out (fn_bIsWayOut) made ways back to p_stParent with the
+   cursor on that entry, and the page's confirm rule. Made before p_stParent's confirm
    rule: without the expected nodes the page has no behaviour, and its entry keeps
    p_stParent (fn_bAddConfirmRule). */
-static void fn_vPatchSubPage(tdstPage *p_stPage, tdstPage *p_stParent, tdstScriptAI *p_stIntell,
+static void fn_vPatchSubPage(tdstPage *p_stParent, long lEntry, tdstScriptAI *p_stIntell,
                              tdstComport *p_stOptions, unsigned char ucConfirmRule, tdstNodeInterpret *p_stConfirm,
                              long lBegin, tdstNodeInterpret *p_stSetup, long lSetup)
 {
+    tdstPage *p_stPage = p_stParent->a_stEntries[lEntry - 1].p_stSubPage;
     tdstNodeInterpret *p_stNew;
     unsigned char r, ucNbRules = 0;
-    long lEntry, lNb;
+    long lNb;
 
     p_stPage->stComport.ucNbRules = 0;
-    for (lEntry = 1; lEntry <= p_stParent->lNbEntries; lEntry++)
-    {
-        if (p_stParent->a_stEntries[lEntry - 1].p_stSubPage == p_stPage)
-            break;
-    }
-    if (lEntry > p_stParent->lNbEntries || p_stOptions->ucNbRules > C_lMaxPageRules)
-        return;
     p_stPage->stComport.p_stRules = p_stPage->a_stRules;
     p_stPage->stComport.p_stSchedule = NULL;
     for (r = 0; r < p_stOptions->ucNbRules; r++)
@@ -1744,7 +1823,7 @@ static ACP_tdxBool fn_bAddConfirmRule(tdstPage *p_stPage, tdstNodeInterpret *p_s
                                       char *szRefresh)
 {
     long lChoice = (p_stPage->lNbEntries > 1) ? 5 : 0;
-    long lExtra = M_lPageExtraNodes(p_stPage), lEntry;
+    long lExtra = M_lPageExtraNodes(p_stPage), lEntry, lNb;
     long lWait = fn_lFindFrozenWait(p_stConfirm), lNbWait = 0;
     tdstNodeInterpret *p_stRule;
     unsigned char ucStatement = (unsigned char)(szRefresh != NULL ? p_stConfirm[0].ucDepth : p_stConfirm[3].ucDepth + 1);
@@ -1796,7 +1875,10 @@ static ACP_tdxBool fn_bAddConfirmRule(tdstPage *p_stPage, tdstNodeInterpret *p_s
             fn_vCopyNodes(p_stRule + l, p_stConfirm + lWait, lNbWait, (int)ucDepth - (int)p_stConfirm[lWait].ucDepth);
             l += lNbWait;
         }
-        l += fn_lCopyPageSetup(p_stTarget, p_stRule + l, p_stSetup, lSetup, ucDepth, p_stIntell, lSelected);
+        lNb = fn_lCopyPageSetup(p_stTarget, p_stRule + l, p_stSetup, lSetup, ucDepth, p_stIntell, lSelected);
+        if (p_stTarget != p_stPage)
+            fn_vKeepCursor(p_stTarget, p_stRule + l, lNb);
+        l += lNb;
     }
     p_stRule[l] = p_stConfirm[fn_lTreeLength(p_stConfirm) - 1];   /* end of tree */
     p_stPage->a_stRules[p_stPage->stComport.ucNbRules++].p_stNodeInterpret = p_stRule;
@@ -1809,7 +1891,7 @@ static void fn_vPatchMenuModel(tdstScriptAI *p_stIntell)
     tdstComport *p_stOptions;
     tdstNodeInterpret *p_stConfirm, *p_stSetup;
     unsigned char ucConfirmRule, r;
-    long lBegin, lEnd, lSetup, lNb, lWait, lNbWait;
+    long lBegin, lEnd, lSetup, lNb, lWait, lNbWait, lEntry;
     unsigned long c;
 
     /* more entries than the original's pages have room for: the entry stays the website */
@@ -1829,11 +1911,12 @@ static void fn_vPatchMenuModel(tdstScriptAI *p_stIntell)
         return;
     p_stSetup = p_stConfirm + lBegin;
     lSetup = lEnd - lBegin;
-    /* the pages opened from others, each before the page it is opened from */
-    fn_vPatchSubPage(&gs_stLighting, &gs_stGraphics, p_stIntell, p_stOptions, ucConfirmRule, p_stConfirm, lBegin,
-                     p_stSetup, lSetup);
-    fn_vPatchSubPage(&gs_stGraphics, &gs_stPortOptions, p_stIntell, p_stOptions, ucConfirmRule, p_stConfirm, lBegin,
-                     p_stSetup, lSetup);
+    /* the pages opened from this one, before its confirm rule */
+    for (lEntry = 1; lEntry <= p_stPage->lNbEntries; lEntry++)
+    {
+        if (p_stPage->a_stEntries[lEntry - 1].p_stSubPage != NULL)
+            fn_vPatchSubPage(p_stPage, lEntry, p_stIntell, p_stOptions, ucConfirmRule, p_stConfirm, lBegin, p_stSetup, lSetup);
+    }
 
     /* the page behaviour: the options page's other rules (its way back to the main menu),
        then: If <confirm> Then { 0x171 <action>; <page setup> } */
@@ -1949,11 +2032,16 @@ void GAM_fn_vAdvancedSettingsAfterLoad(void)
 
 void GAM_fn_vAdvancedSettingsBeforeUnload(void)
 {
+    long lEntry;
+
     fn_vRestoreModels();
     /* an actor still in one of the pages finds no rule there until its behaviour is reset */
     gs_stPortOptions.stComport.ucNbRules = 0;
-    gs_stGraphics.stComport.ucNbRules = 0;
-    gs_stLighting.stComport.ucNbRules = 0;
+    for (lEntry = 0; lEntry < gs_stPortOptions.lNbEntries; lEntry++)
+    {
+        if (gs_stPortOptions.a_stEntries[lEntry].p_stSubPage != NULL)
+            gs_stPortOptions.a_stEntries[lEntry].p_stSubPage->stComport.ucNbRules = 0;
+    }
     gs_stPadButtons.stComport.ucNbRules = 0;
     fn_vFreeTrees();
 }

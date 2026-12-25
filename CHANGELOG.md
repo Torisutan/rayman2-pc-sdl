@@ -6,6 +6,11 @@ not listed here.
 
 ## Unreleased
 
+- **Port Options in pages**: the menu's settings are sorted into Display (High FPS, VSync, FPS limit,
+  Interpolation, Widescreen), Graphics (anisotropy, render scale, anti-aliasing, HDR) and Lighting; Rumble and
+  Dreamcast levels stay on the first page. A setting the build can never do, such as per-pixel lighting in a
+  32-bit build, is no longer listed; one the renderer or the graphics card cannot do stays greyed out. Settings
+  already made are kept.
 - **Fix: lens flares keep their own fade**: when one of several lens flares ended, the others could go on
   with the wrong fade.
 - **Fix: erasing a save slot**: a slot that is not in the list can no longer crash the game, and the first
