@@ -34,6 +34,7 @@ You need your own copy of the game. This repository contains no game data and no
 - The renderer is part of the exe
 - The sound drivers are part of the exe on every system
 - Fix: 64-bit and Linux games compute positions and rotations as the original does
+- Fix: the camera picks the same view on Linux as on Windows
 - Fix: scripts that filter a list of objects keep the right ones
 - Fix: random values in the in-game menu and in mouse input
 - Fix: sound can be switched off in `DLL/Snd_Cpa.ini` again
