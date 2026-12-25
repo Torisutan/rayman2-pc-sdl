@@ -133,6 +133,8 @@ long __cdecl GLI_fnl_InitDll(void)
 void GLI_fn_vBindDriver(const GLI_tdstDriver *p_stDriver)
 {
     GLI_g_p_stDriver = p_stDriver;
+    /* the limits of the driver before: the new one gives its own as it starts */
+    GLD_PC_vResetQualityLimits();
     GLI_DRV_vSetDevice(p_stDriver->p_stDevice);
     SDL_Log("GLI: renderer driver %s", p_stDriver->szName);
 

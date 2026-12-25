@@ -390,6 +390,7 @@ const GLI_tdstDriver GLI_g_stDriverVK =
     .eWindow = GLI_E_DriverWindow_Vulkan,
     .p_stDevice = &GLI_gs_stDevice,
     .xInitDriver = GLI_VK_DRV_xInitDriver,
+    .bCanStart = GLI_fn_bHasUsableVKDevice,
     .fnl_EnumModes = GLI_VK_DRV_fnl_EnumModes,
     .bLockDevice = GLI_VK_DRV_bLockDevice,
     .bUnlockDevice = GLI_VK_DRV_bUnlockDevice,

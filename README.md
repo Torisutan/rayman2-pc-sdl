@@ -34,6 +34,7 @@ You need your own copy of the game. This repository contains no game data and no
 **New since v0.7.2** (in the next release):
 
 - Port Options in pages
+- Renderer in the menu
 - Moving lights and Bloom in the menu
 - Fix: lens flares keep their own fade
 - Fix: erasing a save slot
@@ -69,7 +70,7 @@ On a 64-bit system take the 64-bit file: it needs no 32-bit libraries.
   (`Rayman2.exe`, `SDL3.dll`; up to v0.6.3 also `DLL/GliGL3vf.dll`) into the game folder. Needs the Visual C++
   2015-2022 redistributable (x64 for `win64`, x86 for `win32`). The renderers
   are part of the exe.
-- **Renderer:** OpenGL 3.3; for Vulkan 1.3 set `GLI_DllFile=GliVK` in `ubi.ini`.
+- **Renderer:** OpenGL 3.3 (default) or Vulkan 1.3: Port Options, Graphics.
 - **Linux:** the AppImage (any distribution; make it executable), the tarball (the AppImage's
   folder, start its `AppRun`) or the `.deb`; Arch: `tools/linux/PKGBUILD` (the release) or
   `tools/linux/git/PKGBUILD` (the newest commit, `rayman2-pc-sdl-git`). The `i686` builds need
@@ -123,7 +124,7 @@ Gamepad (Xbox layout, other pads by position):
 **Port Options** in the main menu:
 
 - **Display**: High FPS, VSync, FPS limit, Interpolation, Widescreen
-- **Graphics**: anisotropy (texture filtering), render scale, anti-aliasing, HDR
+- **Graphics**: renderer (OpenGL, Vulkan), anisotropy (texture filtering), render scale, anti-aliasing, HDR
 - **Lighting**: dynamic lighting, moving lights, per-pixel lighting, shadows, ambient occlusion, global illumination
 - **Effects**: bloom (needs HDR)
 - Rumble, Dreamcast levels
@@ -131,7 +132,7 @@ Gamepad (Xbox layout, other pads by position):
 Entries the renderer or the graphics card cannot do are greyed out; what a 32-bit build cannot do is not
 listed. The Graphics, Lighting and Effects options are off by default.
 
-Only in `ubi.ini`: `GLI_DllFile=GliVK` (Vulkan) or `GliGL3` (OpenGL). What each option does: [CHANGELOG.md](CHANGELOG.md), v0.7.0.
+What each option does: [CHANGELOG.md](CHANGELOG.md), v0.7.0.
 
 ## Building
 

@@ -49,6 +49,9 @@
 #include "GAM.h"
 #include "GAM/GAM_advset.h"
 #include "GLI/Specif/PC_DisplayMode.h"
+#ifdef USE_GLI_VK
+#include "GLI/Specif/GLI_Drivers.h"
+#endif /* USE_GLI_VK */
 #include "GLI/GLD.h"
 #include "GLI/GLI_hwdrv.h"
 #include "SPO.h"
@@ -74,6 +77,14 @@
 #define C_szActionGraphics      "R2:AdvancedSettings:Graphics"
 #define C_szActionLighting      "R2:AdvancedSettings:Lighting"
 #define C_szActionEffects       "R2:AdvancedSettings:Effects"
+
+#ifdef USE_GLI_VK
+/* the Graphics page's rule without condition (each frame): drawn again once the renderer has changed */
+#define C_szActionRendererRefresh "R2:AdvancedSettings:RendererRefresh"
+/* the renderers' names in ubi.ini (GLI/Specif/GLI_Drivers.h) */
+#define C_szDllFileGL3          "GliGL3"
+#define C_szDllFileVK           "GliVK"
+#endif /* USE_GLI_VK */
 
 /* the Menu level's data (measured, PLAN "Advanced settings and Dreamcast levels") */
 #define C_ulProcShellExecute    0x171   /* procedure: open a file with the shell */
@@ -232,12 +243,12 @@ struct tdstSettingKind_
     void        (*p_fn_vValueText)(char *szValue, long lValue, long lLanguage);
 };
 
-/* A setting: its text's handle and its action, the string of procedure 0x171, its ubi.ini key,
-   its kind, whether it can be used now (NULL: always; else its entry is inactive), the renderer's
-   quality it is (GLI/DevQual.c) or C_lNoQuality, its own get and set (NULL: the quality's), its
-   text per language (%s: the value), the text shown last: one per setting, the menu may ask for
-   every line's text before it draws them, and whether its entry was last written inactive
-   (fn_vWriteEntryStates) */
+/* A setting: its text's handle and its action, the string of procedure 0x171, its ubi.ini key
+   (NULL: its own set keeps it), its kind, whether it can be used now (NULL: always; else its
+   entry is inactive), the renderer's quality it is (GLI/DevQual.c) or C_lNoQuality, its own get
+   and set (NULL: the quality's), its text per language (%s: the value), the text shown last: one
+   per setting, the menu may ask for every line's text before it draws them, and whether its entry
+   was last written inactive (fn_vWriteEntryStates) */
 struct tdstSetting_
 {
     long                  hText;
@@ -377,6 +388,14 @@ static void fn_vRenderScaleText(char *szValue, long lValue, long lLanguage)
         sprintf(szValue, "%ld.%ldX", lValue / 100, (lValue % 100) % 10 == 0 ? (lValue % 100) / 10 : lValue % 100);
 }
 
+#ifdef USE_GLI_VK
+static void fn_vRendererText(char *szValue, long lValue, long lLanguage)
+{
+    (void)lLanguage;
+    strcpy(szValue, lValue ? "VULKAN" : "OPENGL");
+}
+#endif /* USE_GLI_VK */
+
 static const long gs_a_lOnOff[] = { 0, 1 };
 static const long gs_a_lVSyncs[] = { 1, GLD_PC_C_lVerticalSyncLowLatency, 0 };
 static const long gs_a_lFrameLimits[] = { 0, 30, 60, 90, 120, 144 };    /* 0: no limit */
@@ -402,6 +421,10 @@ static const tdstSettingKind gs_stKindOn =
     { gs_a_lOnOff, M_lNbOf(gs_a_lOnOff), 1, FALSE, fn_lReadOnUnlessZero, NULL, fn_vOnOffText };
 static const tdstSettingKind gs_stKindOff =
     { gs_a_lOnOff, M_lNbOf(gs_a_lOnOff), 0, FALSE, fn_lReadOffUnlessOne, NULL, fn_vOnOffText };
+#ifdef USE_GLI_VK
+static const tdstSettingKind gs_stKindRenderer =
+    { gs_a_lOnOff, M_lNbOf(gs_a_lOnOff), 0, FALSE, NULL, NULL, fn_vRendererText };
+#endif /* USE_GLI_VK */
 static const tdstSettingKind gs_stKindDreamcast =
     { gs_a_lOnOff, M_lNbOf(gs_a_lOnOff), 0, FALSE, fn_lReadDreamcast, NULL, fn_vOnOffText };
 static const tdstSettingKind gs_stKindVSync =
@@ -509,6 +532,65 @@ static ACP_tdxBool fn_bGlobalIllumination(void)
 /*----------------------------------------------------------------------------------------*/
 /* The settings' own get and set */
 
+#ifdef USE_GLI_VK
+/* The renderer (0 OpenGL, 1 Vulkan). A press asks for the other driver, which is bound before the
+   next frame (GLI_PC_fn_bApplyDeferredMode); the Graphics page's rule C_szActionRendererRefresh
+   then keeps it in ubi.ini, never before: a driver that ends the game as it starts is not the
+   next start's. ubi.ini is not read here, the engine binds its driver at the start. */
+static long gs_lRendererAsked = -1;             /* -1: no change waits */
+static ACP_tdxBool gs_bVulkanUsable = TRUE;     /* until fn_vTestVulkan */
+
+static const GLI_tdstDriver *fn_p_stRendererDriver(long lRenderer)
+{
+    return GLI_fn_p_stFindDriver(lRenderer ? C_szDllFileVK : C_szDllFileGL3, "");
+}
+
+static ACP_tdxBool fn_bVulkanBound(void)
+{
+    return (ACP_tdxBool)(GLI_g_p_stDriver == fn_p_stRendererDriver(1));
+}
+
+/* Whether the computer can run the Vulkan driver, once, when the Graphics page is opened: a
+   player who never does loads no Vulkan */
+static void fn_vTestVulkan(void)
+{
+    static ACP_tdxBool s_bTested = FALSE;
+
+    if (s_bTested || fn_bVulkanBound())
+        return;
+    s_bTested = TRUE;
+    gs_bVulkanUsable = (ACP_tdxBool)(fn_p_stRendererDriver(1)->bCanStart() != 0);
+}
+
+static ACP_tdxBool fn_bRenderer(void)
+{
+    return (ACP_tdxBool)(gs_bVulkanUsable || fn_bVulkanBound());
+}
+
+static long fn_lGetRenderer(void)
+{
+    return (gs_lRendererAsked >= 0) ? gs_lRendererAsked : (long)fn_bVulkanBound();
+}
+
+static void fn_vSetRenderer(long lRenderer)
+{
+    if (GLI_fn_lRequestNewDriver(fn_p_stRendererDriver(lRenderer)))
+        gs_lRendererAsked = lRenderer;
+}
+
+/* TRUE once after a change asked for: the bound driver (the old one, if there was no window for
+   the new) is kept in ubi.ini */
+static ACP_tdxBool fn_bRendererChanged(void)
+{
+    if (gs_lRendererAsked < 0 || GLI_fn_lIsNewDriverRequested())
+        return FALSE;
+    gs_lRendererAsked = -1;
+    GAM_fn_vWriteStringInUbiIniFile(C_szIniSection, "GLI_DllFile", (char *)GLI_g_p_stDriver->szDllFile);
+    GAM_fn_vWriteStringInUbiIniFile(C_szIniSection, "GLI_Dll", (char *)GLI_g_p_stDriver->szName);
+    return TRUE;
+}
+#endif /* USE_GLI_VK */
+
 static ACP_tdxBool gs_bDreamcastLevels;
 
 static long fn_lGetDreamcastLevels(void)
@@ -580,6 +662,11 @@ static tdstSetting gs_a_stSettings[] =
     { GAM_C_hAdvancedSettingsFrameLimit, "R2:AdvancedSettings:FrameLimit", GAM_C_szIniFrameLimit,
       &gs_stKindFrameLimit, fn_bHighFrameRate, C_lNoQuality, GLD_PC_lGetFrameLimit, GLD_PC_vSetFrameLimit,
       { "/C:FPS LIMIT - %s", "/C:LIMITE FPS - %s", "/C:L\xEDMITE FPS - %s", "/C:LIMITE FPS - %s", "/C:FPS-LIMIT - %s" } },
+#ifdef USE_GLI_VK
+    { GAM_C_hGraphicsRenderer, "R2:AdvancedSettings:Renderer", NULL,
+      &gs_stKindRenderer, fn_bRenderer, C_lNoQuality, fn_lGetRenderer, fn_vSetRenderer,
+      { "/C:RENDERER - %s", "/C:RENDU - %s", "/C:RENDERIZADOR - %s", "/C:RENDERER - %s", "/C:RENDERER - %s" } },
+#endif /* USE_GLI_VK */
     /* the renderer's: the driver takes a change at its next frame */
     { GAM_C_hGraphicsAnisotropy, "R2:AdvancedSettings:Anisotropy", GAM_C_szIniAnisotropy,
       &gs_stKindAnisotropy, fn_bAnisotropy, GLD_PC_C_lQualityAnisotropy, NULL, NULL,
@@ -707,6 +794,8 @@ static void fn_vReadSettings(void)
     {
         const tdstSetting *p_stSetting = &gs_a_stSettings[l];
 
+        if (p_stSetting->szIniKey == NULL)
+            continue;
         szValue[0] = '\0';
         GAM_fn_vReadStringInUbiIniFile(C_szIniSection, p_stSetting->szIniKey, sizeof(szValue), szValue);
         fn_vSetSetting(p_stSetting, p_stSetting->p_stKind->p_fn_lRead(p_stSetting->p_stKind, szValue));
@@ -747,6 +836,8 @@ static void fn_vPressSetting(const tdstSetting *p_stSetting)
     if (p_stSetting->bInactive || (p_stSetting->lQuality == C_lNoQuality && !fn_bSettingAvailable(p_stSetting)))
         return;
     fn_vSetSetting(p_stSetting, fn_lNextValue(p_stSetting));
+    if (p_stSetting->szIniKey == NULL)
+        return;
     sprintf(szValue, "%ld", fn_lGetSetting(p_stSetting));
     GAM_fn_vWriteStringInUbiIniFile(C_szIniSection, p_stSetting->szIniKey, szValue);
 }
@@ -790,11 +881,12 @@ static const tdstPageEntry gs_a_stDisplayEntries[] =
 };
 static tdstPage gs_stDisplay = { gs_a_stDisplayEntries, M_lNbOf(gs_a_stDisplayEntries), GAM_C_hDisplayTitle, TRUE };
 
-/* The Graphics page (docs/PLAN.md "Vulkan renderer" VK3): the picture's settings; only the
-   Vulkan driver has the first three */
+/* The Graphics page (docs/PLAN.md "Vulkan renderer" VK3): the renderer and the picture's
+   settings; only the Vulkan driver has the first three of them */
 static const tdstPageEntry gs_a_stGraphicsEntries[] =
 {
 #ifdef USE_GLI_VK
+    { GAM_C_hGraphicsRenderer, NULL, NULL },
     { GAM_C_hGraphicsAnisotropy, NULL, NULL },
     { GAM_C_hGraphicsRenderScale, NULL, NULL },
     { GAM_C_hGraphicsAntiAliasing, NULL, NULL },
@@ -998,6 +1090,10 @@ tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
 
     if (szString != NULL && fn_bOpensPage(szString))
     {
+#ifdef USE_GLI_VK
+        if (strcmp(szString, C_szActionGraphics) == 0)
+            fn_vTestVulkan();
+#endif /* USE_GLI_VK */
         /* the page opens in the confirm rule's setup */
         fn_vWriteEntryStates();
         return p_stNext;
@@ -1008,6 +1104,16 @@ tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
         fn_vWriteEntryStates();
         return p_stNext;
     }
+#ifdef USE_GLI_VK
+    if (szString != NULL && strcmp(szString, C_szActionRendererRefresh) == 0)
+    {
+        if (!fn_bRendererChanged())
+            return fn_p_stSwapNextParameter(p_stNext);
+        /* the new driver has given its limits: the page's setup after the call draws them */
+        fn_vWriteEntryStates();
+        return p_stNext;
+    }
+#endif /* USE_GLI_VK */
     if (szString != NULL && strcmp(szString, C_szActionPadRefresh) == 0)
     {
         long lWas = gs_lPadBindWaitSeen;
@@ -1667,6 +1773,10 @@ static void fn_vPatchSubPage(tdstPage *p_stParent, long lEntry, tdstScriptAI *p_
         p_stPage->stComport.ucNbRules = 0;
         return;
     }
+#ifdef USE_GLI_VK
+    if (p_stPage == &gs_stGraphics)
+        fn_bAddConfirmRule(p_stPage, p_stConfirm, lBegin, p_stSetup, lSetup, p_stIntell, C_szActionRendererRefresh);
+#endif /* USE_GLI_VK */
     fn_bPatchCameraTarget(p_stPage, gp_stDynamicWorld, p_stOptions);
 }
 

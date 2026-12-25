@@ -254,7 +254,7 @@ Dreamcast version.
 
 **Renderers.** GLI fills vertex lists and render states and hands them to a driver. The drivers are
 `GLI_DRV_*` tables (`GLI_tdstDriver`, `GLI/Specif/GLI_Drivers.h`): OpenGL 3.3, and Vulkan when it is
-built in (`USE_GLI_VK`). `ubi.ini` names the one to start with; it can be changed while the game runs
+built in (`USE_GLI_VK`). `ubi.ini` names the one to start with; it can be changed while the game runs, in Port Options
 (`GAM_PC_fn_bReplaceMainWindow` makes a window for the new driver).
 
 **Sound.** SND asks two drivers for its samples and streams: the mixer in `WAVMWBVR.dll/` and the

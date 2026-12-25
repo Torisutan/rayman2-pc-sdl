@@ -39,7 +39,8 @@
 #define GAM_C_hLightingMovingLights         19028   /* "Moving lights" with its value (GLI/DevQual.c) */
 #define GAM_C_hEffectsTitle                 19029   /* Port Options entry and page title: effects on the picture */
 #define GAM_C_hEffectsBloom                 19030   /* "Bloom" with its value (GLI/DevQual.c) */
-#define GAM_C_lNbAdvancedSettingsTexts      31
+#define GAM_C_hGraphicsRenderer             19031   /* "Renderer" with its value (GLI/Specif/GLI_Drivers.h) */
+#define GAM_C_lNbAdvancedSettingsTexts      32
 
 /* ubi.ini key beside the original's Language, in its section: 0 or 1 */
 #define GAM_C_szIniDreamcastLevels          "DreamcastLevels"

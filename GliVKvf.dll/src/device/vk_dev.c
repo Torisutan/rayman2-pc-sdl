@@ -310,6 +310,14 @@ static long fn_lGetUsableDevices(VkPhysicalDevice a_hDevice[C_lMaxVKDevices], Vk
     return lNbUsable;
 }
 
+/* whether a device can run the driver, asked before there is a window for it */
+long __cdecl GLI_fn_bHasUsableVKDevice(void)
+{
+    VkPhysicalDevice a_hDevice[C_lMaxVKDevices];
+
+    return fn_lGetUsableDevices(a_hDevice, VK_NULL_HANDLE) > 0;
+}
+
 /* the device of the window: the one ubi.ini names, else the first discrete one, else the first */
 static VkPhysicalDevice fn_hChooseDevice(void)
 {

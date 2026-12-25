@@ -48,6 +48,7 @@ typedef struct GLI_tdstDriver_
     /* the PC branch: screen vertices to the driver */
     void (__cdecl *xInitDriver)(void *hWnd, unsigned long ulFullScreen, unsigned long ulWidth, unsigned long ulHeight, unsigned long ulBpp);
     void (__cdecl *vCloseDriver)(void);
+    long (__cdecl *bCanStart)(void);    /* 1: this computer can run the driver, asked while another one runs; NULL: always */
     long (__cdecl *fnl_EnumModes)(char *szDriverName, char *szDeviceName);
     long (__cdecl *hChangeMode)(int bFullscreen, long lWidth, long lHeight, long lBpp);
     int  (__cdecl *bLockDevice)(void **pp_vVirtualScreen, long *p_lPitch);
@@ -109,6 +110,8 @@ void GLI_fn_vBindDriver(const GLI_tdstDriver *p_stDriver);
 /* Another driver from the next frame on (GLI_PC_fn_bApplyDeferredMode): 1 when it is the bound one
    or the change is asked for, 0 while an earlier request waits */
 long GLI_fn_lRequestNewDriver(const GLI_tdstDriver *p_stDriver);
+/* 1 while the change asked for still waits */
+long GLI_fn_lIsNewDriverRequested(void);
 
 /* the device layer the shared driver files use */
 void __cdecl GLI_DRV_vSetDevice(const struct GLI_tdstDriverDevice_ *p_stDevice);

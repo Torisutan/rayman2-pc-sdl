@@ -41,3 +41,12 @@ long __cdecl GLD_PC_lGetQualityLimit(long lQuality)
         return 0;
     return GLD_PC_s_a_lQualityLimit[lQuality];
 }
+
+/* No limits, as before a driver starts */
+void __cdecl GLD_PC_vResetQualityLimits(void)
+{
+    long lQuality;
+
+    for (lQuality = 0; lQuality < GLD_PC_C_lNbQualities; lQuality++)
+        GLD_PC_s_a_lQualityLimit[lQuality] = 0;
+}

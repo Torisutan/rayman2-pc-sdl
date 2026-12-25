@@ -7,10 +7,13 @@ not listed here.
 ## Unreleased
 
 - **Port Options in pages**: the menu's settings are sorted into Display (High FPS, VSync, FPS limit,
-  Interpolation, Widescreen), Graphics (anisotropy, render scale, anti-aliasing, HDR), Lighting and Effects;
+  Interpolation, Widescreen), Graphics (renderer, anisotropy, render scale, anti-aliasing, HDR), Lighting and Effects;
   Rumble and Dreamcast levels stay on the first page. A setting the build can never do, such as per-pixel lighting in a
   32-bit build, is no longer listed; one the renderer or the graphics card cannot do stays greyed out. Settings
   already made are kept.
+- **Renderer in the menu**: OpenGL or Vulkan can be chosen on the Graphics page. The change takes effect at once,
+  with a new window and a short pause, and is kept for the next start. The entry is greyed out when the graphics
+  driver has no Vulkan 1.3.
 - **Moving lights and Bloom in the menu**: until now only in `ubi.ini`; Moving lights is on the Lighting page,
   Bloom on the new Effects page (it needs HDR). Long texts of these pages are shorter in French, German,
   Italian and Spanish: the value of some was cut off.

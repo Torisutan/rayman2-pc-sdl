@@ -239,6 +239,11 @@ long GLI_fn_lRequestNewDriver(const GLI_tdstDriver *p_stDriver)
     return 1;
 }
 
+long GLI_fn_lIsNewDriverRequested(void)
+{
+    return GLI_gs_p_stRequestedDriver != NULL;
+}
+
 long __cdecl GLI_PC_fn_bApplyDeferredMode(void)
 {
     int idx = GLI_gs_lRequestedDisplayMode;            /* 0x004a0484 */

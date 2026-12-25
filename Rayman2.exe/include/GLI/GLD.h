@@ -48,3 +48,4 @@ void __cdecl GLD_PC_vSetQuality(long lQuality, long lValue);
 long __cdecl GLD_PC_lGetQuality(long lQuality);
 void __cdecl GLD_PC_vSetQualityLimit(long lQuality, long lLimit);
 long __cdecl GLD_PC_lGetQualityLimit(long lQuality);
+void __cdecl GLD_PC_vResetQualityLimits(void);
