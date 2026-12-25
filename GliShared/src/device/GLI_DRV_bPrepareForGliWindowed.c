@@ -5,7 +5,7 @@ int __cdecl GLI_DRV_bPrepareForGliWindowed(void *hwnd)
 {
     int result;
 
-    if (GLI_g_IsGliInit() == 0) {
+    if (GLI_xIsGliInit() == 0) {
         return 0;
     }
 

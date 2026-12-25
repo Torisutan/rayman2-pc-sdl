@@ -25,7 +25,7 @@ GLI_DRV_xSendSingleTriangleToClip_TRIANGLES(void *pVertices, void *pUVSrc, GLI_t
 
     GLI_ResetClipPipeline();
 
-    if (GLI_g_GliBigGlobals->xFogIsOn != 0) {
+    if (GLI_BIG_GLOBALS->xFogIsOn != 0) {
         GLI_g_PipelineLabels[GLI_g_PipelineCount++] = GLI_PL_CopyFog;
     }
     GLI_g_PipelineLabels[GLI_g_PipelineCount++] = GLI_PL_BackfaceCull;

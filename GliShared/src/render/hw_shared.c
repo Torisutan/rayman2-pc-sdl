@@ -419,7 +419,7 @@ long __cdecl GLI_fn_bHwDrawable(long lMaterial, const GLI_tdstHwDraw *p_stDraw)
     /* a material table entry (V1e), no colours of the CPU, the z-sorted list: the PC branch */
     return lMaterial == GLI_C_lHwMaterialOfStates && p_stDraw != NULL && p_stDraw->lNbPoints > 0
            && p_stDraw->p_vColor != NULL
-           && (GLI_g_GliBigGlobals == NULL || (GLI_g_GliBigGlobals->lClippingModeMask & C_lHwListMode) == 0);
+           && (GLI_BIG_GLOBALS == NULL || (GLI_BIG_GLOBALS->lClippingModeMask & C_lHwListMode) == 0);
 }
 
 uint64_t __cdecl GLI_fn_ulHwDrawDataBytes(const GLI_tdstHwDraw *p_stDraw, long lNbLights)

@@ -36,7 +36,7 @@ GLI_DRV_xSendElementTIToClip_TRIANGLES(void *element, GLI_tdstInternalGlobalValu
         GLI_g_PipelineLabels[GLI_g_PipelineCount] = GLI_PL_LoadColorsFromElement;
     GLI_g_PipelineCount++;
 
-    ctx = GLI_g_GliBigGlobals;
+    ctx = GLI_BIG_GLOBALS;
 
     if (ctx->xFogIsOn != 0) {
         GLI_g_PipelineLabels[GLI_g_PipelineCount++] = GLI_PL_CopyFog;

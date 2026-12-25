@@ -1,18 +1,5 @@
 #include "GliDX6vf/GliDX6vf_State.h"
 
-#if defined(WIN32)
-GUID GLI_g_DirectDrawGuid = {0};
-GUID GLI_g_DeviceGuid = {0};
-GLI_IDirectDraw *GLI_g_pDirectDraw = NULL;
-GLI_IDirectDraw4 *GLI_g_pDirectDraw4 = NULL;
-GLI_IDirect3D3 *GLI_g_pDirect3D3 = NULL;
-GLI_IDirect3DDevice3 *GLI_g_pDirect3DDevice3 = NULL;
-GLI_IDirect3DViewport3 *GLI_g_pDirect3DViewport3 = NULL;
-GLI_IDirectDrawSurface4 *GLI_g_pPrimarySurface = NULL;
-GLI_IDirectDrawSurface4 *GLI_g_pBackBufferSurface = NULL;
-GLI_IDirectDrawSurface4 *GLI_g_pZBufferSurface = NULL;
-GLI_DDCAPS_DX6 GLI_g_HalCaps;
-#endif
 /* 0x1000DF44 */
 BOOL GLI_g_IsFullscreen = TRUE;
 BOOL GLI_g_ActivateGliFlag = TRUE;
@@ -21,21 +8,7 @@ LONG GLI_g_SavedHeight = 0;
 LONG GLI_g_SavedBpp = 0;
 RECT GLI_g_ClientRect = {0};
 RECT GLI_g_ScreenRect = {0};
-DWORD GLI_g_DeviceDescFlags = 0;
-unsigned char GLI_g_DeviceDesc[0xfc] = {0};
 HWND GLI_g_WindowHandle = NULL;
-GLI_tdstInternalGlobalValuesFor3dEngine *GLI_g_GliBigGlobals = NULL;
-unsigned long *GLI_g_TextureMemoryChannels = NULL;
-void **GLI_g_TextureAlreadyRead = NULL;
-void *GLI_g_ConvertBufferMipMapping = NULL;
-void *GLI_g_RenderingCounterPointer = NULL;
-void *GLI_g_DrawSem = NULL;
-void *GLI_g_GliCaps = NULL;
-void *GLI_g_NumberOfTextureToCreate = NULL;
-void *GLI_g_pTexTempSurface = NULL;
-void *GLI_g_pTexDestSurface = NULL;
-void *GLI_g_pTexTempTexture = NULL;
-void *GLI_g_pTexDestTexture = NULL;
 DWORD GLI_g_TextureFormatCount = 0;
 unsigned char GLI_g_TextureFormats[GLI_TEXTURE_FORMAT_RECORD_COUNT][GLI_TEXTURE_FORMAT_RECORD_SIZE];
 unsigned char GLI_g_SelectedTextureFormats[GLI_TEXTURE_FORMAT_SELECTED_COUNT];
@@ -59,37 +32,6 @@ DWORD GLI_g_TextureMemoryCostTable[GLI_TEXTURE_COST_FORMAT_COUNT]
                                   [GLI_TEXTURE_COST_PLANE_COUNT]
                                   [GLI_TEXTURE_COST_DIMENSION_COUNT]
                                   [GLI_TEXTURE_COST_DIMENSION_COUNT];
-GLI_CommonFunction GLI_g_SetGlobalAlpha = NULL;
-GLI_CommonFunction GLI_g_SerialProjection = NULL;
-GLI_CommonFunction GLI_g_IsGliInit = NULL;
-GLI_CommonFunction GLI_g_TmpMalloc = NULL;
-GLI_CommonFunction GLI_g_TmpFree = NULL;
-GLI_CommonFunction GLI_g_ErmPrintMessage = NULL;
-GLI_CommonFunction GLI_g_ComputeTextureSize = NULL;
-GLI_CommonFunction GLI_g_CompressTex565 = NULL;
-GLI_CommonFunction GLI_g_CompressTex4444 = NULL;
-GLI_CommonFunction GLI_g_CompressTex1555 = NULL;
-GLI_CommonFunction GLI_g_DivideBitmapSurfaceBy2 = NULL;
-GLI_CommonFunction GLI_g_DivideBitmapSurfaceBy2NonZero = NULL;
-GLI_CommonFunction GLI_g_DivideBitmapSurfaceBy2Palette = NULL;
-GLI_CommonFunction GLI_g_VerifyTextureIsReallyAlpha = NULL;
-GLI_CommonFunction GLI_g_LoadTextureInTexelField = NULL;
-GLI_CommonFunction GLI_g_ReloadTextures = NULL;
-GLI_CommonFunction GLI_g_AddDisplayMode = NULL;
-GLI_CommonFunction GLI_g_BlitStretched16b = NULL;
-GLI_CommonFunction GLI_g_GetDefinedPixelFormat = NULL;
-GLI_CommonFunction GLI_g_AddDefinedPixelFormat = NULL;
-GLI_CommonFunction GLI_g_ComputeWaitFrameForSmoothSynchro = NULL;
-GLI_CommonFunction GLI_g_SimulateFlipSynchroWithoutVSync = NULL;
-GLI_CommonFunction GLI_g_GetVerticalSync = NULL;
-GLI_CommonFunction GLI_g_GetQuality = NULL;
-GLI_CommonFunction GLI_g_SetQualityLimit = NULL;
-GLI_CommonFunction GLI_g_ReadIniString = NULL;
-GLI_CommonFunction GLI_g_WriteIniString = NULL;
-GLI_CommonFunction GLI_g_UseMipMaps = NULL;
-GLI_CommonFunction GLI_g_TimerGetCounter = NULL;
-GLI_CommonFunction GLI_g_TimerTickPerSecond = NULL;
-GLI_CommonFunction GLI_g_AddToProgressBar = NULL;
 
 
 unsigned char GLI_g_StagingBuffer[GLI_STAGING_BUFFER_SIZE];

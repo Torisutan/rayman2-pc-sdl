@@ -521,10 +521,7 @@ long __cdecl GLI_fn_bCreateVKDevice(HWND hWnd)
             GLI_g_lVKNbAnisotropies++;
         }
     }
-    if ( GLI_g_SetQualityLimit != NULL )
-    {
-        GLI_g_SetQualityLimit(C_lVKQualityAnisotropy, 1L << (GLI_g_lVKNbAnisotropies - 1));
-    }
+    GLD_PC_vSetQualityLimit(GLD_PC_C_lQualityAnisotropy, 1L << (GLI_g_lVKNbAnisotropies - 1));
 #define GLI_M_VKF(Name)                                                                     \
     GLI_g_stVK.p_fn_##Name = (PFN_vk##Name)M_VK(GetDeviceProcAddr)(GLI_g_hVKDevice, "vk" #Name); \
     if ( GLI_g_stVK.p_fn_##Name == NULL ) { bOk = 0; }
@@ -869,7 +866,7 @@ int __cdecl GLI_VK_ReleaseDeviceObjects(int releaseDirectDraw)
    are reloaded as the Direct3D 6 driver does after restoring its surfaces */
 int __cdecl GLI_VK_DestroyOrCleanupDevice(void)
 {
-    GLI_g_ReloadTextures();
+    GLI_vReloadTextures();
     return 0;
 }
 
@@ -888,7 +885,7 @@ int __cdecl GLI_VK_DRV_bUnlockDevice(void)
 
 void __cdecl GLI_VK_DRV_vClearDevice(int clearZBuffer, int clearColor, unsigned long color)
 {
-    if ( GLI_g_IsGliInit() == 0 )
+    if ( GLI_xIsGliInit() == 0 )
     {
         return;
     }
@@ -897,12 +894,12 @@ void __cdecl GLI_VK_DRV_vClearDevice(int clearZBuffer, int clearColor, unsigned 
 
 void __cdecl GLI_VK_DRV_vFlipDevice(void)
 {
-    if ( GLI_g_IsGliInit() == 0 || GLI_g_ActivateGliFlag == 0 )
+    if ( GLI_xIsGliInit() == 0 || GLI_g_ActivateGliFlag == 0 )
     {
         return;
     }
-    GLI_g_GliBigGlobals->lAMirrorIsDetected = 0;
-    GLI_g_GliBigGlobals->lDisplayMenuIsDetected = 0;
+    GLI_BIG_GLOBALS->lAMirrorIsDetected = 0;
+    GLI_BIG_GLOBALS->lDisplayMenuIsDetected = 0;
     /* Direct3D 6: Flip (waits for the vertical blank) in fullscreen, Blt in a window */
     GLI_VK_fn_vSwapBuffers(GLI_g_IsFullscreen);
 }
@@ -911,17 +908,17 @@ void __cdecl GLI_VK_DRV_vFlipDevice(void)
 
 void __cdecl GLI_VK_DRV_vFlipDeviceWithSyncro(void)
 {
-    tdstGliCaps *p_stCaps = (tdstGliCaps *)GLI_g_GliCaps;
+    tdstGliCaps *p_stCaps = &GLI_g_stCaps;
     int iWaitFrames;
 
-    if ( GLI_g_IsGliInit() == 0 || GLI_g_ActivateGliFlag == 0 )
+    if ( GLI_xIsGliInit() == 0 || GLI_g_ActivateGliFlag == 0 )
     {
         return;
     }
-    GLI_g_GliBigGlobals->lAMirrorIsDetected = 0;
-    GLI_g_GliBigGlobals->lDisplayMenuIsDetected = 0;
+    GLI_BIG_GLOBALS->lAMirrorIsDetected = 0;
+    GLI_BIG_GLOBALS->lDisplayMenuIsDetected = 0;
 
-    if ( !GLI_M_bVerticalSync() )
+    if ( GLD_PC_lGetVerticalSyncInEffect() == 0 )
     {
         /* the engine's setting: no wait, the display runs as fast as it can */
         GLI_VK_fn_vSwapBuffers(0);
@@ -931,26 +928,26 @@ void __cdecl GLI_VK_DRV_vFlipDeviceWithSyncro(void)
     {
         /* no measured refresh rate: the engine times the frame itself */
         GLI_VK_fn_vSwapBuffers(0);
-        GLI_g_SimulateFlipSynchroWithoutVSync(1);
+        GLD_vSimulateFlipSynchroWithoutVSync(1);
     }
     else
     {
         /* 2: low latency (fewest swapchain images, waits until the frame is drawn) */
-        GLI_VK_fn_vSwapBuffers(GLI_M_bVerticalSyncLowLatency() ? 2 : 1);
+        GLI_VK_fn_vSwapBuffers(GLD_PC_lGetVerticalSyncInEffect() == 2 ? 2 : 1);
     }
 
     /* Further frames to wait (Direct3D 6: further vertical blanks); a present cannot wait
        for a blank without showing a frame, so they are timed as without vertical sync */
-    iWaitFrames = GLI_g_ComputeWaitFrameForSmoothSynchro(0) - 1;
+    iWaitFrames = GLD_fn_lComputeWaitFrameForSmoothSynchro(0) - 1;
     if ( iWaitFrames > 0 )
     {
-        GLI_g_SimulateFlipSynchroWithoutVSync(iWaitFrames);
+        GLD_vSimulateFlipSynchroWithoutVSync(iWaitFrames);
     }
 }
 
 void __cdecl GLI_VK_DRV_vPrepareForGliFullScreen(void *hwnd)
 {
-    if ( GLI_g_IsGliInit() == 0 )
+    if ( GLI_xIsGliInit() == 0 )
     {
         return;
     }
@@ -959,7 +956,7 @@ void __cdecl GLI_VK_DRV_vPrepareForGliFullScreen(void *hwnd)
     GLI_VK_CreateOrResetDevice(hwnd, TRUE, GLI_g_SavedWidth, GLI_g_SavedHeight, GLI_g_SavedBpp);
     GLI_VK_DRV_vClearDevice(0, 1, 0);
     GLI_VK_fn_vSwapBuffers(1);
-    GLI_g_ReloadTextures();
+    GLI_vReloadTextures();
 }
 
 /* The window was moved or resized: same size, only the position is taken; else a new

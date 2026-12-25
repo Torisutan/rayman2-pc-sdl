@@ -2,6 +2,7 @@
 #include "GliDX6vf/clip_staging.h"
 #include "GEO.h"
 #include "GLI/Camera.h"
+#include "GLI/Proj.h"
 
 #define GLI_CLIP_ONE        1.0f
 
@@ -75,7 +76,7 @@ void __cdecl GLI_PL_ScaleV(void)
 void __cdecl GLI_PL_LoadColorsFromCtx(void)
 {
     short *idx = GLI_g_pIndexArray;
-    GLI_tdstInternalGlobalValuesFor3dEngine *ctx = GLI_g_GliBigGlobals;
+    GLI_tdstInternalGlobalValuesFor3dEngine *ctx = GLI_BIG_GLOBALS;
     GLI_g_pUVSrc[0] = (float *)&ctx->GLI_aDEF_stEnvUV[(short)idx[0]];
     GLI_g_pUVSrc[1] = (float *)&ctx->GLI_aDEF_stEnvUV[(short)idx[1]];
     GLI_g_pUVSrc[2] = (float *)&ctx->GLI_aDEF_stEnvUV[(short)idx[2]];
@@ -105,7 +106,7 @@ void __cdecl GLI_PL_BackfaceCull(void)
 void __cdecl GLI_PL_CulledVertexCheck(void)
 {
     short *idx = GLI_g_pIndexArray;
-    GLI_tdstInternalGlobalValuesFor3dEngine *ctx = GLI_g_GliBigGlobals;
+    GLI_tdstInternalGlobalValuesFor3dEngine *ctx = GLI_BIG_GLOBALS;
     unsigned int f0 = *(unsigned int *)&ctx->GLI_aDEF_xWaterPlaneDepth[(short)idx[0]];
     unsigned int f1 = *(unsigned int *)&ctx->GLI_aDEF_xWaterPlaneDepth[(short)idx[1]];
     unsigned int f2 = *(unsigned int *)&ctx->GLI_aDEF_xWaterPlaneDepth[(short)idx[2]];
@@ -208,21 +209,21 @@ void __cdecl GLI_PL_LoadVertex(void)
 {
     unsigned char *v;
 
-    v = (unsigned char *)&GLI_g_GliBigGlobals->GLI_ScreenPoint[GLI_g_pIndexArray[0]];
+    v = (unsigned char *)&GLI_BIG_GLOBALS->GLI_ScreenPoint[GLI_g_pIndexArray[0]];
     *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x00) = *(unsigned int *)(v + 0);
     *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x04) = *(unsigned int *)(v + 4);
     *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x0c) = *(unsigned int *)(v + 8);
     *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x08) = *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x0c);
     *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x10) = *(unsigned int *)(v + 12);
 
-    v = (unsigned char *)&GLI_g_GliBigGlobals->GLI_ScreenPoint[GLI_g_pIndexArray[1]];
+    v = (unsigned char *)&GLI_BIG_GLOBALS->GLI_ScreenPoint[GLI_g_pIndexArray[1]];
     *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x20) = *(unsigned int *)(v + 0);
     *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x24) = *(unsigned int *)(v + 4);
     *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x2c) = *(unsigned int *)(v + 8);
     *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x28) = *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x2c);
     *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x30) = *(unsigned int *)(v + 12);
 
-    v = (unsigned char *)&GLI_g_GliBigGlobals->GLI_ScreenPoint[GLI_g_pIndexArray[2]];
+    v = (unsigned char *)&GLI_BIG_GLOBALS->GLI_ScreenPoint[GLI_g_pIndexArray[2]];
     *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x40) = *(unsigned int *)(v + 0);
     *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x44) = *(unsigned int *)(v + 4);
     *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x4c) = *(unsigned int *)(v + 8);
@@ -235,11 +236,11 @@ void __cdecl GLI_PL_LoadVertex(void)
 void __cdecl GLI_PL_CopyFog(void)
 {
     *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x14) =
-        ((unsigned int *)GLI_g_GliBigGlobals->GLI_aDEF_stColorsRLIS)[GLI_g_pIndexArray[0]];
+        ((unsigned int *)GLI_BIG_GLOBALS->GLI_aDEF_stColorsRLIS)[GLI_g_pIndexArray[0]];
     *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x34) =
-        ((unsigned int *)GLI_g_GliBigGlobals->GLI_aDEF_stColorsRLIS)[GLI_g_pIndexArray[1]];
+        ((unsigned int *)GLI_BIG_GLOBALS->GLI_aDEF_stColorsRLIS)[GLI_g_pIndexArray[1]];
     *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x54) =
-        ((unsigned int *)GLI_g_GliBigGlobals->GLI_aDEF_stColorsRLIS)[GLI_g_pIndexArray[2]];
+        ((unsigned int *)GLI_BIG_GLOBALS->GLI_aDEF_stColorsRLIS)[GLI_g_pIndexArray[2]];
 
     GLI_PIPELINE_ADVANCE_AND_CALL();
 }
@@ -247,7 +248,7 @@ void __cdecl GLI_PL_CopyFog(void)
 #define M_V ((GLI_tdstTLVertex *)GLI_g_pStagingCursor)
 #define M_UV(i) ((GLI_tdst2DUVValues *)GLI_g_pUVSrc[i])
 #define M_BITS(xFloat) (*(unsigned int *)&(xFloat))
-#define M_Ctx GLI_g_GliBigGlobals
+#define M_Ctx GLI_BIG_GLOBALS
 #define M_CtxVertex(i) (&M_Ctx->GLI_TurnedScaledDisplecedPoint[i])
 #define M_CameraNear (M_Ctx->p_stCurrentCamera->xNear)
 void __cdecl GLI_PL_ZNearClip(void)
@@ -281,7 +282,7 @@ void __cdecl GLI_PL_ZNearClip(void)
             stIn.xX = (pOut->xX - pIn->xX) * fT + pIn->xX;
             stIn.xY = (pOut->xY - pIn->xY) * fT + pIn->xY;
             stIn.xZ = M_Ctx->fZClipping;
-            GLI_ProjNearPlaneCallback(M_Ctx->p_stCurrentCamera, 1, &stIn.xX, &stProj);
+            GLI_xSerialProjection(M_Ctx->p_stCurrentCamera, 1, &stIn, &stProj);
             a_stOut[nOut].sx = stProj.xX;
             a_stOut[nOut].sy = stProj.xY;
             a_stOut[nOut].sz = a_stOut[nOut].rhw = stProj.xOoZ;
@@ -303,7 +304,7 @@ void __cdecl GLI_PL_ZNearClip(void)
             stIn.xX = (pOut->xX - pIn->xX) * fT + pIn->xX;
             stIn.xY = (pOut->xY - pIn->xY) * fT + pIn->xY;
             stIn.xZ = M_Ctx->fZClipping;
-            GLI_ProjNearPlaneCallback(M_Ctx->p_stCurrentCamera, 1, &stIn.xX, &stProj);
+            GLI_xSerialProjection(M_Ctx->p_stCurrentCamera, 1, &stIn, &stProj);
             a_stOut[nOut].sx = stProj.xX;
             a_stOut[nOut].sy = stProj.xY;
             a_stOut[nOut].sz = a_stOut[nOut].rhw = stProj.xOoZ;
@@ -357,7 +358,7 @@ passthrough:
 #define M_V ((GLI_tdstTLVertex *)GLI_g_pStagingCursor)
 #define M_UV(i) ((GLI_tdst2DUVValues *)GLI_g_pUVSrc[i])
 #define M_BITS(xFloat) (*(unsigned int *)&(xFloat))
-#define M_Ctx GLI_g_GliBigGlobals
+#define M_Ctx GLI_BIG_GLOBALS
 #define M_CtxVertex(i) (&M_Ctx->GLI_TurnedScaledDisplecedPoint[i])
 #define M_CtxProjected(i) (&M_Ctx->GLI_ScreenPoint[i])
 #define M_Flag(i) (M_Ctx->GLI_aDEF_xWaterPlaneDepth[i])
@@ -685,7 +686,7 @@ void __cdecl GLI_PL_FlagClipComposite(void)
             pNew->xX -= fDist * M_PlaneNX;
             pNew->xY -= M_PlaneNY * fDist;
             pNew->xZ -= M_PlaneNZ * fDist;
-            GLI_ProjNearPlaneCallback(M_Ctx->p_stCurrentCamera, 1, &pNew->xX, pProj);
+            GLI_xSerialProjection(M_Ctx->p_stCurrentCamera, 1, pNew, pProj);
             a_stFront[nFront].sx = pProj->xX;
             a_stFront[nFront].sy = pProj->xY;
             a_stFront[nFront].sz = a_stFront[nFront].rhw = pProj->xOoZ;
@@ -724,7 +725,7 @@ void __cdecl GLI_PL_FlagClipComposite(void)
             pNew->xX -= fDist * M_PlaneNX;
             pNew->xY -= M_PlaneNY * fDist;
             pNew->xZ -= M_PlaneNZ * fDist;
-            GLI_ProjNearPlaneCallback(M_Ctx->p_stCurrentCamera, 1, &pNew->xX, pProj);
+            GLI_xSerialProjection(M_Ctx->p_stCurrentCamera, 1, pNew, pProj);
             a_stFront[nFront].sx = pProj->xX;
             a_stFront[nFront].sy = pProj->xY;
             a_stFront[nFront].sz = a_stFront[nFront].rhw = pProj->xOoZ;

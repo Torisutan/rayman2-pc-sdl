@@ -115,9 +115,7 @@ void GLI_fn_vBindDriver(const GLI_tdstDriver *p_stDriver);
    or the change is asked for, 0 while an earlier request waits */
 long GLI_fn_lRequestNewDriver(const GLI_tdstDriver *p_stDriver);
 
-/* what the shared driver files take from the engine */
-long __cdecl GLI_DRV_lSetCommonData(char const *szName, void *p_vData);
-long __cdecl GLI_DRV_lSetCommonFct(char const *szName, int (__cdecl *p_fn_iCallback)());
+/* the device layer the shared driver files use */
 void __cdecl GLI_DRV_vSetDevice(const struct GLI_tdstDriverDevice_ *p_stDevice);
 
 #endif /* GLI_DRIVERS_H */

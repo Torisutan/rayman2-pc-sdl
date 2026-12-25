@@ -47,10 +47,10 @@ GLI_DRV_vSendSpriteToClipWithUV(float *param_1, float *param_2,
         if (param_1[5]    < 0.0f) return;
         if (param_1[9]    < 0.0f) return;
         if (param_1[0xd]  < 0.0f) return;
-        if (param_1[1]    > GLI_g_GliBigGlobals->fYMaxClipping) return;
-        if (param_1[5]    > GLI_g_GliBigGlobals->fYMaxClipping) return;
-        if (param_1[9]    > GLI_g_GliBigGlobals->fYMaxClipping) return;
-        if (param_1[0xd]  > GLI_g_GliBigGlobals->fYMaxClipping) return;
+        if (param_1[1]    > GLI_BIG_GLOBALS->fYMaxClipping) return;
+        if (param_1[5]    > GLI_BIG_GLOBALS->fYMaxClipping) return;
+        if (param_1[9]    > GLI_BIG_GLOBALS->fYMaxClipping) return;
+        if (param_1[0xd]  > GLI_BIG_GLOBALS->fYMaxClipping) return;
     }
 
     if (p_stGlobals->xTextureDontAcceptFog != 0) {

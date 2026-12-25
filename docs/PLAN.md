@@ -3459,7 +3459,8 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
 `dll/GliGL3vf.dll` through `GLI_fnv_SetDllFileName`; not `GliOGL`, see Platform glue). It implements
 the same 42 entry points (`GLI_DRV_*`, the names `GLI_fnl_InitDll` binds), the same callbacks
 (`GLI_DRV_lSetCommonFct`: `CompressTex565`, `CompressTex4444`, `CompressTex1555`,
-`DivideBitmapSurfaceBy2*`, `TmpMalloc`, ...) and data blocks (`GLI_DRV_lSetCommonData`). The
+`DivideBitmapSurfaceBy2*`, `TmpMalloc`, ...) and data blocks (`GLI_DRV_lSetCommonData`). (Since
+25.12.2026 the drivers, linked into the exe, call the engine directly: DEVIATIONS 13.) The
 engine side (`GLI/Init_Gli.c`, the `GLI_DRV` interface) does not change. Every behaviour is taken
 from the Direct3D 6 driver (no other GL code is used as a reference).
 

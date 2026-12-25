@@ -10,7 +10,7 @@
 
 #define GLI_VIEWINGLIST_ALPHA_RESET 128.0f
 
-#define GLI_CTXP GLI_g_GliBigGlobals
+#define GLI_CTXP GLI_BIG_GLOBALS
 
 void __cdecl GLI_DRV_xSendListToViewport(struct GLD_tdstViewportAttributes_ *pVpt)
 {

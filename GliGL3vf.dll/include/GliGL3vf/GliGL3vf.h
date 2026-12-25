@@ -20,6 +20,12 @@
 #include "GliDX6vf/GliDX6vf_State.h"
 #include "GLI/Specif/PC_DevInfo.h"
 #include "GLI/hwdrv_st.h"
+#include "GLI/Init_Gli.h"
+#include "GLI/GLD.h"
+#include "GLI/Texture.h"
+#include "GLI/Specif/PC_Texture.h"
+#include "GLI/Specif/PC_DisplayMode.h"
+#include "GLD/Specif/DevVpt.h"
 
 #ifdef __cplusplus
 extern "C" {

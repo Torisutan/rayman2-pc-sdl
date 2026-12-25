@@ -29,8 +29,8 @@ GLI_DRV_vSendSpriteToClipWithColors(float *param_1, unsigned int *param_2,
     if (*(int *)&param_1[0] > *(int *)&GLI_g_ClipXMax) {
         float x0_orig = param_1[0];
         float xmax_v;
-        u_right = (GLI_g_GliBigGlobals->fXMaxClipping - param_1[4]) / (x0_orig - param_1[4]);
-        xmax_v = GLI_g_GliBigGlobals->fXMaxClipping;
+        u_right = (GLI_BIG_GLOBALS->fXMaxClipping - param_1[4]) / (x0_orig - param_1[4]);
+        xmax_v = GLI_BIG_GLOBALS->fXMaxClipping;
         param_1[0xc]  = xmax_v;
         param_1[0]    = xmax_v;
     } else {
@@ -39,8 +39,8 @@ GLI_DRV_vSendSpriteToClipWithColors(float *param_1, unsigned int *param_2,
 
     if (*(int *)&param_1[4] < *(int *)&GLI_g_ClipXMin) {
         float xmin_v;
-        u_left = ((GLI_g_GliBigGlobals->fXMinClipping - param_1[4]) * u_right) / (param_1[0] - param_1[4]);
-        xmin_v = GLI_g_GliBigGlobals->fXMinClipping;
+        u_left = ((GLI_BIG_GLOBALS->fXMinClipping - param_1[4]) * u_right) / (param_1[0] - param_1[4]);
+        xmin_v = GLI_BIG_GLOBALS->fXMinClipping;
         param_1[8]  = xmin_v;
         param_1[4]  = xmin_v;
     } else {
@@ -50,8 +50,8 @@ GLI_DRV_vSendSpriteToClipWithColors(float *param_1, unsigned int *param_2,
     if (*(int *)&param_1[1] < *(int *)&GLI_g_ClipYMax) {
         float y0_orig = param_1[1];
         float ymin_v;
-        v_top = (GLI_g_GliBigGlobals->fYMinClipping - param_1[9]) / (y0_orig - param_1[9]);
-        ymin_v = GLI_g_GliBigGlobals->fYMinClipping;
+        v_top = (GLI_BIG_GLOBALS->fYMinClipping - param_1[9]) / (y0_orig - param_1[9]);
+        ymin_v = GLI_BIG_GLOBALS->fYMinClipping;
         param_1[5] = ymin_v;
         param_1[1] = ymin_v;
     } else {
@@ -60,8 +60,8 @@ GLI_DRV_vSendSpriteToClipWithColors(float *param_1, unsigned int *param_2,
 
     if (*(int *)&param_1[9] > *(int *)&GLI_g_ClipYMin) {
         float ymax_v;
-        v_bot = ((GLI_g_GliBigGlobals->fYMaxClipping - param_1[9]) * v_top) / (param_1[1] - param_1[9]);
-        ymax_v = GLI_g_GliBigGlobals->fYMaxClipping;
+        v_bot = ((GLI_BIG_GLOBALS->fYMaxClipping - param_1[9]) * v_top) / (param_1[1] - param_1[9]);
+        ymax_v = GLI_BIG_GLOBALS->fYMaxClipping;
         param_1[0xd] = ymax_v;
         param_1[9]   = ymax_v;
     } else {

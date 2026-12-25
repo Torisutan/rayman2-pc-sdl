@@ -4,7 +4,7 @@
   Description : The renderer's quality settings (docs/PLAN.md
                 "Vulkan renderer" VK3): the engine keeps each setting and the most the bound
                 driver can do; the driver reads a setting through the common function
-                "GetQuality" and gives its limit through "SetQualityLimit" (GLI/Init_Gli.c).
+                GLD_PC_lGetQuality and gives its limit through GLD_PC_vSetQualityLimit.
 
   Every setting's default is the original's picture; a driver that gives no limit (limit 0)
   draws as the original whatever the setting says.

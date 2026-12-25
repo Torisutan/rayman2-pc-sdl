@@ -99,9 +99,7 @@ static GLI_tdstGLProgram *gs_p_stProgram = &gs_stTLProgram;     /* the one in us
 #define C_lHwPointsUnit     1           /* the texture unit of the points (the texture's is 0) */
 #define C_lHwPoints4Unit    2           /* the same words four at a time */
 #define C_ulHwRingSize      0x400000u   /* 4 MB, begun anew (orphaned) when full */
-/* the engine's quality of per-pixel lighting (GLD_PC_C_lQualityPixelLighting, as the Vulkan
-   driver's C_lVKQualityPixelLighting): 1, the resident elements lit per pixel */
-#define C_lGLQualityPixelLighting 4
+/* the engine's quality of per-pixel lighting (GLD_PC_C_lQualityPixelLighting, as the Vulkan driver): 1, the resident elements lit per pixel */
 static GLuint gs_uiHwVertexArray = 0;
 static GLuint gs_uiHwRing = 0;
 static GLuint gs_uiHwPoints = 0;        /* the ring as a texture buffer of 32-bit words */
@@ -114,7 +112,6 @@ static GLint gs_iHwRingAlign = 256;     /* GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT */
    depth texture at the flush, before the frame's draws (GLI_fn_vFlushDraws) */
 #define C_lShadowMapSize    GLI_C_lHwShadowMapSize
 #define C_lShadowMapUnit    3           /* the texture unit the elements' shaders read it from */
-#define C_lGLQualityShadows 5           /* the engine's quality of shadows (GLD_PC_C_lQualityShadows) */
 static long gs_bShadowed = 0;           /* the elements' programs read the map (u_Shadowed) */
 /* the squares of the map (view x, y) the casters' shadows can fall in (GLI_fn_lHwAddShadowRect);
    the points outside every one read no texel of the map */
@@ -148,11 +145,10 @@ static float gs_xScreenHeight = 480.0f;
 static long gs_lDrawableWidth = 640;
 static long gs_lDrawableHeight = 480;
 
-/* the tone map (GLD_PC_C_lQualityToneMap, as the Vulkan driver's C_lVKQualityToneMap): the
+/* the tone map (GLD_PC_C_lQualityToneMap, as the Vulkan driver): the
    frame drawn into a floating-point picture of the drawable's size, which keeps what additive
    blending puts above white, brought into the window's range before the swap by the Vulkan
    driver's curve (GLI_fn_vToneMap); gs_uiTargetFramebuffer 0: the window is the target */
-#define C_lGLQualityToneMap 3
 #define C_lToneMapUnit      6           /* the picture's texture unit in the pass */
 static GLI_tdstGLProgram gs_stToneMapProgram;
 static GLuint gs_uiToneMapVertexArray = 0;  /* none: the triangle comes from the vertex index */
@@ -165,7 +161,6 @@ static long gs_bTargetFailed = 0;       /* GL cannot draw into it: the window, n
 /* the bloom (GLD_PC_C_lQualityBloom, with the tone map): what the frame drew above white drawn
    into an image of half the picture's size (GLI_Bloom.frag), its mips made by GL, all added
    back blurred by the tone map (GLI_ToneMap.frag with GLI_BLOOM) */
-#define C_lGLQualityBloom   10
 #define C_lBloomUnit        7           /* the image's texture unit in the tone map pass */
 #define C_lNbBloomLevels    6           /* GLI_ToneMap.glsl's */
 static GLI_tdstGLProgram gs_stBloomProgram;
@@ -627,15 +622,9 @@ static void fn_vInitHwRenderer(void)
         SDL_Log("GliGL3: the shadow map's shaders do not build: no shadow map");
     }
     /* the Lighting page's shadows row: active with the program that draws the map */
-    if ( GLI_g_SetQualityLimit != NULL )
-    {
-        GLI_g_SetQualityLimit(C_lGLQualityShadows, gs_stHwShadowProgram.uiProgram != 0 ? 1 : 0);
-    }
+    GLD_PC_vSetQualityLimit(GLD_PC_C_lQualityShadows, gs_stHwShadowProgram.uiProgram != 0 ? 1 : 0);
     /* the Lighting page's per-pixel row: active with the program that lights per pixel */
-    if ( GLI_g_SetQualityLimit != NULL )
-    {
-        GLI_g_SetQualityLimit(C_lGLQualityPixelLighting, gs_stHwPixelProgram.uiProgram != 0 ? 1 : 0);
-    }
+    GLD_PC_vSetQualityLimit(GLD_PC_C_lQualityPixelLighting, gs_stHwPixelProgram.uiProgram != 0 ? 1 : 0);
     M_GL(GetIntegerv)(GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT, &gs_iHwRingAlign);
     if ( gs_iHwRingAlign < 16 )
     {
@@ -795,7 +784,7 @@ static long fn_bMakeBloom(void)
 void __cdecl GLI_fn_vBindFrameTarget(void)
 {
     long bToneMap = gs_stToneMapProgram.uiProgram != 0 && !gs_bTargetFailed
-                    && GLI_g_GetQuality != NULL && GLI_g_GetQuality(C_lGLQualityToneMap) == 1;
+                    && GLD_PC_lGetQuality(GLD_PC_C_lQualityToneMap) == 1;
     long bBloom;
 
     if ( gs_uiProgram == 0 )
@@ -810,15 +799,12 @@ void __cdecl GLI_fn_vBindFrameTarget(void)
     if ( bToneMap && gs_uiTargetFramebuffer == 0 && !fn_bMakeFrameTarget() )
     {
         gs_bTargetFailed = 1;
-        if ( GLI_g_SetQualityLimit != NULL )
-        {
-            GLI_g_SetQualityLimit(C_lGLQualityToneMap, 0);
-        }
+        GLD_PC_vSetQualityLimit(GLD_PC_C_lQualityToneMap, 0);
     }
     M_GL(BindFramebuffer)(GL_FRAMEBUFFER, gs_uiTargetFramebuffer);
     /* the bloom: with the picture, made or dropped as asked */
     bBloom = gs_uiTargetFramebuffer != 0 && gs_stToneMapBloomProgram.uiProgram != 0 && !gs_bBloomFailed
-             && GLI_g_GetQuality(C_lGLQualityBloom) == 1;
+             && GLD_PC_lGetQuality(GLD_PC_C_lQualityBloom) == 1;
     if ( !bBloom && gs_uiBloomImage != 0 )
     {
         fn_vDestroyBloom();
@@ -826,10 +812,7 @@ void __cdecl GLI_fn_vBindFrameTarget(void)
     if ( bBloom && gs_uiBloomImage == 0 && !fn_bMakeBloom() )
     {
         gs_bBloomFailed = 1;
-        if ( GLI_g_SetQualityLimit != NULL )
-        {
-            GLI_g_SetQualityLimit(C_lGLQualityBloom, 0);
-        }
+        GLD_PC_vSetQualityLimit(GLD_PC_C_lQualityBloom, 0);
     }
 }
 
@@ -962,11 +945,8 @@ long __cdecl GLI_GL3_fn_bInitRenderer(void)
     {
         SDL_Log("GliGL3: the bloom's shaders do not build: no bloom");
     }
-    if ( GLI_g_SetQualityLimit != NULL )
-    {
-        GLI_g_SetQualityLimit(C_lGLQualityToneMap, gs_stToneMapProgram.uiProgram != 0 ? 1 : 0);
-        GLI_g_SetQualityLimit(C_lGLQualityBloom, gs_stToneMapBloomProgram.uiProgram != 0 ? 1 : 0);
-    }
+    GLD_PC_vSetQualityLimit(GLD_PC_C_lQualityToneMap, gs_stToneMapProgram.uiProgram != 0 ? 1 : 0);
+    GLD_PC_vSetQualityLimit(GLD_PC_C_lQualityBloom, gs_stToneMapBloomProgram.uiProgram != 0 ? 1 : 0);
     gs_bTargetFailed = 0;
     gs_bBloomFailed = 0;
     M_GL(UseProgram)(gs_uiProgram);
@@ -1341,8 +1321,8 @@ long __cdecl GLI_GL3_fn_bDrawHwElement(GLuint uiBuffer, GLintptr ulVertexOffset,
     p_stHwDraw->lFrameDraw = gs_lNbFrameDraws;
     gs_bStatesChanged = 1;      /* the PC branch's next draw comes after it, not in the one before */
     p_stHwDraw->p_stProgram = &gs_stHwProgram;
-    if ( gs_stHwPixelProgram.uiProgram != 0 && GLI_g_GetQuality != NULL
-         && GLI_g_GetQuality(C_lGLQualityPixelLighting) == 1 )
+    if ( gs_stHwPixelProgram.uiProgram != 0
+         && GLD_PC_lGetQuality(GLD_PC_C_lQualityPixelLighting) == 1 )
     {
         p_stHwDraw->p_stProgram = &gs_stHwPixelProgram;
     }
@@ -1497,7 +1477,7 @@ static void fn_vDrawPointShadows(void)
         }
     }
     if ( !bAny || gs_stHwShadowProgram.uiProgram == 0 || gs_stHwPixelProgram.uiProgram == 0 || gs_lNbHwDraws == 0
-         || GLI_g_GetQuality == NULL || GLI_g_GetQuality(C_lGLQualityPixelLighting) != 1 || !fn_bMakePointShadowMaps() )
+         || GLD_PC_lGetQuality(GLD_PC_C_lQualityPixelLighting) != 1 || !fn_bMakePointShadowMaps() )
     {
         fn_vSetPointShadowed(0, NULL);
         return;

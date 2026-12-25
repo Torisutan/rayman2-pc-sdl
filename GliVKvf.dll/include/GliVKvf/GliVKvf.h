@@ -23,6 +23,12 @@
 #include "GliDX6vf/GliDX6vf_State.h"
 #include "GLI/Specif/PC_DevInfo.h"
 #include "GLI/hwdrv_st.h"
+#include "GLI/Init_Gli.h"
+#include "GLI/GLD.h"
+#include "GLI/Texture.h"
+#include "GLI/Specif/PC_Texture.h"
+#include "GLI/Specif/PC_DisplayMode.h"
+#include "GLD/Specif/DevVpt.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -162,15 +168,6 @@ extern GLI_tdstVKFunctions GLI_g_stVK;
 #define C_lVKNbAddressModes     4       /* U wrap / clamp x V wrap / clamp */
 /* the texture filter's anisotropy: 1 (the original's), 2, 4, 8, 16 (the engine's quality
    setting GLD_PC_C_lQualityAnisotropy, Rayman2.exe GLI/GLD.h) */
-#define C_lVKQualityAnisotropy  0
-#define C_lVKQualityRenderScale 1       /* % of the window the frame is drawn at */
-#define C_lVKQualityAntiAliasing 2      /* samples per pixel */
-#define C_lVKQualityToneMap     3       /* 1: floating-point target and tone map */
-#define C_lVKQualityPixelLighting 4     /* 1: the resident elements lit per pixel */
-#define C_lVKQualityShadows     5       /* 1: their per-pixel lights shadowed by ray queries */
-#define C_lVKQualityAmbientOcclusion 7  /* 1: their per-pixel lit colour darkened by ray-traced occlusion */
-#define C_lVKQualityGlobalIllumination 8 /* 1: their per-pixel lit colour plus one ray-traced bounce */
-#define C_lVKQualityBloom       10      /* 1: with the tone map, what is drawn above white glows */
 #define C_lVKNbAnisotropies     5
 #define C_lVKNbSamplers         (C_lVKNbAddressModes * C_lVKNbAnisotropies)
 

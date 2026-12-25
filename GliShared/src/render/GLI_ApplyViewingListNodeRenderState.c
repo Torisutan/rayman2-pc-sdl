@@ -17,7 +17,7 @@ void GLI_ApplyViewingListInitialRenderState(void)
 
 #define GLI_CTXP ctx
 
-#define M_Big GLI_g_GliBigGlobals
+#define M_Big GLI_BIG_GLOBALS
 #define M_Texture (GLI_CTXP->p_stCurrentTexture)
 
 void GLI_ApplyViewingListNodeRenderState(GLI_tdstInternalGlobalValuesFor3dEngine *ctx)

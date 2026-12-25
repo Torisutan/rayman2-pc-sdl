@@ -5,7 +5,7 @@ long __cdecl GLI_DRV_hChangeMode(int fullscreen, long width, long height, long b
 {
     int result;
 
-    result = GLI_g_IsGliInit();
+    result = GLI_xIsGliInit();
     if (result == 0) {
         return 0;
     }

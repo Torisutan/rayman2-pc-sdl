@@ -20,8 +20,8 @@
 static void __cdecl GLI_PipelineAdvanceCursor60(void);
 static void __cdecl GLI_PipelineListAppend(void);
 
-#define M_ZList ((GLI_tdstZListe *)GLI_g_GliBigGlobals->p_TheZListe)
-#define M_ZSel  (GLI_g_GliBigGlobals->ulCurrentZTable)
+#define M_ZList ((GLI_tdstZListe *)GLI_BIG_GLOBALS->p_TheZListe)
+#define M_ZSel  (GLI_BIG_GLOBALS->ulCurrentZTable)
 
 void __cdecl GLI_InsertListNode(unsigned int param_1)
 {
@@ -38,10 +38,10 @@ void __cdecl GLI_InsertListNode(unsigned int param_1)
     }
 
     M_ZList->p_stNodeCursor->p_ucData    = M_ZList->p_ucAllocCursor;
-    M_ZList->p_stNodeCursor->p_stTexture = GLI_g_GliBigGlobals->p_stCurrentTexture;
-    M_ZList->p_stNodeCursor->hMaterial   = GLI_g_GliBigGlobals->hCurrentMaterial;
-    M_ZList->p_stNodeCursor->ulDrawMask  = GLI_g_GliBigGlobals->lCurrentDrawMask & GLI_CTX_FLAGS1_NODE_FLAGS_MASK;
-    M_ZList->p_stNodeCursor->p_stFog     = GLI_g_GliBigGlobals->p_stActiveFog;
+    M_ZList->p_stNodeCursor->p_stTexture = GLI_BIG_GLOBALS->p_stCurrentTexture;
+    M_ZList->p_stNodeCursor->hMaterial   = GLI_BIG_GLOBALS->hCurrentMaterial;
+    M_ZList->p_stNodeCursor->ulDrawMask  = GLI_BIG_GLOBALS->lCurrentDrawMask & GLI_CTX_FLAGS1_NODE_FLAGS_MASK;
+    M_ZList->p_stNodeCursor->p_stFog     = GLI_BIG_GLOBALS->p_stActiveFog;
 
     M_ZList->p_stNodeCursor->p_stNext = M_ZList->a_a_pBucket[M_ZSel][bucket];
     M_ZList->a_a_pBucket[M_ZSel][bucket] = M_ZList->p_stNodeCursor;
@@ -58,7 +58,7 @@ static void __cdecl GLI_PipelineAdvanceCursor60(void)
 /* 0x100014f0 */
 static void __cdecl GLI_PipelineListAppend(void)
 {
-    GLI_tdstInternalGlobalValuesFor3dEngine *ctx = GLI_g_GliBigGlobals;
+    GLI_tdstInternalGlobalValuesFor3dEngine *ctx = GLI_BIG_GLOBALS;
     GLI_tdstZListe *list_block = (GLI_tdstZListe *)ctx->p_TheZListe;
     unsigned char *alloc_cur, *alloc_bnd, *limit;
     unsigned int   v0, v1, v2, key;
@@ -117,7 +117,7 @@ void __cdecl GLI_FlushStagedPrimitives(void)
 /* 0x10001340 */
 void __cdecl GLI_FinalizeSpriteStaging(void)
 {
-    GLI_tdstInternalGlobalValuesFor3dEngine *ctx = GLI_g_GliBigGlobals;
+    GLI_tdstInternalGlobalValuesFor3dEngine *ctx = GLI_BIG_GLOBALS;
 
     if ((ctx->lClippingModeMask & GLI_CTX_FLAGS2_LIST_MODE_BIT) != 0) {
 
@@ -189,7 +189,7 @@ void __cdecl GLI_AppendTrianglePipelineTerminal(void)
 {
     DWORD          count;
 
-    if ((GLI_g_GliBigGlobals->lClippingModeMask & GLI_CTX_FLAGS2_LIST_MODE_BIT) != 0) {
+    if ((GLI_BIG_GLOBALS->lClippingModeMask & GLI_CTX_FLAGS2_LIST_MODE_BIT) != 0) {
         count = GLI_g_PipelineCount;
         GLI_g_PipelineLabels[count] = GLI_PipelineListAppend;
     } else {
@@ -202,7 +202,7 @@ void __cdecl GLI_AppendTrianglePipelineTerminal(void)
 /* 0x10001560 */
 void __cdecl GLI_SnapshotClipWindow(void)
 {
-    GLI_tdstInternalGlobalValuesFor3dEngine *ctx = GLI_g_GliBigGlobals;
+    GLI_tdstInternalGlobalValuesFor3dEngine *ctx = GLI_BIG_GLOBALS;
     unsigned int   old_flags;
 
     GLI_g_ClipXGate = ctx->fXMaxClipping;

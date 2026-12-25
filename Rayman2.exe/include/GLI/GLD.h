@@ -11,7 +11,7 @@ extern unsigned long GLD_RenderingCounter;
 /* The flip waits for the vertical blank (1, the original) or not (0: the display runs as fast as
    it can; the logic keeps its fixed step). 2 (GLD_PC_C_lVerticalSyncLowLatency): waits, and a
    driver that can also waits until the frame is shown, so no frames queue up before the screen
-   (the others take it as 1). Given to the driver as "GetVerticalSync". */
+   (the others take it as 1). */
 #define GLD_PC_C_lVerticalSyncLowLatency    2
 void __cdecl GLD_PC_vSetVerticalSync(long lVerticalSync);
 long __cdecl GLD_PC_lGetVerticalSync(void);
@@ -25,12 +25,11 @@ void __cdecl GLD_PC_vWaitFrameLimit(void);
    limit, nothing blended). Changes the frame length at once (GLI/Init_Gli.c). */
 void __cdecl GLI_PC_fn_vSetHighFrameRate(long lHighFrameRate);
 long __cdecl GLI_PC_fn_lGetHighFrameRate(void);
-/* The vertical sync the flip uses: always with the fixed step off. Given to the driver as
-   "GetVerticalSync". */
+/* The vertical sync the flip uses: always with the fixed step off. */
 long __cdecl GLD_PC_lGetVerticalSyncInEffect(void);
 /* The renderer's quality settings (GLI/DevQual.c, docs/PLAN.md "Vulkan renderer" VK3): the
-   engine keeps them (ubi.ini, Port Options); a driver reads them through "GetQuality" and gives
-   the most it can do through "SetQualityLimit". A driver that never gives a limit leaves it 0:
+   engine keeps them (ubi.ini, Port Options); a driver reads them (GLD_PC_lGetQuality) and gives
+   the most it can do through GLD_PC_vSetQualityLimit. A driver that never gives a limit leaves it 0:
    the setting does nothing with it. */
 #define GLD_PC_C_lQualityAnisotropy     0   /* texture filter: 1 (the original's), 2, 4, 8, 16 */
 #define GLD_PC_C_lQualityRenderScale    1   /* picture drawn at % of the window: 100 (the original's), 50, 75, 150, 200 */

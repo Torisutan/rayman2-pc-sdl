@@ -942,7 +942,6 @@ void __cdecl GLI_vAllocLoadingBloc(void)
     GLI_gs_lConvertBufferMipMappingSizeInBytes = GLI_lGetBigestSizeOfTexture();
     if (GLI_gs_lConvertBufferMipMappingSizeInBytes != 0) {
         GLI_gs_p_ConvertBufferMipMapping = TMP_fnp_vMalloc(GLI_gs_lConvertBufferMipMappingSizeInBytes);
-        GLI_DRV_lSetCommonData("ConvertBufferMipMapping", GLI_gs_p_ConvertBufferMipMapping);
     }
 }
 

@@ -97,8 +97,6 @@ void __cdecl GLI_xInitGli(void)
         GLI_BIG_GLOBALS->lDisplayMenuIsDetected = 0;
         GLI_BIG_GLOBALS->xGlobalAlpha           = 0.0f;
 
-        GLI_DRV_lSetCommonData("GliBigGlobals", GLI_BIG_GLOBALS);
-
         GLI_xCreateMaterial( &gs_hDefaultMaterial );
         GLI_vIniTextRead();
         GLI_vCreateObjectsReference();                             /* 0x403290 */

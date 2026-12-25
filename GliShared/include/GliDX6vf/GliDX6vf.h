@@ -12,6 +12,8 @@ typedef long LONG_PTR;
 #endif
 
 #include "GLI/PixFmt.h"
+#include "GLI/Init_Gli.h"
+#include "GLI/Specif/PC_DevInfo.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -22,8 +24,6 @@ struct GLI_tdstTexture_;
 struct GLD_tdstViewportAttributes_;
 
 long __cdecl GLI_DRV_lGetSizeOfTexture(struct GLI_tdstTexture_ *p_stTexture);
-long __cdecl GLI_DRV_lSetCommonFct(char const *name, int (__cdecl *callback)());
-long __cdecl GLI_DRV_lSetCommonData(char const *name, void *data);
 
 long __cdecl GLI_DRV_hChangeMode(int fullscreen, long width, long height, long bpp);
 int __cdecl GLI_DRV_bPrepareForGliWindowed(void *hwnd);

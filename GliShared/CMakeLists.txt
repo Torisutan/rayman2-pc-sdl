@@ -25,8 +25,6 @@ add_library(GliShared STATIC
   src/device/GLI_DRV_vOptimizedWindowedMode.c
   src/driver/GLI_DRV_hChangeMode.c
   src/driver/GLI_DRV_lGetSizeOfTexture.c
-  src/driver/GLI_DRV_lSetCommonData.c
-  src/driver/GLI_DRV_lSetCommonFct.c
   src/driver/GLI_DRV_vActivateGli.c
   src/driver/GLI_DRV_vCloseDriver.c
   src/driver/GLI_DRV_vGetStats.c

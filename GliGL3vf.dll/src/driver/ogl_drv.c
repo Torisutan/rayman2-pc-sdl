@@ -101,11 +101,11 @@ void __cdecl
 GLI_GL3_DRV_xInitDriver(void *hwnd, unsigned long fullscreen, unsigned long width, unsigned long height, unsigned long bpp)
 {
     /* the engine's viewing list, allocated by the driver as the Direct3D 6 driver does */
-    GLI_g_GliBigGlobals->p_TheZListe = malloc(sizeof(GLI_tdstZListe));
-    memset(GLI_g_GliBigGlobals->p_TheZListe, 0, sizeof(GLI_tdstZListe));
-    ((GLI_tdstZListe *)GLI_g_GliBigGlobals->p_TheZListe)->p_ucAllocBase =
+    GLI_BIG_GLOBALS->p_TheZListe = malloc(sizeof(GLI_tdstZListe));
+    memset(GLI_BIG_GLOBALS->p_TheZListe, 0, sizeof(GLI_tdstZListe));
+    ((GLI_tdstZListe *)GLI_BIG_GLOBALS->p_TheZListe)->p_ucAllocBase =
         malloc(GLI_C_lZListeDataSize);
-    GLI_g_GliBigGlobals->ulCurrentZTable = 0;
+    GLI_BIG_GLOBALS->ulCurrentZTable = 0;
     GLI_DRV_xClearViewingList();
     fn_vForgetStretchedBitmap();
 
@@ -128,8 +128,8 @@ GLI_GL3_DRV_xInitDriver(void *hwnd, unsigned long fullscreen, unsigned long widt
     {
         GLI_g_ActivateGliFlag = 1;
     }
-    memset(GLI_g_GliCaps, 0, sizeof(tdstGliCaps));
-    fn_vReadCaps((tdstGliCaps *)GLI_g_GliCaps, fullscreen ? bpp : 32);
+    memset(&GLI_g_stCaps, 0, sizeof(tdstGliCaps));
+    fn_vReadCaps(&GLI_g_stCaps, fullscreen ? bpp : 32);
     GLI_fn_vInitTextureFormats();
 }
 
@@ -172,7 +172,7 @@ static long fn_lForEachDisplayMode(void (*p_fn_vAddMode)(long lWidth, long lHeig
 
 static void fn_vAddEngineMode(long lWidth, long lHeight)
 {
-    GLI_g_AddDisplayMode(1, lWidth, lHeight, 16);
+    GLI_fn_lAddDisplayMode(1, lWidth, lHeight, 16);
 }
 
 long __cdecl GLI_GL3_DRV_fnl_EnumModes(char *driverName, char *deviceName)
@@ -244,7 +244,7 @@ static long fn_bWrite16bChangedRows(void *pSrc, long lW, long lH, long lDW, long
     lNew = 1 - gs_lStretchLast;
     p_usNew = gs_a_d_usStretch[lNew];
     p_usOld = gs_a_d_usStretch[gs_lStretchLast];
-    GLI_g_BlitStretched16b(lDW, lDH, p_usNew, lDW, lW, lH, pSrc);
+    GLD_fn_vBlitStretched16b(lDW, lDH, p_usNew, lDW, lW, lH, pSrc);
 
     if ( gs_lStretchWidth == lDW && gs_lStretchHeight == lDH )
     {
@@ -357,7 +357,7 @@ GLI_GL3_DRV_vWrite16bBitmapToBackBuffer(void *pSrc, long lW, long lH,
     }
     /* the engine stretches the 565 source into the 16-bit buffer (first half of the
        32-bit one, as wide as the destination), then each pixel is widened to 8 bits */
-    GLI_g_BlitStretched16b(lDW, lDH, (unsigned short *)d_ulRGBA, lDW, lW, lH, pSrc);
+    GLD_fn_vBlitStretched16b(lDW, lDH, (unsigned short *)d_ulRGBA, lDW, lW, lH, pSrc);
     for ( i = lDW * lDH - 1 ; i >= 0 ; i-- )
     {
         unsigned long ulP = ((unsigned short *)d_ulRGBA)[i];

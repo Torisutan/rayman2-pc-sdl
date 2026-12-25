@@ -4,7 +4,7 @@
 void __cdecl
 GLI_DRV_vClearZBufferRegion(long x0, long x1, long y0, long y1)
 {
-    GLI_tdstInternalGlobalValuesFor3dEngine *globals = GLI_g_GliBigGlobals;
+    GLI_tdstInternalGlobalValuesFor3dEngine *globals = GLI_BIG_GLOBALS;
 
     (void)x0;
     (void)x1;

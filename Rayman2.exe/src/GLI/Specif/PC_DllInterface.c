@@ -132,55 +132,6 @@ void *fn_hGetDrawSemaphore(void);
 
 long __cdecl GLI_fnl_InitDll(void)
 {
-
-    /* 0x005036ac */
-    GLI_DRV_lSetCommonData("GliBigGlobals",           (void *)GLI_BIG_GLOBALS);
-    /* 0x00501660 */
-    GLI_DRV_lSetCommonData("TextureMemoryChannels",   (void *)GLI_gs_aDEFTableOfTextureMemoryChannels);
-    /* 0x00502680 */
-    GLI_DRV_lSetCommonData("TextureAlreadyRead",      (void *)GLI_gs_aDEFTableOfTextureAlreadyRead);
-    /* 0x00503d50 */
-    GLI_DRV_lSetCommonData("ConvertBufferMipMapping", GLI_gs_p_ConvertBufferMipMapping);
-    /* 0x004a7208 */
-    GLI_DRV_lSetCommonData("RenderingCounterPointer", (void *)&GLD_RenderingCounter);
-
-    GLI_DRV_lSetCommonData("DrawSem",                 (void *)fn_hGetDrawSemaphore());
-
-    GLI_DRV_lSetCommonData("GliCaps",                 (void *)&GLI_g_stCaps);
-    /* 0x00501644 */
-    GLI_DRV_lSetCommonData("NumberOfTextureToCreate", (void *)&GLI_gs_lNumberOfTextureToCreate);
-
-    GLI_DRV_lSetCommonFct("SetGlobalAlpha",                   (int (__cdecl *)())&GLI_vSetGlobalAlpha);
-    GLI_DRV_lSetCommonFct("SerialProjection",                 (int (__cdecl *)())&GLI_xSerialProjection);
-    GLI_DRV_lSetCommonFct("IsGliInit",                        (int (__cdecl *)())&GLI_xIsGliInit);
-    GLI_DRV_lSetCommonFct("TmpMalloc",                        (int (__cdecl *)())&GLI_PC_fn_p_vTmpMallocSlot);
-    GLI_DRV_lSetCommonFct("TmpFree",                          (int (__cdecl *)())&GLI_fn_vTmpFree);
-    GLI_DRV_lSetCommonFct("ErmPrintMessage",                  (int (__cdecl *)())&Erm_fn_v_PrintErrMsg);
-    GLI_DRV_lSetCommonFct("ComputeTextureSize",               (int (__cdecl *)())&GLI_lComputeTexturesSize);
-    GLI_DRV_lSetCommonFct("CompressTex565",                   (int (__cdecl *)())&GLI_vCompressTex565);
-    GLI_DRV_lSetCommonFct("CompressTex4444",                  (int (__cdecl *)())&GLI_vCompressTex4444);
-    GLI_DRV_lSetCommonFct("CompressTex1555",                  (int (__cdecl *)())&GLI_vCompressTex1555);
-    GLI_DRV_lSetCommonFct("DivideBitmapSurfaceBy2",           (int (__cdecl *)())&GLI_vDivideBitmapSurfaceBy2);
-    GLI_DRV_lSetCommonFct("DivideBitmapSurfaceBy2NonZero",    (int (__cdecl *)())&GLI_vDivideBitmapSurfaceBy2NonZero);
-    GLI_DRV_lSetCommonFct("DivideBitmapSurfaceBy2Palette",    (int (__cdecl *)())&GLI_vDivideBitmapSurfaceBy2Palette);
-    GLI_DRV_lSetCommonFct("VerifyTextureIsReallyAlpha",       (int (__cdecl *)())&GLI_vVerifyTextureIsRealyAlpha);
-    GLI_DRV_lSetCommonFct("LoadTextureInTexelField",          (int (__cdecl *)())&GLI_xLoadTextureInTexelField);
-    GLI_DRV_lSetCommonFct("ReloadTextures",                   (int (__cdecl *)())&GLI_vReloadTextures);
-    GLI_DRV_lSetCommonFct("AddDisplayMode",                   (int (__cdecl *)())&GLI_fn_lAddDisplayMode);
-    GLI_DRV_lSetCommonFct("BlitStretched16b",                 (int (__cdecl *)())&GLD_fn_vBlitStretched16b);
-    GLI_DRV_lSetCommonFct("GetDefinedPixelFormat",            (int (__cdecl *)())&GLD_fn_p_stGetDefinedPixelFormat);
-    GLI_DRV_lSetCommonFct("AddDefinedPixelFormat",            (int (__cdecl *)())&GLD_fn_lAddDefinedPixelFormat);
-    GLI_DRV_lSetCommonFct("ComputeWaitFrameForSmoothSynchro", (int (__cdecl *)())&GLD_fn_lComputeWaitFrameForSmoothSynchro);
-    GLI_DRV_lSetCommonFct("SimulateFlipSynchroWithoutVSync",  (int (__cdecl *)())&GLD_vSimulateFlipSynchroWithoutVSync);
-    GLI_DRV_lSetCommonFct("GetVerticalSync",                  (int (__cdecl *)())&GLD_PC_lGetVerticalSyncInEffect);
-    GLI_DRV_lSetCommonFct("GetQuality",                       (int (__cdecl *)())&GLD_PC_lGetQuality);
-    GLI_DRV_lSetCommonFct("SetQualityLimit",                  (int (__cdecl *)())&GLD_PC_vSetQualityLimit);
-    GLI_DRV_lSetCommonFct("ReadIniString",                    (int (__cdecl *)())&GAM_fn_vReadStringInUbiIniFile);
-    GLI_DRV_lSetCommonFct("WriteIniString",                   (int (__cdecl *)())&GAM_fn_vWriteStringInUbiIniFile);
-    GLI_DRV_lSetCommonFct("TimerGetCounter",                  (int (__cdecl *)())&fn_vTimerGetCounter);
-    GLI_DRV_lSetCommonFct("TimerTickPerSecond",               (int (__cdecl *)())&fn_ulTimerTickPerSecond);
-    GLI_DRV_lSetCommonFct("AddToProgressBar",                 (int (__cdecl *)())&VIG_fn_vAddToProgressBar);
-
     GLI_fn_vBindDriver(GLI_fn_p_stFindDriver((char *)GLI_PC_g_szDllFileName, (char *)GLI_PC_g_szConfiguredDllName));
     return 1;
 }

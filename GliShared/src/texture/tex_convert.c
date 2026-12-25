@@ -37,7 +37,7 @@ static const tdstPixelFormat gs_a_stFormats[] =
 void __cdecl GLI_fn_vInitTextureFormats(void)
 {
     static const unsigned char a_ucSelected[GLI_TEXTURE_FORMAT_SELECTED_COUNT] = { 0, 1, 2, 0xff, 3, 4 };
-    tdstGliCaps *p_stCaps = (tdstGliCaps *)GLI_g_GliCaps;
+    tdstGliCaps *p_stCaps = &GLI_g_stCaps;
     long lFormat, lPlane, lRow, lCol;
 
     memset(GLI_g_TextureFormats, 0, sizeof(GLI_g_TextureFormats));

@@ -335,8 +335,8 @@ void __cdecl GLI_fn_vCloseTextureUploads(void)
 void __cdecl
 GLI_VK_DRV_vDownLoadTextures(long bRestore, long lTextureMode, int bReloading)
 {
-    tdstGliCaps *p_stCaps = (tdstGliCaps *)GLI_g_GliCaps;
-    unsigned long ulProgressStep = *(unsigned long *)GLI_g_NumberOfTextureToCreate / 10;
+    tdstGliCaps *p_stCaps = &GLI_g_stCaps;
+    unsigned long ulProgressStep = (unsigned long)GLI_gs_lNumberOfTextureToCreate / 10;
     unsigned long ulProgressNext = ulProgressStep;
     long bUseMipMap = (p_stCaps->ulTextureCaps & E_TEX_SupportMipMap) != 0;
     long lSlot;
@@ -361,17 +361,17 @@ GLI_VK_DRV_vDownLoadTextures(long bRestore, long lTextureMode, int bReloading)
         unsigned int *p_ulLast;
         long lLastWidth, lLastHeight;
 
-        if ( GLI_g_TextureMemoryChannels[lSlot] == C_ulSlotEmpty )
+        if ( GLI_gs_aDEFTableOfTextureMemoryChannels[lSlot] == C_ulSlotEmpty )
         {
             continue;
         }
-        p_ucTexture = ((unsigned char **)GLI_g_TextureAlreadyRead)[lSlot];
+        p_ucTexture = (unsigned char *)GLI_gs_aDEFTableOfTextureAlreadyRead[lSlot];
         if ( p_ucTexture == NULL )
         {
             continue;
         }
 
-        GLI_g_LoadTextureInTexelField(p_ucTexture, GLI_g_ConvertBufferMipMapping, bReloading);
+        GLI_xLoadTextureInTexelField((struct GLI_tdstTexture_ *)p_ucTexture, GLI_gs_p_ConvertBufferMipMapping, bReloading);
 
         GLI_vSelectPixelFormatForTexture(M_TexUL(p_ucTexture, C_lTexCaps), &stFormat);
         lWidth = M_TexUW(p_ucTexture, C_lTexWidth);
@@ -417,16 +417,16 @@ GLI_VK_DRV_vDownLoadTextures(long bRestore, long lTextureMode, int bReloading)
         {
             if ( p_ucColorTable != NULL )
             {
-                GLI_g_DivideBitmapSurfaceBy2Palette(GLI_g_ConvertBufferMipMapping, p_ucColorTable, lHeight, lWidth);
+                GLI_vDivideBitmapSurfaceBy2Palette(GLI_gs_p_ConvertBufferMipMapping, p_ucColorTable, lHeight, lWidth);
             }
             else if ( M_TexUL(p_ucTexture, C_lTexCaps) & C_ulTexNZTexture )
             {
-                GLI_g_DivideBitmapSurfaceBy2NonZero(GLI_g_ConvertBufferMipMapping, GLI_g_ConvertBufferMipMapping,
+                GLI_vDivideBitmapSurfaceBy2NonZero(GLI_gs_p_ConvertBufferMipMapping, GLI_gs_p_ConvertBufferMipMapping,
                                                     lHeight, lWidth, M_TexUL(p_ucTexture, C_lTexChromaKey));
             }
             else
             {
-                GLI_g_DivideBitmapSurfaceBy2(GLI_g_ConvertBufferMipMapping, GLI_g_ConvertBufferMipMapping,
+                GLI_vDivideBitmapSurfaceBy2(GLI_gs_p_ConvertBufferMipMapping, GLI_gs_p_ConvertBufferMipMapping,
                                              lHeight, lWidth);
             }
             lWidth = lWidth > 1 ? lWidth >> 1 : 1;
@@ -434,7 +434,7 @@ GLI_VK_DRV_vDownLoadTextures(long bRestore, long lTextureMode, int bReloading)
             p_ulTexels = (unsigned int *)GLI_fn_p_vTextureUploadLevel(p_stVKTexture, lLevel, lWidth, lHeight);
             if ( p_ulTexels != NULL )
             {
-                GLI_fn_vConvertTextureLevel((const unsigned int *)GLI_g_ConvertBufferMipMapping, p_ulTexels,
+                GLI_fn_vConvertTextureLevel((const unsigned int *)GLI_gs_p_ConvertBufferMipMapping, p_ulTexels,
                                             lWidth, lHeight, &stFormat, p_ucTexture);
             }
             p_ulLast = p_ulTexels;
@@ -451,7 +451,7 @@ GLI_VK_DRV_vDownLoadTextures(long bRestore, long lTextureMode, int bReloading)
         {
             /* the loading bar is drawn with what is uploaded so far */
             GLI_fn_vFlushTextureUploads();
-            GLI_g_AddToProgressBar(1);
+            VIG_fn_vAddToProgressBar(1);
             ulProgressNext += ulProgressStep;
         }
     }
@@ -464,10 +464,6 @@ void __cdecl GLI_VK_DRV_vUnLoadTextures(void)
     long lSlot;
 
     GLI_VK_fn_vSetTexture(0, NULL);
-    if ( GLI_g_TextureMemoryChannels == NULL || GLI_g_TextureAlreadyRead == NULL )
-    {
-        return;
-    }
     /* the frame recorded so far may draw with them: done first */
     GLI_fn_vFinishRecordedWork();
     for ( lSlot = 0 ; lSlot < C_lNbSlots ; lSlot++ )
@@ -475,11 +471,11 @@ void __cdecl GLI_VK_DRV_vUnLoadTextures(void)
         unsigned char *p_ucTexture;
         GLI_tdstVKTexture *p_stVKTexture;
 
-        if ( GLI_g_TextureMemoryChannels[lSlot] == C_ulSlotEmpty )
+        if ( GLI_gs_aDEFTableOfTextureMemoryChannels[lSlot] == C_ulSlotEmpty )
         {
             continue;
         }
-        p_ucTexture = ((unsigned char **)GLI_g_TextureAlreadyRead)[lSlot];
+        p_ucTexture = (unsigned char *)GLI_gs_aDEFTableOfTextureAlreadyRead[lSlot];
         if ( p_ucTexture == NULL || M_TexI(p_ucTexture, C_lTexAvailable) == 0 )
         {
             continue;
