@@ -4,10 +4,4 @@
 extern unsigned long g_bFadeOutUsed;  /* 0x004A2438 */
 extern long g_xFadeOutDuration;       /* 0x004B74A4 */
 
-int __cdecl SND_PC_fn_iSetSplitNodeByte(tdstBlockResourceMem *pRes, unsigned char ucVolume);
-
-int __cdecl SND_PC_fn_iSetSwitchNodeByte(tdstBlockResourceMem *pRes, unsigned char ucVolume);
-
-int __cdecl SND_PC_fn_iSetThemeNodeByte(tdstBlockResourceMem *pRes, unsigned char ucVolume);
-
 #endif

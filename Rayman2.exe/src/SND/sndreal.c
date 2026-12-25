@@ -37,32 +37,9 @@ SndReal SND_CALL SND_fn_rMulRealRealQuickSnd(SndReal r1, SndReal r2)
     return ((r1 >> 8) * (r2 >> 8));
 }
 
-/* 0x00458760 */
-SndReal SND_CALL SND_fn_rSqrtRealSnd(SndReal r)
-{
-    return (SndReal)(sqrt((double)r / 65536.0) * 65536.0);
-}
-
 SndReal SND_CALL SND_fn_rDivRealRealSnd(SndReal r1, SndReal r2)
 {
     return (SndReal)((float)r1 / (float)r2 * 65536.0f);
-}
-
-/* 0x004587A0 */
-SndReal SND_CALL SND_fn_rAbsRealSnd(SndReal r)
-{
-    return labs(r);
-}
-
-/* 0x004587B0 */
-SndReal SND_CALL SND_fn_rPseudoNormeRealSnd(SndReal r1, SndReal r2, SndReal r3)
-{
-    SndVector v;
-
-    v.x = r1;
-    v.y = r2;
-    v.z = r3;
-    return SND_fn_rPseudoNormeVectorSnd(&v);
 }
 
 void SND_CALL SND_fn_vSndRealTwinToSndReal(SndRealTwin rtwin,
@@ -75,8 +52,3 @@ void SND_CALL SND_fn_vSndRealTwinToSndReal(SndRealTwin rtwin,
         *pr2 = (rtwin << 16) >> 8;
 }
 
-/* 0x00458810 */
-SndRealTwin SND_CALL SND_fn_rtSndRealToSndRealTwin(SndReal r1, SndReal r2)
-{
-    return (((r1 & 0xFFFFFF00L) << 8) | ((r2 >> 8) & 0xFFFFL));
-}

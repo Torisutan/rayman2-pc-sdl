@@ -83,23 +83,6 @@ void SND_fn_vUpdateLastError(unsigned long ulChannelId, unsigned short uwErrNum,
     }
 }
 
-void SND_CALL _snd_assert(char *test, char *file, int line)
-{
-    char titre[256];
-    char texte[256];
-
-    SDL_TriggerBreakpoint();
-    strcpy(titre, "Sound-Assertion failed in ");
-    strcat(titre, file);
-    sprintf(texte, " (Line n\xb0 %d)", line);
-    strcat(titre, texte);
-
-    SND_fn_vEnterCriticalSectionForErrorDisplay();
-    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, titre, test, NULL);
-    SND_fn_vQuitCriticalSectionForErrorDisplay();
-    SDL_TriggerBreakpoint();
-}
-
 int SND_CALL snd_erreur_init(int num_err)
 {
     int iRet;
@@ -132,35 +115,3 @@ int SND_CALL snd_erreur_init(int num_err)
     return iRet;
 }
 
-int SND_CALL SND_fn_iErreurInit(int idErr)
-{
-    int iRet;
-
-    (void)idErr;
-    SND_fn_vEnterCriticalSectionForErrorDisplay();
-    iRet = Erm_fn_iMessageBox(
-        "Insert a CD or\n"
-        "Close the application using your CD and try again ...\n"
-        "else you'll not be able to hear any music",
-        "CD-Driver Problem", MB_TOPMOST | MB_RETRYCANCEL);
-    switch (iRet)
-    {
-    case 2:
-        iRet = 3;
-        break;
-    case 3:
-        iRet = 4;
-        break;
-    case 4:
-        iRet = 2;
-        break;
-    case 5:
-        iRet = 3;
-        break;
-    default:
-        iRet = 3;
-        break;
-    }
-    SND_fn_vQuitCriticalSectionForErrorDisplay();
-    return iRet;
-}

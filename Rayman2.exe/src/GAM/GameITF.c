@@ -156,12 +156,6 @@ GLD_tdhViewport fn_hGetGLDViewport(unsigned long _ulValue)
  return(g_hViewport);
 }
 
-/* 0x00401360 */
-char *__cdecl GAM_PC_fn_szGetCmdLine(void)
-{
-    return GAM_g_szCmdLine;
-}
-
 /* 0x004013a0 */
 void __cdecl MAIN_fn_vSetDeviceWidth(unsigned long ulWidth,
                                         unsigned long ulHeight)

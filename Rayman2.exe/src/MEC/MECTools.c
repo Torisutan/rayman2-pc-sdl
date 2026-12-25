@@ -851,26 +851,6 @@ void __cdecl MEC_fn_vDeleteHangingObstacle ( long lObstacle, DNM_tdstMecObstacle
 	}
 }
 
-void MEC_fn_vDeleteObstacleBehind ( long lObstacle, DNM_tdstMecObstacle *a_stObstacle, DNM_tdstMecObstacle *p_stObstacle )
-{
-	long lCounter;
-	MTH3D_tdstVector  stVector;
-	DNM_tdstMecObstacle *p_stTmpObstacle;
-	MTH_tdxReal xDotProd;
-
-	for (lCounter=0; lCounter<lObstacle; lCounter++)
-	{
-		p_stTmpObstacle = a_stObstacle + lCounter;
-		if (MEC_fn_bIsObstacleValid(p_stTmpObstacle)&&(p_stTmpObstacle!=p_stObstacle))
-		{
-			MTH3D_M_vSubVector ( &stVector, DNM_M_p_stObstacleGetContact(p_stTmpObstacle), DNM_M_p_stObstacleGetContact(p_stObstacle) );
-			xDotProd = MTH3D_M_xDotProductVector ( DNM_M_p_stObstacleGetNorm(p_stObstacle), &stVector );
-			if (MTH_M_bLess(xDotProd, MTH_C_EpsilonMinus))
-				MEC_fn_vInvalidateObstacle(p_stTmpObstacle);
-		}
-	}
-}
-
 void __cdecl MEC_fn_vDeleteNullTranslationObstacle ( long lObstacle, DNM_tdstMecObstacle *a_stObstacle )
 {
 	long lCounter;

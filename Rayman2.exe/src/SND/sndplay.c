@@ -1035,38 +1035,6 @@ tduRefRes SND_fn_tduGetLowestResourceSnd(tduRefRes uHighRes, SoundParam *par, Sn
 	}
 }
 
-int __cdecl SND_PC_fn_iSetResourceVolumeByType(tdstBlockResourceMem *pRes, long lVolume)
-{
-    unsigned char ucVolume;
-
-    ucVolume = (unsigned char)lVolume;
-    if (pRes != NULL)
-    {
-        switch (pRes->eType)
-        {
-        case TYPE_SAMPLE:
-            if (!SND_fn_bIsSampleOn(pRes->uRes.stSample.eZip))
-                return FALSE;
-            return SND_fn_bSetResourceStaticVolumeSxd((SND_tdxHandle)pRes, lVolume);
-        case TYPE_MIDI:
-            return FALSE;
-        case TYPE_CDAUDIO:
-            return FALSE;
-        case TYPE_SEQUENCE:
-            return SND_PC_fn_iSetSequenceNodeByte(pRes, ucVolume);
-        case TYPE_SWITCH:
-            return SND_PC_fn_iSetSwitchNodeByte(pRes, ucVolume);
-        case TYPE_SPLIT:
-            return SND_PC_fn_iSetSplitNodeByte(pRes, ucVolume);
-        case TYPE_RANDOM:
-            return SND_PC_fn_iSetNodeByteStd(pRes, ucVolume);
-        case TYPE_THEME:
-            return SND_PC_fn_iSetThemeNodeByte(pRes, ucVolume);
-        }
-    }
-    return FALSE;
-}
-
 /* 0x00455CE0 */
 static void __stdcall SND_PC_fn_vNopStd4(SND_tdxHandle a)
 {

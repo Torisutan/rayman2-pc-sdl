@@ -451,23 +451,6 @@ int __cdecl fn_bInitBinEvent(SND_tdstBlockEvent *pEvent2)
     return 1;
 }
 
-int SND_CALL SND_fn_iGetNumberOfBanks(void)
-{
-    return SND_g_dBankDescriptionList.lNumberOfElements;
-}
-
-int SND_CALL SND_fn_iGetNumberOfEventInBank(int bank)
-{
-    SND_PC_tdstBankDescElt *pBankdesc;
-
-    pBankdesc = fn_pstGetBankDescriptor(bank);
-    if (pBankdesc != NULL)
-    {
-        return pBankdesc->p_stData->stEventList.lNumberOfElementsOpt;
-    }
-    return 0;
-}
-
 void SND_CALL SND_fn_vInitBankSnd(char *czPathName)
 {
     SND_g_dBankDescriptionList.hFirstElement = NULL;
@@ -666,33 +649,6 @@ SndBool SND_CALL SND_fn_bEndLoadBanks(void)
     return 1;
 }
 
-SndBool SND_CALL SND_fn_bLoadBinaryBank(int _iBankNum)
-{
-    SND_PC_tdstBankDescElt *pElt;
-
-    pElt = fn_pstGetBankDescriptor((long)_iBankNum);
-    if (pElt == NULL)
-    {
-        pElt = fn_pstAddBankDescriptor(_iBankNum, -1);
-    }
-    if (pElt->eState != BANK_LOADED)
-    {
-        pElt->eState = BANK_TO_BE_LOADED;
-        if (fn_bLoadDataBankWithoutResolve(pElt))
-        {
-            pElt->eState = BANK_LOADING;
-            if (SND_fn_bEndInitBank(pElt))
-            {
-                pElt->eState = BANK_LOADED;
-                return TRUE;
-            }
-        }
-        SND_fn_bUnLoadBinaryBank(_iBankNum);
-        return FALSE;
-    }
-    return TRUE;
-}
-
 SndBool SND_CALL SND_fn_bUnLoadBinaryBank(int _iBankNum)
 {
     SND_PC_tdstBankDescElt *pElt;
@@ -737,33 +693,3 @@ SndBool SND_CALL SND_fn_bUnLoadBinaryBank(int _iBankNum)
     return 1;
 }
 
-/* 0x00454370 */
-int __stdcall SND_fn_bCanSetOptions(void)
-{
-    return 1;
-}
-
-/* 0x00454380 */
-tdstBlockResourceMem *__cdecl SND_PC_fn_pstFindBankItemById(long lKey)
-{
-    SND_PC_tdstBankDescElt *pElt;
-    tdstSndBankHead *pHead;
-    tduBlockResource *pRes;
-    long i;
-
-    pElt = SND_g_dBankDescriptionList.hFirstElement;
-    while (pElt != NULL)
-    {
-        pHead = pElt->p_stData;
-        SNDLST2_M_StaticForEachElementOf(&pHead->stResList, pRes, i)
-        {
-            if (pRes->stMem.Id == (tdxId)lKey)
-            {
-                return &pRes->stMem;
-            }
-        }
-        pElt = pElt->pNext;
-    }
-
-    return NULL;
-}

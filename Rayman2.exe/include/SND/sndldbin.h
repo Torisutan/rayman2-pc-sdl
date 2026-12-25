@@ -1,10 +1,6 @@
 #ifndef SND_SNDLDBIN_H_
 #define SND_SNDLDBIN_H_
 
-int  SND_CALL SND_fn_iGetNumberOfBanks(void);
-
-int SND_CALL SND_fn_iGetNumberOfEventInBank(int bank);
-
 SndBool SND_CALL SND_fn_bStartLoadBanks(void);
 SndBool SND_CALL SND_fn_bInitBank(int _iBankNum);
 SndBool SND_CALL SND_fn_bEndLoadBanks(void);

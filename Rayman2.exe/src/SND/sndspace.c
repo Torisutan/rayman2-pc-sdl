@@ -147,15 +147,6 @@ void SND_CALL SND_fn_vSetDopplerFactor(SndReal factor)
         g_lSoundSpeed = 0;
 }
 
-/* 0x00459EF0 */
-SndReal __stdcall SND_fn_rGetDopplerFactor(void)
-{
-    if (g_lSoundSpeed != 0)
-        return SND_fn_rDivRealRealSnd(M_IntToRealSnd(CELERITE_SON),
-                                      M_IntToRealSnd(g_lSoundSpeed));
-    return 0;
-}
-
 /* 0x00459F10 */
 unsigned char SND_CALL SND_fn_ucPositionToPan(SndVector *src, SndVector *mic,
                                                SndVector *mic_nor, SndVector *mic_tan)

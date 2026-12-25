@@ -209,35 +209,6 @@ long SND_pc_fn_lOpenMixerVolume(SDL_AudioStream *hWaveOut)
 	return 0;
 }
 
-unsigned long SND_pc_fn_ulGetMixerVolumeMax(void)
-{
-	return 100;
-}
-
-unsigned long SND_pc_fn_ulGetMixerVolumeMin(void)
-{
-	return 0;
-}
-
-unsigned long SND_pc_fn_ulGetMixerVolume(void)
-{
-	return gs_ulVolume;
-}
-
-void SND_pc_fn_vSetMixerVolume(unsigned long ulVolume)
-{
-	gs_ulVolume = (ulVolume > 100) ? 100 : ulVolume;
-	SDL_LockMutex(gs_p_stDeviceLock);
-	if (gs_p_stStream != NULL)
-		SDL_SetAudioStreamGain(gs_p_stStream,(float)gs_ulVolume / 100.0f);
-	SDL_UnlockMutex(gs_p_stDeviceLock);
-}
-
-long SND_pc_fn_lIsMixerVolumeOk(void)
-{
-	return 1;
-}
-
 long SND_pc_fn_lCloseMixerVolume(void)
 {
 	return 0;

@@ -38,50 +38,6 @@ void SND_CALL SND_fn_vAddDataDirectory(const char *szDir)
     return;
 }
 
-void SND_CALL SND_fn_vRemoveDataDirectory(const char *cdDir)
-{
-    int            iIndex;
-    char          *pszSlot;
-
-    iIndex = 0;
-    if (0 < SND_PC_iDataDirectoryCount)
-    {
-        pszSlot = SND_PC_szDataDirectory[0];
-        while ((iIndex < SND_PC_iDataDirectoryCount) && (_stricmp(pszSlot, cdDir) != 0))
-        {
-            iIndex = iIndex + 1;
-            pszSlot = pszSlot + sizeof(SND_PC_szDataDirectory[0]);
-        }
-    }
-    if ((iIndex != SND_PC_iDataDirectoryCount) && (SND_PC_iDataDirectoryCount != 0))
-    {
-        SND_PC_iDataDirectoryCount = SND_PC_iDataDirectoryCount - 1;
-        memcpy(SND_PC_szDataDirectory[iIndex], SND_PC_szDataDirectory[SND_PC_iDataDirectoryCount],
-               sizeof(SND_PC_szDataDirectory[0]));
-    }
-    return;
-}
-
-void SND_CALL SND_fn_vPurgeDataDirectory(void)
-{
-    SND_PC_iDataDirectoryCount = 0;
-}
-
-SndBool SND_CALL SND_fn_bGetOneDataDirectory(int id, char *czDir, int iMaxChar)
-{
-    if (id < SND_PC_iDataDirectoryCount)
-    {
-        strncpy(czDir, SND_PC_szDataDirectory[id], iMaxChar);
-        return 1;
-    }
-    return 0;
-}
-
-int SND_CALL SND_fn_iGetNumberOfDataDirectory(void)
-{
-    return SND_PC_iDataDirectoryCount;
-}
-
 int SND_CALL SND_fn_iGetIdDataDirectory(const char *szDir)
 {
     int   iId;
@@ -139,16 +95,6 @@ void SND_CALL SND_fn_vResolveFileName(char *czRelativeName, char *czAbsoluteName
     strncpy(czAbsoluteName, czRelativeName, SND_PC_C_iMaxPathLength);
 }
 
-SndBool SND_CALL SND_fn_bSetCurrentDirectory(char *czDir)
-{
-    return SND_fn_bSetCurrentDirectorySnd(czDir);
-}
-
-SndBool SND_CALL SND_fn_bGetCurrentDirectory(char *czDir, int iMaxChar)
-{
-    return SND_fn_ulGetCurrentDirectorySnd(czDir, iMaxChar);
-}
-
 SndBool SND_CALL SND_fn_bLoadDataInMemAndSwap(void *adr, unsigned long ulNbBytes, char *czFileName,
                                                unsigned long ulOffset, SndBool bSwap)
 {
@@ -186,11 +132,6 @@ SndBool SND_CALL SND_fn_bLoadDataInMem(void *adr, unsigned long ulNbBytes, char 
     return SND_fn_bLoadDataInMemAndSwap(adr, ulNbBytes, czFileName, ulOffset, 0);
 }
 
-unsigned long SND_CALL SND_fn_dwFileSndLength(tdhSndFile hSndFile)
-{
-    return SND_fn_ulGetFileSizeSnd(hSndFile);
-}
-
 tdhSndFile SND_CALL SND_fn_hOpenFileReadSnd(char *czFileName)
 {
     return SND_fn_hOpenFileSnd(czFileName, OPENFILESND_READ);
@@ -203,15 +144,6 @@ unsigned long SND_CALL SND_fn_dwReadFileSnd(tdhSndFile hSndFile, unsigned long d
     dwRead = 0;
     SND_fn_bReadFileSnd(hSndFile, ptr, dwNbBytes, &dwRead);
     return dwRead;
-}
-
-unsigned long SND_CALL SND_fn_dwWriteFileSnd(tdhSndFile hSndFile, unsigned long dwNbBytes, void *ptr)
-{
-    unsigned long dwWritten;
-
-    dwWritten = 0;
-    SND_fn_bWriteFileSnd(hSndFile, ptr, dwNbBytes, &dwWritten);
-    return dwWritten;
 }
 
 unsigned long SND_CALL SND_fn_dwSeekFileSnd(tdhSndFile hSndFile, unsigned long dwOffset, unsigned long dwOrigin)

@@ -26,16 +26,8 @@ typedef struct {
 
 SndBool		SND_CALL SND_fn_bLoadDataInMem(void* adr,unsigned long ulNbBytes,char* czFileName,unsigned long ulOffset);
 SndBool		SND_CALL SND_fn_bLoadDataInMemAndSwap(void* adr,unsigned long ulNbBytes,char* czFileName,unsigned long ulOffset,SndBool bSwap);
-SndBool		SND_CALL SND_fn_bSetCurrentDirectory(char* czDir);
-SndBool		SND_CALL SND_fn_bGetCurrentDirectory(char* czDir,int iMaxChar);
-unsigned long	SND_CALL SND_fn_dwFileSndLength(tdhSndFile	hSndFile);
-unsigned long	SND_CALL SND_fn_dwWriteFileSnd(tdhSndFile hSndFile,unsigned long dwNbBytes,void * ptr);
 
 void      SND_CALL SND_fn_vAddDataDirectory(const char* czDir);
-void		SND_CALL SND_fn_vRemoveDataDirectory(const char* cdDir);
-void		SND_CALL SND_fn_vPurgeDataDirectory(void);
-SndBool   SND_CALL SND_fn_bGetOneDataDirectory(int id,char* czDir,int iMaxChar);
-int       SND_CALL SND_fn_iGetNumberOfDataDirectory(void);
 int       SND_CALL SND_fn_iGetIdDataDirectory(const char* szDir);
 SndBool   SND_CALL SND_fn_bIsDataDirectory(const char* szDir);
 void      SND_CALL SND_fn_vResolveFileName(char* RelativeName,char* AbsoluteName);

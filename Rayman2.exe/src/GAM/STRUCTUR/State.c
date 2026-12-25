@@ -7,12 +7,6 @@ unsigned char __cdecl fn_ucGetLinkingTypeInTransition(tdxHandleToTransition h_Tr
     return (h_Transition->ucLinkingType);
 }
 
-void __cdecl fn_vSetLinkingTypeInTransition(tdxHandleToTransition h_Transition,
-                                            unsigned char ucLinkingType)
-{
-    h_Transition->ucLinkingType = ucLinkingType;
-}
-
 tdxHandleToState __cdecl fn_hGetStateToGoInTransition(tdxHandleToTransition h_Transition)
 {
     return (h_Transition->h_StateToGo);

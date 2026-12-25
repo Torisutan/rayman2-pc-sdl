@@ -87,10 +87,6 @@ typedef enum e_uwSndErrNumber_{
 	E_uwSndErrNumber
 } e_uwSndErrNumber;
 
-	#if defined(DEBUG) || !defined(NDEBUG)
-		#define DEBUG_SON
-	#endif
-
 void SND_fn_vUpdateLastError(unsigned long ulChannelId,
 							 unsigned short uwErrNum,
 							 long lDebugData,
@@ -110,14 +106,6 @@ void SND_fn_vUpdateLastError(unsigned long ulChannelId,
 	void SND_CALL SND_fn_vDesInitErrorSnd();
     void SND_CALL SND_fn_vDisplayError(unsigned short uwErrNum,char * message);
     int SND_CALL snd_erreur_init(int num_err);
-
-    int SND_CALL SND_fn_iErreurInit(int idErr);
-    void SND_CALL _snd_assert(char* test,char* file,int line);
-	#ifdef DEBUG_SON
-		#define snd_assert(fct) if (!(fct)) _snd_assert(#fct, __FILE__, __LINE__)
-	#else
-		#define snd_assert(fct)
-	#endif
 
     void SND_CALL SND_fn_vDisplayErrorEx(unsigned short uwErrNum,char * message,int flags);
 

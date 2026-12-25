@@ -13,9 +13,6 @@ extern void GMT_fn_vSetVisualMaterial(GMT_tdxHandleToGameMaterial _hGameMat,
 
 extern DNM_tdxHandleToMecMatCharacteristics GMT_fn_hGetMechanicsMaterial(GMT_tdxHandleToGameMaterial _hGameMat);
 
-extern void GMT_fn_vSetMechanicsMaterial(GMT_tdxHandleToGameMaterial _hGameMat,
-													DNM_tdxHandleToMecMatCharacteristics _hMechanicsMat);
-
 extern SND_tdxHandleToSoundMaterial GMT_fn_hGetSoundMaterial(GMT_tdxHandleToGameMaterial _hGameMat);
 
 extern void GMT_fn_vSetSoundMaterial(GMT_tdxHandleToGameMaterial _hGameMat,

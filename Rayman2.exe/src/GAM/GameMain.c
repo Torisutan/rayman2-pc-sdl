@@ -62,17 +62,9 @@ tdstStructureHandleFunction g_a_stStructureHandleFunction[]   /* 0x0049F4C8 */
 unsigned char g_ucGameModuleId
 = C_ucModuleNotInitialized;
 
-unsigned long g_SCR_a9MemTable[9]
-={0,0,0,0,0,0,0,0,0}
-;
-
 #include "GAM/Always.h"
 tdstAlways g_stAlways
 	= {  0L, NULL, NULL, 0L, NULL, NULL, NULL}
-;
-
-HIE_tdxHandleToSuperObject g_p_stLoadedEngineSuperObject
-= NULL
 ;
 
 #include "acp_base.h"

@@ -15,7 +15,6 @@ extern SND_tdxHandle SND_fn_lAddVolumeLineSound(void);
 extern long SND_fn_lAddObjectTypeSound2(tdstAllRetObjectSound *ptrfct,SND_tdxHandle lLine);
 extern void SND_fn_vSetRetObjectTypeSound(long type,tdstAllRetObjectSound *ptrfct);
 extern void SND_fn_vSetInfoForTypeSound(long type,td_pfn_vCopyString);
-extern void SND_fn_vGetInfoForObjectSound(long id,long type,char* str,long size_ptr);
 extern void SND_fn_vSetRollOffFunctionForTypeSound(long type,td_pfn_bRetRollOffFactor fct);
 extern void SND_fn_vSetRetMicroSound(tdstAllRetMicroSound *ptrfct);
 extern long SND_fn_lGetVolumeLineSound(SND_tdxHandle lLine);

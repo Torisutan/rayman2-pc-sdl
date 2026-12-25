@@ -3,8 +3,6 @@
 
 #include "HIE/HieSpObj.h"
 
-HIE_tdxHandleToSuperObject HIE_fn_hCreateSuperObject(void);
-
 void HIE_fn_vDestroySuperObject(HIE_tdxHandleToSuperObject hOldSuperObject);
 
 HIE_tdxHandleToSuperObject HIE_fn_hForceGetSuperObjectNextBrother(HIE_tdxHandleToSuperObject _hSprObj);

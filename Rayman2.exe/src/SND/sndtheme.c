@@ -285,29 +285,6 @@ void SND_CALL fn_Transition(SND_tdxHandle par)
 	}
 }
 
-SndBool SND_fn_bGetThemePosition(tduRefRes *current_theme,long* id_part,long* id_loop)
-{
-	if (g_stTheme.bActive == FALSE)
-	{
-		return FALSE;
-	}
-	*current_theme = g_stTheme.uCurrentThemeRes;
-	*id_part = g_stTheme.lCurrentPartIndice;
-	*id_loop = g_stTheme.lNbLoopLeft;
-	return TRUE;
-}
-
-SndBool SND_fn_bGetAskedTheme(tduRefRes *asked_theme,SndBool *transiting)
-{
-	if (g_stTheme.bActive == FALSE || g_stTheme.lAskedThemeValid == 0)
-	{
-		return FALSE;
-	}
-	*asked_theme = g_stTheme.uAskedThemeRes;
-	*transiting = g_stTheme.bTransiting;
-	return TRUE;
-}
-
 void SND_fn_vInitTheme(void)
 {
 	active_theme *theme=&g_stTheme;

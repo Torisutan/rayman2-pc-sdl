@@ -388,24 +388,3 @@ unsigned char HIE_fn_bGetMagnetModification(HIE_tdstSuperObject *_hSprObj)
     return (_hSprObj->ulFlags & HIE_C_Flag_MagnetModification) != 0;
 }
 
-HIE_tdxHandleToSuperObject HIE_fn_hCreateSuperObject(void)
-{
-    HIE_tdstSuperObject *hNewSuperObject;
-
-    hNewSuperObject = (HIE_tdstSuperObject *)malloc(sizeof(HIE_tdstSuperObject));
-    if (hNewSuperObject == NULL)
-        return NULL;
-
-    memset(hNewSuperObject, 0, sizeof(HIE_tdstSuperObject));
-
-    HIE_fn_vSetSuperObjectObjectAndType(hNewSuperObject, NULL, HIE_C_ulSuperObject);
-    HIE_fn_vSetSuperObjectBoundingVolume(hNewSuperObject, NULL);
-    HIE_fn_vSetSuperObjectDrawMask(hNewSuperObject, GLI_C_lAllIsEnable );
-    HIE_M_vSetSuperObjectMember(hNewSuperObject,hGlobalMatrix,GEO_fn_hCreateMatrix());
-    POS_fn_vSetIdentityMatrix(HIE_M_xGetSuperObjectMember(hNewSuperObject,hGlobalMatrix));
-    HIE_fn_vInvalidateOneGlobalMatrix(hNewSuperObject);
-    HIE_M_vSetSuperObjectMember( hNewSuperObject,fTransparenceLevel, MTH_M_xLongToReal(255));
-    HIE_fn_vSetSuperObjectExcluLight(hNewSuperObject, 0);
-
-    return hNewSuperObject;
-}

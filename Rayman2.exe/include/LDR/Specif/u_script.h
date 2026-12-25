@@ -140,8 +140,6 @@ struct _finddata32_t
     char            name[260];
 };
 
-extern intptr_t _findfirst32( const char *szPattern, struct _finddata32_t *p_stFind );
-extern int _findnext32( intptr_t hFind, struct _finddata32_t *p_stFind );
 extern int _chmod( const char *szPath, int iMode );
 
 #endif /*_U_SCRIPT_H_*/

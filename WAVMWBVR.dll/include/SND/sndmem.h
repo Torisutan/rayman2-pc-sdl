@@ -11,13 +11,10 @@ typedef enum e_ucSndStaticBlocks_{
     void  SND_CALL SND_fn_vDesInitMallocSnd();
 
     void* SND_CALL SND_fn_pvMallocSnd(unsigned long nb_octets);
-    void* SND_CALL SND_fn_pvReAllocSnd(void* ptr,unsigned long nb_octets);
     void  SND_CALL SND_fn_vFreeSnd(void* ptr);
     void* SND_CALL SND_fn_pvMallocSndEx(unsigned char id,unsigned long nb_octets);
     void* SND_CALL SND_fn_pvReAllocSndEx(unsigned char id,void* ptr,unsigned long nb_octets);
     void  SND_CALL SND_fn_vFreeSndEx(unsigned char id,void* ptr);
-
-    void  SND_CALL SND_fn_vResizeMemoryBlockSnd(unsigned char id,unsigned long size);
 
 	void SND_PrintUsedStaticMemory(void);
 

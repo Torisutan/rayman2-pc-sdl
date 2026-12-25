@@ -99,8 +99,6 @@ void (*GLI_DRV_g_vComputeFogEffect)(struct GLI_tdstInternalGlobalValuesFor3dEngi
 #define GLI_K_xOneOver100  (*(const float *)&GLI_K_xOneOver100_bits)
 #define GLI_K_x100         (100.0f)
 
-void * __cdecl GLI_PC_fn_p_vTmpMallocSlot(uint32_t ulSize);
-
 #include "GAM/Basic.h"
 #include "GLD/GLD_Pub.h"
 #include "GLI/Camera.h"
@@ -277,11 +275,6 @@ void __cdecl GLI_fn_vOptimizedWindowedMode(void)
 void __cdecl GLI_fn_vNonOptimizedWindowedMode(void)
 {
     GLI_DRV_g_vNonOptimizedWindowedMode();
-}
-
-void * __cdecl GLI_PC_fn_p_vTmpMallocSlot(uint32_t ulSize)
-{
-    return TMP_fnp_vMalloc(ulSize);
 }
 
 #define GLI_PC_M_ulPack4444Texel(x) \

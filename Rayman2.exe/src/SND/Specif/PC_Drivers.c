@@ -136,17 +136,3 @@ SndBool __cdecl SND_PC_fn_bIsAdpcmOn(void)
     return (SndBool)(SND_PC_lAdpcmOn != 0);
 }
 
-/* 0x004593C0 */
-SndBool __stdcall SND_fn_bGetOptions(LPCSTR pszSection, LPCSTR pszKey, char *pszValue, DWORD ulSize)
-{
-    FIL_fn_ulGetProfileString(pszSection, pszKey, "None", pszValue, ulSize, SND_PC_szCpaIniPath);
-    return strcmp(pszValue, "None") != 0;
-}
-
-/* 0x00459440 */
-void __stdcall SND_fn_vSetOptions(LPCSTR pszSection, LPCSTR pszKey, LPCSTR pszValue)
-{
-    FIL_fn_bWriteProfileString(pszSection, pszKey, pszValue, SND_PC_szCpaIniPath);
-}
-
-

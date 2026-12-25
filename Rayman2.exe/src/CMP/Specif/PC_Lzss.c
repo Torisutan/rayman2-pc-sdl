@@ -7,8 +7,6 @@
 #include "CompU64/RAMBitIO.h"
 
 /* 0x004A67CC */
-char *CompressionName = "LZSS method";
-
 unsigned char window[WINDOW_SIZE];          /* 0x004E9740 */
 SAI_tdstLZSSNode tree[WINDOW_SIZE + 1];     /* 0x004EA740 */
 

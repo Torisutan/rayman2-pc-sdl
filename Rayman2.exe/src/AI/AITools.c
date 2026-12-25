@@ -175,11 +175,6 @@ MTH_tdxReal __cdecl fn_xComputeDirectionAngle(MTH3D_tdstVector *p_stVector)
  * rounds it once, at its store or in its own expression (MTH/MTH_def.h; docs/DEVIATIONS.md 87) */
 double __cdecl fn_dComputeBestEcartDirectionAngle(MTH_tdxReal xAngleFollowed, MTH_tdxReal xAngleToFollow);
 
-MTH_tdxReal __cdecl fn_xComputeBestEcartDirectionAngle(MTH_tdxReal xAngleFollowed, MTH_tdxReal xAngleToFollow)
-{
-    return ((MTH_tdxReal)fn_dComputeBestEcartDirectionAngle(xAngleFollowed, xAngleToFollow));
-}
-
 double __cdecl fn_dComputeBestEcartDirectionAngle(MTH_tdxReal xAngleFollowed, MTH_tdxReal xAngleToFollow)
 {
     double xDeltaAngle = MTH_M_xSub((double)xAngleToFollow, xAngleFollowed);

@@ -134,12 +134,6 @@ tdstMorphChannelList *fn_p_stCreateMorphListElement(void)
     return p_stMorphList;
 }
 
-/* 0x00419650 */
-void __cdecl GLI_fn_vTmpFree(void *pUser)
-{
-    TMP_fn_vFree(&pUser);
-}
-
 void __cdecl fn_vInitMorphList(CHN_tdxHandleToMorphList *p_hMorphList)
 {
 	if( *p_hMorphList != NULL )

@@ -24,12 +24,10 @@ static unsigned long       SND_PC_g_ulThreadInitDone;     /* 0x004B85B8 */
 static SDL_AtomicInt       SND_PC_g_stErrDispBusy;        /* 0x004B85BC: threads showing an error */
 static SND_PC_tdstMouchard SND_PC_g_stErrDispMouchard;    /* 0x004B85C0 */
 
-typedef const char * (*tdpfnResNameCallback)(unsigned long);
 
 #include "SND/sndtheme.h"
 
 /* 0x004B8648 */
-static tdpfnResNameCallback SND_PC_g_pfnResNameCallback;
 
 #include "SND/sndldbin.h"
 #include "SND/Specif/PC_Sndldbin.h"
@@ -137,60 +135,3 @@ int __stdcall SND_fn_bEnterCriticalSectionForDriverThreadSnd(void)
     return 0;
 }
 
-/* 0x00454E00 */
-SndBool __stdcall dbgSND_fn_bGetAskedTheme(tduRefRes *asked_theme, SndBool *transiting)
-{
-    return SND_fn_bGetAskedTheme(asked_theme, transiting);
-}
-
-/* 0x00454E20 */
-SndBool __stdcall dbgSND_fn_bGetThemePosition(tduRefRes *current_theme, long *id_part, long *id_loop)
-{
-    return SND_fn_bGetThemePosition(current_theme, id_part, id_loop);
-}
-
-/* 0x00454E40 */
-void __stdcall dbgSND_fn_vGetInfoForObjectSound(long id, long type, char *str, long size_ptr)
-{
-    SND_fn_vGetInfoForObjectSound(id, type, str, size_ptr);
-}
-
-/* 0x00454E60 */
-long __stdcall dbgSND_fn_lGetSizeOfSoundParam(struct _SoundParam *pObj)
-{
-    return SND_M_lGetSizeOfSoundParam(pObj);
-}
-
-/* 0x00454E80 */
-void __stdcall SND_fn_vSetResNameCallback(tdpfnResNameCallback pfn)
-{
-    SND_PC_g_pfnResNameCallback = pfn;
-}
-
-/* 0x00454E90 */
-const char * __stdcall SND_fn_czGetResNameFromEdId(unsigned long edId)
-{
-    if (SND_PC_g_pfnResNameCallback == NULL)
-    {
-        return "ResName unavailable";
-    }
-    return SND_PC_g_pfnResNameCallback(edId);
-}
-SndBool __stdcall dbgSND_fn_bSetResourceStaticVolume(long lResId, long lVolume)
-{
-    void *pItem = SND_PC_fn_pstFindBankItemById(lResId);
-
-    if (pItem != NULL)
-        return (SndBool)SND_PC_fn_iSetResourceVolumeByType((tdstBlockResourceMem *)pItem, lVolume);
-    return 0;
-}
-long __stdcall dbgSND_fn_rGetDopplerFactor(void)
-{
-    return SND_fn_rGetDopplerFactor();
-}
-
-/* 0x00454EF0 */
-void __stdcall dbgSND_fn_vSendRequestSound(SND_tduRefEvt evt)
-{
-    SND_fn_lSendRequestSound(SND_C_OBJET_FANTOME, 0, evt, 0, NULL);
-}

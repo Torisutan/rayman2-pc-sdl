@@ -1,10 +1,6 @@
 #ifndef _SND_LOAD_H_
 #define _SND_LOAD_H_
 
-int SND_CALL SND_fn_iGetNumberOfBanks(void);
-
-int SND_CALL SND_fn_iGetNumberOfEventInBank(int bank);
-
 SndBool SND_CALL SND_fn_bStartLoadBanks(void);
 SndBool SND_CALL SND_fn_bStartLoadBanks2(int level);
 
@@ -16,7 +12,6 @@ SndBool SND_CALL SND_fn_bEndLoadBanks(void);
 SND_tdstBlockEvent* SND_CALL SND_fn_pGetBinEvent(unsigned long _ulBinId);
 tdstBlockResourceMem* SND_CALL SND_fn_pGetBinRes(unsigned long _ulBinId);
 
-SndBool SND_CALL SND_fn_bLoadBinaryBank(int _iBankNum);
 SndBool SND_CALL SND_fn_bUnLoadBinaryBank(int _iBankNum);
 
 void SND_CALL SND_fn_vInitBankSnd(char *czPathName);

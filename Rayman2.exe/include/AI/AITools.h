@@ -23,7 +23,6 @@ struct WP_tdstWayPoint_;
 
 MTH_tdxReal fn_xComputeDirectionAngle(struct MTH3D_tdstVector_ *p_stVector);
 
-MTH_tdxReal fn_xComputeBestEcartDirectionAngle(MTH_tdxReal xAngleFollowed,MTH_tdxReal xAngleToFollow);
 /* the difference unrounded, as the retail compiler leaves it on the x87 stack (docs/DEVIATIONS.md 87) */
 double __cdecl fn_dComputeBestEcartDirectionAngle(float xAngleFollowed, float xAngleToFollow);
 

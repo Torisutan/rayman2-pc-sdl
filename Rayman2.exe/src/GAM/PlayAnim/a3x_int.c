@@ -13,11 +13,8 @@
 #include <math.h>
 
 /* 0x0049FAA8 */
-signed long		slNext[3]=	{ eQY, eQZ, eQX };
 signed short	ax_SinTab[lNbSin];
-tdxQuater4		a4_xQuater1=	{ xZero, xZero, xZero, xOne };
 SEB_xReal xEps = (SEB_xReal)1e-7;	/* 0x0049FAC8 */
-SEB_xReal xOneSubEps = (SEB_xReal)0.9999999;
 
 /* 0x00418AB0 */
 void	fn_v_InitSinTab( void )

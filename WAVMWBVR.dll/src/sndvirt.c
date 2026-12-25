@@ -359,13 +359,6 @@ SND_tdxHandle FUN_10007930(SND_tdhVirtualModule hModule,tduRefRes res,SoundParam
 	return (SND_tdxHandle)pVoice;
 }
 
-void FUN_10007ac0(SND_tdhVirtualModule hModule,SND_pc_tdstVirtualVoice *pVoice)
-{
-	if (pVoice->pReal && pVoice->bPlaying)
-		hModule->fn.pfn_vRemoveCallback(pVoice->hVoice);
-	pVoice->fn_callback = 0;
-}
-
 SndBool FUN_10007af0(SND_tdhVirtualModule hModule,SND_pc_tdstVirtualVoice *pVoice,SoundParam *par)
 {
 	SndBool bOk;
@@ -454,13 +447,6 @@ SndReal FUN_10007cd0(SND_tdhVirtualModule hModule,SND_pc_tdstVirtualVoice *pVoic
 	return -1;
 }
 
-SndReal FUN_10007cf0(SND_tdhVirtualModule hModule,SND_pc_tdstVirtualVoice *pVoice)
-{
-	if (pVoice->pReal)
-		return hModule->fn.pfn_rGetLength(pVoice->hVoice);
-	return -1;
-}
-
 SND_tdhVirtualModule FUN_10007d10(long lNbVoices,SND_pc_tdstVirtualVoiceFunctions *pFunctions)
 {
 	SND_tdhVirtualModule hModule;
@@ -493,11 +479,6 @@ SND_tdhVirtualModule FUN_10007d10(long lNbVoices,SND_pc_tdstVirtualVoiceFunction
 	return hModule;
 }
 
-long FUN_10007dc0(void)
-{
-	return 1;
-}
-
 void FUN_10007dd0(SND_tdhVirtualModule hModule)
 {
 	if (hModule->pNextModule)
@@ -524,7 +505,3 @@ void FUN_10007e30(SND_tdhVirtualModule hModule)
 	FUN_10007050(hModule);
 }
 
-void FUN_10007e50(SND_tdhVirtualModule hModule,long lNbVoices)
-{
-	hModule->lNbVoices = lNbVoices;
-}

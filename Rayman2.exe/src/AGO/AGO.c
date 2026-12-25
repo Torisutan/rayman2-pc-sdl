@@ -200,7 +200,6 @@ void *AGO_gExtraMaterial = NULL;	/* 0x004B9ADC */
 
 unsigned char g_bUsingMapMondeAGOs = 0;
 
-int g_AGO355_AlreadyCalled = 0;
 MTH3D_tdstVector g_AGO355_OldPosition = { MTH_C_ZERO, MTH_C_ZERO, MTH_C_ZERO };	/* 0x004B9AE8 */
 
 char g_bForceWhiteFog = 0;	/* 0x004B9AF4 */

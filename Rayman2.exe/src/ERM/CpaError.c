@@ -123,10 +123,6 @@ void Erm_fn_ClearLastError(unsigned long ulChannelId)
     }
 }
 
-void Erm_fn_v_PrintModuleList(void)
-{
-}
-
 void Erm_fn_v_UpdateLastError(unsigned short uwStartOfWarningsId,
                              unsigned char  ucModuleId,
                              unsigned long  ulChannelId,
@@ -218,18 +214,6 @@ void Erm_fn_v_UpdateLastError(unsigned short uwStartOfWarningsId,
     Erm_M_PrintSeparationEnd();
 }
 
-void Erm_fn_vAnErrorWasRaised(void)
-{
-}
-
-void Erm_fn_v_ClearLogFile(void)
-{
-}
-
-void Erm_fn_v_Printsz(char *szTxt)
-{
-}
-
 void Erm_fn_v_PrintErrMsg(char *p_cTxt1, char *p_cTxt2)
 {
 }
@@ -238,6 +222,3 @@ void Erm_fn_v_PrintErrMsgWithPersonalMsg(char *p_cTxt1, char *p_cTxt2, char *p_c
 {
 }
 
-void Erm_fn_vPrintNameOfAllModules(char *szFileName)
-{
-}

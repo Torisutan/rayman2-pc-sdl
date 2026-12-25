@@ -20,7 +20,6 @@ extern long SND_fn_lAddObjectTypeSound2(tdstAllRetObjectSound *ptrfct,SND_tdxHan
 void __cdecl SND_fn_vSetInfoForTypeSound(long type,td_pfn_vCopyString fct);
 
 /* 0x00453600 */
-void __cdecl SND_fn_vGetInfoForObjectSound(long id, long type, char *str, long size_ptr);
 
 void __cdecl SND_fn_vSetRollOffFunctionForTypeSound(long type,td_pfn_bRetRollOffFactor fct);
 
@@ -68,8 +67,6 @@ extern SND_tdstBlockEvent* SND_fn_pstGetLastEventForObjectTypeSound(long type);
 #define SND_C_EVT_FAILED -2
 
 #define SND_C_NO_DOPPLER (M_IntToRealSnd(0))
-
-int __cdecl SND_PC_fn_iSetSequenceNodeByte(tdstBlockResourceMem *pRes, unsigned char ucVolume);
 
 /* 0x00453850 */
 void __cdecl SND_fn_vSetMusicFadeOut(double dValue);

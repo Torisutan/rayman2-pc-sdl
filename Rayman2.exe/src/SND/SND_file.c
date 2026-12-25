@@ -67,21 +67,6 @@ int SND_fn_bReadFileSnd(tdhSndFile hFile,void *pvDst,unsigned long ulNb,unsigned
 	return ferror((FILE *)hFile) ? 0 : 1;
 }
 
-int SND_fn_bWriteFileSnd(tdhSndFile hFile,const void *pvSrc,unsigned long ulNb,unsigned long *p_ulDone)
-{
-	size_t ulDone;
-
-	if (SND_M_bIsNoFile(hFile))
-	{
-		*p_ulDone = 0;
-		errno = EBADF;
-		return 0;
-	}
-	ulDone = fwrite(pvSrc,1,ulNb,(FILE *)hFile);
-	*p_ulDone = (unsigned long)ulDone;
-	return ulDone == ulNb;
-}
-
 /*
  ----------------------------------------------------------------------------------------
   Description   : Seek by a 32-bit signed distance (SetFilePointer's: the callers pass
@@ -104,29 +89,6 @@ unsigned long SND_fn_ulSeekFileSnd(tdhSndFile hFile,unsigned long ulOffset,unsig
 	return lPosition < 0 ? C_ulFileFailed : (unsigned long)lPosition;
 }
 
-/*
- ----------------------------------------------------------------------------------------
-  Description   : Size of the file in bytes; the position stays where it was
- ----------------------------------------------------------------------------------------
- */
-unsigned long SND_fn_ulGetFileSizeSnd(tdhSndFile hFile)
-{
-	long lPosition;
-	long lSize;
-
-	if (SND_M_bIsNoFile(hFile))
-	{
-		errno = EBADF;
-		return C_ulFileFailed;
-	}
-	lPosition = ftell((FILE *)hFile);
-	if (lPosition < 0 || fseek((FILE *)hFile,0,SEEK_END) != 0)
-		return C_ulFileFailed;
-	lSize = ftell((FILE *)hFile);
-	fseek((FILE *)hFile,lPosition,SEEK_SET);
-	return lSize < 0 ? C_ulFileFailed : (unsigned long)lSize;
-}
-
 /* closing no file fails and does nothing, as CloseHandle on an invalid handle */
 int SND_fn_bCloseFileSnd(tdhSndFile hFile)
 {
@@ -138,15 +100,3 @@ int SND_fn_bCloseFileSnd(tdhSndFile hFile)
 	return fclose((FILE *)hFile) == 0;
 }
 
-int SND_fn_bSetCurrentDirectorySnd(const char *szDir)
-{
-	return M_iChangeDir(szDir) == 0;
-}
-
-/* the length of the path written, 0 on failure (GetCurrentDirectoryA's success case) */
-unsigned long SND_fn_ulGetCurrentDirectorySnd(char *szDir,unsigned long ulMax)
-{
-	if (ulMax == 0 || M_szGetDir(szDir,(int)ulMax) == NULL)
-		return 0;
-	return (unsigned long)strlen(szDir);
-}

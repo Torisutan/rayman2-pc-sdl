@@ -42,18 +42,6 @@ EXTERN unsigned char g_ucFONModuleId
  #endif
 ;
 
-EXTERN char * g_a_szFONInformationModule []
-#if defined(FON_MainFile)
-= {C_szFONVersion, C_szFONFullName, C_szFONDate}
-#endif
-;
-
-EXTERN char * g_szFONModuleName
- #ifdef FON_MainFile
- = "Module FON"
- #endif
-;
-
 #define M_FONFatalError(ErrorNum) \
 { \
  if (ErrorNum>E_uwFONFatalErr&&ErrorNum<E_uwFONStartOfWarning) \

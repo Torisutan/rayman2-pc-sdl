@@ -446,8 +446,6 @@ void fn_vCreateGameViewPortCamera(void)
 	GLI_xSetViewportCamera( g_stEngineStructure.hGLDDevice,g_stEngineStructure.hGLDViewport,g_stEngineStructure.p_stGameViewportCamera);
 }
 
-unsigned char g_bChangeMapRequested=0;
-
 void fn_vInitAveragePositionDatasIfNecessary(MS_tdxHandleToCineinfo _hCineinfo);
 
 /* 0x004054D0 */

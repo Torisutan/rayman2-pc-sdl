@@ -57,7 +57,6 @@ unsigned char    __cdecl fn_ucGetStateCustomBits(tdxHandleToState h_State);     
 signed char      __cdecl fn_scGetSpeedInState(tdxHandleToState h_State);            /* 0x00419980 */
 tdxHandleToState __cdecl fn_hGetStateToGoInTransition(tdxHandleToTransition h_Transition); /* 0x004194B0 */
 unsigned char    __cdecl fn_ucGetLinkingTypeInTransition(tdxHandleToTransition h_Transition); /* 0x00415210 */
-void             __cdecl fn_vSetLinkingTypeInTransition(tdxHandleToTransition h_Transition, unsigned char ucLinkingType); /* 0x00415220 */
 tdxHandleToState __cdecl fn_hGetNextStateInState(tdxHandleToState h_State);                  /* 0x00419970 */
 tdxHandleToTransition __cdecl fn_hIfExistTransitionalWithTargetState(
     tdxHandleToState h_State, tdxHandleToState h_TargetState);                       /* 0x004199B0 */

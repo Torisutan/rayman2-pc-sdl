@@ -78,15 +78,11 @@ long	SND_pc_lBufferLength = 0x370;
 long	SND_pc_lLatency = 0x1588;
 SND_pc_tdstSampleVoice *SND_pc_pFirstVoice = &SND_pc_a64_stVoice_9095[0];
 SND_pc_tdstSampleVoice *SND_pc_pLastVoice = &SND_pc_a64_stVoice_9095[SND_pc_C_NbVoices];
-long	SND_pc_l21E18 = 0x70;
 SndBool	SND_pc_bRetryDriver = TRUE;
-long	SND_pc_l21E20 = 0x10000;
-long	SND_pc_l21E24 = 0x4000;
 SampleParam C_SAMPLEPARAM_NEUTRE={C_SNDREAL_1,C_SOUNDVOL_MAXI,C_SOUNDPAN_MEDIAN,C_SOUNDSPACE_FRONT,NO_REVERB};
 long	SND_pc_l21E30 = 200;
 long	SND_pc_l21E34 = 0x400;
 long	SND_pc_l21E38 = 8;
-char	SND_pc_szTargetLabel[] = "mw";
 
 char			*SND_pc_pBufferData_73344;
 
@@ -545,66 +541,7 @@ void FUN_100086f0(char *pBuffer,long lLength)
 		SND_pc_fn_vMixReverbFir32(pBuffer,SND_pc_stReverbParam.pwCoefs,lLength,(pBuffer - SND_pc_pBufferData_73344) / 2);
 }
 
-void FUN_100089a0(short *pBuffer,unsigned long ulLength,long lThreshold)
-{
-	short *pRight;
-	short *pPrevL;
-	short *pPrevR;
-	unsigned long n;
-	long i;
-	short sShift;
-	short sDiff;
-
-	if (pBuffer != (short *)SND_pc_pBufferData_73344)
-	{
-		pPrevL = pBuffer - 2;
-		pPrevR = pBuffer - 1;
-	}
-	else
-	{
-		pPrevL = (short *)(SND_pc_pBufferData_73344 + SND_pc_lBufferSize) - 2;
-		pPrevR = (short *)(SND_pc_pBufferData_73344 + SND_pc_lBufferSize) - 1;
-	}
-	sDiff = abs(*pPrevL - *pBuffer);
-	pRight = pBuffer + 2;
-	if (lThreshold < 0x200)
-		lThreshold = 0x200;
-	if (sDiff > lThreshold)
-	{
-		for (n = 32, sShift = 5; sShift; n >>= 1, sShift--)
-		{
-			if (ulLength > n * 4)
-			{
-				for (i = 1; i < (long)n; i++)
-				{
-					*pBuffer = (short)((*pPrevL * (long)(n - i) + *pBuffer * i) >> sShift);
-					pBuffer += 2;
-				}
-				break;
-			}
-		}
-	}
-	sDiff = abs(*pPrevR - *pRight);
-	if (sDiff > lThreshold)
-	{
-		for (n = 32, sShift = 5; sShift; n >>= 1, sShift--)
-		{
-			if (ulLength > n * 4)
-			{
-				for (i = 1; i < (long)n; i++)
-				{
-					*pRight = (short)((*pPrevR * (long)(n - i) + *pRight * i) >> sShift);
-					pRight += 2;
-				}
-				break;
-			}
-		}
-	}
-}
-
 long	SND_pc_fn_lOpenMixerVolume(SDL_AudioStream *hWaveOut);
-unsigned long SND_pc_fn_ulGetMixerVolume(void);
-void	SND_pc_fn_vSetMixerVolume(unsigned long ulVolume);
 long	SND_pc_fn_lCloseMixerVolume(void);
 
 void	SND_pc_fn_vSelectAudibleVoices(void);
@@ -622,24 +559,6 @@ void FUN_10008ae0(void)
 void FUN_10008b30(void)
 {
 	FUN_100082a0(SND_pc_stReverbParam);
-}
-
-void SND_fn_vGetTargetLabelSample(char* name,int nb_char)
-{
-	strncpy(name,SND_pc_szTargetLabel,nb_char);
-}
-
-void SND_fn_vSetupTargetSample(void)
-{
-}
-
-SndBool SND_fn_bCanSetupTargetSample(void)
-{
-	return TRUE;
-}
-
-void FUN_10008b90(void)
-{
 }
 
 void FUN_10008bd0(SND_pc_tdstBufferClient *pBuffer)
@@ -912,11 +831,6 @@ long FUN_10009880(tdstBlockResourceMem *pRes,SndReal rFreq)
 	return SND_fn_rMulRealRealSnd(pRes->uRes.stSample.ulInc0,rFreq);
 }
 
-SndBool FUN_100098a0(void)
-{
-	return TRUE;
-}
-
 SndBool FUN_100098b0(SND_tdxHandle voice,SampleParam *par)
 {
 	SND_pc_tdstSampleVoice *pVoice;
@@ -978,10 +892,6 @@ void FUN_100099f0(SND_tdxHandle voice)
 		SND_pc_a64_stVoice_9095[voice].bCallback = FALSE;
 		SND_pc_a64_stVoice_9095[voice].fn_callback(SND_pc_a64_stVoice_9095[voice].par_callback);
 	}
-}
-
-void FUN_10009a40(void)
-{
 }
 
 /* 0x10009a50 */
@@ -1056,11 +966,6 @@ SND_tdxHandle FUN_10009a50(tdstBlockResourceMem *pRes,SampleParam *par,long prio
 	return voice;
 }
 
-long FUN_10009c10(void)
-{
-	return -1;
-}
-
 void SND_pc_fn_vTakeWaveOut(void)
 {
 	SDL_LockMutex(SND_pc_hSampleMutex);
@@ -1078,43 +983,11 @@ void SND_pc_fn_vReleaseWaveOut(void)
 	}
 }
 
-void SND_fn_vSetReverseSample(SndBool active)
-{
-	int i;
-
-	SDL_LockMutex(SND_pc_hSampleMutex);
-	if ((active && !SND_pc_bReverse) || (!active && SND_pc_bReverse))
-	{
-		for (i = 0; i < SND_pc_C_NbVoices; i++)
-			SND_pc_a64_stVoice_9095[i].lPan = 0x7F - SND_pc_a64_stVoice_9095[i].lPan;
-	}
-	SND_pc_bReverse = active;
-	SDL_UnlockMutex(SND_pc_hSampleMutex);
-}
-
-SndBool SND_fn_bGetReverseSample(void)
-{
-	return SND_pc_bReverse;
-}
-
-__declspec(dllexport) void SND_CALL SND_fn_vSetDolbySample(SndBool active)
-{
-}
-
-__declspec(dllexport) SndBool SND_CALL SND_fn_bGetDolbySample(void)
-{
-	return SND_pc_bDolby;
-}
-
 SND_tdxHandle SND_fn_lPlaySample(tduRefRes res,SampleParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback)
 {
 	if (res.pstPtr->bIsLoaded && (SND_pc_bDriverTaken || res.pstPtr->uRes.stSample.bLoop))
 		return FUN_10009a50(res.pstPtr,par,prio,fn_callback,par_callback,FALSE);
 	return C_PLAY_FAILED;
-}
-
-void SND_fn_vRemoveCallbackSample(SND_tdxHandle voice)
-{
 }
 
 SndBool SND_fn_bSetParamSample(SND_tdxHandle voice,SampleParam *par)
@@ -1151,11 +1024,6 @@ void SND_fn_vResumeSample(SND_tdxHandle voice)
 void SND_fn_vSetStereoSample(SndBool active)
 {
 	SND_pc_bStereo = active;
-}
-
-SndBool SND_fn_bGetStereoSample(void)
-{
-	return SND_pc_bStereo;
 }
 
 /* SDL: the thread-side init (SND_pc_fn_iInitWaveOut) runs on the calling thread; the output thread
@@ -1200,11 +1068,6 @@ int SND_fn_iInitSample(SND_tdstInitStruct *pInitStruct)
 	return stMsg.iResult;
 }
 
-SndBool SND_fn_bTestInitSample(void)
-{
-	return SND_pc_bInitDone != FALSE;
-}
-
 /* SDL: the output thread stops first, then the device closes (the waveOut thread's last steps). */
 void SND_fn_vDesInitSample(void)
 {
@@ -1213,24 +1076,6 @@ void SND_fn_vDesInitSample(void)
 		SND_fn_vStopOutputThread();
 		SND_pc_fn_vDesInitWaveOut();
 	}
-}
-
-int SND_fn_iInitBnkSample(long num)
-{
-	return C_INIT_FAILED;
-}
-
-SndBool SND_fn_bTestInitBnkSample(long num)
-{
-	return TRUE;
-}
-
-void SND_fn_vDesInitBnkSample(long num)
-{
-}
-
-void SND_fn_vDesInitAllBnkSample(void)
-{
 }
 
 void SND_fn_vSetEffectSample(long num)
@@ -1316,25 +1161,6 @@ void SND_fn_vConvertResDiskToMemSample(tdstBlockResourceDisk *disk,tdstBlockReso
 	mem->uRes.stSample.uData.stMem.ulNbEch &= ~1;
 }
 
-SndBool SND_fn_bLoadResScriptSample(tdstBlockResourceDisk *disk,tdstBlockResourceMem *mem)
-{
-	char szFileName[256];
-	void *ptr;
-
-	ptr = SND_fn_pvMallocSnd(disk->ulDataSize);
-	SND_fn_vResolveFileName(disk->uRes.stSample.szFileName,szFileName);
-	if (!SND_fn_bLoadDataInMemAndSwap(ptr,disk->ulDataSize,szFileName,disk->ulDataOffset,disk->uRes.stSample.eZip == SAMPLE_AIFF))
-	{
-		SND_M_DisplayError(0x0B,szFileName);
-		if (ptr)
-			SND_fn_vFreeSnd(ptr);
-		ptr = NULL;
-	}
-	SND_fn_vConvertResDiskToMemSample(disk,mem,ptr);
-	mem->eStorage = 0;
-	return TRUE;
-}
-
 SndBool SND_fn_bLoadResBinarySample(tdstBlockResourceDisk *disk,tdstBlockResourceMem *mem,char *pDataBloc)
 {
 	char szFileName[256];
@@ -1355,26 +1181,6 @@ SndBool SND_fn_bLoadResBinarySample(tdstBlockResourceDisk *disk,tdstBlockResourc
 	}
 	SND_fn_vConvertResDiskToMemSample(disk,mem,ptr);
 	return TRUE;
-}
-
-SndBool SND_fn_bIsResLoadedSample(tdstBlockResourceMem *mem)
-{
-	if (mem->uRes.stSample.bStream)
-		return TRUE;
-	return mem->uRes.stSample.uData.stMem.pvPtrFirst != NULL;
-}
-
-tduRefRes SND_fn_tdGetResForVoiceSample(SND_tdxHandle voice)
-{
-	tduRefRes res;
-
-	res.pstPtr = SND_pc_a64_stVoice_9095[voice].pRes;
-	return res;
-}
-
-void FUN_1000a4d0(void)
-{
-	SNDLST2_M_DynamicInitAnchor(&SND_pc_stBufferClients.pList);
 }
 
 SND_tdxHandle FUN_1000a4f0(SND_tdstFormat* pformat,SND_tdstCallback* pCallback,SampleParam* par,SND_tdxHandle user_id)
@@ -1477,23 +1283,6 @@ SND_tdxHandle FUN_1000a720(SND_tdstFormat* pformat,SND_tdstCallback* pCallback,S
 	return (SND_tdxHandle)pBuffer;
 }
 
-SND_tdxHandle SND_fn_lCreateNewBufferSample(unsigned long nb_samples,unsigned short uwResolution,unsigned short uwNbChannels,unsigned long ulFreq,SampleParam* par,td_pfn_vRefreshBufferClient callback,SND_tdxHandle user_id)
-{
-	SND_tdstFormat stFormat;
-	SND_tdstCallback stCallback;
-
-	memset(&stFormat,0,sizeof(stFormat));
-	stFormat.uFormat.stPCM.ulNbSamples = nb_samples;
-	stFormat.uFormat.stPCM.uwResolution = uwResolution;
-	stFormat.uFormat.stPCM.uwNbChannels = uwNbChannels;
-	stFormat.uFormat.stPCM.ulFreq = ulFreq;
-	memset(&stCallback,0,sizeof(stCallback));
-	stCallback.eType = BUFFER_ASYNCHRONE;
-	stCallback.uCallback.CallbackASynchrone = callback;
-	stFormat.eZip = SAMPLE_PCM;
-	return SND_fn_lCreateNewBufferExSample(&stFormat,&stCallback,par,user_id);
-}
-
 void SND_fn_vSetParamBufferSample(SND_tdxHandle id_buffer,SampleParam *par)
 {
 	if (id_buffer != -1)
@@ -1540,11 +1329,6 @@ void SND_fn_vResumeBufferSample(SND_tdxHandle id_buffer)
 	}
 }
 
-void* SND_fn_pvGetPtrBufferSample(SND_tdxHandle id_buffer)
-{
-	return NULL;
-}
-
 SndReal SND_fn_rGetPosBufferSample(SND_tdxHandle id_buffer)
 {
 	if (id_buffer != -1)
@@ -1573,53 +1357,6 @@ SND_tdxHandle SND_fn_lCreateNewBufferExSample(SND_tdstFormat* pformat,SND_tdstCa
 	default:
 		return -1;
 	}
-}
-
-long SND_fn_lGetPosBufferExSample(SND_tdxHandle id_buffer)
-{
-	return -1;
-}
-
-long SND_fn_lPushBufferExSample(SND_tdxHandle id_buffer,SND_tdstStackBuffer* pStack)
-{
-	return -1;
-}
-
-SND_tdxHandle SND_fn_lPlayTransitionSample(tduRefRes FirstRes,tduRefRes NextRes,SND_td_pfn_vSoundCallback transition_callback,SND_tdxHandle param_callback,SampleParam* par)
-{
-	return C_PLAY_FAILED;
-}
-
-SndBool SND_fn_bSetParamTransitionSample(SND_tdxHandle voice,SampleParam* par)
-{
-	return FALSE;
-}
-
-SndBool SND_fn_bSetNextTransitionSample(SND_tdxHandle voice,tduRefRes new_res)
-{
-	return FALSE;
-}
-
-SndBool SND_fn_bDoTransitionWithFadeSample(SND_tdxHandle voice,tduRefRes new_res)
-{
-	return FALSE;
-}
-
-SndBool SND_fn_bDoTransitionWithFadeSample2( SND_tdxHandle voice, tduRefRes new_res, SndReal rDuration )
-{
-	return FALSE;
-}
-
-void SND_fn_vStopTransitionSample(SND_tdxHandle voice)
-{
-}
-
-void SND_fn_vPauseTransitionSample(SND_tdxHandle voice)
-{
-}
-
-void SND_fn_vResumeTransitionSample(SND_tdxHandle voice)
-{
 }
 
 __declspec(dllexport) SndBool SND_CALL SND_fn_bCanFreeDataSample(void)
@@ -1674,31 +1411,12 @@ void SND_fn_vReleaseDriverSample(void)
 	}
 }
 
-void SND_fn_vForceReleaseDriverSample(void)
-{
-	if (!SND_pc_bForceReleased)
-	{
-		SND_pc_bForceReleased = TRUE;
-		SND_pc_fn_vReleaseWaveOut();
-	}
-}
-
 void SND_fn_vRestoreDriverSample(void)
 {
 	if (SND_pc_bReleased)
 	{
 		SND_pc_bReleased = FALSE;
 		if (!SND_pc_bForceReleased)
-			FUN_1000acb0();
-	}
-}
-
-void SND_fn_vForceRestoreDriverSample(void)
-{
-	if (SND_pc_bForceReleased)
-	{
-		SND_pc_bForceReleased = FALSE;
-		if (!SND_pc_bReleased)
 			FUN_1000acb0();
 	}
 }
@@ -1717,53 +1435,13 @@ SndReal SND_fn_rGetPosSample(SND_tdxHandle voice)
 	return -2;
 }
 
-SndReal SND_fn_rGetLengthSample(SND_tdxHandle voice)
-{
-	SND_pc_tdstSampleVoice *pVoice;
-
-	pVoice = &SND_pc_a64_stVoice_9095[voice];
-	if (pVoice->bPlaying)
-		return SND_fn_rDivRealRealSnd(pVoice->pRes->uRes.stSample.uData.stMem.ulNbEch,pVoice->pRes->uRes.stSample.ulFreq);
-	return -1;
-}
-
-void SND_fn_vSetSoundVolumeSample(unsigned char vol)
-{
-	SND_pc_fn_vSetMixerVolume(vol * 100 / 127);
-}
-
-unsigned char SND_fn_ucGetSoundVolumeSample(void)
-{
-	return SND_pc_fn_ulGetMixerVolume() * 127 / 100;
-}
-
 void SND_fn_vSynchroSample()
 {
-}
-
-void SND_fn_vSetNbVoiceWishedSample(long nb)
-{
-}
-
-long SND_fn_lGetNbVoiceOptimumSample()
-{
-	return 0x7FFFFFFF;
-}
-
-long SND_fn_lGetNbVoiceWishedSample()
-{
-	return 0x7FFFFFFF;
 }
 
 SndBool SND_fn_bIsResourceLoopingSample(tduRefRes res)
 {
 	return res.pstPtr->uRes.stSample.bLoop;
-}
-
-SndBool FUN_1000aef0(tduRefRes res,unsigned char ucVolume)
-{
-	res.pstPtr->ucVolume = ucVolume;
-	return TRUE;
 }
 
 unsigned char	SND_pc_a2B160_2222[0x6C40];

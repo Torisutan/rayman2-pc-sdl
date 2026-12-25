@@ -126,8 +126,6 @@ void Erm_fn_v_UpdateLastError(unsigned short uwStartOfWarningsId,
 
 void Erm_fn_vSetCallBackForExit(void (*_p_fn_ExitAppliCallBack)());
 
-void Erm_fn_v_PrintModuleList(void);
-
 int Erm_fn_iMessageBox(char *_szText, char *_szTitle, unsigned int _uiStyle);
 
 /* A fatal error goes to the log file, with the last warning before it (docs/DEVIATIONS.md 107) */
@@ -135,6 +133,3 @@ void Erm_fn_vLogError(unsigned char ucModuleId, unsigned short uwErrNum, int bFa
 
 void Erm_fn_v_PrintErrMsg(char *p_cTxt1, char *p_cTxt2);
 void Erm_fn_v_PrintErrMsgWithPersonalMsg(char *p_cTxt1, char *p_cTxt2, char *p_cTxt3);
-void Erm_fn_v_Printsz(char *szTxt);
-void Erm_fn_v_ClearLogFile(void);
-void Erm_fn_vPrintNameOfAllModules(char *szFileName);

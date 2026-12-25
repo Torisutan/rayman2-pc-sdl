@@ -169,28 +169,6 @@ void SND_pc_fn_vSetVolumePanADPCM(SND_pc_tdstVoiceADPCM *p_stVoice,long lVolume,
 	p_stVoice->lGainLeft = (127 - lPan) * (p_stVoice->lStaticVolume * p_stVoice->lVolume) >> 7;
 }
 
-SndBool SND_pc_fn_bIsReverseStereoADPCM(void)
-{
-	return SND_pc_s_bReverseStereoADPCM;
-}
-
-
-void SND_pc_fn_vApplyReverseStereoADPCM(SndBool bActive)
-{
-	SND_pc_tdstVoiceADPCM	*p_stVoice;
-	int						i;
-
-	if ((bActive && !SND_pc_s_bReverseStereoADPCM) || (!bActive && SND_pc_s_bReverseStereoADPCM))
-	{
-		for (i = 0, p_stVoice = SND_pc_s_a_stVoice; i < SND_pc_C_lNbVoicesADPCM; i++, p_stVoice++)
-			SND_pc_fn_vSetVolumePanADPCM(p_stVoice,p_stVoice->lVolume,127 - p_stVoice->lPan);
-		for (i = 0, p_stVoice = SND_pc_s_a_stThemeVoice; i < SND_pc_C_lNbThemeVoicesADPCM; i++, p_stVoice++)
-			SND_pc_fn_vSetVolumePanADPCM(p_stVoice,p_stVoice->lVolume,127 - p_stVoice->lPan);
-	}
-	SND_pc_s_bReverseStereoADPCM = bActive;
-}
-
-
 void FUN_100012f0(SND_pc_tdstVoiceADPCM *p_stVoice,SndReal rDuration)
 {
 	double	dNbSamples;
@@ -1242,22 +1220,6 @@ SndReal SND_pc_fn_rGetLengthADPCM(SND_tdxHandle voice)
 	return rLength;
 }
 
-unsigned char SND_pc_fn_ucGetSoundVolumeADPCM(void)
-{
-	return 0;
-}
-
-void SND_pc_fn_vSetReverseStereoADPCM(SndBool active)
-{
-	SND_pc_fn_vApplyReverseStereoADPCM(active);
-}
-
-SndBool SND_pc_fn_bGetReverseStereoADPCM(void)
-{
-	return SND_pc_fn_bIsReverseStereoADPCM();
-}
-
-
 int SND_pc_fn_iInitADPCM(SND_tdstInitStruct *pInitStruct)
 {
 	SND_tdstCallback	stCallback;
@@ -1297,17 +1259,6 @@ int SND_pc_fn_iInitADPCM(SND_tdstInitStruct *pInitStruct)
 	return iRet;
 }
 
-/* 0x10002BD0 */
-SndBool SND_pc_fn_bGetStereoADPCM(void)
-{
-	return TRUE;
-}
-
-SndBool SND_pc_fn_bTestInitADPCM(void)
-{
-	return TRUE;
-}
-
 void SND_pc_fn_vDesInitADPCM(void)
 {
 	if (SND_pc_s_bInitADPCM)
@@ -1318,53 +1269,6 @@ void SND_pc_fn_vDesInitADPCM(void)
 	}
 }
 
-/* 0x10002C10 */
-SND_tdxHandle SND_pc_fn_lCreateNewBufferADPCM(unsigned long nb_samples,unsigned short uwResolution,unsigned short uwNbChannels,unsigned long ulFreq,SampleParam* par,td_pfn_vRefreshBufferClient callback,SND_tdxHandle user_id)
-{
-	return -1;
-}
-
-SndReal SND_pc_fn_rGetPosBufferADPCM(SND_tdxHandle id_buffer)
-{
-	return -1;
-}
-
-SND_tdxHandle SND_pc_fn_lCreateNewBufferExADPCM(SND_tdstFormat* pformat,SND_tdstCallback* pCallback,SoundParam* par,SND_tdxHandle user_id)
-{
-	return -1;
-}
-
-long SND_pc_fn_lGetPosBufferExADPCM(SND_tdxHandle id_buffer)
-{
-	return -1;
-}
-
-long SND_pc_fn_lPushBufferExADPCM(SND_tdxHandle id_buffer,SND_tdstStackBuffer* pStack)
-{
-	return -1;
-}
-
-/* 0x10002C20 */
-void SND_pc_fn_vSetSoundVolumeADPCM(unsigned char vol)
-{
-}
-
-void SND_pc_fn_vSetStereoADPCM(SndBool active)
-{
-}
-
-void SND_pc_fn_vSetEffectADPCM(long num)
-{
-}
-
-void SND_pc_fn_vSetParamBufferADPCM(SND_tdxHandle id_buffer,SampleParam *par)
-{
-}
-
-void SND_pc_fn_vDeleteBufferADPCM(SND_tdxHandle id_buffer)
-{
-}
-
 void SND_pc_fn_vReleaseDriverADPCM(void)
 {
 }
@@ -1373,97 +1277,9 @@ void SND_pc_fn_vRestoreDriverADPCM(void)
 {
 }
 
-void SND_pc_fn_vGetTargetLabelADPCM(char* name,int nb_char)
-{
-}
-
-void SND_pc_fn_vSetupTargetADPCM(void)
-{
-}
-
-void SND_pc_fn_vSynchroADPCM(void)
-{
-}
-
-void SND_pc_fn_vPauseBufferADPCM(SND_tdxHandle id_buffer)
-{
-	if (SND_pc_s_bInitADPCM && !SND_pc_s_bPausedADPCM)
-	{
-		SND_fn_vPauseBufferSxd(SND_pc_s_lBufferMemory);
-		SND_fn_vPauseBufferSxd(SND_pc_s_lBufferStream);
-		SND_pc_s_bPausedADPCM = TRUE;
-	}
-}
-
-void SND_pc_fn_vResumeBufferADPCM(SND_tdxHandle id_buffer)
-{
-	if (SND_pc_s_bInitADPCM && SND_pc_s_bPausedADPCM)
-	{
-		SND_fn_vResumeBufferSxd(SND_pc_s_lBufferMemory);
-		SND_fn_vResumeBufferSxd(SND_pc_s_lBufferStream);
-		SND_pc_s_bPausedADPCM = FALSE;
-	}
-}
-
-/* 0x10002CB0 */
-void *SND_pc_fn_pvGetPtrBufferADPCM(SND_tdxHandle id_buffer)
-{
-	return NULL;
-}
-
-SndBool SND_pc_fn_bIsResLoadedADPCM(tdstBlockResourceMem *mem)
-{
-	return FALSE;
-}
-
 SndBool SND_pc_fn_bCanFreeDataADPCM(void)
 {
 	return FALSE;
-}
-
-SndBool SND_pc_fn_bCanSetupTargetADPCM(void)
-{
-	return FALSE;
-}
-
-SndBool SND_pc_fn_bLoadResScriptADPCM(tdstBlockResourceDisk *disk,tdstBlockResourceMem *mem)
-{
-	char	szPath[256];
-	void	*p_vData;
-	SndBool	bRet;
-
-	bRet = FALSE;
-	if (SND_pc_s_bInitADPCM)
-	{
-		if (!disk->uRes.stSample.bStream)
-		{
-			p_vData = SND_fn_pvMallocSnd(disk->ulDataSize);
-			if (p_vData)
-			{
-				SND_fn_vResolveFileName(disk->uRes.stSample.szFileName,szPath);
-				if (!SND_fn_bLoadDataInMem(p_vData,disk->ulDataSize,szPath,disk->ulDataOffset))
-				{
-					sprintf(SND_pc_s_szError,"Src %s\nData %s\nDisk %p",SND_pc_s_szSourceFileADPCM,disk->uRes.stSample.szFileName,(void *)disk);
-					SND_fn_vDisplayError(E_uwSndErrorReadingFile,SND_pc_s_szError);
-					SND_fn_vFreeSnd(p_vData);
-					p_vData = NULL;
-				}
-				else
-					bRet = TRUE;
-			}
-		}
-		else
-		{
-			bRet = TRUE;
-			p_vData = NULL;
-		}
-		if (bRet)
-		{
-			FUN_10002680(disk,mem,p_vData);
-			mem->eStorage = TYPE_EXTERNAL;
-		}
-	}
-	return bRet;
 }
 
 SndBool SND_pc_fn_bLoadResBinaryADPCM(tdstBlockResourceDisk *disk,tdstBlockResourceMem *mem,char *pDataBloc)
@@ -1491,56 +1307,6 @@ SndBool SND_pc_fn_bLoadResBinaryADPCM(tdstBlockResourceDisk *disk,tdstBlockResou
 	}
 	FUN_10002680(disk,mem,p_vData);
 	return TRUE;
-}
-
-SndBool SND_pc_fn_bLoadResScriptAndConvertToWAVADPCM(tdstBlockResourceDisk *disk,tdstBlockResourceMem *mem)
-{
-	tdstBlockResourceDisk	stDiskPCM;
-	char					szPath[256];
-	char					*szFileName;
-	void					*p_vData;
-	void					*p_vPCM;
-
-	if (!SND_pc_s_bInitADPCM)
-		return FALSE;
-	if (!disk->uRes.stSample.bStream)
-	{
-		p_vData = SND_fn_pvMallocSnd(disk->ulDataSize);
-		if (p_vData == NULL)
-			return FALSE;
-		szFileName = disk->uRes.stSample.szFileName;
-		SND_fn_vResolveFileName(szFileName,szPath);
-		if (!SND_fn_bLoadDataInMem(p_vData,disk->ulDataSize,szPath,disk->ulDataOffset))
-		{
-			sprintf(SND_pc_s_szError,"Src %s\nData %s\nDisk %p",SND_pc_s_szSourceFileADPCM,szFileName,(void *)disk);
-			SND_fn_vDisplayError(E_uwSndErrorReadingFile,SND_pc_s_szError);
-			SND_fn_vFreeSnd(p_vData);
-			return FALSE;
-		}
-		stDiskPCM = *disk;
-		if (!FUN_10003600(disk,p_vData,&stDiskPCM))
-		{
-			sprintf(SND_pc_s_szError,"Src %s\nData %s\nDisk %p\nConvertion block res failed",SND_pc_s_szSourceFileADPCM,szFileName,(void *)disk);
-			SND_fn_vDisplayError(E_uwSndErrorReadingFile,SND_pc_s_szError);
-			SND_fn_vFreeSnd(p_vData);
-			return FALSE;
-		}
-		p_vPCM = SND_fn_pvMallocSnd(stDiskPCM.ulDataSize);
-		if (!FUN_10003650(disk,p_vData,p_vPCM))
-		{
-			sprintf(SND_pc_s_szError,"Src %s\nData %s\nDisk %p\nConvertion data failed",SND_pc_s_szSourceFileADPCM,szFileName,(void *)disk);
-			SND_fn_vDisplayError(E_uwSndErrorReadingFile,SND_pc_s_szError);
-			SND_fn_vFreeSnd(p_vData);
-			SND_fn_vFreeSnd(p_vPCM);
-			return FALSE;
-		}
-		if (!disk->eStorage)
-			SND_fn_vFreeSnd(p_vData);
-		SND_fn_vConvertResDiskToMemSxd(&stDiskPCM,mem,p_vPCM);
-		mem->eStorage = TYPE_EXTERNAL;
-		return TRUE;
-	}
-	return SND_pc_fn_bLoadResScriptADPCM(disk,mem);
 }
 
 SndBool SND_pc_fn_bLoadResBinaryAndConvertToWAVADPCM(tdstBlockResourceDisk *disk,tdstBlockResourceMem *mem,char *pDataBloc)
@@ -1731,29 +1497,6 @@ void SND_CALL SND_pc_fn_vRefreshBufferStreamADPCM(SND_tdxHandle user_id,unsigned
 	}
 }
 
-SndBool SND_pc_fn_bCheckVersionResourceADPCM(tdstBlockResourceDisk *disk)
-{
-	char	szPath[256];
-	void	*p_vData;
-	SndBool	bRet;
-
-	bRet = FALSE;
-	p_vData = SND_fn_pvMallocSnd(disk->ulDataSize);
-	SND_fn_vResolveFileName(disk->uRes.stSample.szFileName,szPath);
-	if (!SND_fn_bLoadDataInMem(p_vData,disk->ulDataSize,szPath,disk->ulDataOffset))
-	{
-		SND_fn_vDisplayError(E_uwSndErrorReadingFile,SND_pc_s_szSourceFileADPCM);
-		SND_fn_vFreeSnd(p_vData);
-	}
-	else
-	{
-		if (FUN_10001bb0(((SND_pc_tdstHeaderADPCM *)p_vData)->ulSignature) == 0)
-			bRet = TRUE;
-		SND_fn_vFreeSnd(p_vData);
-	}
-	return bRet;
-}
-
 long SND_pc_fn_lGetNbVoiceWishedADPCM(void)
 {
 	return 16;
@@ -1787,18 +1530,3 @@ SndBool FUN_10003650(tdstBlockResourceDisk *disk,void *p_vData,void *p_vPCM)
 	return bRet;
 }
 
-SndBool SND_pc_fn_bSetResourceStaticVolumeADPCM(tduRefRes res,unsigned char ucVolume)
-{
-	int	i;
-
-	res.pstPtr->ucVolume = ucVolume;
-	for (i = 0; i < SND_pc_C_lNbVoicesADPCM; i++)
-		if (SND_pc_s_a_stVoice[i].p_stRes && SND_pc_s_a_stVoice[i].p_stRes == res.pstPtr)
-			SND_pc_s_a_stVoice[i].lStaticVolume = ucVolume;
-	for (i = 0; i < SND_pc_C_lNbThemeVoicesADPCM; i++)
-		if (SND_pc_s_a_stThemeVoice[i].p_stRes && SND_pc_s_a_stThemeVoice[i].p_stRes == res.pstPtr)
-			SND_pc_s_a_stThemeVoice[i].lStaticVolume = ucVolume;
-	if (SND_pc_s_stFadeVoice.p_stRes && SND_pc_s_stFadeVoice.p_stRes == res.pstPtr)
-		SND_pc_s_stFadeVoice.lStaticVolume = ucVolume;
-	return TRUE;
-}

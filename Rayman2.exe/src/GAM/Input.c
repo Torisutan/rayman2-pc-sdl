@@ -91,8 +91,6 @@ void __cdecl fn_vEngineReadInput(void)
 	}
 }
 
-unsigned char g_ucDisplayWaypoints = 0;   /* 0x4A7078 */
-
 #define				PRF_C_lMaxNbCheatCodeVariable 4
 #define				CHEAT_CODE0	0
 #define				CHEAT_CODE_DELTA_TIME	1

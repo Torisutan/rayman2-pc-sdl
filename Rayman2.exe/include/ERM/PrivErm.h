@@ -15,8 +15,6 @@
 
 #define Erm_M_AnErrorWasRaised()
 
-void Erm_fn_vAnErrorWasRaised(void);
-
 extern void (*p_fn_ExitAppliCallBack)();   /* 0x4a6ab8 */
 
 #endif

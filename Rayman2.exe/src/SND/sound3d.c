@@ -256,24 +256,6 @@ void __cdecl SND_fn_vDesInitTheme(void)
 }
 
 
-int __cdecl SND_PC_fn_iSetSplitNodeByte(tdstBlockResourceMem *pRes, unsigned char ucVolume)
-{
-    pRes->ucVolume = ucVolume;
-    return TRUE;
-}
-
-int __cdecl SND_PC_fn_iSetSwitchNodeByte(tdstBlockResourceMem *pRes, unsigned char ucVolume)
-{
-    pRes->ucVolume = ucVolume;
-    return TRUE;
-}
-
-int __cdecl SND_PC_fn_iSetThemeNodeByte(tdstBlockResourceMem *pRes, unsigned char ucVolume)
-{
-    pRes->ucVolume = ucVolume;
-    return TRUE;
-}
-
 /* 0x004A3BA8 */
 static unsigned char fn_ucRetObjectSoundREVERBDefault(SND_tdxHandle indice)
 {
@@ -1498,22 +1480,6 @@ void __cdecl SND_fn_vSetInfoForTypeSound(long type,td_pfn_vCopyString fct)
 		g_d_pstTypeObjectSoundInfos[type].pfnInfoObject=fct;
 }
 
-void __cdecl SND_fn_vGetInfoForObjectSound(long id, long type, char *str, long size_ptr)
-{
-    td_pfn_vCopyString pfnInfoObject = g_d_pstTypeObjectSoundInfos[type].pfnInfoObject;
-
-    if (pfnInfoObject != NULL)
-    {
-        pfnInfoObject(id, str, size_ptr);
-        return;
-    }
-    {
-        /* 0x0049C17C */
-        static const char SND_szNoInfo[] = "no info";
-        strncpy(str, SND_szNoInfo, (size_t)size_ptr);
-    }
-}
-
 void __cdecl SND_fn_vSetRollOffFunctionForTypeSound(long type,td_pfn_bRetRollOffFactor fct)
 {
 	if (type >= 0 && type < nb_object_type)
@@ -1645,8 +1611,3 @@ void __cdecl SND_fn_vChangeVolumeSound(SND_tdxHandle indice, long type, long lNe
     SND_fn_vQuitCriticalSectionThreadSnd();
 }
 
-int __cdecl SND_PC_fn_iSetSequenceNodeByte(tdstBlockResourceMem *pRes, unsigned char ucVolume)
-{
-    pRes->ucVolume = ucVolume;
-    return TRUE;
-}

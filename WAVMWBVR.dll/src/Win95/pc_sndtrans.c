@@ -49,9 +49,7 @@ typedef struct _SND_pc_tdstTransitionList {
 #define SND_pc_C_TransBlockSize 0x1400
 
 SND_pc_tdstTransitionList	SND_pc_stTransitions = {0};
-long						SND_pc_l26B2C = 0;
 SDL_Mutex					*SND_pc_hTransMutex = NULL;
-long						SND_pc_l26B34 = 0;
 
 void SND_pc_fn_vLockTransitions(void)
 {

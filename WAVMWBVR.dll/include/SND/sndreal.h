@@ -15,10 +15,6 @@
 SndReal		SND_CALL SND_fn_rMulRealRealSnd(SndReal r1,SndReal r2);
 SndReal		SND_CALL SND_fn_rMulRealRealQuickSnd(SndReal r1,SndReal r2);
 SndReal		SND_CALL SND_fn_rDivRealRealSnd(SndReal r1,SndReal r2);
-SndReal		SND_CALL SND_fn_rSqrtRealSnd(SndReal r);
-SndReal		SND_CALL SND_fn_rAbsRealSnd(SndReal r);
-SndReal		SND_CALL SND_fn_rPseudoNormeRealSnd(SndReal r1,SndReal r2,SndReal r3);
 void			SND_CALL SND_fn_vSndRealTwinToSndReal(SndRealTwin,SndReal*,SndReal*);
-SndRealTwin	SND_CALL SND_fn_rtSndRealToSndRealTwin(SndReal,SndReal);
 
 #endif
