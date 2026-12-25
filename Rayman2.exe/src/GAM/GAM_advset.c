@@ -1148,6 +1148,55 @@ static void fn_vFreeTrees(void)
     gs_lNbStateNodes = 0;
 }
 
+/* FIX(BUGS.md#48): what the patch replaces in the models, put back when the level ends
+   (GAM_fn_vAdvancedSettingsBeforeUnload). The pause menu's actor belongs to the fix: its model
+   stays in memory from level to level and must not keep the trees made for one level. */
+typedef struct tdstPatchedRule_
+{
+    tdstTreeInterpret *p_stRule;
+    tdstNodeInterpret *p_stOriginal;
+} tdstPatchedRule;
+
+typedef struct tdstPatchedComport_
+{
+    tdstComport       *p_stComport;
+    tdstTreeInterpret *p_stRules;
+    unsigned char      ucNbRules;
+} tdstPatchedComport;
+
+/* a replaced rule has a tree of its own; one camera rule per page with a behaviour */
+static tdstPatchedRule gs_a_stPatchedRule[sizeof(gs_a_p_stAllocated) / sizeof(gs_a_p_stAllocated[0])];
+static long gs_lNbPatchedRules;
+static tdstPatchedComport gs_a_stPatchedComport[4];
+static long gs_lNbPatchedComports;
+
+/* The model's rule gets the tree p_stNew; without room to note the original it keeps its own */
+static void fn_vReplaceRule(tdstTreeInterpret *p_stRule, tdstNodeInterpret *p_stNew)
+{
+    if (gs_lNbPatchedRules >= (long)(sizeof(gs_a_stPatchedRule) / sizeof(gs_a_stPatchedRule[0])))
+        return;
+    gs_a_stPatchedRule[gs_lNbPatchedRules].p_stRule = p_stRule;
+    gs_a_stPatchedRule[gs_lNbPatchedRules++].p_stOriginal = p_stRule->p_stNodeInterpret;
+    p_stRule->p_stNodeInterpret = p_stNew;
+}
+
+/* Last change first: a rule or a behaviour may have been changed twice */
+static void fn_vRestoreModels(void)
+{
+    while (gs_lNbPatchedRules > 0)
+    {
+        gs_lNbPatchedRules--;
+        gs_a_stPatchedRule[gs_lNbPatchedRules].p_stRule->p_stNodeInterpret = gs_a_stPatchedRule[gs_lNbPatchedRules].p_stOriginal;
+    }
+    while (gs_lNbPatchedComports > 0)
+    {
+        tdstPatchedComport *p_stPatched = &gs_a_stPatchedComport[--gs_lNbPatchedComports];
+
+        p_stPatched->p_stComport->p_stRules = p_stPatched->p_stRules;
+        p_stPatched->p_stComport->ucNbRules = p_stPatched->ucNbRules;
+    }
+}
+
 /* Number of nodes, the end of tree included */
 static long fn_lTreeLength(tdstNodeInterpret *p_stTree)
 {
@@ -1513,7 +1562,8 @@ static ACP_tdxBool fn_bPatchCameraTarget(tdstPage *p_stPage, HIE_tdstSuperObject
 
                     if (lArg < 0)
                         continue;
-                    if (p_stComport->ucNbRules >= C_lMaxCameraRules)
+                    if (p_stComport->ucNbRules >= C_lMaxCameraRules
+                        || gs_lNbPatchedComports >= (long)(sizeof(gs_a_stPatchedComport) / sizeof(gs_a_stPatchedComport[0])))
                         return TRUE;
                     lNb = fn_lTreeLength(p_stTree);
                     if ((p_stCopy = fn_p_stNewTree(lNb)) == NULL)
@@ -1524,6 +1574,9 @@ static ACP_tdxBool fn_bPatchCameraTarget(tdstPage *p_stPage, HIE_tdstSuperObject
                     p_stPage->a_stCameraRules[r + 1].p_stNodeInterpret = p_stCopy;
                     memcpy(p_stPage->a_stCameraRules + r + 2, p_stComport->p_stRules + r + 1,
                            (size_t)(p_stComport->ucNbRules - r - 1) * sizeof(tdstTreeInterpret));
+                    gs_a_stPatchedComport[gs_lNbPatchedComports].p_stComport = p_stComport;
+                    gs_a_stPatchedComport[gs_lNbPatchedComports].p_stRules = p_stComport->p_stRules;
+                    gs_a_stPatchedComport[gs_lNbPatchedComports++].ucNbRules = p_stComport->ucNbRules;
                     p_stComport->p_stRules = p_stPage->a_stCameraRules;
                     p_stComport->ucNbRules++;
                     return TRUE;
@@ -1804,7 +1857,7 @@ static void fn_vAddControlEntry(tdstScriptAI *p_stIntell)
             lNew = fn_lCopyPageSetup(&gs_stControl, p_stNew + lBegin, p_stTree + lBegin, lEnd - lBegin,
                                      p_stTree[lBegin].ucDepth, p_stIntell, 1);
             fn_vCopyNodes(p_stNew + lBegin + lNew, p_stTree + lEnd, lNb - lEnd, 0);
-            p_stComport->p_stRules[r].p_stNodeInterpret = p_stNew;
+            fn_vReplaceRule(&p_stComport->p_stRules[r], p_stNew);
         }
     }
 }
@@ -1871,7 +1924,7 @@ static void fn_vPatchPadPage(tdstScriptAI *p_stIntell, tdstComport *p_stOptions,
     l = 5 + fn_lCopyPageSetup(p_stPage, p_stBranch + 5, p_stSetup, lSetup,
                               (unsigned char)(p_stControlConfirm[lChoice].ucDepth + 1), p_stIntell, 1);
     p_stBranch[l] = p_stControlConfirm[lNb - 1];   /* end of tree */
-    p_stControl->p_stRules[ucConfirmRule].p_stNodeInterpret = p_stNew;
+    fn_vReplaceRule(&p_stControl->p_stRules[ucConfirmRule], p_stNew);
 }
 
 /* The page's confirm rule, made from the options page's p_stConfirm (its first nodes: If,
@@ -2026,7 +2079,7 @@ static void fn_vPatchMenuModel(tdstScriptAI *p_stIntell)
                     fn_vCopyNodes(p_stNew + lCall, p_stConfirm + lWait, lNew, (int)p_stTree[lCall].ucDepth - (int)p_stConfirm[lWait].ucDepth);
                 lNew += fn_lCopyPageSetup(p_stPage, p_stNew + lCall + lNew, p_stSetup, lSetup, p_stTree[lCall].ucDepth, p_stIntell, 1);
                 fn_vCopyNodes(p_stNew + lCall + lNew, p_stTree + lCall + 2, lNb - lCall - 2, 0);
-                p_stComport->p_stRules[r].p_stNodeInterpret = p_stNew;
+                fn_vReplaceRule(&p_stComport->p_stRules[r], p_stNew);
             }
             fn_vPatchTexts(p_stComport->p_stRules[r].p_stNodeInterpret);
         }
@@ -2085,8 +2138,6 @@ void GAM_fn_vAdvancedSettingsAfterLoad(void)
     fn_vReadRumble();
     fn_vReadVSync();
     fn_vReadQuality();
-    /* the trees of the previous Menu level went with its memory */
-    fn_vFreeTrees();
 #ifdef RAYMAN2_REGRESS
     /* the regression scenarios keep the original menu; R2_REGRESS_ADVSET=1 tests the page */
     if (REGRESS_fn_bActive() && (getenv("R2_REGRESS_ADVSET") == NULL || strcmp(getenv("R2_REGRESS_ADVSET"), "1") != 0))
@@ -2094,4 +2145,15 @@ void GAM_fn_vAdvancedSettingsAfterLoad(void)
 #endif /* RAYMAN2_REGRESS */
     if ((p_stIntell = fn_p_stFindMenuModel(gp_stDynamicWorld)) != NULL)
         fn_vPatchMenuModel(p_stIntell);
+}
+
+void GAM_fn_vAdvancedSettingsBeforeUnload(void)
+{
+    fn_vRestoreModels();
+    /* an actor still in one of the pages finds no rule there until its behaviour is reset */
+    gs_stPortOptions.stComport.ucNbRules = 0;
+    gs_stGraphics.stComport.ucNbRules = 0;
+    gs_stLighting.stComport.ucNbRules = 0;
+    gs_stPadButtons.stComport.ucNbRules = 0;
+    fn_vFreeTrees();
 }

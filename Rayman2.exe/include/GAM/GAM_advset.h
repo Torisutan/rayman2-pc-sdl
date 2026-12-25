@@ -89,4 +89,7 @@ extern tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
 /* End of a level load: in the Menu level, the website entry becomes the page's entry */
 extern void GAM_fn_vAdvancedSettingsAfterLoad(void);
 
+/* Start of a level's end, its memory still there: the menu models get their own scripts back */
+extern void GAM_fn_vAdvancedSettingsBeforeUnload(void);
+
 #endif /* __GAM_ADVSET_H__ */

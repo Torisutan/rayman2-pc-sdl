@@ -6,6 +6,9 @@ not listed here.
 
 ## Unreleased
 
+- **Fix: a crash when the in-game menu is opened** (issue #11): from the second level change on, opening the
+  menu in a level could crash the game. All systems were affected.
+
 ## v0.7.1 (2026-12-25)
 
 For RecompLauncher players: the new options of v0.7.0 as launcher settings. The game itself is unchanged.

@@ -1039,6 +1039,8 @@ void  fn_vLastDeinitMorphTaskList();
 
 void fn_vDesInitLevelLoop(void)
 {
+    /* FIX(BUGS.md#48) */
+    GAM_fn_vAdvancedSettingsBeforeUnload();
 
     /* 0x0040bb50 */
     SND_fn_vKillAllObjectSound();
