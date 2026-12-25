@@ -114,6 +114,30 @@ def launch(a, out, env_add, timeout):
             server.wait()
 
 
+def offer_screen_mode(env):
+    """Xvfb 26.1 offers one display mode, 1280x1024, whatever its screen size: the game then runs in
+    5:4 and places its 2D objects differently than in the reference (1920x1080). The mode of the
+    screen is added where it is missing."""
+    if not shutil.which("xrandr"):
+        print("regress: no xrandr, the virtual screen's mode is not checked", file=sys.stderr)
+        return
+
+    def xrandr(*args):
+        return subprocess.run(["xrandr", *args], env=env, capture_output=True, text=True)
+
+    listed = xrandr().stdout
+    if "1920x1080 " in listed:
+        return
+    output = next((x.split()[0] for x in listed.splitlines() if " connected" in x), None)
+    if output is None:
+        raise RuntimeError("Xvfb has no display output: %s" % listed)
+    xrandr("--newmode", "1920x1080", "148.5", "1920", "2008", "2052", "2200", "1080", "1084", "1089", "1125")
+    xrandr("--addmode", output, "1920x1080")
+    xrandr("--output", output, "--mode", "1920x1080")
+    if "1920x1080 " not in xrandr().stdout:
+        raise RuntimeError("the virtual screen does not take 1920x1080")
+
+
 def private_display(env):
     """Linux: an invisible X server (Xvfb) of its own for this game, set in env; None if Xvfb is not
     installed (the game then runs on the user's display). One per game: fullscreen games on one
@@ -132,6 +156,7 @@ def private_display(env):
     env.update(DISPLAY=":" + number, SDL_VIDEODRIVER="x11")
     env.pop("WAYLAND_DISPLAY", None)
     env.pop("XAUTHORITY", None)
+    offer_screen_mode(env)
     return server
 
 
