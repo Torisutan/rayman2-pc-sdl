@@ -27,6 +27,7 @@ You need your own copy of the game. This repository contains no game data and no
 - Frame rate decoupled from game logic, released in v0.6.0
 - Code cleanup without new features: dead console and editor code, always-on options, DirectX 6 and the Windows sound backends; strict compiler warnings, one build description, the renderer switchable while the game runs, released in v0.7.0
 - Advanced settings menu (now "Port Options"; replaces the website entry), released in v0.3.0
+- Port Options in pages: display, graphics, lighting, effects; with the renderer, Moving lights and Bloom, in the next release
 - Language screen only at the first start, released in v0.3.0
 - Gamepad hotplug, released in v0.6.0
 - Gamepad rumble, released in v0.6.0
@@ -36,6 +37,7 @@ You need your own copy of the game. This repository contains no game data and no
 - Port Options in pages
 - Renderer in the menu
 - Moving lights and Bloom in the menu
+- RecompLauncher settings in the same groups
 - Fix: lens flares keep their own fade
 - Fix: erasing a save slot
 
@@ -45,7 +47,7 @@ You need your own copy of the game. This repository contains no game data and no
 - Vulkan renderer: GPU transform and lighting, physics for particles and debris, ray and path tracing: renderer, transform and lighting on the GPU, and ray-traced shadows, ambient occlusion and global illumination done (2026-12-25); physics and path tracing open
 - Reading the Dreamcast level files: inventory done (2026-11-29), loading open
 
-**Planned:** macOS; Homebrew ports (PSP, Wii U, the first Xbox).
+**Planned:** macOS; Loading without stutter; Homebrew ports (PSP, Wii U, the first Xbox).
 
 Every change is measured with a regression harness (fixed input, engine state hashed every frame,
 compared against a baseline).

@@ -141,8 +141,9 @@ Dreamcast's script calls over to the PC's matching behaviours.
 ## Advanced settings and Dreamcast levels
 
 "Port Options" takes the place of the main menu's website entry (`GAM/GAM_advset.c`): the original menu's
-own objects, filled with the fork's rows (`gs_a_stSettings`), on the pages Display, Graphics and Lighting. A page
-holds at most 7 entries. What a build can never do is not on its page; what cannot be used now is inactive.
+own objects, filled with the fork's rows (`gs_a_stSettings`), on the pages Display, Graphics, Lighting and
+Effects. A page holds at most 7 entries. What a build can never do is not on its page; what cannot be used now
+is inactive.
 
 ## Dreamcast loading
 
@@ -162,4 +163,4 @@ Windows: a zip per architecture (`tools/win/package.py`). Linux: AppImage, tarba
 - Loading without stutter (ROADMAP): which loads happen while the picture runs, and which of them can leave the
   main thread. To measure with slowed file reads before anything is built.
 - License: none so far, as the decompilation.
-- Physically based lighting's defaults, once the extras get menu entries.
+- Physically based lighting's defaults, now that the extras have menu entries.

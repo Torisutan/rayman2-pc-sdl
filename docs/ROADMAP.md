@@ -17,6 +17,8 @@ change when measurements say so. Latest release: v0.7.2 (2026-12-25).
 | cleanup | Code cleanup without new features: dead console and editor code, always-on options, DirectX 6 and the Windows sound backends; strict compiler warnings, one build description, the renderer switchable while the game runs | **done** (2026-12-25) | v0.7.0 |
 | later | macOS | in scope, postponed | |
 | later | Advanced settings menu (now "Port Options"; replaces the website entry) | **done** (2026-11-29; its Dreamcast switch waits for the reading below) | v0.3.0 |
+| later | Port Options in pages: display, graphics, lighting, effects; with the renderer, Moving lights and Bloom | **done** (2026-12-25) | next release |
+| later | Loading without stutter | open, next | |
 | later | Language screen only at the first start | **done** (2026-11-29) | v0.3.0 |
 | later | Gamepad hotplug | **done** (2026-12-09) | v0.6.0 |
 | later | Gamepad rumble | **done** (2026-12-09) | v0.6.0 |
@@ -30,11 +32,7 @@ How the finished milestones were reached: [history/PLAN_full.md](history/PLAN_fu
 Windows (32- and 64-bit) and Linux from one source. The regression run of the 32-bit Windows build is the
 one reference for all of them. macOS is in scope but comes after v1.0.
 
-## Next: Port Options menu
-A clear structure for the options the fork has collected: pages for display, graphics, lighting and effects, with
-room for the extras that are only `ubi.ini` keys today.
-
-## Later: loading without stutter
+## Next: loading without stutter
 On slow machines the picture stops while something loads. Goal: loading never holds up the picture, either
 in the background or decoupled from showing it. Fast machines hide the problem, so it starts with a
 test that slows down file reads and logs every late frame with what was loading; what moves to the
