@@ -1,6 +1,8 @@
 #ifndef RAYMAN2_AI_GSPARAM_H
 #define RAYMAN2_AI_GSPARAM_H
 
+#include <stdint.h>
+
 #include "MTH/MTH3D.h"
 
 #define C_INVALID_GET 0
@@ -255,12 +257,24 @@ typedef struct tdstGetSetParam_
 	: ( MTH_M_xLongToReal(M_GetSetParam_lValue(n)) ) \
   )
 
+/* FIX(BUGS.md#45): the original's cell has 4 bytes, and its scripts read a value as another type
+   than was stored (a float as a condition). A value of 4 bytes or less therefore fills the wide
+   cell, else the rest of an address stored there before counts too */
+#if defined(WIDE_POINTERS)
+#define M_GetSetParam_FillCell(n) \
+   M_GetSetParam_lValue(n)=(int32_t) M_GetSetParam_lValue(n)
+#else
+#define M_GetSetParam_FillCell(n)
+#endif /* WIDE_POINTERS */
+
 #define M_Full_GetSetParam_Integer(p_stValue,lValue) \
    M_GetSetParam_lValue(p_stValue)=(long) (lValue); \
+   M_GetSetParam_FillCell(p_stValue); \
    M_GetSetParam_Type(p_stValue)=E_vt_Integer;
 
 #define M_Full_GetSetParam_Float(p_stValue,xValue) \
    M_GetSetParam_xValue(p_stValue)=(xValue); \
+   M_GetSetParam_FillCell(p_stValue); \
    M_GetSetParam_Type(p_stValue)=E_vt_Float;
 
 #define M_Full_GetSetParam_ActionReturn(p_stValue,ucActionReturn) \
@@ -321,6 +335,7 @@ typedef struct tdstGetSetParam_
 
 #define M_Full_GetSetParam_Time(p_stValue,ulValue) \
    M_GetSetParam_ulTimeValue(p_stValue)=(unsigned long) (ulValue); \
+   M_GetSetParam_FillCell(p_stValue); \
    M_GetSetParam_Type(p_stValue)=E_vt_PositiveInteger;
 
 #define M_Full_GetSetParam_SoundEvent(p_stValue,pSndEvent) \

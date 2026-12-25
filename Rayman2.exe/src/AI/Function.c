@@ -2976,7 +2976,7 @@ tdstNodeInterpret *__cdecl fn_p_stTractionFactorFunction(
 			break;
   }
 
-  M_GetSetParam_ucValue(p_stValue) = ucTractionFactor;
+  M_GetSetParam_lValue(p_stValue) = ucTractionFactor;   /* FIX(BUGS.md#46) */
   M_GetSetParam_Type(p_stValue) = E_vt_0To255;
 
 	return(p_stTree);
@@ -4472,19 +4472,19 @@ tdstNodeInterpret *__cdecl fn_p_GetComputationFrequency(
     {
     case eFunc_GetBrainFrequency:
         ucFrequency = fn_uc3dDataGetBrainComputationFrequency( M_GetMSHandle(hPerso,3dData) );
-        M_GetSetParam_ucValue(p_stValue) = ucFrequency;
+        M_GetSetParam_lValue(p_stValue) = ucFrequency;   /* FIX(BUGS.md#46) */
         M_GetSetParam_Type	 (p_stValue) = E_vt_0To255;
         break;
 
     case eFunc_GetCollisionFrequency:
         ucFrequency = fn_ucCollSetGetCollComputeFrequency( M_GetMSHandle(hPerso,CollSet) );
-        M_GetSetParam_ucValue(p_stValue) = ucFrequency;
+        M_GetSetParam_lValue(p_stValue) = ucFrequency;   /* FIX(BUGS.md#46) */
         M_GetSetParam_Type	 (p_stValue) = E_vt_0To255;
         break;
 
     case eFunc_GetLightFrequency:
         ucFrequency = fn_uc3dDataGetLightComputationFrequency( M_GetMSHandle(hPerso,3dData) );
-        M_GetSetParam_ucValue(p_stValue) = ucFrequency;
+        M_GetSetParam_lValue(p_stValue) = ucFrequency;   /* FIX(BUGS.md#46) */
         M_GetSetParam_Type	 (p_stValue) = E_vt_0To255;
         break;
 

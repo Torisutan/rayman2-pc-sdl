@@ -16,6 +16,8 @@ not listed here.
   the 64-bit and Linux games do. `DLL/Snd_Cpa.ini` is still read.
 - **Fix: 64-bit and Linux games compute positions and rotations as the original does**: their vector and
   matrix maths rounded differently from the 32-bit game, and gave wrong results in a few places.
+- **Fix: level scripts no longer take 0 for "yes" on 64-bit systems**: a condition on a decimal
+  number could be true by chance (seen on Linux: objects in the caves acted differently).
 - **Fix: the camera picks the same view on Linux as on Windows**: among equally good positions the C
   library of Linux chose another one, and the game went on differently from there.
 - **Fix: scripts that filter a list of objects keep the right ones**: the original left the size of

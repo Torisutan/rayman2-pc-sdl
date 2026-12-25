@@ -160,11 +160,13 @@ unsigned char __cdecl fn_ucGetFieldNormSpeed(HIE_tdxHandleToSuperObject hSuperOb
 		{
 			MTH3D_tdstVector *p_stCurrSpeed = DNM_M_pDynamicsGetPreviousSpeed (pstDynamic);
 			M_GetSetParam_xValue(p_stGetSetParam) = MTH3D_M_xNormVector(p_stCurrSpeed);
+			M_GetSetParam_FillCell(p_stGetSetParam);
 			return(C_VALID_GET);
 		}
 	}
 
 	M_GetSetParam_xValue(p_stGetSetParam) = MTH_C_ZERO;
+	M_GetSetParam_FillCell(p_stGetSetParam);
 
 	return(C_VALID_GET);
 }
