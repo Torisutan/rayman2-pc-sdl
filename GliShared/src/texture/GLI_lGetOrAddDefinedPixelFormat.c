@@ -1,22 +1,17 @@
 #include "GliDX6vf/GliDX6vf.h"
-#include "GliDX6vf/GliDX6vf_State.h"
 
-unsigned char __cdecl GLI_lGetOrAddDefinedPixelFormat(void *pixelFormat)
+unsigned char __cdecl GLI_lGetOrAddDefinedPixelFormat(const DWORD *a8_ulPixelFormat)
 {
-    long index;
-    unsigned char definedFormat[0x40];
+    long lIndex = GLI_lFindDefinedPixelFormat(a8_ulPixelFormat);
 
-#ifdef GLI_DX6_FIXES
-    if (GLI_g_GetDefinedPixelFormat == NULL || GLI_g_AddDefinedPixelFormat == NULL) {
-        return 0;
-    }
-#endif
+    if (lIndex == -1) {
+        GLD_tdstPixelFormat stFormat;
 
-    index = GLI_lFindDefinedPixelFormat(pixelFormat);
-    if (index == -1) {
-        GLI_vDerivePixelFormatRecord(definedFormat, pixelFormat);
-        index = (long)((GLI_AddDefinedPixelFormatFunction)GLI_g_AddDefinedPixelFormat)(definedFormat);
-        index &= (index == -1) - 1;
+        GLI_vDerivePixelFormatRecord(&stFormat, a8_ulPixelFormat);
+        lIndex = GLD_fn_lAddDefinedPixelFormat(&stFormat);
+        if (lIndex == -1) {
+            lIndex = 0;
+        }
     }
-    return (unsigned char)index;
+    return (unsigned char)lIndex;
 }

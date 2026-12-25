@@ -14,6 +14,8 @@ not listed here.
 - **Fix: objects with wrong shapes after a change of the resolution**: after changing the resolution
   in a level, the game drew most objects the slow way, and in the next level some could take
   another object's shape (OpenGL and Vulkan).
+- **Fix: black loading screens in the 64-bit Linux game**: the loading picture and its progress
+  bar are drawn again.
 - **Fix: a transparency left to chance in the 64-bit game**: the value objects are drawn with when
   nothing else sets it was read from the wrong place; it is now the 32-bit game's.
 - **Fix: particle bursts and spirals look as in the original game again**: some sprite bursts (seen

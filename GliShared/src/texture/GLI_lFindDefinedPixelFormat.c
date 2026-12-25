@@ -1,39 +1,24 @@
 #include "GliDX6vf/GliDX6vf.h"
-#include "GliDX6vf/GliDX6vf_State.h"
 
-int __cdecl GLI_lFindDefinedPixelFormat(void *pixelFormat)
+int __cdecl GLI_lFindDefinedPixelFormat(const DWORD *a8_ulPixelFormat)
 {
-    unsigned char *source;
-    int index;
+    GLD_tdstPixelFormat *p_stDefined;
+    int iIndex;
 
-    source = (unsigned char *)pixelFormat;
-    if ((*(unsigned char *)(source + 0x04) & 0x40) == 0) {
+    if ((a8_ulPixelFormat[1] & 0x40) == 0) {
         return -1;
     }
-
-    index = 0;
-    for (;;) {
-        unsigned char *definedFormat;
-
-        definedFormat = (unsigned char *)((GLI_GetDefinedPixelFormatFunction)GLI_g_GetDefinedPixelFormat)(index);
-        if (definedFormat == NULL) {
-            return -1;
-        }
-        if (*(int *)(definedFormat + 0x04) != *(int *)(source + 0x0c)) {
-            ++index;
+    for (iIndex = 0; (p_stDefined = GLD_fn_p_stGetDefinedPixelFormat(iIndex)) != NULL; iIndex++) {
+        if (p_stDefined->lPixelNbBits != (long)a8_ulPixelFormat[3]) {
             continue;
         }
-        if ((*(unsigned char *)(source + 0x04) & 1) == 0) {
-            if (*(char *)(definedFormat + 0x02) == 0 &&
-                (char)GLI_lPixelFormatMasksMatch3(definedFormat, source) != 0) {
-                return index;
+        if ((a8_ulPixelFormat[1] & 1) == 0) {
+            if (p_stDefined->bAlpha == 0 && GLI_lPixelFormatMasksMatch3(p_stDefined, a8_ulPixelFormat)) {
+                return iIndex;
             }
-        } else {
-            if (*(char *)(definedFormat + 0x02) != 0 &&
-                (char)GLI_lPixelFormatMasksMatch4(definedFormat, source) != 0) {
-                return index;
-            }
+        } else if (p_stDefined->bAlpha != 0 && GLI_lPixelFormatMasksMatch4(p_stDefined, a8_ulPixelFormat)) {
+            return iIndex;
         }
-        ++index;
     }
+    return -1;
 }

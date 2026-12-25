@@ -11,6 +11,8 @@ typedef long LONG_PTR;
 #endif
 #endif
 
+#include "GLI/PixFmt.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -62,11 +64,12 @@ void __cdecl GLI_vGetSelectedTextureFormat(char formatIndex, void *pixelFormat);
 long __cdecl GLI_lFindFirstSetBit(unsigned int mask);                      /* 0x10007750 */
 int __cdecl GLI_lMakeBitMask(int bitCount);                                /* 0x100078d0 */
 unsigned int __cdecl GLI_lBitRunLength(unsigned int mask);                 /* 0x10007a40 */
-int __cdecl GLI_lPixelFormatMasksMatch3(void *derivedRecord, void *sourceRecord); /* 0x10007be0 */
-int __cdecl GLI_lPixelFormatMasksMatch4(void *derivedRecord, void *sourceRecord); /* 0x10007c20 */
-void __cdecl GLI_vDerivePixelFormatRecord(void *derivedRecord, void *pixelFormat); /* 0x10007c60 */
-int __cdecl GLI_lFindDefinedPixelFormat(void *pixelFormat);                /* 0x10007d50 */
-unsigned char __cdecl GLI_lGetOrAddDefinedPixelFormat(void *pixelFormat);  /* 0x10007dc0 */
+/* a8_ulPixelFormat: a DDPIXELFORMAT record (size, flags, code, bits, red, green, blue, alpha mask) */
+int __cdecl GLI_lPixelFormatMasksMatch3(const struct GLD_stPixelFormat *p_stDefined, const DWORD *a8_ulPixelFormat); /* 0x10007be0 */
+int __cdecl GLI_lPixelFormatMasksMatch4(const struct GLD_stPixelFormat *p_stDefined, const DWORD *a8_ulPixelFormat); /* 0x10007c20 */
+void __cdecl GLI_vDerivePixelFormatRecord(struct GLD_stPixelFormat *p_stDerived, const DWORD *a8_ulPixelFormat); /* 0x10007c60 */
+int __cdecl GLI_lFindDefinedPixelFormat(const DWORD *a8_ulPixelFormat);                /* 0x10007d50 */
+unsigned char __cdecl GLI_lGetOrAddDefinedPixelFormat(const DWORD *a8_ulPixelFormat);  /* 0x10007dc0 */
 unsigned long __cdecl GLI_ulGetTextureMemoryCost(char formatClass, char plane, unsigned int height, unsigned int width); /* 0x100082a0 */
 
 void __cdecl GLI_vTextureLoadError(void *textureRecord, unsigned int hr, char const *errorString);     /* 0x10009f10 */

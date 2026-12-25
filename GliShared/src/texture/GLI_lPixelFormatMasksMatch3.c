@@ -1,16 +1,8 @@
 #include "GliDX6vf/GliDX6vf.h"
 
-int __cdecl GLI_lPixelFormatMasksMatch3(void *derivedRecord, void *sourceRecord)
+int __cdecl GLI_lPixelFormatMasksMatch3(const struct GLD_stPixelFormat *p_stDefined, const DWORD *a8_ulPixelFormat)
 {
-    unsigned char *derived;
-    unsigned char *source;
-
-    derived = (unsigned char *)derivedRecord;
-    source = (unsigned char *)sourceRecord;
-    if ((*(int *)(derived + 0x18) == *(int *)(source + 0x10)) &&
-        (*(int *)(derived + 0x24) == *(int *)(source + 0x14)) &&
-        (*(int *)(derived + 0x30) == *(int *)(source + 0x18))) {
-        return 1;
-    }
-    return 0;
+    return p_stDefined->ulRedMask == a8_ulPixelFormat[4]
+        && p_stDefined->ulGreenMask == a8_ulPixelFormat[5]
+        && p_stDefined->ulBlueMask == a8_ulPixelFormat[6];
 }

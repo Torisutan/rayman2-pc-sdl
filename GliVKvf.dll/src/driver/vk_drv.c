@@ -36,7 +36,7 @@
  */
 static void fn_vReadCaps(tdstGliCaps *p_stCaps, long lBpp, const VkPhysicalDeviceProperties *p_stDevice)
 {
-    unsigned long a_ulPixelFormat[8];
+    DWORD a_ulPixelFormat[8];
     const SDL_DisplayMode *p_stMode;
 
     p_stCaps->ulDriverCaps = (tdeDriverCaps)(p_stCaps->ulDriverCaps | C_ulDriverCaps);
