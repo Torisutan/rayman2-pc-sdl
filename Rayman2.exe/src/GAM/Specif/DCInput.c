@@ -15,7 +15,6 @@
   tree pairs gets an entry action that is never pressed.
  =======================================================================================
  */
-#ifdef RAYMAN2_DREAMCAST_LEVELS
 
 #include <stddef.h>
 #include <stdio.h>
@@ -573,5 +572,3 @@ void fn_vDCInputKeysToAxes(void)
     fn_vDCKeysToAxis(gs_a_hDCAxisEntry[C_lDCAxisX], gs_a_hDCAxisEntry[C_lDCKeyLeft], gs_a_hDCAxisEntry[C_lDCKeyRight]);
     fn_vDCKeysToAxis(gs_a_hDCAxisEntry[C_lDCAxisY], gs_a_hDCAxisEntry[C_lDCKeyUp], gs_a_hDCAxisEntry[C_lDCKeyDown]);
 }
-
-#endif /* RAYMAN2_DREAMCAST_LEVELS */

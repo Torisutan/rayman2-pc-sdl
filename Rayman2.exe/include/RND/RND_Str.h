@@ -1,9 +1,7 @@
 #if !defined(__RND_Str_H__)
 #define __RND_Str_H__
 
-#if _MSC_VER >= 1000
 #pragma once
-#endif
 
 #include "MTH/MTH3D.h"
 #include "RND/RND_Main.h"

@@ -8,7 +8,6 @@
                 fn_p_stLoadBrain, fn_pstLoadAIModel, fn_pstLoadScriptAI, ...)
  =======================================================================================
  */
-#ifdef RAYMAN2_WIDE_LEVELS
 
 #include <stddef.h>
 #include <string.h>
@@ -746,5 +745,3 @@ void AI_fn_vWideCheckActionEntry(void *_p_vNative, void *_p_vEngine)
     GAM_M_vWideCheckValue(p_stN, p_stE, bUseDefaultActionReturn);
     GAM_M_vWideCheckValue(p_stN, p_stE, ucNewActionReturn);
 }
-
-#endif /* RAYMAN2_WIDE_LEVELS */

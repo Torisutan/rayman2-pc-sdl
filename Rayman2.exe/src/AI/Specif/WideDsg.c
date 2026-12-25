@@ -9,7 +9,6 @@
                 u_DsgMem.c)
  =======================================================================================
  */
-#ifdef RAYMAN2_WIDE_LEVELS
 
 #include <stddef.h>
 #include <string.h>
@@ -487,5 +486,3 @@ void AI_fn_vWideCheckDsgMem(void *_p_vNative, void *_p_vEngine)
     fn_vCheckDsgMemBuffer(p_stN->p_cDsgMemBufferInit, p_stE->p_cDsgMemBufferInit, p_stDsgVarE, "p_cDsgMemBufferInit");
     fn_vCheckDsgMemBuffer(p_stN->p_cDsgMemBuffer, p_stE->p_cDsgMemBuffer, p_stDsgVarE, "p_cDsgMemBuffer");
 }
-
-#endif /* RAYMAN2_WIDE_LEVELS */

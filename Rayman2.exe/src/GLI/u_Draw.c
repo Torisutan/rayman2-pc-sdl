@@ -370,11 +370,7 @@ void __cdecl GLI_vDraw2DSpriteWithPercent(
     ACP_tdxHandleOfMaterial hMaterial)
 {
     GLI_tdstAligned2DVector a4_st2DVertex[4];
-#if defined(LINUX)
     unsigned int a4_ulColor[4];     /* the driver reads 4-byte colours; long has 8 bytes on x86_64 Linux */
-#else /* LINUX */
-    unsigned long a4_ulColor[4];
-#endif /* LINUX */
     unsigned long ulAlpha;
     unsigned long ulColor;
     MTH_tdxReal xLeft, xRight, xTop, xBottom;

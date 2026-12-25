@@ -12,7 +12,6 @@
   here before any object of the fix's that uses them).
  =======================================================================================
  */
-#ifdef RAYMAN2_WIDE_LEVELS
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -107,5 +106,3 @@ void GLI_fn_vWideLoadTextureArchive(void)
         fclose(p_stFile);
     }
 }
-
-#endif /* RAYMAN2_WIDE_LEVELS */

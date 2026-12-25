@@ -29,57 +29,24 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#if defined(WIN32)
-#include <windows.h>
-#elif defined(LINUX)
-#include <sys/stat.h>
-#include <utime.h>
-#endif /* WIN32 / LINUX */
+#include "cpa_std.h"
 
 #include "GAM/GAM_userdir.h"
+#include "GAM/GAM_system.h"
 #include "FIL/Specif/PC_File.h"
 #include "FIL/Specif/PC_Ini.h"
 
 /* the engine's path buffers hold 260 characters: a user folder leaves room for the
    names the engine appends ("\SaveGame\Slot3\Learn_31_0.sav", ...) */
-#define C_lMaxFolder        160
+#define C_lMaxFolder        GAM_C_lMaxUserFolder
 #define C_szPortableMarker  "portable.txt"
 #define C_szUserDirVariable "RAYMAN2_USER_DIR"
-
-#if defined(WIN32)
-#define C_szUserSubFolder   "UbiSoft\\Rayman 2"
-#define C_szLogSubFolder    "\\logs"
-#else
-#define C_szUserSubFolder   "/UbiSoft/Rayman 2"
-#define C_szLogSubFolder    "/logs"
-#endif /* WIN32 */
 
 /* 1: the user's folders are used; 0: the game folder's; -1: not decided yet */
 static int  gs_bUserFolders = -1;
 static char gs_a_szFolder[GAM_C_lNbUserFolders][C_lMaxFolder];
 /* 1: the folders are the one $RAYMAN2_USER_DIR names */
 static int  gs_bGivenFolder;
-
-/*
- ----------------------------------------------------------------------------------------
-  Description   : szPath as the system's file calls take it (LINUX: '/' and the case
-                  the names have on disk, LDR/Specif/u_files.h)
- ----------------------------------------------------------------------------------------
- */
-#if defined(LINUX)
-static const char *fn_szSystemPath(const char *szPath, char *szSystem)
-{
-    return LDR_fn_szSystemPath(szPath, szSystem);
-}
-#define C_lMaxSystemPath    LDR_C_lMaxPath
-#else
-static const char *fn_szSystemPath(const char *szPath, char *szSystem)
-{
-    (void)szSystem;
-    return szPath;
-}
-#define C_lMaxSystemPath    1
-#endif /* LINUX */
 
 /*
  ----------------------------------------------------------------------------------------
@@ -92,30 +59,6 @@ static const char *fn_szGameFolder(long lKind)
         return "logs";
     return (lKind == GAM_C_lUserIni) ? "." : fn_szGetGameDataPath();
 }
-
-#if defined(LINUX)
-/*
- ----------------------------------------------------------------------------------------
-  Description   : An XDG base directory: the variable when it holds an absolute path,
-                  else $HOME followed by szDefault. 0 when there is neither.
- ----------------------------------------------------------------------------------------
- */
-static int fn_bGetXdgFolder(const char *szVariable, const char *szDefault, char *szFolder)
-{
-    const char *szValue = getenv(szVariable);
-
-    if ( szValue != NULL && szValue[0] == '/' )
-    {
-        snprintf(szFolder, C_lMaxFolder, "%s%s", szValue, C_szUserSubFolder);
-        return 1;
-    }
-    szValue = getenv("HOME");
-    if ( szValue == NULL || szValue[0] != '/' )
-        return 0;
-    snprintf(szFolder, C_lMaxFolder, "%s/%s%s", szValue, szDefault, C_szUserSubFolder);
-    return 1;
-}
-#endif /* LINUX */
 
 /*
  ----------------------------------------------------------------------------------------
@@ -134,7 +77,7 @@ static int fn_bGetGivenFolder(void)
     {
         snprintf(gs_a_szFolder[lKind], C_lMaxFolder, "%s", szValue);
     }
-    strncat(gs_a_szFolder[GAM_C_lUserLog], C_szLogSubFolder, C_lMaxFolder - 1 - strlen(gs_a_szFolder[GAM_C_lUserLog]));
+    strncat(gs_a_szFolder[GAM_C_lUserLog], GAM_g_szLogSubFolder, C_lMaxFolder - 1 - strlen(gs_a_szFolder[GAM_C_lUserLog]));
     return 1;
 }
 
@@ -157,31 +100,8 @@ static void fn_vInitFolders(void)
     if ( !bFound && SDL_GetPathInfo(C_szPortableMarker, NULL) )
         return;
 
-#if defined(WIN32)
     if ( !bFound )
-    {
-        const char *szDocuments = SDL_GetUserFolder(SDL_FOLDER_DOCUMENTS);
-
-        if ( szDocuments != NULL )
-        {
-            snprintf(gs_a_szFolder[GAM_C_lUserIni], C_lMaxFolder, "%s%s", szDocuments, C_szUserSubFolder);
-            strcpy(gs_a_szFolder[GAM_C_lUserOptions], gs_a_szFolder[GAM_C_lUserIni]);
-            strcpy(gs_a_szFolder[GAM_C_lUserSave], gs_a_szFolder[GAM_C_lUserIni]);
-            snprintf(gs_a_szFolder[GAM_C_lUserLog], C_lMaxFolder, "%s%s", gs_a_szFolder[GAM_C_lUserIni], C_szLogSubFolder);
-            bFound = 1;
-        }
-    }
-#elif defined(LINUX)
-    if ( !bFound
-      && fn_bGetXdgFolder("XDG_CONFIG_HOME", ".config", gs_a_szFolder[GAM_C_lUserIni])
-      && fn_bGetXdgFolder("XDG_DATA_HOME", ".local/share", gs_a_szFolder[GAM_C_lUserSave])
-      && fn_bGetXdgFolder("XDG_STATE_HOME", ".local/state", gs_a_szFolder[GAM_C_lUserLog]) )
-    {
-        strcpy(gs_a_szFolder[GAM_C_lUserOptions], gs_a_szFolder[GAM_C_lUserIni]);
-        strncat(gs_a_szFolder[GAM_C_lUserLog], C_szLogSubFolder, C_lMaxFolder - 1 - strlen(gs_a_szFolder[GAM_C_lUserLog]));
-        bFound = 1;
-    }
-#endif /* WIN32 / LINUX */
+        bFound = GAM_fn_bGetUserFolders(gs_a_szFolder);
 
     for ( lKind = 0 ; bFound && lKind < GAM_C_lUserLog ; lKind++ )
     {
@@ -200,49 +120,6 @@ static void fn_vInitFolders(void)
     }
     gs_bUserFolders = 1;
 }
-
-/*
- ----------------------------------------------------------------------------------------
-  Description   : The folder szTo takes the write time of the folder szFrom (system
-                  paths). The save code dates a slot without General.sav by its folder
-                  (GAM_PC_fn_lCompareSaveSlotDates).
- ----------------------------------------------------------------------------------------
- */
-#if defined(WIN32)
-static void fn_vCopyFolderTime(const char *szFrom, const char *szTo)
-{
-    FILETIME stWrite;
-    HANDLE   hFrom;
-    HANDLE   hTo;
-
-    /* folders open only with FILE_FLAG_BACKUP_SEMANTICS */
-    hFrom = CreateFileA(szFrom, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
-                        OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
-    if ( hFrom == INVALID_HANDLE_VALUE )
-        return;
-    hTo = CreateFileA(szTo, FILE_WRITE_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
-                      OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
-    if ( hTo != INVALID_HANDLE_VALUE )
-    {
-        if ( GetFileTime(hFrom, NULL, NULL, &stWrite) )
-            SetFileTime(hTo, NULL, NULL, &stWrite);
-        CloseHandle(hTo);
-    }
-    CloseHandle(hFrom);
-}
-#elif defined(LINUX)
-static void fn_vCopyFolderTime(const char *szFrom, const char *szTo)
-{
-    struct stat    stFrom;
-    struct utimbuf stTimes;
-
-    if ( stat(szFrom, &stFrom) != 0 )
-        return;
-    stTimes.actime = stFrom.st_atime;
-    stTimes.modtime = stFrom.st_mtime;
-    utime(szTo, &stTimes);
-}
-#endif /* WIN32 / LINUX */
 
 /*
  ----------------------------------------------------------------------------------------
@@ -284,7 +161,7 @@ static void fn_vCopyTree(const char *szFrom, const char *szTo)
         stCopy.szTo = szTo;
         SDL_EnumerateDirectory(szFrom, fn_eCopyEntry, &stCopy);
         /* after its files: a slot without General.sav is dated by its folder */
-        fn_vCopyFolderTime(szFrom, szTo);
+        GAM_fn_vCopyFolderTime(szFrom, szTo);
     }
     else if ( stInfo.type == SDL_PATHTYPE_FILE )
     {
@@ -346,8 +223,8 @@ static void fn_vAddMissingIniKeys(const char *szFrom, const char *szTo)
 void GAM_fn_vGetUserPath(long lKind, const char *szName, char *szPath)
 {
     char szGame[260];
-    char szSystemTo[C_lMaxSystemPath];
-    char szSystemFrom[C_lMaxSystemPath];
+    char szSystemTo[LDR_C_lMaxPath];
+    char szSystemFrom[LDR_C_lMaxPath];
     const char *szTo;
 
     strcpy(szPath, GAM_fn_szGetUserFolder(lKind));
@@ -355,7 +232,7 @@ void GAM_fn_vGetUserPath(long lKind, const char *szName, char *szPath)
     if ( !gs_bUserFolders )
         return;
 
-    szTo = fn_szSystemPath(szPath, szSystemTo);
+    szTo = LDR_fn_szSystemPath(szPath, szSystemTo);
     snprintf(szGame, sizeof(szGame), "%s%s", fn_szGameFolder(lKind), szName);
     if ( SDL_GetPathInfo(szTo, NULL) )
     {
@@ -364,5 +241,5 @@ void GAM_fn_vGetUserPath(long lKind, const char *szName, char *szPath)
             fn_vAddMissingIniKeys(szGame, szPath);
         return;
     }
-    fn_vCopyTree(fn_szSystemPath(szGame, szSystemFrom), szTo);
+    fn_vCopyTree(LDR_fn_szSystemPath(szGame, szSystemFrom), szTo);
 }

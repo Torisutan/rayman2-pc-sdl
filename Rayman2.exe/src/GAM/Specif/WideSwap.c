@@ -18,7 +18,6 @@
   On x86 a block keeps the retail layout: every dword with a root is a pointer field.
  =======================================================================================
  */
-#ifdef RAYMAN2_WIDE_LEVELS
 
 #include <stddef.h>
 #include <stdio.h>
@@ -865,5 +864,3 @@ void GAM_fn_vWideSwapLevel(const char *_szLevel)
         fclose(p_stFile);
     }
 }
-
-#endif /* RAYMAN2_WIDE_LEVELS */

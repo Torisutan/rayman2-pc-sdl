@@ -1,9 +1,7 @@
 #if !defined(__IaDnm_H__)
 #define __IaDnm_H__
 
-#if _MSC_VER >= 1000
 #pragma once
-#endif
 
 #include "SPO/HieHand.h"
 #include "HDL/HDL.h"

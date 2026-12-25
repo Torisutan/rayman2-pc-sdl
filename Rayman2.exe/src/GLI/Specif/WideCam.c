@@ -9,7 +9,6 @@
   offset, the matrix in place.
  =======================================================================================
  */
-#ifdef RAYMAN2_WIDE_LEVELS
 
 #include "POS.h"
 #include "GLI/Camera.h"
@@ -122,5 +121,3 @@ void GLI_fn_vWideCheckCamera(void *_p_vNative, void *_p_vEngine)
     GAM_M_vWideCheckValue(p_stN, p_stE, xDistPlaneDown);
     GAM_M_vWideCheckValue(p_stN, p_stE, xRatio);
 }
-
-#endif /* RAYMAN2_WIDE_LEVELS */

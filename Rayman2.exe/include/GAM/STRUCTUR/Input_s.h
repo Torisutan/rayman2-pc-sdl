@@ -1,9 +1,7 @@
 #if !defined(__INPUT_S_H__)
 #define __INPUT_S_H__
 
-#if _MSC_VER >= 1000
 #pragma once
-#endif
 
 #include "GAM/Header.h"
 #include "IPT/IPT_Hdl.h"
@@ -53,11 +51,8 @@ IPT_tdxHandleToEntryElement hClearOptionsDisplayed;
 
  IPT_tdxHandleToEntryElement hSoftReset;
 
-#if defined(WIN32) || defined(LINUX)   /* LINUX reads the PC's levels: the PC's 0xAC block */
  IPT_tdxHandleToEntryElement hMemoryStackLog;
-#endif /* WIN32 || LINUX */
 
-#if defined(WIN32) || defined(LINUX)
  IPT_tdxHandleToEntryElement hDisplayTextOverScanLimit ;
  IPT_tdxHandleToEntryElement hAltDisplayTextOverScanLimit ;
 
@@ -70,7 +65,6 @@ IPT_tdxHandleToEntryElement hClearOptionsDisplayed;
 
  IPT_tdxHandleToEntryElement hStartStopStep ;
  IPT_tdxHandleToEntryElement hPulseStep ;
-#endif /* WIN32 || LINUX */
 
 };
 

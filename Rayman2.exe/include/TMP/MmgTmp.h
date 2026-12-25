@@ -1,9 +1,7 @@
 #ifndef __MmgTMP_h__
 #define __MmgTMP_h__
 
-#if _MSC_VER >= 1000
 #pragma once
-#endif
 
 #undef EXTERN
 #if !defined(D_TMP_VariableDefine)

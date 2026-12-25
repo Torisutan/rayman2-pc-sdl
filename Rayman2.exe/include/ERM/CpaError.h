@@ -1,14 +1,9 @@
 #pragma once
 
-#ifdef WIN32
-#include <windows.h>
-#endif
 #include <stdlib.h>
 
-#if defined(LINUX)
 #include "cpa_std.h"
 #include "ERM/PrivErm.h"
-#endif
 
 #define C_szErmVersion  "ERM V5.1.0"
 #define C_szErmFullName "Error Manager"
@@ -50,12 +45,6 @@ typedef struct tdstLastErrorInfo_{
         long lDebugData;
         #endif
         unsigned long ulChannelId;
-        #ifdef __ERROR_STRINGS__
-
-        char * szLastErrFileName;
-
-        unsigned short uwLastErrLineNumber;
-        #endif
 }tdstLastErrorInfo;
 
 /* 0x4a6ab4 */

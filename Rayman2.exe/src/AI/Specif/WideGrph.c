@@ -15,7 +15,6 @@
   the build that wrote the data (the original engine structure's script fields), not loaded.
  =======================================================================================
  */
-#ifdef RAYMAN2_WIDE_LEVELS
 
 #include <string.h>
 
@@ -236,5 +235,3 @@ void WP_fn_vWideCheckArc(void *_p_vNative, void *_p_vEngine)
     GAM_M_vWideCheckValue(p_stN, p_stE, m_lWeight);
     GAM_M_vWideCheckValue(p_stN, p_stE, m_lWeightInit);
 }
-
-#endif /* RAYMAN2_WIDE_LEVELS */

@@ -1,9 +1,7 @@
 #if !defined __GLI_TEX_H__
 #define __GLI_TEX_H__
 
-#ifdef WIN32
-#include <windows.h>
-#endif /* WIN32 */
+#include "cpa_std.h"
 #include "GLD/GLD_Pub.h"
 
 

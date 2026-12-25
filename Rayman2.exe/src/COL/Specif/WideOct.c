@@ -12,7 +12,6 @@
   is decoded, the bytes copied as they are.
  =======================================================================================
  */
-#ifdef RAYMAN2_WIDE_LEVELS
 
 #include <string.h>
 
@@ -203,5 +202,3 @@ void COL_fn_vWideCheckTaggedFaces(void *_p_vNative, void *_p_vEngine)
     GAM_fn_vWideCheckField((unsigned char)(memcmp(_p_vNative, _p_vEngine, gs_lMaxNumberOfTaggedFaces * sizeof(long)) == 0),
                            "COL_g_d_lTaggedFacesTable");
 }
-
-#endif /* RAYMAN2_WIDE_LEVELS */

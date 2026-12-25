@@ -15,10 +15,7 @@ unsigned long __cdecl FIL_fn_ulGetTempPath(unsigned long ulSize, char *szOut);
 /* The save code's file calls on the C runtime: search through _findfirst & co (io.h; the
    LINUX target declares them in LDR/Specif/u_script.h), copy and current folder in
    FIL/FIL_file.c. Results as the Win32 calls: nonzero on success. */
-#ifdef WIN32
-#include <io.h>
-#include <direct.h>
-#endif /* WIN32 */
+#include "cpa_std.h"
 #define FIL_PC_tdhFind                              intptr_t
 #define FIL_PC_tdstFindData                         struct _finddata_t
 #define FIL_PC_C_hInvalidFind                       ((intptr_t)-1)

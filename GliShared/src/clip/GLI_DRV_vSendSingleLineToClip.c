@@ -1,7 +1,6 @@
 #include "GliDX6vf/GliDX6vf.h"
 #include "GliDX6vf/GliDX6vf_State.h"
 #include "GliDX6vf/clip_staging.h"
-#include "GliDX6vf/GLI_DiagLog.h"
 
 void __cdecl GLI_DRV_vSendSingleLineToClip(
     void *param_1,
@@ -15,12 +14,6 @@ void __cdecl GLI_DRV_vSendSingleLineToClip(
 {
     unsigned int  *v1  = (unsigned int *)param_3;
     unsigned int  *v2  = (unsigned int *)param_5;
-
-    GLI_M_DiagCountSend();
-    if (GLI_g_ActivateGliFlag && GLI_DiagVerbose()) {
-        GLI_DiagLog("send vSendSingleLineToClip #%lu v1=%p v2=%p",
-                    GLI_g_DiagSendCount, param_3, param_5);
-    }
 
     v1[3] = 0xffffffff;
     v2[3] = 0xffffffff;

@@ -10,13 +10,8 @@
 
 /* The .apm header and the decoder state are the file's 4-byte fields (the header is read from
    the file as it is, the sample data follow it): long is 8 bytes on LP64 (Linux x86_64) */
-#if defined(LINUX)
 typedef int						SND_pc_tdxLongADPCM;
 typedef unsigned int			SND_pc_tdxULongADPCM;
-#else /* LINUX */
-typedef long					SND_pc_tdxLongADPCM;
-typedef unsigned long			SND_pc_tdxULongADPCM;
-#endif /* LINUX */
 
 typedef struct SND_pc_tdstDecoderStateADPCM_
 {

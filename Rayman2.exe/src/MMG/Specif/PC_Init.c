@@ -1,6 +1,4 @@
-#ifdef WIN32
-#include <windows.h>
-#endif
+#include "cpa_std.h"
 
 #include "acp_base.h"
 #include "MMG/Specif/PC_Init.h"

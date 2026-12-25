@@ -3,10 +3,7 @@
 #include "ERM/CpaError.h"
 #include "GLI/Memory.h"
 
-#ifdef WIN32
-#include <direct.h>
-#include <io.h>
-#endif
+#include "cpa_std.h"
 #include <fcntl.h>
 #include <limits.h>
 #include <stdio.h>
@@ -340,22 +337,13 @@ FIL_tdxHandleToConcatFile __cdecl FIL_fn_vOpenConcatFile(char *p_szFilename)
 {
     FILE               *pFile;
     long                lSectionBase;
-#if defined(LINUX)
     /* the file's 4-byte values (long has 8 bytes on x86_64 Linux) */
     unsigned int        ulNumberOfPath;
     unsigned int        ulNumberOfFile;
-#else /* LINUX */
-    unsigned long       ulNumberOfPath;
-    unsigned long       ulNumberOfFile;
-#endif /* LINUX */
     FIL_tdxHandleToConcatFile hConcatFile;
     unsigned char       ucComputedCheckSum;
     unsigned long       i, j;
-#if defined(LINUX)
     unsigned int        ulNameLen;
-#else /* LINUX */
-    unsigned long       ulNameLen;
-#endif /* LINUX */
     char                szNameBuf[260];
 
     hConcatFile = NULL;
@@ -551,18 +539,11 @@ unsigned long __cdecl FIL_fn_ulReadFromFileToCacheinConcatFile(FIL_tdstFileInCon
     {
         for (ulIdx = 0; ulIdx < (ulBytesRead >> 2); ulIdx++)
         {
-#if defined(LINUX)
             /* the file's 4-byte values (long has 8 bytes on x86_64 Linux) */
             if (hHandleToFile->ulFileXorCode)
                 ((unsigned int *)hHandleToFile->p_ucCache)[ulIdx] ^= hHandleToFile->ulFileXorCode;
             if (hHandleToFile->ulFileCheckSum)
                 hHandleToFile->ulCacheCheckSum += ((unsigned int *)hHandleToFile->p_ucCache)[ulIdx];
-#else /* LINUX */
-            if (hHandleToFile->ulFileXorCode)
-                ((unsigned long *)hHandleToFile->p_ucCache)[ulIdx] ^= hHandleToFile->ulFileXorCode;
-            if (hHandleToFile->ulFileCheckSum)
-                hHandleToFile->ulCacheCheckSum += ((unsigned long *)hHandleToFile->p_ucCache)[ulIdx];
-#endif /* LINUX */
         }
     }
     return ulBytesRead;

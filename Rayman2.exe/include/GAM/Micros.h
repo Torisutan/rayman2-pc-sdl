@@ -1,9 +1,7 @@
 #ifndef __MICROS_H__
 #define __MICROS_H__
 
-#if _MSC_VER >= 1000
 #pragma once
-#endif
 
 #include "GAM/Header.h"
 #include "SND/sndtype.h"
@@ -21,12 +19,8 @@ EXTERN long g_lSoundObjectTypeAnim,
 			g_lSoundObjectTypeMenu,
 			g_lSoundObjectTypeMusic;
 
-#if defined(WIN64)
 /* sound module handles, pointer-wide on WIN64 (docs/DEVIATIONS.md 75) */
 EXTERN SND_tdxHandle
-#else /* WIN64 */
-EXTERN long
-#endif /* WIN64 */
 			g_lSoundVolumeLineSound,
 			g_lSoundVolumeLineMusic;
 

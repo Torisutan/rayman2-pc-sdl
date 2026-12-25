@@ -1,9 +1,7 @@
 #ifndef _COLLISIO_H_
 #define _COLLISIO_H_
 
-#if _MSC_VER >= 1000
 #pragma once
-#endif
 
 #include "GAM/Header.h"
 #include "MEC/DNMObsta.h"

@@ -110,11 +110,7 @@ ACP_tdxBool __cdecl fn_bIsInFix(struct tdstEngineObject_ *p_stObject)
     unsigned char ucIndex;
 
     for (ucIndex = 0; (unsigned long)ucIndex < SNA_g_stFixInfo.ulNbFixObject; ucIndex++)
-#if defined(WIN64)
-        if (SNA_g_stFixInfo.a_ulFixObject[ucIndex] == (unsigned __int64)p_stObject)
-#else /* WIN64 */
-        if (SNA_g_stFixInfo.a_ulFixObject[ucIndex] == (unsigned long)p_stObject)
-#endif /* WIN64 */
+        if (SNA_g_stFixInfo.a_ulFixObject[ucIndex] == (uintptr_t)p_stObject)
             return TRUE;
     return FALSE;
 }

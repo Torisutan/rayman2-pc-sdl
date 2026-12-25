@@ -84,12 +84,8 @@ INLINE long MTH_fn_fFloat2LongRoundOpt (double f)
   MTH_M_vCHK(f);
 
   f+= MTH_gs_dDecal;
-#if defined(LINUX)
   /* 4-byte integers (long has 8 bytes on x86_64 Linux) */
   res= *(int *)&f;
-#else /* LINUX */
-  res= *(long *)&f;
-#endif /* LINUX */
 
   return (res);
 }
@@ -105,12 +101,8 @@ INLINE long  MTH_fn_fFloat2LongOpt  (double f)
     {
       f-= m;
       f+= MTH_gs_dDecal;
-#if defined(LINUX)
       /* 4-byte integers (long has 8 bytes on x86_64 Linux) */
       res= *(int *)&f;
-#else /* LINUX */
-      res= *(long *)&f;
-#endif /* LINUX */
       return (res);
     }
   else
@@ -118,12 +110,8 @@ INLINE long  MTH_fn_fFloat2LongOpt  (double f)
       f= -f;
       f-= m;
       f+= MTH_gs_dDecal;
-#if defined(LINUX)
       /* 4-byte integers (long has 8 bytes on x86_64 Linux) */
       res= *(int *)&f;
-#else /* LINUX */
-      res= *(long *)&f;
-#endif /* LINUX */
       return (-res);
     }
 }

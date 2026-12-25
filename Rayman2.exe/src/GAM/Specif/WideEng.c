@@ -10,7 +10,6 @@
   list of a key (sub-map, entry), the position the main character takes there, the next node.
  =======================================================================================
  */
-#ifdef RAYMAN2_WIDE_LEVELS
 
 #include <string.h>
 
@@ -148,5 +147,3 @@ void GAM_fn_vWideCheckLanguageTable(void *_p_vNative, void *_p_vEngine)
     GAM_fn_vWideCheckField((unsigned char)(memcmp(_p_vNative, _p_vEngine, g_stEngineStructure.ucNbLanguages
                                                   * sizeof(tdstLanguageStructure)) == 0), "szLanguageCode");
 }
-
-#endif /* RAYMAN2_WIDE_LEVELS */

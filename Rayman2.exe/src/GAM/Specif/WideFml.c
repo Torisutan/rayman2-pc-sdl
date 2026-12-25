@@ -14,7 +14,6 @@
   objects tables keep the image's links (fn_vLoadObjectsTablesList).
  =======================================================================================
  */
-#ifdef RAYMAN2_WIDE_LEVELS
 
 #include <string.h>
 
@@ -385,5 +384,3 @@ void GAM_fn_vWideCheckProhibit(void *_p_vNative, void *_p_vEngine)
     GAM_M_vWideCheckPointer(p_stN, p_stE, hNextBrotherSLk, eWideKindProhibit);
     GAM_M_vWideCheckPointer(p_stN, p_stE, h_ProhibitedState, eWideKindState);
 }
-
-#endif /* RAYMAN2_WIDE_LEVELS */

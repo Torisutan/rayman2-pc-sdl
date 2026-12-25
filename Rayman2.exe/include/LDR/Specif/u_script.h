@@ -10,8 +10,6 @@
 #ifndef _U_SCRIPT_H_
 #define _U_SCRIPT_H_
 
-#if defined(LINUX)
-
 /* the C library's declarations first: names below take the place of some */
 #include <stdio.h>
 #include <stdlib.h>
@@ -21,6 +19,7 @@
 #include <alloca.h>
 #include <stdint.h>
 #include <time.h>
+#include <utime.h>
 
 /* path size of the shared structures (GAM/GamOpt.h); the Microsoft C
  * runtime's _MAX_PATH, so the structures keep the Windows layout */
@@ -144,7 +143,5 @@ struct _finddata32_t
 extern intptr_t _findfirst32( const char *szPattern, struct _finddata32_t *p_stFind );
 extern int _findnext32( intptr_t hFind, struct _finddata32_t *p_stFind );
 extern int _chmod( const char *szPath, int iMode );
-
-#endif /* LINUX */
 
 #endif /*_U_SCRIPT_H_*/

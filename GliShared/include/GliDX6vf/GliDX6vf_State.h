@@ -1,10 +1,6 @@
 #pragma once
 
-#if defined(WIN32)
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
-#include <objbase.h>
-#endif
+#include "cpa_std.h"
 
 #include "GLI/GLI_BigGlobals.h"
 #include "GLI/Specif/PC_Globals.h"

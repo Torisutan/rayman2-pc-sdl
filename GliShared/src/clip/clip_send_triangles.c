@@ -1,7 +1,6 @@
 #include "GliDX6vf/GliDX6vf.h"
 #include "GliDX6vf/GliDX6vf_State.h"
 #include "GliDX6vf/clip_staging.h"
-#include "GliDX6vf/GLI_DiagLog.h"
 #include "GEO.h"
 #include "GLI.h"
 
@@ -13,11 +12,6 @@ GLI_DRV_xSendElementTIToClip_TRIANGLES(void *element, GLI_tdstInternalGlobalValu
     GLI_tdstTexture *tex;
     DWORD bitmask;
 
-    GLI_M_DiagCountSend();
-    if (GLI_g_ActivateGliFlag && GLI_DiagVerbose()) {
-        GLI_DiagLog("send xSendElementTIToClip_TRIANGLES #%lu element=%p pGMT=%p",
-                    GLI_g_DiagSendCount, element, (void *)p_stGlobaleMT);
-    }
     GLI_g_pElementBlock = element;
     GLI_SnapshotClipWindow();
     p_stGlobaleMT->lCurrentDrawMask |= 2;

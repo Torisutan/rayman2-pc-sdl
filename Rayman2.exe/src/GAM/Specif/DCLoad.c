@@ -16,7 +16,6 @@
   the game module's dynamic memory (MMG), from one level load to the next.
  =======================================================================================
  */
-#ifdef RAYMAN2_DREAMCAST_LEVELS
 
 #include <stdio.h>
 #include <string.h>
@@ -379,5 +378,3 @@ long fn_lDCRelocateSlots(void)
     }
     return 0;
 }
-
-#endif /* RAYMAN2_DREAMCAST_LEVELS */

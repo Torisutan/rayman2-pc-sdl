@@ -94,14 +94,9 @@ INLINE
 float MTH_M_xNegOpt( MTH_tdxReal xA )
 	{
 
-#if defined(LINUX)
 		/* 4-byte integers (long has 8 bytes on x86_64 Linux) */
 		unsigned int	xNeg;
 		unsigned int*	pA=(unsigned int*)&xA;
-#else /* LINUX */
-		unsigned long	xNeg;
-		unsigned long*	pA=(unsigned long*)&xA;
-#endif /* LINUX */
 
 		xNeg=(*pA)+0x80000000;
 
@@ -139,14 +134,9 @@ INLINE
 MTH_tdxReal MTH_M_xSign( MTH_tdxReal x)
 {
 
-#if defined(LINUX)
 	/* 4-byte integers (long has 8 bytes on x86_64 Linux) */
 	register int*	px=(int*)&x;
 	int			xSign;
-#else /* LINUX */
-	register long*	px=(long*)&x;
-	long			xSign;
-#endif /* LINUX */
 
 	if (((*px)&0x7FFFFFFF)==0) return MTH_C_ZERO;
 	else
@@ -163,14 +153,9 @@ INLINE
 MTH_tdxReal MTH_M_xAbs( MTH_tdxReal x)
 {
 
-#if defined(LINUX)
 	/* 4-byte integers (long has 8 bytes on x86_64 Linux) */
 	register int*	px=(int*)&x;
 	int			xAbs;
-#else /* LINUX */
-	register long*	px=(long*)&x;
-	long			xAbs;
-#endif /* LINUX */
 
 	xAbs=(*px)&0x7FFFFFFF;
 
@@ -181,14 +166,9 @@ INLINE
 MTH_tdxReal MTH_M_xNegAbs( MTH_tdxReal x)
 {
 
-#if defined(LINUX)
 	/* 4-byte integers (long has 8 bytes on x86_64 Linux) */
 	register int*	px=(int*)&x;
 	int			xNegAbs;
-#else /* LINUX */
-	register long*	px=(long*)&x;
-	long			xNegAbs;
-#endif /* LINUX */
 
 	xNegAbs=(*px)|0x80000000;
 
@@ -252,16 +232,10 @@ INLINE
 unsigned char MTH_M_bEqualZeroOpt( MTH_tdxReal xA )
 	{
 
-#if defined(LINUX)
 		/* 4-byte integers (long has 8 bytes on x86_64 Linux) */
 		register int* pA=(int*)&xA;
 
 		return (((*pA)&0x7FFFFFFF)==0);
-#else /* LINUX */
-		register long* pA=(long*)&xA;
-
-		return (((*pA)&0x7FFFFFFF)==0);
-#endif /* LINUX */
 	}
 	#define MTH_M_bEqualZero(a) (MTH_M_bEqualZeroOpt(a))
 
@@ -269,16 +243,10 @@ INLINE
 long MTH_M_bDifferentZeroOpt( MTH_tdxReal xA )
 	{
 
-#if defined(LINUX)
 		/* 4-byte integers (long has 8 bytes on x86_64 Linux) */
 		register int* pA=(int*)&xA;
 
 		return ((*pA)&0x7FFFFFFF);
-#else /* LINUX */
-		register long* pA=(long*)&xA;
-
-		return ((*pA)&0x7FFFFFFF);
-#endif /* LINUX */
 	}
 	#define MTH_M_bDifferentZero(a) (MTH_M_bDifferentZeroOpt(a))
 

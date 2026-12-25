@@ -13,9 +13,7 @@
  =======================================================================================
  */
 
-#if defined(WIN32)
-#include <windows.h>
-#endif /* WIN32 */
+#include "cpa_std.h"
 #include "GLI/Specif/PC_DllInterface.h"
 #include "GLI/Specif/GLI_Drivers.h"
 #include "GLI/GLI_hwdrv.h"
@@ -790,4 +788,3 @@ long GLI_fn_bHwSendElement(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_st
     return 1;
 }
 #endif /* RAYMAN2_WIDE_LEVELS */
-

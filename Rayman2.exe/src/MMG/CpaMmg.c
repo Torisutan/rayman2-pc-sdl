@@ -1,7 +1,5 @@
 #include "acp_base.h"
-#ifdef WIN32
-#include <windows.h>
-#endif
+#include "cpa_std.h"
 #include <stdint.h>
 
 #include "ERM/CpaError.h"
@@ -85,11 +83,7 @@ void Mmg_fn_vInitSpecificBlock (unsigned char _ucBlockId, unsigned char _ucModul
         unitAlloc * p_uaPtr;
 		struct tdstBlockInfoPriv_ *p_stMyBlockInfo = _p_stMyBlocksInfo+_ucBlockId;
 		unsigned char ucAlignment;
-#ifdef __ERROR_STRINGS__
-		char szErrTxt[C_ucSizeOfErrTxt];
-#else
 		char * szErrTxt = NULL;
-#endif
 
 		if (!(_ucMode & C_BlockWithoutFreeFlag)){
 			ucAlignment = C_uwAllocSize;
@@ -109,9 +103,6 @@ void Mmg_fn_vInitSpecificBlock (unsigned char _ucBlockId, unsigned char _ucModul
         Mmg_M_BigBoundSize (ulI, ucAlignment);
 
         if (p_cBegin != (char *) ulI){
-#ifdef __ERROR_STRINGS__
-			sprintf (szErrTxt, "Because 0X%X it's not multiple of %d", p_cBegin, ucAlignment);
-#endif
 
 			Mmg_M_UpdateLastError (E_uwMmgPbAlignmentBlock, szErrTxt);
         }
@@ -238,16 +229,8 @@ void * fn_p_vDynAlloc (unsigned long ulSize, unsigned char ucChannel){
 
         unitAlloc *p_uaMalloc;
 
-#if defined(__ERROR_STRINGS__)
-		char szErrTxt[C_ucSizeOfErrTxt];
-#endif
-
-#if defined(WIN64)
         /* the address, whole (unsigned long has 4 bytes on Windows x64) */
         unitAlloc ulMalloc;
-#else /* WIN64 */
-        unsigned long ulMalloc;
-#endif /* WIN64 */
 
 #ifdef _DEBUG
 		if (g_ucBLockedAllocation == C_ucTrue){
@@ -267,21 +250,11 @@ void * fn_p_vDynAlloc (unsigned long ulSize, unsigned char ucChannel){
         ulSize += (C_ucMallocHeaderSize + C_ucMallocFooterSize);
 
         p_uaMalloc = (unitAlloc *) CPA_MALLOC (ulSize<<C_uwShiftAllocSize);
-#if defined(WIN64)
         ulMalloc = (unitAlloc) p_uaMalloc;
-#else /* WIN64 */
-
-        ulMalloc = (unsigned long) p_uaMalloc;
-#endif /* WIN64 */
 
         Mmg_M_BigBoundSize (ulMalloc, C_uwAllocSize);
         if (p_uaMalloc != (unitAlloc *) ulMalloc){
-#ifdef __ERROR_STRINGS__
-			sprintf (szErrTxt, "Because 0X%X it's not multiple of %d", p_uaMalloc, C_uwAllocSize);
-			Mmg_M_UpdateLastErrorWithCurrentModeInfo (E_uwMmgPbDynAllacationAlignment, szErrTxt, ucChannel);
-#else
 			Mmg_M_UpdateLastErrorWithCurrentModeInfo (E_uwMmgPbDynAllacationAlignment, NULL, ucChannel);
-#endif
         }
 
         if (p_uaMalloc == NULL){
@@ -389,10 +362,6 @@ void *__cdecl fn_p_vStaAlloc (unsigned long ulSize, unsigned char ucChannel){
 
 		tdstBlockInfoPriv * p_stMyBlockInfo = (tdstBlockInfoPriv *) g_d_stCurrentModeInfo[ucChannel].p_vTdstBlockInfoOrTdstDynInfo;
 
-#ifdef __ERROR_STRINGS__
-			char szErrTxt[C_ucSizeOfErrTxt];
-#endif
-
 #ifdef _DEBUG
 		if (g_ucBLockedAllocation == C_ucTrue){
 			Mmg_M_UpdateLastErrorWithCurrentModeInfo (E_uwMmgPbAccessMemoryDenied, "Static Allocation : -> denied <-", ucChannel);
@@ -475,13 +444,7 @@ void *__cdecl fn_p_vStaAlloc (unsigned long ulSize, unsigned char ucChannel){
 			}
 			else{
 
-#ifdef __ERROR_STRINGS__
-				sprintf (szErrTxt, "there is no free space enougth big (i.e. %db)\n,even with the 'added debug information' memory\n",
-					ulSize<<C_uwShiftAllocSize);
-				Mmg_M_UpdateLastErrorWithCurrentModeInfo (E_uwMmgPbBLockFull, szErrTxt, ucChannel);
-#else
 				Mmg_M_UpdateLastErrorWithCurrentModeInfo (E_uwMmgPbBLockFull, NULL, ucChannel);
-#endif
 
 				Mmg_MLeaveCriticalSection();
 				return (NULL);
@@ -497,12 +460,7 @@ void *__cdecl fn_p_vStaAlloc (unsigned long ulSize, unsigned char ucChannel){
 
 			ulI = p_stMyBlockInfo->p_cEndBlock-p_stMyBlockInfo->p_cMaxMem;
 			if (ulSize > ulI) {
-#ifdef __ERROR_STRINGS__
-				sprintf(szErrTxt, "the is not enought memory(%db) for the allocation size requested (%d)\n", ulI, ulSize);
-				Mmg_M_UpdateLastErrorWithCurrentModeInfo (E_uwMmgPbBLockFull, szErrTxt, ucChannel);
-#else
 				Mmg_M_UpdateLastErrorWithCurrentModeInfo (E_uwMmgPbBLockFull, NULL, ucChannel);
-#endif
 				Mmg_MLeaveCriticalSection();
 				return (NULL);
 			}
@@ -510,12 +468,7 @@ void *__cdecl fn_p_vStaAlloc (unsigned long ulSize, unsigned char ucChannel){
 			if ((p_stInfoHeaderBolck->ucMode & C_Check_OverflowFlag) &&
 				(ulI >= sizeof (C_TypeOfOverflowCheckKeyForBlockWithoutFree)) &&
 				(!Mmg_fn_b_cIsItEqualToOverflowCheckKey(p_stMyBlockInfo->p_cMaxMem+1)) ) {
-#ifdef __ERROR_STRINGS__
-				sprintf(szErrTxt, "The key expexted should be 0X%X, but we have 0X%X\n",C_ulOverflowCheckKey, (*(C_TypeOfOverflowCheckKeyForBlockWithoutFree *)(p_stMyBlockInfo->p_cMaxMem+1)));
-				Mmg_M_UpdateLastErrorWithCurrentModeInfo (E_uwMmgPbOverFlowBeforeOnTheRemainTag, szErrTxt, ucChannel);
-#else
 				Mmg_M_UpdateLastErrorWithCurrentModeInfo (E_uwMmgPbOverFlowBeforeOnTheRemainTag, NULL, ucChannel);
-#endif
 			}
 
 			if (p_stInfoHeaderBolck->ucMode & C_FillTheBlockWithCleanKeyFlag){
@@ -533,12 +486,7 @@ void *__cdecl fn_p_vStaAlloc (unsigned long ulSize, unsigned char ucChannel){
 				Mmg_M_BigBoundSize (ulSize, p_stInfoHeaderBolck->ucAlignment);
 
 				if (ulI != ulSize) {
-#ifdef __ERROR_STRINGS__
-					sprintf(szErrTxt, "the size requested (%d) is not a multiple of the alignment(%d)\n", ulI, p_stInfoHeaderBolck->ucAlignment);
-					Mmg_M_UpdateLastErrorWithCurrentModeInfo (E_uwMmgPbAlignmentAllocationRequested, szErrTxt, ucChannel);
-#else
 					Mmg_M_UpdateLastErrorWithCurrentModeInfo (E_uwMmgPbAlignmentAllocationRequested, NULL, ucChannel);
-#endif
 				}
 			}
 
@@ -1101,43 +1049,19 @@ void *__cdecl Mmg_fn_p_vGiveTheBeginingAddress(unsigned short uwModuleBlockId)
 	unsigned char ucBlockId = (unsigned char)(uwModuleBlockId & 0xFF);
 
 #if defined(_DEBUG)
-#ifdef __ERROR_STRINGS__
-	char szErrTxt[C_ucSizeOfErrTxt];
-#endif
 	if (ucModuleId >= g_ucErmNbOfModule){
 		char szTxt[50];
 		sprintf (szTxt, "ModuleId = %d, but only %d modules are initialized \n", ucModuleId, g_ucErmNbOfModule);
 		Mmg_M_UpdateLastError(E_uwMmgPbInvalidModuleId,szTxt);
 	}
 	if (g_a_p_stMmgModuleBlocksInfo[ucModuleId]== NULL){
-#ifdef __ERROR_STRINGS__
-		sprintf (szErrTxt, "In Module:[");
-		Erm_M_GetModuleInformation(szErrTxt+strlen(szErrTxt), ucModuleId);
-		sprintf (szErrTxt+strlen(szErrTxt), "]\n");
-		Mmg_M_UpdateLastError(E_uwMmgPbNoStaticMemory,szErrTxt);
-#else
 		Mmg_M_UpdateLastError(E_uwMmgPbNoStaticMemory,NULL);
-#endif
 	}
 	if (ucBlockId >= g_a_ucBlocksNbInModule[ucModuleId]){
-#ifdef __ERROR_STRINGS__
-		sprintf (szErrTxt, "BlockId = %d, but there are only %d Block\nin the module [", ucBlockId, g_a_ucBlocksNbInModule[ucModuleId]);
-		Erm_M_GetModuleInformation(szErrTxt+strlen(szErrTxt), ucModuleId);
-		sprintf (szErrTxt+strlen(szErrTxt), "]\n");
-		Mmg_M_UpdateLastError(E_uwMmgPbInvalidBlockId,szErrTxt);
-#else
 		Mmg_M_UpdateLastError(E_uwMmgPbInvalidBlockId,NULL);
-#endif
 	}
 	if ((g_a_p_stMmgModuleBlocksInfo[ucModuleId])[ucBlockId].p_cBeginBlock == C_p_cBlockNotValidKey){
-#ifdef __ERROR_STRINGS__
-		sprintf (szErrTxt, "The Block#%d in the module [", ucBlockId);
-		Erm_M_GetModuleInformation(szErrTxt+strlen(szErrTxt), ucModuleId);
-		sprintf (szErrTxt+strlen(szErrTxt), "] is not valide:\nit's should be not well initialize ! Because :\np_cBeginBlock = C_p_cBlockNotValidKey (0X%X)\n", C_p_cBlockNotValidKey);
-		Mmg_M_UpdateLastError(E_uwMmgPbInvalidBlockId,szErrTxt);
-#else
 		Mmg_M_UpdateLastError(E_uwMmgPbInvalidBlockId,NULL);
-#endif
 	}
 #endif
 	return ((g_a_p_stMmgModuleBlocksInfo[ucModuleId])[ucBlockId].p_cBeginBlock);

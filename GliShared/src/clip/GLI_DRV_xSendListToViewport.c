@@ -1,7 +1,6 @@
 #include "GliDX6vf/GliDX6vf.h"
 #include "GliDX6vf/GliDX6vf_State.h"
 #include "GliDX6vf/clip_staging.h"
-#include "GliDX6vf/GLI_DiagLog.h"
 #include "GliDX6vf/GLI_DX6Constants.h"
 #include "GLI.h"
 #include "GLI/Object.h"
@@ -19,10 +18,8 @@ void __cdecl GLI_DRV_xSendListToViewport(struct GLD_tdstViewportAttributes_ *pVp
     (void)pVpt;
 
     if (GLI_CTXP->p_TheZListe == NULL) {
-        GLI_DiagLog("xSendListToViewport SKIP — z-list NULL");
         return;
     }
-    GLI_DiagLog("xSendListToViewport ENTER vpt=%p", pVpt);
 
     GLI_CTXP->lCurrentDrawMask   = -1;
     GLI_CTXP->p_stCurrentTexture = NULL;
@@ -83,5 +80,4 @@ void __cdecl GLI_DRV_xSendListToViewport(struct GLD_tdstViewportAttributes_ *pVp
 
     GLI_FlushStagedPrimitives();
     GLI_DRV_xClearViewingList();
-    GLI_DiagLog("xSendListToViewport EXIT");
 }

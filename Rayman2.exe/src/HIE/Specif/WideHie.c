@@ -10,7 +10,6 @@
   that the brothers of a child list are all built when their links are set.
  =======================================================================================
  */
-#ifdef RAYMAN2_WIDE_LEVELS
 
 #include <string.h>
 
@@ -323,5 +322,3 @@ void HIE_fn_vWideCheckParallelBox(void *_p_vNative, void *_p_vEngine)
     GAM_M_vWideCheckValue(p_stN, p_stE, stMinPoint);
     GAM_M_vWideCheckValue(p_stN, p_stE, stMaxPoint);
 }
-
-#endif /* RAYMAN2_WIDE_LEVELS */

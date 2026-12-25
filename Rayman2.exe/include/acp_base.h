@@ -1,6 +1,8 @@
 #ifndef __ACP_BASE_H
 #define __ACP_BASE_H
 
+#include <stdint.h>
+
 typedef signed short ACP_tdxIndex;
 
 #define	INLINE		static __inline

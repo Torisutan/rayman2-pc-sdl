@@ -11,7 +11,6 @@
   fonts), and the PC level's data stays loaded beside the Dreamcast one.
  =======================================================================================
  */
-#ifdef RAYMAN2_DREAMCAST_LEVELS
 
 #include <ctype.h>
 #include <stddef.h>
@@ -556,5 +555,3 @@ void fn_vDCLoadLevel(void)
     fn_vDCTexts();
     fn_vDCTextures(szLevel);
 }
-
-#endif /* RAYMAN2_DREAMCAST_LEVELS */

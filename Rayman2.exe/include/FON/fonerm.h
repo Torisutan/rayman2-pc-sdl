@@ -61,38 +61,6 @@ EXTERN char * g_szFONModuleName
  #endif
 ;
 
-#if defined(__ERROR_STRINGS__)
-EXTERN tdstErrorMsg g_a_stFONTabErr []
- #ifdef FON_MainFile
-={
-  #ifdef __FATAL_ERR_FON__
-	  E_uwFONFatalNotAFatalError, "This is not a valide FON Debug fatal error",
-	  E_uwFONWarningErrorIsNotAWarningError,"M_GameWarningError : Try to raise a fatal or a information",
-	  E_uwFONTooMuchFonts, "Too much fonts are defined",
-	  E_uwFONTooMuchFONs, "Too much FONs are defined",
-   E_uwFONMemoryError,"Not enough memory.",
-   E_uwFONNotEnoughStringSpace,"No enough strings space",
-   E_uwFontScriptBadNumberOfArg,"Script : bad number of arguments",
-   E_uwTooManyCharactersInFont,"To many characters in font",
-  #endif
-
-  E_uwFONStartOfWarning,"This is a strange FON Debug Warning",
-  #ifdef __WARNING1_ERR_FON__
-  E_uwFONUnknownLetter,"Unknown Letter",
-  E_uwFONUnknownFON,"Unknown FON",
-  E_uwFONUnknownFont,"Unknown font",
-  E_uwFONUnknownText,"Unknown text",
-  E_uwFONTooManyCharacterInFont,"To many characters in font",
-
-  E_uwFONWarningShouldNotHappen,"This error should never happen!!!!",
-  #endif
-
- 	0xFFFF, "\0"
-}
- #endif
-;
-#endif
-
 #define M_FONFatalError(ErrorNum) \
 { \
  if (ErrorNum>E_uwFONFatalErr&&ErrorNum<E_uwFONStartOfWarning) \

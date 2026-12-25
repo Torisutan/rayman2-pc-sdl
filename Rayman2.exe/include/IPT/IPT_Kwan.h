@@ -1,9 +1,7 @@
 #if !defined(__IPT_Kwan_h__)
 #define __IPT_Kwan_h__
 
-#if _MSC_VER >= 1000
 #pragma once
-#endif
 
 #include "IPT/IPT_Hdl.h"
 

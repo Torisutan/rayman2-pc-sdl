@@ -1,7 +1,6 @@
 #include "GliDX6vf/GliDX6vf.h"
 #include "GliDX6vf/GliDX6vf_State.h"
 #include "GliDX6vf/clip_staging.h"
-#include "GliDX6vf/GLI_DiagLog.h"
 
 void __cdecl
 GLI_DRV_vSendSpriteToClip(float *param_1, float param_2, GLI_tdstInternalGlobalValuesFor3dEngine *p_stGlobals)
@@ -9,11 +8,6 @@ GLI_DRV_vSendSpriteToClip(float *param_1, float param_2, GLI_tdstInternalGlobalV
     float u_right, u_left, v_top, v_bot;
     unsigned int uVar8;
 
-    GLI_M_DiagCountSend();
-    if (GLI_g_ActivateGliFlag && GLI_DiagVerbose()) {
-        GLI_DiagLog("send vSendSpriteToClip #%lu p1=%p z=0x%08x ctx18=0x%x",
-                    GLI_g_DiagSendCount, (void *)param_1, *(unsigned int *)&param_2, (int)p_stGlobals);
-    }
     GLI_ResetStagingCursor();
 
     if (param_1[1] == param_1[5]) {

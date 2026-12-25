@@ -2,9 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdint.h>
-#ifdef WIN32
-#include <windows.h>
-#endif
+#include "cpa_std.h"
 
 #include "MMG/Specif/PC_SNA.h"
 #include "MMG/Specif/PC_SnaFile.h"

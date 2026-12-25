@@ -81,13 +81,10 @@ tdstNodeInterpret *__cdecl fn_p_stSetHitPointsMax( HIE_tdxHandleToSuperObject p_
 tdstNodeInterpret *__cdecl fn_p_stAddHitPointsMax( HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstEngineObject *p_stObject);
 tdstNodeInterpret *__cdecl fn_p_stSubHitPointsMax( HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstEngineObject *p_stObject);
 
-#if defined(LINUX) || defined(OSX) || defined(PSP) || defined(WIIU)
-/* ShellExecute: Windows only (the procedure table takes fn_p_stNoneProcedure, AI/ConvProc.c) */
-#else
-
-#include <windows.h>
+#include "cpa_std.h"
+#if defined(WIN32)
 #include <shellapi.h>
-#endif /* LINUX || OSX || PSP || WIIU */
+#endif /* WIN32 */
 
 #include "AI/List.h"
 #include "HIE/HieSpObj.h"
@@ -5794,9 +5791,7 @@ tdstNodeInterpret *__cdecl fn_p_stMiscProtectProcedure(
     return p_stTree;
 }
 
-#if defined(LINUX) || defined(OSX) || defined(PSP) || defined(WIIU)
-/* ShellExecute: Windows only (see above) */
-#else
+#if defined(WIN32)   /* elsewhere the procedure table takes fn_p_stNoneProcedure (AI/ConvProc.c) */
 tdstNodeInterpret *__cdecl fn_p_stShellExecuteProcedure(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree)
 {
@@ -5813,7 +5808,7 @@ tdstNodeInterpret *__cdecl fn_p_stShellExecuteProcedure(
     ShellExecuteA(NULL, NULL, szFile, NULL, NULL, 0);
     return(p_stTree);
 }
-#endif /* LINUX || OSX || PSP || WIIU */
+#endif /* WIN32 */
 
 /* 0x00470270 */
 tdstNodeInterpret *__cdecl fn_p_stTextSuperImposed(

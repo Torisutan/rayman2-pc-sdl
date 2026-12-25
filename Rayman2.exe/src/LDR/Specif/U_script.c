@@ -4,12 +4,8 @@
  * lacks, with the Microsoft C runtime's behaviour.
  ****************************************/
 
-#if defined(LINUX)
 #define _GNU_SOURCE     /* fnmatch's FNM_CASEFOLD */
-#endif /* LINUX */
 #include "cpa_std.h"
-
-#if defined(LINUX)
 
 #include <ctype.h>
 #include <stdarg.h>
@@ -474,5 +470,3 @@ int _stat( const char *szPath, struct _stat *p_stStat )
     p_stStat->st_size = (long)stStat.st_size;
     return 0;
 }
-
-#endif /* LINUX */

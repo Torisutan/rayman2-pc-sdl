@@ -12,7 +12,6 @@
   pointers, each text a string copied to its terminator.
  =======================================================================================
  */
-#ifdef RAYMAN2_WIDE_LEVELS
 
 #include <string.h>
 
@@ -101,5 +100,3 @@ void FON_fn_vWideCheckLanguage(void *_p_vNative, void *_p_vEngine)
     GAM_fn_vWideCheckPointers((void **)p_stN->d_pTextsArray, (void **)p_stE->d_pTextsArray, p_stE->uwNumberOfTexts,
                               eWideKindString, "d_pTextsArray");
 }
-
-#endif /* RAYMAN2_WIDE_LEVELS */

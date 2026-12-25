@@ -178,12 +178,8 @@ typedef struct tdstScriptAI_
 {
   struct tdstComport_         *p_stComport;
   unsigned long               ulNbComport;
-#if defined(WIN64)
     /* an address before the first init: as wide as a pointer */
-    unsigned __int64 ulNoComportInitDefault;
-#else /* WIN64 */
-  unsigned long               ulNoComportInitDefault;
-#endif /* WIN64 */
+    uintptr_t ulNoComportInitDefault;
   unsigned char               ucActionTableNbEntry;
 } tdstScriptAI;
 
@@ -195,12 +191,8 @@ typedef struct tdstIntelligence_
 
 	struct tdstComport_       *p_stPrevComport;
 	struct tdstActionTable_   *p_stActionTable;
-#if defined(WIN64)
     /* an address before the first init: as wide as a pointer */
-    unsigned __int64 ulNoComportInit;
-#else /* WIN64 */
-    unsigned long             ulNoComportInit;
-#endif /* WIN64 */
+    uintptr_t ulNoComportInit;
 } tdstIntelligence;
 
 /* 0x00481060 */

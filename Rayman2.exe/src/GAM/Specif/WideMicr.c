@@ -7,7 +7,6 @@
                 GAM/Specif/u_LdMicr.c, fn_h_LoadMicro)
  =======================================================================================
  */
-#ifdef RAYMAN2_WIDE_LEVELS
 
 #include <string.h>
 
@@ -49,5 +48,3 @@ void GAM_fn_vWideCheckMicro(void *_p_vNative, void *_p_vEngine)
     GAM_M_vWideCheckPointer(p_stN, p_stE, hMicroMatrix, eWideKindMatrix);
     GAM_M_vWideCheckValue(p_stN, p_stE, bIsActive);
 }
-
-#endif /* RAYMAN2_WIDE_LEVELS */

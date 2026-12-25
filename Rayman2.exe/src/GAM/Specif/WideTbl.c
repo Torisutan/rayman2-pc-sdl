@@ -7,7 +7,6 @@
                 GAM/Specif/TBLLoad.c, fn_h_LoadObjectsTable, fn_vLoadCustomZoomObject)
  =======================================================================================
  */
-#ifdef RAYMAN2_WIDE_LEVELS
 
 #include <string.h>
 
@@ -214,5 +213,3 @@ void GAM_fn_vWideCheckVector(void *_p_vNative, void *_p_vEngine)
     GAM_M_vWideCheckValue(p_stN, p_stE, xY);
     GAM_M_vWideCheckValue(p_stN, p_stE, xZ);
 }
-
-#endif /* RAYMAN2_WIDE_LEVELS */

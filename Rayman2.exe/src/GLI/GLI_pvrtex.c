@@ -10,7 +10,6 @@
   mipmaps built by the driver) is unchanged.
  =======================================================================================
  */
-#ifdef RAYMAN2_DREAMCAST_LEVELS
 
 #include <stddef.h>
 
@@ -103,5 +102,3 @@ int GLI_fn_bLoadPvrTexture(struct GLI_tdstTexture_ *p_stTexture, uint32_t *p_ulB
     }
     return 1;
 }
-
-#endif /* RAYMAN2_DREAMCAST_LEVELS */

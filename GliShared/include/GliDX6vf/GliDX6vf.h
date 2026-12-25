@@ -1,15 +1,6 @@
 #pragma once
 
-#if defined(WIN32)
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
-#include <objbase.h>
-
-#if defined(_MSC_VER) && _MSC_VER < 1200
-typedef HANDLE HMONITOR;
-typedef long LONG_PTR;
-#endif
-#endif
+#include "cpa_std.h"
 
 #include "GLI/PixFmt.h"
 #include "GLI/Init_Gli.h"

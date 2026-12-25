@@ -12,7 +12,6 @@
   have no pointer); they are checked with the RLI.
  =======================================================================================
  */
-#ifdef RAYMAN2_WIDE_LEVELS
 
 #include <string.h>
 
@@ -202,5 +201,3 @@ void ISI_fn_vWideCheckRLI(void *_p_vNative, void *_p_vEngine)
                                    "d_stVertexColor[]");
     }
 }
-
-#endif /* RAYMAN2_WIDE_LEVELS */

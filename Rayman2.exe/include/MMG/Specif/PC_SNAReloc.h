@@ -20,23 +20,15 @@ typedef struct SNA_tdstFixInfo_
     int            lFixInfoAnchor2;
     int            lFixInfoAnchor3;
     unsigned long  ulNbFixObject;
-#if defined(WIN64)
     /* the fix's objects' addresses: integers as wide as a pointer (docs/DEVIATIONS.md 76) */
-    unsigned __int64 a_ulFixObject[20];
-#else /* WIN64 */
-    unsigned long  a_ulFixObject[20];   /* 0x4B7354 */
-#endif /* WIN64 */
+    uintptr_t a_ulFixObject[20];
 } SNA_tdstFixInfo;
 
 /* 0x0044DC40 */
 typedef struct SNA_PC_tdstRelocSlot_
 {
-#if defined(LINUX)
     /* 4-byte integers (long has 8 bytes on x86_64 Linux) */
     unsigned int ulValue;
-#else /* LINUX */
-    unsigned long ulValue;
-#endif /* LINUX */
     unsigned char ucModule;
     unsigned char ucBlock;
     unsigned char a2_ucPad[2];

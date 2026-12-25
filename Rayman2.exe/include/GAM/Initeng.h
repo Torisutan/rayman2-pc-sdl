@@ -1,9 +1,7 @@
 #if !defined(__INITENG_H__)
 #define __INITENG_H__
 
-#if _MSC_VER >= 1000
 #pragma once
-#endif
 
 #include "GAM/Header.h"
 #include "SND/sndtype.h"

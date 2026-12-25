@@ -1,9 +1,7 @@
 #if !defined(__MSMagnet_H__)
 #define __MSMagnet_H__
 
-#if _MSC_VER >= 1000
 #pragma once
-#endif
 
 #include "GAM/Header.h"
 #include "MTH/MTH3D.h"

@@ -1,9 +1,7 @@
 #ifndef MMG_SPECIF_PC_CPAMMG_H
 #define MMG_SPECIF_PC_CPAMMG_H
 
-#ifdef WIN32
-#include <windows.h>
-#endif
+#include "cpa_std.h"
 
 /* The MMG lock (TypeCriticalSection in the original engine's CpaMmg.h): an SDL mutex,
    reentrant like the critical section of the PC (MMG/sdl_mmg.c). */

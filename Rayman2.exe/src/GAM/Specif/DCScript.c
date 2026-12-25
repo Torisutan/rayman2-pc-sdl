@@ -11,7 +11,6 @@
   The condition is true, as the original's.
  =======================================================================================
  */
-#ifdef RAYMAN2_DREAMCAST_LEVELS
 
 #include "AI.h"
 #include "AI/GSParam.h"
@@ -42,5 +41,3 @@ tdstNodeInterpret *__cdecl fn_p_stDummy(HIE_tdstSuperObject *p_SuperObjPerso, td
     (void)p_SuperObjPerso;
     return fn_p_stSwapNextParameter2(p_stTree);
 }
-
-#endif /* RAYMAN2_DREAMCAST_LEVELS */

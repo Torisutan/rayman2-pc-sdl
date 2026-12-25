@@ -3,9 +3,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
-#ifdef WIN32
-#include <windows.h>
-#endif
+#include "cpa_std.h"
 
 #include "MMG/Specif/PC_SNAReloc.h"
 #include "MMG/Specif/PC_SnaFile.h"
@@ -409,7 +407,6 @@ int __cdecl SNA_fn_bReadAllMemoryBlocks(char *_szFile)
     unsigned long     ulRead;
     unsigned long     i;
     unsigned long     j;
-#if defined(LINUX) || defined(WIN64)
     /* the file's 4-byte values, addresses among them (a pointer has 8 bytes on the 64-bit
        targets, long as well on x86_64 Linux) */
     unsigned int      ulBeginBlock;
@@ -418,14 +415,6 @@ int __cdecl SNA_fn_bReadAllMemoryBlocks(char *_szFile)
     unsigned int      ulMaxMem;
     unsigned int      ulSize;
     unsigned int     *p_ulPointer;
-#else /* LINUX || WIN64 */
-    char             *p_cEndBlock;
-    char             *p_cFirstFree;
-    unsigned long     ulBeginBlock;
-    unsigned long     ulSize;
-    char             *p_cMaxMem;
-    unsigned long    *p_ulPointer;
-#endif /* LINUX || WIN64 */
 
     SNA_fn_vInitArrays();
 
@@ -466,51 +455,27 @@ int __cdecl SNA_fn_bReadAllMemoryBlocks(char *_szFile)
         Mmg_fn_vGiveInformationBlock(ucModule, ucBlock, &stBlockInfo);
         g_a_bIsBlocRelocated[ucBlock + ucModule * 10] = 0;
         SNA_fn_ulFRead(&ulBeginBlock, 4, 1, &stStream);
-#if defined(LINUX) || defined(WIN64)
         if ((unsigned int)(size_t)stBlockInfo.p_cBeginBlock != ulBeginBlock)
-#else /* LINUX || WIN64 */
-        if ((unsigned long)stBlockInfo.p_cBeginBlock != ulBeginBlock)
-#endif /* LINUX || WIN64 */
         {
             g_a_bIsBlocRelocated[ucBlock + ucModule * 10] = 1;
-#if defined(LINUX) || defined(WIN64)
             g_a_ulOffset[ucBlock + ucModule * 10] = (unsigned int)(size_t)stBlockInfo.p_cBeginBlock - ulBeginBlock;
-#else /* LINUX || WIN64 */
-            g_a_ulOffset[ucBlock + ucModule * 10] = (unsigned long)stBlockInfo.p_cBeginBlock - ulBeginBlock;
-#endif /* LINUX || WIN64 */
         }
         else
             g_a_ulOffset[ucBlock + ucModule * 10] = 0;
 
-#if defined(LINUX) || defined(WIN64)
         if (ulBeginBlock != (unsigned int)(size_t)C_p_cBlockNotValidKey)
-#else /* LINUX || WIN64 */
-        if (ulBeginBlock != (unsigned long)C_p_cBlockNotValidKey)
-#endif /* LINUX || WIN64 */
         {
 
-#if defined(LINUX) || defined(WIN64)
             SNA_fn_ulFRead(&ulEndBlock, 4, 1, &stStream);
             SNA_fn_ulFRead(&ulFirstFree, 4, 1, &stStream);
             SNA_fn_ulFRead(&ulMaxMem, 4, 1, &stStream);
-#else /* LINUX || WIN64 */
-            SNA_fn_ulFRead(&p_cEndBlock, 4, 1, &stStream);
-            SNA_fn_ulFRead(&p_cFirstFree, 4, 1, &stStream);
-            SNA_fn_ulFRead(&p_cMaxMem, 4, 1, &stStream);
-#endif /* LINUX || WIN64 */
             SNA_fn_ulFRead(&ulSize, 4, 1, &stStream);
 
             if (SNA_fn_bLoadThisModuleBloc(ucModule, ucBlock) && ulSize > 0)
             {
-#if defined(LINUX) || defined(WIN64)
                 stBlockInfo.p_cMaxMem = (char *)(size_t)ulMaxMem + g_a_ulOffset[ucBlock + ucModule * 10];
                 if (ulFirstFree != 0xFFFFFFFF)
                     stBlockInfo.p_cFirstFree = (char *)(size_t)ulFirstFree + g_a_ulOffset[ucBlock + ucModule * 10];
-#else /* LINUX || WIN64 */
-                stBlockInfo.p_cMaxMem = p_cMaxMem + g_a_ulOffset[ucBlock + ucModule * 10];
-                if (p_cFirstFree != (char *)-1)
-                    stBlockInfo.p_cFirstFree = p_cFirstFree + g_a_ulOffset[ucBlock + ucModule * 10];
-#endif /* LINUX || WIN64 */
                 SNA_fn_ulFRead(stBlockInfo.p_cBeginBlock, 1, ulSize, &stStream);
                 Mmg_fn_vSaveInformationBlock(ucModule, ucBlock, &stBlockInfo);
                 VIG_fn_vAddToProgressBar(1);
@@ -526,17 +491,10 @@ int __cdecl SNA_fn_bReadAllMemoryBlocks(char *_szFile)
                     {
                         ucTargetModule = SNA_g_PTCRelocationTable->d_stRecord[i].d_stSlot[j].ucModule;
                         ucTargetBlock = SNA_g_PTCRelocationTable->d_stRecord[i].d_stSlot[j].ucBlock;
-#if defined(LINUX) || defined(WIN64)
                         p_ulPointer = (unsigned int *)(size_t)(unsigned int)(g_a_bIsBlocRelocated[ucBlock + ucModule * 10]
                             ? SNA_g_PTCRelocationTable->d_stRecord[i].d_stSlot[j].ulValue
                               + g_a_ulOffset[ucBlock + ucModule * 10]
                             : SNA_g_PTCRelocationTable->d_stRecord[i].d_stSlot[j].ulValue);
-#else /* LINUX || WIN64 */
-                        p_ulPointer = (unsigned long *)(g_a_bIsBlocRelocated[ucBlock + ucModule * 10]
-                            ? SNA_g_PTCRelocationTable->d_stRecord[i].d_stSlot[j].ulValue
-                              + g_a_ulOffset[ucBlock + ucModule * 10]
-                            : SNA_g_PTCRelocationTable->d_stRecord[i].d_stSlot[j].ulValue);
-#endif /* LINUX || WIN64 */
                         if (ucTargetModule == g_ucTMPModuleId)
                             *p_ulPointer = 0;
                         else if (ucTargetModule != 0xFF)
@@ -642,12 +600,8 @@ SNA_PC_tdstGptTable *__cdecl SNA_fn_pLoadRelocationTable(void)
     unsigned char  ucModulePrev;
     unsigned char  ucBlockPrev;
     unsigned char  ucCounter;
-#if defined(LINUX)
     /* the file's 4-byte values (long has 8 bytes on x86_64 Linux) */
     unsigned int   ulPtrCount;
-#else /* LINUX */
-    unsigned long  ulPtrCount;
-#endif /* LINUX */
 
     SNA_fn_vInitArrays();
     if (SNA_fn_bGetHandleToRelocationTable(&stStream) == 0) {
@@ -724,16 +678,10 @@ void __cdecl SNA_PC_vVerifyCdLevelsFile(void)
     char           a_cPath[0x108];
     SNA_PC_tdhFile hFile;
     unsigned long  ulRead;
-#if defined(LINUX)
     /* the file's 4-byte values (long has 8 bytes on x86_64 Linux) */
     unsigned int   ulWord;
     unsigned int   a_ulHdr[4];
     unsigned int   a_ulValue[8];
-#else /* LINUX */
-    unsigned long  ulWord;
-    unsigned long  a_ulHdr[4];
-    unsigned long  a_ulValue[8];
-#endif /* LINUX */
     long           i;
 
     if (SNA_fn_bBigFileUsed() == 0) {
@@ -757,12 +705,8 @@ void __cdecl SNA_PC_vVerifyCdLevelsFile(void)
     SNA_PC_g_ulSelectorModulus = a_ulValue[2] >> 2;
     SNA_PC_g_ulCountModulus    = a_ulValue[4];
     SNA_PC_g_ulUnitDenominator = a_ulValue[5];
-#if defined(LINUX)
     /* the file's 4-byte values (long has 8 bytes on x86_64 Linux) */
     SNA_PC_g_lOffsetBase       = (long)(int)a_ulValue[6];
-#else /* LINUX */
-    SNA_PC_g_lOffsetBase       = (long)a_ulValue[6];
-#endif /* LINUX */
     SNA_PC_g_ulOffsetMul       = a_ulValue[7];
     SNA_fn_bCloseFile(hFile);
 }
@@ -771,16 +715,10 @@ unsigned char __cdecl SNA_fn_bGetHandleToRelocationTableInBigFile(SNA_PC_tdstStr
 {
     SNA_PC_tdhFile hFile;
     DWORD          ulOffset;   /* the declaration's type (SNA_fn_hGetOffSetInBigFileWithSinusHeader) */
-#if defined(LINUX)
     /* the file's 4-byte values (long has 8 bytes on x86_64 Linux) */
     unsigned int   ulWord;
     unsigned int   ulX;
     unsigned int   ulPos;
-#else /* LINUX */
-    unsigned long  ulWord;
-    unsigned long  ulX;
-    unsigned long  ulPos;
-#endif /* LINUX */
 
     hFile = SNA_fn_hGetOffSetInBigFileWithSinusHeader(&ulOffset);
     if (hFile == SNA_PC_C_hInvalidFile) {
@@ -804,14 +742,9 @@ HANDLE __cdecl SNA_fn_hGetOffSetInBigFileWithSinusHeader(DWORD *p_ulOffset)
     char           a_cPath[0x104];
     SNA_PC_tdhFile hFile;
     unsigned long  ulRead;
-#if defined(LINUX)
     /* the file's 4-byte values (long has 8 bytes on x86_64 Linux) */
     unsigned int   ulWord;
     unsigned int   a_ulHdr[4];
-#else /* LINUX */
-    unsigned long  ulWord;
-    unsigned long  a_ulHdr[4];
-#endif /* LINUX */
     unsigned long  ulCount;
     unsigned long  ulKind;
     unsigned long  ulN;

@@ -1,9 +1,7 @@
 #if !defined(__ENGMODE_H__)
 #define __ENGMODE_H__
 
-#if _MSC_VER >= 1000
 #pragma once
-#endif
 
 #include "TMR/TMR.h"
 

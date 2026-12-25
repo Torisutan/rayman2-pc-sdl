@@ -5,10 +5,7 @@
 #include <string.h>
 #include <stdlib.h>
 
-#ifdef WIN32
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
-#endif
+#include "cpa_std.h"
 
 #define GLI_PC_C_lMaxDefinedPixelFormat 16
 static GLD_tdstPixelFormat GLD_g_aDEFstDefinedPixelFormats[GLI_PC_C_lMaxDefinedPixelFormat] = {

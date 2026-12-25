@@ -263,7 +263,8 @@ foreach(drv WAVMWBVR APMmxBVR)
   endif()
   add_library(${drv} STATIC ${srcs})
   set_target_properties(${drv} PROPERTIES MSVC_RUNTIME_LIBRARY MultiThreadedDLL)
-  target_include_directories(${drv} PRIVATE ${CMAKE_SOURCE_DIR}/${drv}.dll/include ${CMAKE_SOURCE_DIR}/WAVMWBVR.dll/include)
+  target_include_directories(${drv} PRIVATE ${CMAKE_SOURCE_DIR}/${drv}.dll/include ${CMAKE_SOURCE_DIR}/WAVMWBVR.dll/include
+    ${R2_DIR}/include)   # cpa_std.h
   target_compile_definitions(${drv} PRIVATE _CRT_SECURE_NO_WARNINGS)
   target_compile_options(${drv} PRIVATE $<$<NOT:$<CONFIG:Debug>>:${R2_OPT_FLAGS}> ${R2_LAX_FLAGS})
   if(R2_TARGET_PREFIX)
@@ -276,11 +277,16 @@ find_package(SDL3 CONFIG REQUIRED)
 list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/sdl_main.c)
 list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/GAM_gamedir.c)
 list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/GAM_errlog.c)
-# the version the log and the GitHub report name (R2_GIT_VERSION, resources section above);
-# _GNU_SOURCE for the Linux crash line (dladdr, the signal context's registers): the target
-# prefix includes the system headers before the file's first line
-set_source_files_properties(${R2_DIR}/src/GAM/GAM_errlog.c PROPERTIES
-                            COMPILE_DEFINITIONS "RAYMAN2_VERSION=\"${R2_GIT_VERSION}\";$<$<PLATFORM_ID:Linux>:_GNU_SOURCE>")
+# What the game needs from the system itself, with the entry point: one file per system (GAM/GAM_system.h)
+if(WIN32)
+  list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/Specif/PC_System.c)
+else()
+  list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/Specif/LNX_System.c)
+  # dladdr, the signal context's registers: the target prefix includes the system headers before the file's first line
+  set_source_files_properties(${R2_DIR}/src/GAM/Specif/LNX_System.c PROPERTIES COMPILE_DEFINITIONS _GNU_SOURCE)
+endif()
+# the version the log and the GitHub report name (R2_GIT_VERSION, resources section above)
+set_source_files_properties(${R2_DIR}/src/GAM/GAM_errlog.c PROPERTIES COMPILE_DEFINITIONS "RAYMAN2_VERSION=\"${R2_GIT_VERSION}\"")
 list(APPEND R2_SOURCES ${R2_DIR}/src/TMR/sdl_timer.c)
 list(APPEND R2_SOURCES ${R2_DIR}/src/INO/sdl_ino.c)
 list(APPEND R2_SOURCES ${R2_DIR}/src/IPT/Specif/sdl_ipt.c)

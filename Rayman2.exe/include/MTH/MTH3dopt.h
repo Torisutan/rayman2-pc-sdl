@@ -16,7 +16,6 @@
                 (VectDest)->xY = MTH_M_xSub((VectA)->xY, (VectB)->xY);          \
                 (VectDest)->xZ = MTH_M_xSub((VectA)->xZ, (VectB)->xZ); }
 
-#if defined(LINUX)
 /* 4-byte integers (long has 8 bytes on x86_64 Linux) */
 #define MTH3D_M_vNegVectorC( VectDest, VectA)                                        \
 		{		int register NegMask=0x80000000;								     \
@@ -24,14 +23,6 @@
 				*((int*) &((VectDest)->xY)) = *((int*) &((VectA)->xY )) ^ NegMask; \
 				*((int*) &((VectDest)->xZ)) = *((int*) &((VectA)->xZ )) ^ NegMask; \
 		}
-#else /* LINUX */
-#define MTH3D_M_vNegVectorC( VectDest, VectA)                                        \
-		{		long register NegMask=0x80000000;								     \
-				*((long*) &((VectDest)->xX)) = *((long*) &((VectA)->xX )) ^ NegMask; \
-				*((long*) &((VectDest)->xY)) = *((long*) &((VectA)->xY )) ^ NegMask; \
-				*((long*) &((VectDest)->xZ)) = *((long*) &((VectA)->xZ )) ^ NegMask; \
-		}
-#endif /* LINUX */
 
 #define MTH3D_M_vNegVectorORG( VectDest, VectA)                                 \
         {       (VectDest)->xX = MTH_M_xNeg( (VectA)->xX );                     \

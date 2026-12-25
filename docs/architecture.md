@@ -45,7 +45,7 @@ with a `pc_` infix are code that exists only in the PC build (window, threads, c
 | PO, IPO, PCS, PIC, SPO | Small modules: physical objects, their instances, physical collide sets, picking, superimposed objects | | 0-2 each |
 | ALW | Storage of the "always" objects (`g_stAlways`) | | 0 |
 
-`src/main.c` is the exe entry point. `src/standalone/` holds generated storage for globals that
+The exe entry point is in `src/GAM/Specif/` (`PC_System.c`, `LNX_System.c`). `src/standalone/` holds generated storage for globals that
 have no other owner yet.
 
 **Dependency shape.** GAM sits on top and calls into nearly every module. Below it are three
@@ -62,7 +62,7 @@ and MMG. It talks to the rest of the game through its exports and through
 
 ## 2. Boot path
 
-**Two threads.** `WinMain` in `src/main.c` only forwards to `GAM_pc_fn_WinMain`
+**Two threads.** `WinMain` in `src/GAM/Specif/PC_System.c` only forwards to `GAM_pc_fn_WinMain`
 (`GAM/GameITF.c`, 0x00401D40). That thread owns the window and the message loop. The engine
 runs in a second thread.
 

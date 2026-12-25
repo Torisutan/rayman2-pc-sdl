@@ -1,10 +1,7 @@
 #include "ERM/CpaError.h"
 #include "GLI/Memory.h"
 
-#ifdef WIN32
-#include <direct.h>
-#include <io.h>
-#endif
+#include "cpa_std.h"
 #include <fcntl.h>
 #include <limits.h>
 #include <stdio.h>

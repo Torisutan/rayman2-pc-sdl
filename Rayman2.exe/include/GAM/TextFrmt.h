@@ -1,14 +1,10 @@
 #ifndef __TEXTFRMT_H__
 #define __TEXTFRMT_H__
 
-#if _MSC_VER >= 1000
 #pragma once
-#endif
 
 #include "GAM/Header.h"
-#ifdef WIN32
-#include <windows.h>
-#endif
+#include "cpa_std.h"
 
 typedef struct stTfmtStatus_
 {

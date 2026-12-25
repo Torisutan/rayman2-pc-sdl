@@ -13,8 +13,6 @@
 #ifndef __DCSCRIPT_H__
 #define __DCSCRIPT_H__
 
-#ifdef RAYMAN2_DREAMCAST_LEVELS
-
 extern tdstNodeInterpret *__cdecl fn_p_stDummyCondition(HIE_tdstSuperObject *p_SuperObjPerso,
                                                            tdstNodeInterpret *p_stTree, long *p_lValue);
 extern tdstNodeInterpret *__cdecl fn_p_stDummyFunction(HIE_tdstSuperObject *p_SuperObjPerso,
@@ -22,7 +20,5 @@ extern tdstNodeInterpret *__cdecl fn_p_stDummyFunction(HIE_tdstSuperObject *p_Su
                                                           tdstGetSetParam *p_stValue);
 extern tdstNodeInterpret *__cdecl fn_p_stDummy(HIE_tdstSuperObject *p_SuperObjPerso,
                                                   tdstNodeInterpret *p_stTree);
-
-#endif /* RAYMAN2_DREAMCAST_LEVELS */
 
 #endif /* __DCSCRIPT_H__ */

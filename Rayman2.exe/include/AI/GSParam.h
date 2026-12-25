@@ -30,17 +30,11 @@ typedef union RGBAStruct_
 #define RGBA_Green(n) (RGBA_Component(n).Green)
 #define RGBA_Blue(n)  (RGBA_Component(n).Blue)
 #define RGBA_Alpha(n) (RGBA_Component(n).Alpha)
-#if defined(WIN64)
 /* the union's integers also carry addresses (an entry's button, a list): as wide as a pointer
    on Windows x64, where long keeps 4 bytes (docs/DEVIATIONS.md); hText as wide, since a
    comparison writes hText and reads lValue */
-#define AI_tdxLongValue   __int64
-#define AI_tdxULongValue  unsigned __int64
-#else /* WIN64 */
-#define AI_tdxLongValue   long
-#define AI_tdxULongValue  unsigned long
-#endif /* WIN64 */
-
+#define AI_tdxLongValue   intptr_t
+#define AI_tdxULongValue  uintptr_t
 
 typedef union tduGetSetParam_
 {

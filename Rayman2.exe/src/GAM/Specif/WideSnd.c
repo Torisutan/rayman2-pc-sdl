@@ -7,7 +7,6 @@
                 fn_h_LoadSound)
  =======================================================================================
  */
-#ifdef RAYMAN2_WIDE_LEVELS
 
 #include <string.h>
 
@@ -52,5 +51,3 @@ void GAM_fn_vWideCheckSound(void *_p_vNative, void *_p_vEngine)
     GAM_M_vWideCheckValue(p_stN, p_stE, stRollOff.rDistSatur);
     GAM_M_vWideCheckValue(p_stN, p_stE, stRollOff.rDistBackGround);
 }
-
-#endif /* RAYMAN2_WIDE_LEVELS */

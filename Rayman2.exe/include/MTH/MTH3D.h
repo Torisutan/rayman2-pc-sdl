@@ -145,20 +145,12 @@ extern MTH_tdxReal MTH3D_M_xAngleBetweenUnitVectors(MTH3D_tdstVector *pVec1, MTH
 
 #define MTH3D_M_vSetZofVector( VectDest, Vz)                            { (VectDest)->xZ = (Vz); }
 
-#if defined(LINUX)
 /* the floats copied as 4-byte integers (long has 8 bytes on x86_64 Linux) */
 #define MTH3D_M_vCopyVector( VectDest, VectA)                                           \
 	{	((unsigned int *) (VectDest))[0]=	((unsigned int *) (VectA))[0];				\
 		((unsigned int *) (VectDest))[1]=	((unsigned int *) (VectA))[1];				\
 		((unsigned int *) (VectDest))[2]=	((unsigned int *) (VectA))[2];				\
 	}
-#else /* LINUX */
-#define MTH3D_M_vCopyVector( VectDest, VectA)                                           \
-	{	((unsigned long *) (VectDest))[0]=	((unsigned long *) (VectA))[0];				\
-		((unsigned long *) (VectDest))[1]=	((unsigned long *) (VectA))[1];				\
-		((unsigned long *) (VectDest))[2]=	((unsigned long *) (VectA))[2];				\
-	}
-#endif /* LINUX */
 
 #define MTH3D_M_vNullVector( VectDest)    { (VectDest)->xZ=(VectDest)->xY=(VectDest)->xX=MTH_C_ZERO; }
 
@@ -321,7 +313,6 @@ extern MTH_tdxReal MTH3D_M_xAngleBetweenUnitVectors(MTH3D_tdstVector *pVec1, MTH
 
 #define MTH3D_M_vTranpMatrixWithoutBuffer MTH3D_M_vTranspMatrixWithoutBuffer
 
-#if defined(LINUX)
 /* 4-byte integers (long has 8 bytes on x86_64 Linux) */
 #define MTH3D_M_vTranspMatrix(Mat_Dest, Mat_A)                    \
             if( Mat_Dest==Mat_A )                                 \
@@ -340,25 +331,6 @@ extern MTH_tdxReal MTH3D_M_xAngleBetweenUnitVectors(MTH3D_tdstVector *pVec1, MTH
             {                                                     \
 	             MTH3D_M_vTranspMatrixWithoutBuffer(Mat_Dest, Mat_A); \
             }
-#else /* LINUX */
-#define MTH3D_M_vTranspMatrix(Mat_Dest, Mat_A)                    \
-            if( Mat_Dest==Mat_A )                                 \
-            {                                                     \
-			  long lTemp0=*((long*) &((Mat_Dest)->stCol_0.xY));	  \
-			  long lTemp1=*((long*) &((Mat_Dest)->stCol_0.xZ));	  \
-			  long lTemp2=*((long*) &((Mat_Dest)->stCol_1.xZ));   \
-			  (Mat_Dest)->stCol_0.xY=(Mat_Dest)->stCol_1.xX;	  \
-			  (Mat_Dest)->stCol_0.xZ=(Mat_Dest)->stCol_2.xX;	  \
-			  (Mat_Dest)->stCol_1.xZ=(Mat_Dest)->stCol_2.xY;	  \
-			  *((long*) &((Mat_Dest)->stCol_1.xX))=lTemp0;		  \
-			  *((long*) &((Mat_Dest)->stCol_2.xX))=lTemp1;		  \
-			  *((long*) &((Mat_Dest)->stCol_2.xY))=lTemp2;		  \
-            }                                                     \
-            else                                                  \
-            {                                                     \
-	             MTH3D_M_vTranspMatrixWithoutBuffer(Mat_Dest, Mat_A); \
-            }
-#endif /* LINUX */
 
 #define MTH3D_M_vTranpMatrix MTH3D_M_vTranspMatrix
 

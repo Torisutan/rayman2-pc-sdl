@@ -10,13 +10,8 @@
 /* =========== a float's bits as an integer =============== */
 /* The counterpart of MTH_M_xInterpretLongAsFloat (MTH_flt.h), an lvalue: the original reads the
  * bits through a long *, which takes 8 bytes on x86_64 Linux */
-#if defined(LINUX)
 #define MTH_M_lInterpretFloatAsLong(a)  (*((int*)&(a)))
 #define MTH_M_ulInterpretFloatAsLong(a) (*((unsigned int*)&(a)))
-#else /* LINUX */
-#define MTH_M_lInterpretFloatAsLong(a)  (*((long*)&(a)))
-#define MTH_M_ulInterpretFloatAsLong(a) (*((unsigned long*)&(a)))
-#endif /* LINUX */
 
 #define MTH_CALL
 

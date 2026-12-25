@@ -1,6 +1,4 @@
-#ifdef WIN32
-#include <windows.h>
-#endif
+#include "cpa_std.h"
 
 #include "ERM/CpaError.h"
 #include "ERM/PrivErm.h"
@@ -20,18 +18,10 @@ void Erm_fn_vSetCallBackForExit(void (*_p_fn_ExitAppliCallBack)())
     p_fn_ExitAppliCallBack = _p_fn_ExitAppliCallBack;
 }
 
-#ifdef __ERROR_STRINGS__
-unsigned char Erm_fn_ucInitErrMsg (char ** a_szModuleName, struct tdstErrorMsg_ * a_stTabErr)
-#else
 unsigned char Erm_fn_ucInitErrMsg (void)
-#endif
 {
     unsigned char ucI;
 
-    #ifdef __ERROR_STRINGS__
-    g_a_a_szErmModuleInformationTab [g_ucErmNbOfModule] = a_szModuleName;
-    g_a_p_stErmGeneralTabErr[g_ucErmNbOfModule] = a_stTabErr;
-    #endif
     if (g_ucErmNbOfModule == 0)
     {
         {
@@ -64,9 +54,6 @@ unsigned short Erm_fn_uwCheckError(unsigned char ucModuleId, unsigned long ulCha
             (g_stErmTheLastErrorInfo[ucI].ucLastFailedModuleId != ucModuleId))
         {
             char szTxt[C_ucSizeOfErrTxt];
-            #ifdef __ERROR_STRINGS__
-            sprintf (szTxt, "Strange!\nThe Erm_fn_uwCheckError macro is called for the specific Module (%s),\nbut the last error does not come from this module.", g_a_a_szErmModuleInformationTab[ucModuleId][C_ucErmFullNameAccessId]);
-            #endif
             Erm_M_CheckLenOfTxt (szTxt);
             Erm_fn_v_PrintErrMsg(szTxt,"");
             Erm_M_PrintInfoWindow(szTxt,"");
@@ -138,12 +125,6 @@ void Erm_fn_ClearLastError(unsigned long ulChannelId)
 
 void Erm_fn_v_PrintModuleList(void)
 {
-    #ifdef __ERROR_STRINGS__
-    unsigned char ucModuleId;
-    for (ucModuleId=0; ucModuleId < g_ucErmNbOfModule; ucModuleId++)
-    {
-    }
-    #endif
 }
 
 void Erm_fn_v_UpdateLastError(unsigned short uwStartOfWarningsId,

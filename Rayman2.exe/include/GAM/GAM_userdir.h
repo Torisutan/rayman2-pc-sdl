@@ -15,6 +15,8 @@
 #define GAM_C_lUserSave         2
 #define GAM_C_lUserLog          3
 #define GAM_C_lNbUserFolders    4
+/* longest user folder, with its end */
+#define GAM_C_lMaxUserFolder    160
 
 /* The folder in place of the game folder's: "." for ubi.ini, the data folder for the
    options and the saves. No separator at the end, as theirs. */

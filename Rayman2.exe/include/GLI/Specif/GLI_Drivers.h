@@ -30,14 +30,9 @@ typedef enum GLI_tdeDriverWindow_
 /* the sends whose drivers take the same data under other types */
 typedef void (__cdecl *GLI_tdpfnSendSpriteToClip)(struct GLI_tdstAligned2DVector_ *a4_st2DVertex, float xZValue, struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobaleMT);
 typedef void (__cdecl *GLI_tdpfnSendSpriteToClipWithUV)(struct GLI_tdstAligned2DVector_ *a4_st2DVertex, float *a_xUV, float xZValue, struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobaleMT);
-#if defined(LINUX)
 /* 4-byte colours (long has 8 bytes on x86_64 Linux) */
 typedef void (__cdecl *GLI_tdpfnSendSpriteToClipWithColors)(struct GLI_tdstAligned2DVector_ *a4_st2DVertex, unsigned int *a4_ulColor,
     float xZValue, struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobaleMT);
-#else /* LINUX */
-typedef void (__cdecl *GLI_tdpfnSendSpriteToClipWithColors)(struct GLI_tdstAligned2DVector_ *a4_st2DVertex, unsigned long *a4_ulColor,
-    float xZValue, struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobaleMT);
-#endif /* LINUX */
 typedef void (__cdecl *GLI_tdpfnSendSingleTriangleToClip)(struct GLI_tdstAligned2DVector_ *a3_st2DVertex, struct GLI_tdst2DUVValues_ *a3_stUV, struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobaleMT);
 typedef void (__cdecl *GLI_tdpfnSendSingleLineToClip)(struct GLD_tdstViewportAttributes_ *p_stViewport, struct GLI_tdstAligned3DVector_ *p_st3D1, struct GLI_tdstAligned2DVector_ *p_st2D1,
     struct GLI_tdstAligned3DVector_ *p_st3D2, struct GLI_tdstAligned2DVector_ *p_st2D2, struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobaleMT, long lDrawMode, struct GEO_tdstColor *p_stColor);

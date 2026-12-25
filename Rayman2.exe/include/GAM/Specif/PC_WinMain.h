@@ -1,9 +1,6 @@
 #pragma once
 
-#ifdef WIN32
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
-#endif
+#include "cpa_std.h"
 
 /* 0x0049f07c */
 extern HINSTANCE GAM_PC_g_hInstance;

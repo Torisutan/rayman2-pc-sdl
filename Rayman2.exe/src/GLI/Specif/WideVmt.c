@@ -14,7 +14,6 @@
   (GLI_vComputeTextures, from the textures file): their slots relocate to NULL, they stay NULL.
  =======================================================================================
  */
-#ifdef RAYMAN2_WIDE_LEVELS
 
 #include <string.h>
 
@@ -265,5 +264,3 @@ void GLI_fn_vWideCheckTexture(void *_p_vNative, void *_p_vEngine)
     GAM_M_vWideCheckValue(p_stN, p_stE, ucCyclingMode);
     GAM_M_vWideCheckValue(p_stN, p_stE, szFileName);
 }
-
-#endif /* RAYMAN2_WIDE_LEVELS */

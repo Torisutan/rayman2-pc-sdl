@@ -19,7 +19,6 @@
   them at the copies: the next element of the same array, and an anchor's last element.
  =======================================================================================
  */
-#ifdef RAYMAN2_DREAMCAST_LEVELS
 
 #include <stdlib.h>
 #include <string.h>
@@ -793,5 +792,3 @@ void fn_vDCConvertMatrix(const unsigned char *p_ucOld, unsigned char *p_ucNew)
         memcpy(p_ucNew + gs_a_stMoveMatrix[lMove].uwNew, p_ucOld + gs_a_stMoveMatrix[lMove].uwOld,
                gs_a_stMoveMatrix[lMove].uwSize);
 }
-
-#endif /* RAYMAN2_DREAMCAST_LEVELS */

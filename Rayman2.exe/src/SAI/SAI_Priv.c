@@ -30,11 +30,7 @@
 #include "SAI/MmgSai.h"
 /* a saved pointer as an address in an integer, as the original does with long: as wide as a
    pointer on Windows x64, where long keeps 4 bytes (docs/DEVIATIONS.md 81) */
-#if defined(WIN64)
-#define SAI_tdxAddress __int64
-#else /* WIN64 */
-#define SAI_tdxAddress long
-#endif /* WIN64 */
+#define SAI_tdxAddress intptr_t
 
 #include "SAI/ErmSai.h"
 #include "SAI/SAI_Enum.h"

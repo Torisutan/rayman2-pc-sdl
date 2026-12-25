@@ -1,9 +1,7 @@
 #if !defined(__INPUT_H__)
 #define __INPUT_H__
 
-#if _MSC_VER >= 1000
 #pragma once
-#endif
 
 #include "GAM/Header.h"
 

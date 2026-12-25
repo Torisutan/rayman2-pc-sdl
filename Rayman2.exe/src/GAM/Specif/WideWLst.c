@@ -7,7 +7,6 @@
                 GAM/Specif/u_LdWLst.c, fn_h_LoadCharacterWay)
  =======================================================================================
  */
-#ifdef RAYMAN2_WIDE_LEVELS
 
 #include <string.h>
 
@@ -55,5 +54,3 @@ void GAM_fn_vWideCheckWay(void *_p_vNative, void *_p_vEngine)
     GAM_M_vWideCheckValue(p_stN, p_stE, m_lIndex);
     GAM_M_vWideCheckValue(p_stN, p_stE, m_bIsCircular);
 }
-
-#endif /* RAYMAN2_WIDE_LEVELS */

@@ -1,10 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <malloc.h>
-#ifdef WIN32
-#include <io.h>
-#include <direct.h>
-#endif
+#include "cpa_std.h"
 #include <time.h>
 #include <sys/stat.h>
 #include <stdint.h>
@@ -158,11 +155,7 @@ unsigned char __cdecl fn_bLoadGameOptions(char *pszFileName)
     long              lAvail;
     int               lSlotId;
     long              lChanged;
-#if defined(LINUX)
     int               lValue;   /* the file's 4-byte fields are read into it: long has 8 bytes on x86_64 Linux */
-#else /* LINUX */
-    long              lValue;
-#endif /* LINUX */
     GAM_tdstSaveSlot *p_stNode;
     GAM_tdstSaveSlot *p_stScan;
     unsigned char     bDecoded;

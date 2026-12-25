@@ -28,9 +28,6 @@
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
-#if defined(WIN32)
-#include <process.h>
-#endif /* WIN32 */
 
 #line 25 "SndAdpcm.c"
 

@@ -5,10 +5,7 @@
 #include "GLI/PixFmt.h"
 #include <string.h>
 
-#ifdef WIN32
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
-#endif
+#include "cpa_std.h"
 
 #define GLI_PC_C_lMaxDefinedPixelFormat 16
 

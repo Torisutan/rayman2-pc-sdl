@@ -11,14 +11,9 @@ extern struct FIL_tdstConcatFile_ *GLI_g_hConcatTexturesFile;
 void __cdecl GLI_vDownLoadTexture(int bReload);
 
 /* a 32-bit texel */
-#if defined(LINUX)
 /* 4-byte integers (long has 8 bytes on x86_64 Linux) */
 typedef unsigned int    GLI_tdxTexel;
 typedef int             GLI_tdxSignedTexel;
-#else /* LINUX */
-typedef unsigned long   GLI_tdxTexel;
-typedef long            GLI_tdxSignedTexel;
-#endif /* LINUX */
 
 /* 0x00425C90 */
 void __cdecl GLI_vDivideBitmapSurfaceBy2(GLI_tdxTexel *p_ulSrc,

@@ -3,7 +3,6 @@
 # layer through GLI_g_p_stDevice (GliDX6vf/GliDX6vf_State.h).
 add_library(GliShared STATIC
   src/core/GliDX6vf_State.c
-  src/core/GLI_DiagLog.c
   src/clip/GLI_DRV_vSendSingleLineToClip.c
   src/clip/GLI_DRV_vSendSpriteToClip.c
   src/clip/GLI_DRV_vSendSpriteToClipWithColors.c

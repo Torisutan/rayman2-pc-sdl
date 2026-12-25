@@ -31,13 +31,7 @@ extern void fn_vMSSoundSetBackGroundDistance(MS_tdxHandleToMSSound h_MSSound,Snd
 /* 0x00415930 */
 struct _RollOffParam;
 /* the sound object (a super-object) as the sound module's handle (SND/sndtype.h, docs/DEVIATIONS.md 75) */
-#ifndef SND_tdxHandle
-#if defined(WIN64)
-#define SND_tdxHandle __int64
-#else /* WIN64 */
-#define SND_tdxHandle long
-#endif /* WIN64 */
-#endif /* SND_tdxHandle */
+#define SND_tdxHandle intptr_t
 int __cdecl fn_bRetRollOffFactor(SND_tdxHandle _lObj, struct _RollOffParam *_p_stRolloff);
 
 #endif

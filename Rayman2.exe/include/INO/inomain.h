@@ -45,13 +45,9 @@ typedef struct stAxisCaps
 
 } INO_tdstAxisCaps;
 
-#if defined(LINUX)
-/* the C branch names INO_tdstDevice before its typedef: an identifier list, which gcc refuses;
-   the same unprototyped pointer */
-typedef short (*INO_fn_wMethod)();
-#else /* LINUX */
-typedef short (*INO_fn_wMethod)(INO_tdstDevice);
-#endif /* LINUX */
+struct stDevice;
+/* the read function of a device */
+typedef short (__cdecl *INO_fn_wMethod)(struct stDevice *);
 
 typedef
 struct stDevice

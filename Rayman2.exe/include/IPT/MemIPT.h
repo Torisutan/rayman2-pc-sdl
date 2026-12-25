@@ -1,9 +1,7 @@
 #ifndef __IPT_MEM_H__
 #define __IPT_MEM_H__
 
-#if _MSC_VER >= 1000
 #pragma once
-#endif
 
 enum e_ucIPTStaticBlocks
 {

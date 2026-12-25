@@ -18,7 +18,6 @@
   (COL/Specif/WideOct.c).
  =======================================================================================
  */
-#ifdef RAYMAN2_WIDE_LEVELS
 
 #include <string.h>
 
@@ -722,5 +721,3 @@ void GEO_fn_vWideCheckElementPoints(void *_p_vNative, void *_p_vEngine)
     GAM_fn_vWideCheckArray(p_stN->d_xListOfPointIndex, p_stE->d_xListOfPointIndex,
                            fn_ulCount(p_stE->xNbPoints) * sizeof(ACP_tdxIndex), eWideKindIndices, "d_xListOfPointIndex");
 }
-
-#endif /* RAYMAN2_WIDE_LEVELS */

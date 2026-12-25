@@ -25,10 +25,7 @@ short       TMR_g_wErmOK = 0;
 #include <string.h>
 #include "app/regress.h"
 
-#ifdef WIN32
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
-#endif
+#include "cpa_std.h"
 
 void __cdecl fn_vAddTimerValues(stTimerCount* stOp1, stTimerCount* stOp2)
 {

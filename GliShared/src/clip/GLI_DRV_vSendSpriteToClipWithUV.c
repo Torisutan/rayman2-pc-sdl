@@ -1,7 +1,6 @@
 #include "GliDX6vf/GliDX6vf.h"
 #include "GliDX6vf/GliDX6vf_State.h"
 #include "GliDX6vf/clip_staging.h"
-#include "GliDX6vf/GLI_DiagLog.h"
 #include "GLI.h"
 
 void __cdecl
@@ -12,11 +11,6 @@ GLI_DRV_vSendSpriteToClipWithUV(float *param_1, float *param_2,
     GLI_tdstTexture *tex;
     float u_off, v_off;
 
-    GLI_M_DiagCountSend();
-    if (GLI_g_ActivateGliFlag && GLI_DiagVerbose()) {
-        GLI_DiagLog("send vSendSpriteToClipWithUV #%lu p1=%p uv=%p z=0x%08x ctx=0x%x",
-                    GLI_g_DiagSendCount, (void *)param_1, (void *)param_2, *(unsigned int *)&param_3, (int)p_stGlobals);
-    }
     GLI_ResetStagingCursor();
 
     *(float *) GLI_g_pStagingCursor          = param_1[0];

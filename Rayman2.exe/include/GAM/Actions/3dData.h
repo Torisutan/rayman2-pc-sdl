@@ -1,9 +1,7 @@
 #if !defined(__3dData_H__)
 #define __3dData_H__
 
-#if _MSC_VER >= 1000
 #pragma once
-#endif
 
 struct tdstEngineObject_;
 
@@ -17,9 +15,7 @@ typedef struct tdst3dData_ * MS_tdxHandleTo3dData;
 #include "GAM/Actions/StdGame.h"
 #include "GAM/STRUCTUR/Anim_s.h"
 
-#ifdef WIN32
-#include <windows.h>
-#endif
+#include "cpa_std.h"
 #include "SPO/HieHand.h"
 #include "GAM.h"
 #include "GAM/STRUCTUR/State.h"

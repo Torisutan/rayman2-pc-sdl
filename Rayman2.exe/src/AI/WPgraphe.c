@@ -563,12 +563,8 @@ WP_tdHandleOfGraph __cdecl WPG_fn_lBuildOrderedPath(WP_tdHandleOfGraph hGraph, W
 	do
 	{
 	  iIndexOfBestNode = -1;
-#if defined(LINUX)
 	  /* the 4-byte maximum (long has 8 bytes on x86_64 Linux: the cast below is negative there) */
 	  lBestWeight = 0x7fffffffL;
-#else /* LINUX */
-	  lBestWeight = (long) ( ((unsigned long) (1 << 31)) - 1 );
-#endif /* LINUX */
 	  for (iCount = 1  ; iCount<iNbElementInTheGraph ; iCount++)
 	  {
 		if (iCount != iCurrentIndex)

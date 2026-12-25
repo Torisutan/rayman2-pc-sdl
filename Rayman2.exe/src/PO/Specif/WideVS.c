@@ -10,7 +10,6 @@
   list as arrays, and a table of received light intensities (RLI) besides.
  =======================================================================================
  */
-#ifdef RAYMAN2_WIDE_LEVELS
 
 #include <string.h>
 
@@ -89,5 +88,3 @@ void GEO_fn_vWideCheckVisualSet(void *_p_vNative, void *_p_vEngine)
     GAM_M_vWideCheckPointers(p_stN, p_stE, d_p_stLodDefinitions, p_stE->xNbLodDefinitions, eWideKindGeometricObject);
     GAM_M_vWideCheckPointers(p_stN, p_stE, d_hRLI, p_stE->lNumberOfRLI, eWideKindRLI);
 }
-
-#endif /* RAYMAN2_WIDE_LEVELS */

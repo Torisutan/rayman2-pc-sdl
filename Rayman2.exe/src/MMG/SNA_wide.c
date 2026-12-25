@@ -22,7 +22,6 @@
   Memory: the C runtime's heap, from one load of a block to the next (the fix's for the run).
  =======================================================================================
  */
-#ifdef RAYMAN2_WIDE_LEVELS
 
 #include <stdlib.h>
 #include <string.h>
@@ -1020,5 +1019,3 @@ void SNA_fn_vWideGptCounts(unsigned long *_p_ulSlots, unsigned long *_p_ulReache
     *_p_ulBad = gs_ulGptBad;
     gs_ulGptSlots = gs_ulGptReached = gs_ulGptStreams = gs_ulGptBad = 0;
 }
-
-#endif /* RAYMAN2_WIDE_LEVELS */

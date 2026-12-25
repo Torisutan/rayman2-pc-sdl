@@ -7,7 +7,6 @@
                 GAM/Specif/LoadLvl.c, fn_p_stLoadCharacter)
  =======================================================================================
  */
-#ifdef RAYMAN2_WIDE_LEVELS
 
 #include <string.h>
 
@@ -413,5 +412,3 @@ void GAM_fn_vWideCheckBrain(void *_p_vNative, void *_p_vEngine)
     GAM_M_vWideCheckValue(p_stN, p_stE, hLastCollidedGoThroughMaterial);
     GAM_M_vWideCheckValue(p_stN, p_stE, bWarnMechanicsFlag);
 }
-
-#endif /* RAYMAN2_WIDE_LEVELS */

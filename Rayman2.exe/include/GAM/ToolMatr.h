@@ -1,9 +1,7 @@
 #ifndef TOOL_MATR_H
 #define TOOL_MATR_H
 
-#if _MSC_VER >= 1000
 #pragma once
-#endif
 
 #include "POS.h"
 #include "GLI/util.h"

@@ -23,9 +23,7 @@
 #include "GLI/Specif/PC_DisplayMode.h"
 #include "r2common.h"
 
-#ifdef WIN32
-#include <io.h>
-#endif
+#include "cpa_std.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

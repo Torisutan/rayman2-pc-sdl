@@ -1,9 +1,7 @@
 #ifndef __GLD_PUB_H
 #define __GLD_PUB_H
 
-#ifdef WIN32
-#include <windows.h>
-#endif
+#include "cpa_std.h"
 #include "MTH/MTH3D.h"
 
 typedef short   GLD_tdhDevice;
@@ -85,11 +83,9 @@ typedef struct GLD_tdstDeviceAttributes_
 
     BOOL            bFullScreen;
     unsigned int    uiTypeDriver;
-#if defined(WIN32)
     POINT           pClientOnPrimary;
     RECT            rtClientRect;
     RECT            rtWindowRect;
-#endif
 } GLD_tdstDeviceAttributes, *GLD_tdpstDeviceAttributes;
 
 extern    BOOL GLD_bIsDeviceHandleValid( GLD_tdhDevice );
@@ -116,9 +112,6 @@ extern    BOOL GLD_bSetFullScreenModeForDevice( GLD_tdhDevice, DWORD, DWORD, DWO
 void GLD_vSetWindowOfDevice(GLD_tdhDevice hDev, HWND hWnd);     /* the game's window was replaced */
 extern    BOOL GLD_bSetBackgroundColorForDevice( GLD_tdhDevice, COLORREF );
 extern    BOOL GLD_bHandleResolutionChange();
-#ifdef WIN32
-extern    LRESULT GLD_lDeviceCallback ( GLD_tdhDevice hDevice, HWND xHWnd , UINT xMessage, WPARAM wParam, LPARAM lParam );
-#endif
 
 extern    BOOL GLD_bIsViewportHandleValid( GLD_tdhViewport );
 extern    void GLD_vInvalidateViewportHandle( GLD_tdhViewport * );

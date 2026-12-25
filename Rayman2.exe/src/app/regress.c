@@ -44,11 +44,8 @@
  * first frame the level plays), KEY a DirectInput scan code (0x1E) or a name from s_a_stKeyName.
  * '#' starts a comment.
  */
-#ifdef RAYMAN2_REGRESS
 
-#ifdef WIN32
-#include <windows.h>
-#endif /* WIN32 */
+#include "cpa_std.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -134,15 +131,12 @@ static const struct { const char *szName; unsigned char ucCode; } s_a_stKeyName[
 
 static int fn_bEnv(const char *szName, char *szOut, unsigned long ulSize)
 {
-#ifdef WIN32
-    DWORD ulLen = GetEnvironmentVariableA(szName, szOut, ulSize);
-#else
     const char   *szValue = getenv(szName);
     unsigned long ulLen   = szValue != NULL ? (unsigned long)strlen(szValue) : 0;
     if (ulLen != 0 && ulLen < ulSize) {
         memcpy(szOut, szValue, ulLen + 1);
     }
-#endif /* WIN32 */
+
     return ulLen != 0 && ulLen < ulSize;
 }
 
@@ -442,11 +436,7 @@ static void (__cdecl *gs_pfnRealSendElement)(void *, void *);
 static unsigned long gs_a_ulNbSend[REGRESS_C_lNbSend];
 
 /* the driver's sprite colours: 4 bytes (GLI/GLI_globals.h) */
-#if defined(LINUX)
 typedef unsigned int REGRESS_tdxSpriteColor;
-#else /* LINUX */
-typedef unsigned long REGRESS_tdxSpriteColor;
-#endif /* LINUX */
 
 static void (*gs_pfnRealSendSprite)(struct GLI_tdstAligned2DVector_ *, MTH_tdxReal,
                                     struct GLI_tdstInternalGlobalValuesFor3dEngine_ *);
@@ -987,5 +977,3 @@ int __cdecl REGRESS_fn_bGetBlendFactor(float *p_xFactor)
     *p_xFactor = gs_xBlendFactor;
     return 1;
 }
-
-#endif /* RAYMAN2_REGRESS */

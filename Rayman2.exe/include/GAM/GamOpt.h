@@ -6,10 +6,6 @@
 #define C_ucNbSaveGameSlots 3
 #define C_ucSaveGameSlotNameLength 8
 
-#if defined(WIN32)
-#define CPA_MAX_PATH _MAX_PATH
-#endif
-
 typedef struct tdstGameOptions_
 {
 

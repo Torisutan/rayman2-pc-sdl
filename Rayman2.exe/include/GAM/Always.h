@@ -1,9 +1,7 @@
 #if !defined(__ALWAYS_H__)
 #define __ALWAYS_H__
 
-#if _MSC_VER >= 1000
 #pragma once
-#endif
 
 #include "SPO/HieHand.h"
 #include "GAM/GAMLst.h"

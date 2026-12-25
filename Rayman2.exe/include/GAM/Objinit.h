@@ -1,9 +1,7 @@
 #if !defined(__OBJINIT_H__)
 #define __OBJINIT_H__
 
-#if _MSC_VER >= 1000
 #pragma once
-#endif
 
 #include <stdio.h>
 #include "SPO/HieHand.h"

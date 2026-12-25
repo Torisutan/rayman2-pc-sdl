@@ -1,9 +1,7 @@
 #if !defined (__IPT_Main_H__)
 #define __IPT_Main_H__
 
-#if _MSC_VER >= 1000
 #pragma once
-#endif
 
 #include "acp_base.h"
 #include "IPT/IPT_Hdl.h"
@@ -20,10 +18,6 @@ extern void IPT_fn_vFirstInitInput();                       /* 0x0042DE50 */
 extern void IPT_fn_vInitMemory(unsigned long _ulMemSize);
 
 extern void IPT_fn_vDesinitInputWhenLoadSnapshot();
-#if defined(WIN32) && defined(_WINDEF_)
-extern void IPT_fn_vInitInputWhenLoadSnapshot( HINSTANCE hInstance, HWND hWindow );
-
-#endif
 
 extern void IPT_fn_vInitInput(short sHistoricSize);
 

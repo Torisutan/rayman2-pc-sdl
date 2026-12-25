@@ -1,9 +1,7 @@
 #if !defined(__GAMSAVE_H__)
 #define __GAMSAVE_H__
 
-#if _MSC_VER >= 1000
 #pragma once
-#endif
 
 #include "GAM/Header.h"
 #include "acp_base.h"

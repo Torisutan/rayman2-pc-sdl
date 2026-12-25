@@ -45,12 +45,8 @@ void (*GLI_DRV_g_vSendSpriteToClipWithUV)(struct GLI_tdstAligned2DVector_ *, MTH
     struct GLI_tdstInternalGlobalValuesFor3dEngine_ *);           /* 0x00504524 */
 void (*GLI_DRV_g_vSendSpriteToClip)(struct GLI_tdstAligned2DVector_ *, MTH_tdxReal,
     struct GLI_tdstInternalGlobalValuesFor3dEngine_ *);           /* 0x00504530 */
-#if defined(LINUX)
 /* 4-byte colours (long has 8 bytes on x86_64 Linux) */
 void (*GLI_DRV_g_vSendSpriteToClipWithColors)(struct GLI_tdstAligned2DVector_ *, unsigned int *, MTH_tdxReal,
-#else /* LINUX */
-void (*GLI_DRV_g_vSendSpriteToClipWithColors)(struct GLI_tdstAligned2DVector_ *, unsigned long *, MTH_tdxReal,
-#endif /* LINUX */
     struct GLI_tdstInternalGlobalValuesFor3dEngine_ *);           /* 0x00504838 */
 void (*GLI_DRV_g_vFlipDeviceWithSyncro)(void);                    /* 0x00504538 */
 void (*GLI_DRV_g_vFlipDevice)(void);                              /* 0x00504818 */

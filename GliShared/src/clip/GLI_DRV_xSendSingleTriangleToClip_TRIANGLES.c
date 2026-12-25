@@ -1,7 +1,6 @@
 #include "GliDX6vf/GliDX6vf.h"
 #include "GliDX6vf/GliDX6vf_State.h"
 #include "GliDX6vf/clip_staging.h"
-#include "GliDX6vf/GLI_DiagLog.h"
 #include "GEO.h"
 #include "GLI.h"
 
@@ -12,11 +11,6 @@ GLI_DRV_xSendSingleTriangleToClip_TRIANGLES(void *pVertices, void *pUVSrc, GLI_t
     const unsigned int *src = (const unsigned int *)pVertices;
     short               indices[3];
 
-    GLI_M_DiagCountSend();
-    if (GLI_g_ActivateGliFlag && GLI_DiagVerbose()) {
-        GLI_DiagLog("send xSendSingleTriangleToClip_TRIANGLES #%lu pVertices=%p pUVSrc=%p pGMT=%p",
-                    GLI_g_DiagSendCount, pVertices, pUVSrc, (void *)p_stGlobaleMT);
-    }
     indices[0] = 0;
     indices[1] = 1;
     indices[2] = 2;

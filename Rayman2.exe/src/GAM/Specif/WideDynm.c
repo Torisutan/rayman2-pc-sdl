@@ -11,7 +11,6 @@
   DNM_C_ComplexSize): the native one is allocated at the same size.
  =======================================================================================
  */
-#ifdef RAYMAN2_WIDE_LEVELS
 
 #include <string.h>
 
@@ -486,5 +485,3 @@ void DNM_fn_vWideCheckParsingDatas(void *_p_vNative, void *_p_vEngine)
     GAM_M_vWideCheckValue(p_stN, p_stE, xOutAlpha);
     GAM_M_vWideCheckValue(p_stN, p_stE, stVector);
 }
-
-#endif /* RAYMAN2_WIDE_LEVELS */

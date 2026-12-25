@@ -20,7 +20,6 @@
   are the original's, the size counted in the native structures.
  =======================================================================================
  */
-#ifdef RAYMAN2_WIDE_LEVELS
 
 #include <stdlib.h>
 #include <string.h>
@@ -292,5 +291,3 @@ void GAM_fn_vWideCheckAlwaysActiveCharacter(void *_p_vNative, void *_p_vEngine)
     GAM_M_vWideCheckPointer(p_stN, p_stE, hNextBrotherDyn, eWideKindAlwaysActiveCharacter);
     GAM_M_vWideCheckPointer(p_stN, p_stE, hPrevBrotherDyn, eWideKindAlwaysActiveCharacter);
 }
-
-#endif /* RAYMAN2_WIDE_LEVELS */

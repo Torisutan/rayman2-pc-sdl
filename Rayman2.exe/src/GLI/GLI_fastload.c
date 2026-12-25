@@ -12,9 +12,7 @@
  =======================================================================================
  */
 
-#ifdef WIN32
-#include <windows.h>
-#endif /* WIN32 */
+#include "cpa_std.h"
 #include "TMR/sdl_timer.h"   /* GetTickCount from the SDL timer */
 #include "VIG/Specif/PC_Vignette.h"
 #include "GLI/Texture.h"

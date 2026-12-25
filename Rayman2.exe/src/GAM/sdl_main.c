@@ -37,14 +37,13 @@
 #include "GAM/GAM_userdir.h"
 #include "GAM/GAM_gamedir.h"
 #include "GAM/GAM_errlog.h"
+#include "GAM/GAM_system.h"
 #include "GAM/Specif/PC_GameITF.h"
 #include "GAM/Specif/PC_Globals.h"
 #include "FIL/Specif/PC_Ini.h"
 #include "PRF.h"
 
-#if defined(WIN32)
-#include <io.h>
-#endif /* WIN32 */
+#include "cpa_std.h"
 /* LINUX: LDR/Specif/u_script.h (a Windows path) */
 #define GAM_M_iAccess(szPath,iMode)		_access((szPath),(iMode))
 
@@ -213,13 +212,8 @@ unsigned long GAM_PC_fn_ulDispatchWmActivate(void)
         if ( gs_p_stSDLWindow != NULL )
         {
             fn_vSetTitle(C_szPauseTitle);
-#ifdef WIN32
-            /* A fullscreen driver may have made the window a popup (GOG's OpenGL driver
-               does). SDL is told: it puts its own style back when the window leaves the
-               minimized state, and the game would return in a captioned window. */
-            SDL_SetWindowBordered(gs_p_stSDLWindow,
-                                  (GetWindowLongA((HWND)(*g_hWnd), GWL_STYLE) & WS_CAPTION) != 0);
-#endif /* WIN32 */
+            GAM_fn_vKeepWindowStyle(gs_p_stSDLWindow);
+
             SDL_MinimizeWindow(gs_p_stSDLWindow);
         }
     }
@@ -711,18 +705,6 @@ static SDL_Window *fn_p_stCreateWindow(void)
                             SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN | fn_ulDriverWindowFlags());
 }
 
-static HANDLE fn_hHandleOfWindow(SDL_Window *p_stWindow)
-{
-#ifdef WIN32
-    return (HANDLE)SDL_GetPointerProperty(SDL_GetWindowProperties(p_stWindow),
-                                          SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
-#else
-    /* No Win32 window: the engine and its linked-in driver get SDL's window as their HWND,
-       which the target's types header declares (as the original's console headers do) */
-    return (HANDLE)p_stWindow;
-#endif /* WIN32 */
-}
-
 int GAM_fn_bCreateMainWindow(HINSTANCE hInstance, int iShowCmd)
 {
     (void)hInstance; (void)iShowCmd;
@@ -734,7 +716,7 @@ int GAM_fn_bCreateMainWindow(HINSTANCE hInstance, int iShowCmd)
         return 0;
     }
 
-    *g_hWnd = fn_hHandleOfWindow(gs_p_stSDLWindow);
+    *g_hWnd = GAM_fn_hGetHandleOfWindow(gs_p_stSDLWindow);
     if ( *g_hWnd == NULL )
     {
         fn_iStartupError("The game window has no handle", GAM_C_lExitWindow);
@@ -764,7 +746,7 @@ int GAM_PC_fn_bReplaceMainWindow(void)
 {
     SDL_Window *p_stOld = gs_p_stSDLWindow;
     SDL_Window *p_stNew = fn_p_stCreateWindow();
-    HANDLE      hNew    = p_stNew != NULL ? fn_hHandleOfWindow(p_stNew) : NULL;
+    HANDLE      hNew    = p_stNew != NULL ? GAM_fn_hGetHandleOfWindow(p_stNew) : NULL;
 
     if ( hNew == NULL )
     {
@@ -883,9 +865,7 @@ int __stdcall GAM_PC_fn_WinMain(HINSTANCE hInstance,
         return -1;
     }
 
-#ifdef WIN32
-    CreateMutexA(NULL, TRUE, "RAYMAN2EXE");
-    if ( GetLastError() == ERROR_ALREADY_EXISTS
+    if ( GAM_fn_bIsSecondGame()
 #if defined(RAYMAN2_REGRESS)
         && !REGRESS_fn_bActive()   /* regression runs start one instance per sandbox (docs/DEVIATIONS.md 70) */
 #endif /* RAYMAN2_REGRESS */
@@ -894,7 +874,6 @@ int __stdcall GAM_PC_fn_WinMain(HINSTANCE hInstance,
         SDL_SetError("another Rayman 2 is already running");
         return fn_iStartupError("Cannot start a second game", GAM_C_lExitSecondGame);
     }
-#endif /* WIN32 */
 
     Erm_fn_vSetCallBackForExit(fn_vErmExit);
     SDL_SetMainReady();
@@ -915,9 +894,7 @@ int __stdcall GAM_PC_fn_WinMain(HINSTANCE hInstance,
     GAM_PC_g_hInstance = hInstance;
     strcpy(GAM_g_szCmdLine, p_szCmdLine);
 
-#ifdef WIN32
-    SetErrorMode(SEM_FAILCRITICALERRORS);
-#endif /* WIN32 */
+    GAM_fn_vInitSystem();
 
     MMG_fn_vInit(1);
 

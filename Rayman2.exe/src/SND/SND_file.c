@@ -18,10 +18,7 @@
 #include <string.h>
 #include "SND/snddef.h"
 
-
-#if defined(WIN32)
-#include <direct.h>
-#endif /* WIN32 */
+#include "cpa_std.h"
 /* LINUX: LDR/Specif/u_script.h (a Windows path) */
 #define M_iChangeDir(szDir)				_chdir(szDir)
 #define M_szGetDir(szDir,iMax)			_getcwd((szDir),(iMax))

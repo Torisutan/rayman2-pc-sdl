@@ -2,9 +2,7 @@
 #if !defined(__MSPrtSrc_H__)
 #define __MSPrtSrc_H__
 
-#if _MSC_VER >= 1000
 #pragma once
-#endif
 
 struct tdstEngineObject_;
 #include "GAM/Header.h"

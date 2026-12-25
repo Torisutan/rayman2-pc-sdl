@@ -699,11 +699,7 @@ void fn_vInitLevelLoop(void)
             for (uIdx = 0; uIdx < SNA_g_stFixInfo.ulNbFixObject; uIdx++)
             {
                 struct tdstEngineObject_ *p_stObject = (struct tdstEngineObject_ *)SNA_fn_vReadPointerFromGlobalPointersFile();
-#if defined(WIN64)
-                SNA_g_stFixInfo.a_ulFixObject[uIdx] = (unsigned __int64)p_stObject;
-#else /* WIN64 */
-                SNA_g_stFixInfo.a_ulFixObject[uIdx] = (unsigned long)p_stObject;
-#endif /* WIN64 */
+                SNA_g_stFixInfo.a_ulFixObject[uIdx] = (uintptr_t)p_stObject;
                 if (fn_h_StandardGameGetSuperObject(p_stObject->h_StandardGame) != 0)
                 {
                     int iSaveBlock488;
@@ -711,11 +707,7 @@ void fn_vInitLevelLoop(void)
                     struct tdstEngineObject_ *p_stActor = M_GetEngineObject(p_stSuperObj);
 
                     fn_vStandardGameSetSuperObject(p_stActor->h_StandardGame, p_stSuperObj);
-#if defined(WIN64)
-                    SNA_g_stFixInfo.a_ulFixObject[uIdx] = (unsigned __int64)p_stActor;
-#else /* WIN64 */
-                    SNA_g_stFixInfo.a_ulFixObject[uIdx] = (unsigned long)p_stActor;
-#endif /* WIN64 */
+                    SNA_g_stFixInfo.a_ulFixObject[uIdx] = (uintptr_t)p_stActor;
                     SNA_fn_vReadStructureFromGlobalPointersFile((int *)&p_stActor->h_3dData->stGLIObjectMatrix, sizeof(POS_tdstCompletePosition));
                     p_stSuperObj->ulFlags = SNA_fn_vReadPointerFromGlobalPointersFile();
                     SNA_fn_vReadStructureFromGlobalPointersFile(&iSaveBlock488, 4);

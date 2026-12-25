@@ -1,9 +1,7 @@
 #ifndef _ANIM_H_
 #define _ANIM_H_
 
-#if _MSC_VER >= 1000
 #pragma once
-#endif
 
 #ifndef __ANIM_S_H__
 typedef struct tdstAnim3d_ tdstAnim3d;

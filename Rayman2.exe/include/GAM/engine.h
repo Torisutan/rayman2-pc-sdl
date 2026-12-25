@@ -1,9 +1,7 @@
 #if !defined(___Engine_h__)
 #define ___Engine_h__
 
-#if _MSC_VER >= 1000
 #pragma once
-#endif
 
 #include "GAM/Header.h"
 #include "MTH/MTH3D.h"

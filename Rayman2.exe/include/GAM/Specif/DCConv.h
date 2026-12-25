@@ -9,8 +9,6 @@
 #ifndef __DCCONV_H__
 #define __DCCONV_H__
 
-#ifdef RAYMAN2_DREAMCAST_LEVELS
-
 /* The row each PC script table gets in Dreamcast mode, past its own (GAM/Specif/DCScript.h):
    the console rows the PC has no handler for */
 #define GAM_C_uwDCConditionDummy    149
@@ -50,7 +48,5 @@ extern unsigned long fn_ulDCConvRanges(GAM_tdstDCConvRange **pp_stFirst);
 extern void fn_vDCConvFree(void);
 /* A Dreamcast matrix (0x68 bytes, the 4x4 form) in the PC's layout (0x58 bytes) */
 extern void fn_vDCConvertMatrix(const unsigned char *p_ucOld, unsigned char *p_ucNew);
-
-#endif /* RAYMAN2_DREAMCAST_LEVELS */
 
 #endif /* __DCCONV_H__ */

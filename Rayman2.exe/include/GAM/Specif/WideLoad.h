@@ -8,8 +8,6 @@
 #ifndef __WIDELOAD_H__
 #define __WIDELOAD_H__
 
-#ifdef RAYMAN2_WIDE_LEVELS
-
 #include "MMG/SNA_wide.h"
 
 /* What a .gpt pointer is, in the engine's order of reading (GAM/Initeng.c) */
@@ -583,7 +581,5 @@ extern void WP_fn_vWideCheckArc(void *_p_vNative, void *_p_vEngine);
 extern void AI_fn_vWideCheckString(void *_p_vNative, void *_p_vEngine);
 extern void AI_fn_vWideCheckDsgVar(void *_p_vNative, void *_p_vEngine);
 extern void AI_fn_vWideCheckDsgMem(void *_p_vNative, void *_p_vEngine);
-
-#endif /* RAYMAN2_WIDE_LEVELS */
 
 #endif /* __WIDELOAD_H__ */

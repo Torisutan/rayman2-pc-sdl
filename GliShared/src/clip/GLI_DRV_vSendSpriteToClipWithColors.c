@@ -1,7 +1,6 @@
 #include "GliDX6vf/GliDX6vf.h"
 #include "GliDX6vf/GliDX6vf_State.h"
 #include "GliDX6vf/clip_staging.h"
-#include "GliDX6vf/GLI_DiagLog.h"
 
 void __cdecl
 GLI_DRV_vSendSpriteToClipWithColors(float *param_1, unsigned int *param_2,
@@ -10,11 +9,6 @@ GLI_DRV_vSendSpriteToClipWithColors(float *param_1, unsigned int *param_2,
     float u_right, u_left, v_top, v_bot;
     unsigned int uVar8;
 
-    GLI_M_DiagCountSend();
-    if (GLI_g_ActivateGliFlag && GLI_DiagVerbose()) {
-        GLI_DiagLog("send vSendSpriteToClipWithColors #%lu p1=%p colors=%p z=0x%08x ctx=0x%x",
-                    GLI_g_DiagSendCount, (void *)param_1, (void *)param_2, *(unsigned int *)&param_3, (int)p_stGlobals);
-    }
     GLI_ResetStagingCursor();
 
     if (param_1[1] == param_1[5]) {

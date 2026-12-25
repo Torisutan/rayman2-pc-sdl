@@ -19,7 +19,6 @@
   (GAM_fn_vWideLoadLevel), and on x86 checked against the engine's (GAM_fn_vWideCheck).
  =======================================================================================
  */
-#ifdef RAYMAN2_WIDE_LEVELS
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -1061,5 +1060,3 @@ void GAM_fn_vWideReport(const char *_szLevel)
     fn_vWriteDifferences(p_stFile);
     fclose(p_stFile);
 }
-
-#endif /* RAYMAN2_WIDE_LEVELS */

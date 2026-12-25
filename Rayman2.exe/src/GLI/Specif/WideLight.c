@@ -12,7 +12,6 @@
   maps are not loaded (their size is not stored in the light): deferred, counted by the check.
  =======================================================================================
  */
-#ifdef RAYMAN2_WIDE_LEVELS
 
 #include <string.h>
 
@@ -157,5 +156,3 @@ void GLI_fn_vWideCheckLight(void *_p_vNative, void *_p_vEngine)
     GAM_M_vWideCheckValue(p_stN, p_stE, xIntensity_Max);
     GAM_M_vWideCheckValue(p_stN, p_stE, stBackgroundColor);
 }
-
-#endif /* RAYMAN2_WIDE_LEVELS */

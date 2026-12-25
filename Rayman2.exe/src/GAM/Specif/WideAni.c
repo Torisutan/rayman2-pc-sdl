@@ -14,7 +14,6 @@
   stack's reset position) from the level's .gpt.
  =======================================================================================
  */
-#ifdef RAYMAN2_WIDE_LEVELS
 
 #include <stdlib.h>
 #include <string.h>
@@ -346,5 +345,3 @@ void GAM_fn_vWideCheckAnim(void *_p_vNative, void *_p_vEngine)
         GAM_M_vWideCheckValue(p_stEventN, p_stEventE, uwChannelNumber);
     }
 }
-
-#endif /* RAYMAN2_WIDE_LEVELS */

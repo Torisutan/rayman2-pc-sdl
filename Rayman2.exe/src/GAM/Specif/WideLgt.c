@@ -9,7 +9,6 @@
   list comes through the sector's loader (SCT/Specif/WideSct.c).
  =======================================================================================
  */
-#ifdef RAYMAN2_WIDE_LEVELS
 
 #include <string.h>
 
@@ -106,5 +105,3 @@ void GAM_fn_vWideCheckMSLight(void *_p_vNative, void *_p_vEngine)
     GAM_M_vWideCheckValue(p_stN, p_stE, ucSecondRLI);
     GAM_M_vWideCheckValue(p_stN, p_stE, ucBlendPercent);
 }
-
-#endif /* RAYMAN2_WIDE_LEVELS */

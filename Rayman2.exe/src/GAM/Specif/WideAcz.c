@@ -15,7 +15,6 @@
   element its next), in that order.
  =======================================================================================
  */
-#ifdef RAYMAN2_WIDE_LEVELS
 
 #include <string.h>
 
@@ -258,5 +257,3 @@ void GAM_fn_vWideCheckZdxIndexElement(void *_p_vNative, void *_p_vEngine)
     GAM_M_vWideCheckPointer(p_stN, p_stE, hNextBrotherSLk, eWideKindZdxIndexElement);
     GAM_M_vWideCheckValue(p_stN, p_stE, uwZdxIndex);
 }
-
-#endif /* RAYMAN2_WIDE_LEVELS */
