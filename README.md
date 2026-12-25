@@ -172,9 +172,9 @@ CMake options (default in brackets):
 | Option | Default | Effect |
 |---|---|---|
 | `R2_GLI_VK` | off | Vulkan renderer beside the OpenGL one (ubi.ini GLI_DllFile=GliVK) |
-| `R2_REGRESS` | on | Compile in the regression harness (inactive unless R2_REGRESS_OUT is set) |
-| `R2_DREAMCAST_LEVELS` | off | Read the Dreamcast levels (work in progress) |
-| `R2_WIDE_LEVELS` | off | 32-bit x86: level data built by the loaders of the 64-bit builds, which always use them |
+| `R2_REGRESS` | on | The regression harness (inactive unless R2_REGRESS_OUT is set) |
+| `R2_WIDE_LEVELS` | off | 32-bit: the level loaders of the 64-bit builds, which always use them |
+| `R2_DREAMCAST_LEVELS` | off | Read the Dreamcast's levels (work in progress) |
 | `R2_PROFILER` | off | Profiler chronos sent to Tracy (needs R2_TRACY_DIR) |
 
 The original-toolchain build (byte matching) is upstream's: [BUILDING.md](BUILDING.md).

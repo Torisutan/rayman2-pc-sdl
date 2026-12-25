@@ -1,9 +1,9 @@
 #ifndef _SNDTYPE_H_
 #define _SNDTYPE_H_
 
-#include "SND\snddef.h"
+#include "SND/snddef.h"
 
-#include "SND\sndhandl.h"
+#include "SND/sndhandl.h"
 
 typedef long SndReal;
 #define C_SNDREAL_1 0x10000

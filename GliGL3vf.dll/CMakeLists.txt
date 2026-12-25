@@ -38,8 +38,8 @@ add_custom_command(OUTPUT ${R2_GL3_SHADER_H}
   VERBATIM)
 
 add_library(GliGL3vf STATIC ${R2_GL3_SOURCES} ${R2_GL3_SHADER_H})
-r2_renderer_library(GliGL3vf)
 target_include_directories(GliGL3vf PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}/include
+  ${CMAKE_SOURCE_DIR}/Rayman2.exe/include
   ${CMAKE_CURRENT_BINARY_DIR}/gen)
 target_link_libraries(GliGL3vf PUBLIC GliShared)

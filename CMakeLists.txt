@@ -1,249 +1,84 @@
-# Modern toolchain build of Rayman2.exe (32-bit x86, current MSVC or clang-cl).
+# Rayman 2: the engine as a program for Windows (32 and 64 bit) and Linux (x86_64, aarch64, i686).
 #
-# MSVC (Visual Studio generator):
-#   cmake -S . -B build-cmake -A Win32
-#   cmake --build build-cmake --config Release
-# clang-cl (from an x86 developer prompt, vcvars32.bat; any single-config generator):
-#   cmake -S . -B build-clang -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=Release
-#         -DCMAKE_C_COMPILER=clang-cl -DCMAKE_C_COMPILER_TARGET=i686-pc-windows-msvc
-#         -DCMAKE_LINKER=lld-link
-#   cmake --build build-clang
+#   cmake --preset windows-x64          (or windows-x86, linux, linux-i686: CMakePresets.json)
+#   cmake --build --preset windows-x64
 #
-# The translation units and their link order come from Rayman2.exe/tu.json.
-#
-# SDL3 (window, events, input, timers, sound output) comes from vcpkg in manifest mode (vcpkg.json):
-#   -DVCPKG_TARGET_TRIPLET=x86-windows -DCMAKE_TOOLCHAIN_FILE=<vcpkg>/scripts/buildsystems/vcpkg.cmake
-#
-# Linux (i686, gcc; docs/PLAN.md Phase 5 step 8): SDL3 from the system
-# (libsdl3-dev:i386):
-#   cmake -S . -B build-linux -G Ninja --toolchain tools/linux-i686.cmake -DCMAKE_BUILD_TYPE=Release
-#   cmake --build build-linux
-cmake_minimum_required(VERSION 3.20)
+# SDL3 comes from vcpkg on Windows (vcpkg.json, the presets set it up) and from the system on Linux.
+# The engine is Rayman2.exe/ (sources by module: Rayman2.exe/sources.cmake); the sound drivers
+# (WAVMWBVR.dll, APMmxBVR.dll) and the renderer drivers (GliShared, GliGL3vf.dll, GliVKvf.dll) are
+# static libraries linked into it.
+cmake_minimum_required(VERSION 3.24)
+
 option(R2_GLI_VK "Vulkan renderer beside the OpenGL one (USE_GLI_VK; ubi.ini GLI_DllFile=GliVK)" OFF)
+option(R2_REGRESS "The regression harness (src/app/regress.c; inactive unless R2_REGRESS_OUT is set)" ON)
+option(R2_WIDE_LEVELS "32-bit: the level loaders of the 64-bit builds, which always use them (docs/PLAN.md 64-bit data)" OFF)
+option(R2_DREAMCAST_LEVELS "Read the Dreamcast's levels (docs/PLAN.md Advanced settings; work in progress)" OFF)
+option(R2_PROFILER "Profiler chronos sent to Tracy (USE_PROFILER; needs R2_TRACY_DIR)" OFF)
+
 if(R2_GLI_VK)
-  # Read by the vcpkg toolchain at project(): SDL3 with its Vulkan surfaces (manifest feature "vulkan")
+  # read by the vcpkg toolchain at project(): SDL3 with its Vulkan surfaces (manifest feature "vulkan")
   list(APPEND VCPKG_MANIFEST_FEATURES vulkan)
 endif()
 project(Rayman2 C)
 if(WIN32)
   enable_language(RC)
 endif()
+find_package(SDL3 CONFIG REQUIRED)
+# keep any build tree out of git, whatever its name
+file(WRITE ${CMAKE_BINARY_DIR}/.gitignore "*\n")
 
-# Compiler forms used below: MSVC's optimisation flags or gcc/clang's; the warnings.
-if(MSVC)
-  set(R2_OPT_FLAGS /O2 /Gy)
+set(CMAKE_C_STANDARD 17)   # not C23, where an empty parameter list means void
+set(CMAKE_C_EXTENSIONS ON)
+set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreadedDLL)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/$<CONFIG>)   # the same on every generator
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/$<CONFIG>)
+
+# ---- r2_common: what every module compiles with: target macros (docs/PLAN.md "Platform macros"),
+# compiler flags, warnings ----------------------------------------------------------------------
+add_library(r2_common INTERFACE)
+target_link_libraries(r2_common INTERFACE SDL3::SDL3)
+if(WIN32)
+  # _CRT_SECURE_NO_WARNINGS: strcpy, sprintf, fopen, ... are the standard's; no *_s variants elsewhere
+  target_compile_definitions(r2_common INTERFACE WIN32 _CRT_SECURE_NO_WARNINGS)
 else()
-  # MSVC's semantics, which the engine's code relies on: values read through a pointer of another
-  # type (*(long *)&xFloat, everywhere in the math and the renderer), signed overflow that wraps,
-  # a global defined in several files (its link merges them), and a signed plain char (ARM's is
-  # unsigned), and a product rounded before it is added (gcc fuses the two into one operation where
-  # the processor has it, as on aarch64: other last bits)
-  set(R2_OPT_FLAGS -O2 -fno-strict-aliasing -fwrapv -fcommon -fsigned-char -ffp-contract=off)
+  target_compile_definitions(r2_common INTERFACE LINUX)
+  # the target prefix, first in every file, as the console projects of the original engine structure
+  target_compile_options(r2_common INTERFACE -include ${CMAKE_SOURCE_DIR}/Rayman2.exe/include/Linux_Precomp.h)
 endif()
-# Every warning is an error on every target (cmake --compile-no-warning-as-error: not). Off are only the classes that object to the original
-# engine's way of writing, not to a possible fault:
+if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+  target_compile_definitions(r2_common INTERFACE WIDE_POINTERS $<$<BOOL:${WIN32}>:WIN64>)
+endif()
+
+# Every warning is an error on every target (cmake --compile-no-warning-as-error: not). Off are only
+# the classes that object to the original engine's way of writing, not to a possible fault:
 #   parameters a function of a common signature does not use (C4100, unused-parameter)
 #   a value stored in a narrower type without a cast (C4244, C4267), a constant cut by its cast (C4310)
 #   a block's variable named as an outer one (C4456, C4459), a union without a name (C4201: C11)
 #   gcc and clang: a switch over some of an enumeration's values, a case that runs into the next, a
 #   structure's last fields left to be 0, "register" after "static", a char as an index, indentation,
-#   a file read without a check, a value stored and not read again, strncpy without its final 0
+#   a file read without a check, a value stored and not read again, strncpy without its final 0,
+#   "\xE9" "CRAN" (ends the character's code)
 set(CMAKE_COMPILE_WARNING_AS_ERROR ON)
 if(MSVC)
-  set(R2_WARN_FLAGS /W4 /wd4100 /wd4201 /wd4244 /wd4267 /wd4310 /wd4456 /wd4459)
+  target_compile_options(r2_common INTERFACE $<$<NOT:$<CONFIG:Debug>>:/O2 /Gy>
+    /W4 /wd4100 /wd4201 /wd4244 /wd4267 /wd4310 /wd4456 /wd4459)
 else()
-  set(R2_WARN_FLAGS -Wall -Wextra -Wno-unused-parameter -Wno-switch -Wno-implicit-fallthrough
+  # MSVC's semantics, which the engine's code relies on: values read through a pointer of another
+  # type (*(long *)&xFloat, everywhere in the math and the renderer), signed overflow that wraps, a
+  # global defined in several files (its link merges them), a signed plain char (ARM's is unsigned),
+  # and a product rounded before it is added (gcc fuses the two where the processor can, as on
+  # aarch64: other last bits)
+  target_compile_options(r2_common INTERFACE $<$<NOT:$<CONFIG:Debug>>:-O2>
+    -fno-strict-aliasing -fwrapv -fcommon -fsigned-char -ffp-contract=off
+    -Wall -Wextra -Wno-unused-parameter -Wno-switch -Wno-implicit-fallthrough
     -Wno-missing-field-initializers -Wno-missing-braces -Wno-char-subscripts
-    -Wno-misleading-indentation -Wno-unused-result -Wno-unused-but-set-variable)
-  if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
-    list(APPEND R2_WARN_FLAGS -Wno-old-style-declaration -Wno-stringop-truncation)
-  else()
-    list(APPEND R2_WARN_FLAGS -Wno-string-concatenation)   # "\xE9" "CRAN": ends the character's code
-  endif()
-endif()
-if(NOT MSVC)
-  # gnu17, not the compiler's default (gcc 15: C23, where an empty parameter list means void and
-  # bool/true/false are keywords).
-  set(CMAKE_C_STANDARD 17)
-  set(CMAKE_C_EXTENSIONS ON)
-endif()
-# Keep any build tree out of git, whatever its name.
-file(WRITE ${CMAKE_BINARY_DIR}/.gitignore "*
-")
-
-set(R2_DIR ${CMAKE_SOURCE_DIR}/Rayman2.exe)
-
-# ---- translation units, in link order ---------------------------------------------------------
-file(READ ${R2_DIR}/tu.json R2_TU_JSON)
-string(JSON R2_TU_COUNT LENGTH ${R2_TU_JSON} link_order)
-math(EXPR R2_TU_LAST "${R2_TU_COUNT} - 1")
-set(R2_SOURCES)
-foreach(i RANGE ${R2_TU_LAST})
-  string(JSON src GET ${R2_TU_JSON} link_order ${i} src)
-  list(APPEND R2_SOURCES ${R2_DIR}/${src})
-  # Per-TU retail flags (G6 = Pentium Pro scheduling, MD = DLL CRT, none) only matter for byte
-  # matching; the modern build uses one codegen for every TU.
-endforeach()
-
-# ---- resources: own icon and manifest (src/app/Rayman2.rc); the icon is generated ------------
-set(R2_RC)
-set(R2_ICO)
-# the version the log, the GitHub report and the modules' version resource name (at configure time);
-# release tags only (v*): a test build's tag (test-issue4-...) is no version
-execute_process(COMMAND git describe --tags --match "v[0-9]*" --always --dirty WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
-                OUTPUT_VARIABLE R2_GIT_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
-if(NOT R2_GIT_VERSION)
-  set(R2_GIT_VERSION "unknown")
-endif()
-if(WIN32)
-  # VERSIONINFO numbers: vMAJOR.MINOR.PATCH, commits since the tag as the fourth; 0.0.0.0 without
-  # a tag. R2_Version.h is included by src/app/Version.rc2 (each module's .rc).
-  set(R2_VI_MAJOR 0)
-  set(R2_VI_MINOR 0)
-  set(R2_VI_PATCH 0)
-  set(R2_VI_BUILD 0)
-  if(R2_GIT_VERSION MATCHES "^v([0-9]+)\\.([0-9]+)\\.([0-9]+)")
-    set(R2_VI_MAJOR ${CMAKE_MATCH_1})
-    set(R2_VI_MINOR ${CMAKE_MATCH_2})
-    set(R2_VI_PATCH ${CMAKE_MATCH_3})
-    if(R2_GIT_VERSION MATCHES "^v[0-9.]+-([0-9]+)-g")
-      set(R2_VI_BUILD ${CMAKE_MATCH_1})
-    endif()
-  endif()
-  set(R2_VERSION_DIR ${CMAKE_BINARY_DIR}/gen/version)
-  configure_file(${R2_DIR}/src/app/R2_Version.h.in ${R2_VERSION_DIR}/R2_Version.h @ONLY)
-  # the resource compiler's include path of every module .rc: R2_Version.h and Version.rc2
-  set(R2_VERSION_RC_INCLUDES ${R2_VERSION_DIR} ${R2_DIR}/src/app)
-  find_package(Python3 REQUIRED COMPONENTS Interpreter)
-  set(R2_ICO ${CMAKE_BINARY_DIR}/Rayman2.ico)
-  add_custom_command(
-    OUTPUT ${R2_ICO}
-    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/make_icon.py ${R2_ICO}
-    DEPENDS ${CMAKE_SOURCE_DIR}/tools/make_icon.py
-    COMMENT "Generating Rayman2.ico"
-    VERBATIM)
-  set(R2_RC ${R2_DIR}/src/app/Rayman2.rc)
-  set_source_files_properties(${R2_RC} PROPERTIES OBJECT_DEPENDS
-    "${R2_ICO};${R2_DIR}/src/app/Rayman2.manifest;${R2_DIR}/src/app/Version.rc2;${R2_VERSION_DIR}/R2_Version.h")
+    -Wno-misleading-indentation -Wno-unused-result -Wno-unused-but-set-variable
+    $<$<C_COMPILER_ID:GNU>:-Wno-old-style-declaration -Wno-stringop-truncation>
+    $<$<C_COMPILER_ID:Clang>:-Wno-string-concatenation>)
 endif()
 
-# ---- Linux: the configuration it builds, and its files ------------------------------------------
-# One configuration (docs/PLAN.md Phase 5 step 8): window, input, timers and sound output through
-# SDL. The target prefix Linux_Precomp.h comes first
-# in every file (exe and both driver kinds), as the console projects of the original engine structure include theirs.
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-  set(R2_TARGET_PREFIX -include ${R2_DIR}/include/Linux_Precomp.h)
-  # The Linux target's C runtime names and Windows paths (LDR/Specif/u_script.h, u_files.h).
-  list(APPEND R2_SOURCES ${R2_DIR}/src/LDR/Specif/U_script.c ${R2_DIR}/src/LDR/Specif/U_files.c)
-  # The sound drivers spell some includes with a backslash (SND\snddef.h, the original's form): a
-  # forwarder per name, generated (no such file name on Windows).
-  set(R2_FWD_DIR ${CMAKE_BINARY_DIR}/linux_fwd)
-  foreach(h snddef sndhandl)
-    file(WRITE "${R2_FWD_DIR}/SND\\${h}.h" "#include \"SND/${h}.h\"\n")
-  endforeach()
-endif()
-
-# ---- fork-only code (Rayman2.exe/src/app), each part behind its own define -----------------------
-option(R2_REGRESS "Compile in the regression harness (src/app/regress.c; inactive unless R2_REGRESS_OUT is set)" ON)
-set(R2_FORK_DEFINES)
-if(R2_REGRESS)
-  list(APPEND R2_SOURCES ${R2_DIR}/src/app/regress.c)
-  list(APPEND R2_FORK_DEFINES RAYMAN2_REGRESS)
-endif()
-# widescreen (GLI_ratio.c), the loading bar's bounded rate (GLI_fastload.c)
-list(APPEND R2_SOURCES ${R2_DIR}/src/GLI/GLI_ratio.c ${R2_DIR}/src/GLI/GLI_fastload.c)
-# ubi.ini, options and saves in the user's folders unless the game folder has portable.txt
-# (Windows: Documents\UbiSoft\Rayman 2; Linux: the XDG config and data folders); the folders come
-# from SDL (docs/PLAN.md User folder).
-list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/GAM_userdir.c)
-# the language screen only until a language was chosen; the Port Options page with its renderer
-# quality, sector light and shadow settings (docs/PLAN.md Advanced settings)
-list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/GAM_langonce.c
-                       ${R2_DIR}/src/GAM/GAM_advset.c ${R2_DIR}/src/GLI/DevQual.c
-                       ${R2_DIR}/src/SCT/Specif/SectLgt.c ${R2_DIR}/src/SCT/Specif/SectMov.c ${R2_DIR}/src/SHW/Specif/ShwLevel.c)
-# Gamepad rumble: the Dreamcast's vibration request as a script procedure (GAM/Specif/Rumble.c),
-# sent to the SDL gamepads (INO/INO_rumble.h); docs/PLAN.md "Gamepad rumble".
-list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/Specif/Rumble.c)
-# The renderer drivers' list (GLI/Specif/GLI_Drivers.c) and the hardware transform-and-lighting
-# branch of GLI, taken when the bound driver offers it (GLI/GLI_hwdrv.c); docs/PLAN.md "Vulkan
-# renderer".
-list(APPEND R2_SOURCES ${R2_DIR}/src/GLI/Specif/GLI_Drivers.c ${R2_DIR}/src/GLI/GLI_hwdrv.c)
-if(R2_GLI_VK)
-  list(APPEND R2_FORK_DEFINES USE_GLI_VK)
-endif()
-# Reading the Dreamcast data (DCDATA/ from the player's own disc): work in progress, so far the
-# texture decoder (GLI/GLI_pvr.c, checked by tools/dc_tex_check.py) and the walk that finds the
-# images' pointer slots, then the structures rebuilt in the PC's layout (GAM/Specif/DCLoad.c,
-# DCWalk.c, DCConv.c, checked by tools/dc_walk_check.py); off until levels load.
-option(R2_DREAMCAST_LEVELS "Read the Dreamcast levels (RAYMAN2_DREAMCAST_LEVELS, docs/PLAN.md Advanced settings; work in progress)" OFF)
-if(R2_DREAMCAST_LEVELS)
-  list(APPEND R2_SOURCES ${R2_DIR}/src/GLI/GLI_pvr.c
-                         ${R2_DIR}/src/GLI/GLI_pvrtex.c
-                         ${R2_DIR}/src/GAM/Specif/DCLoad.c
-                         ${R2_DIR}/src/GAM/Specif/DCWalk.c
-                         ${R2_DIR}/src/GAM/Specif/DCConv.c
-                         ${R2_DIR}/src/GAM/Specif/DCLevel.c
-                         ${R2_DIR}/src/GAM/Specif/DCInput.c
-                         ${R2_DIR}/src/GAM/Specif/DCScript.c)
-  list(APPEND R2_FORK_DEFINES RAYMAN2_DREAMCAST_LEVELS)
-endif()
-# Level data for targets with wide pointers (RAYMAN2_WIDE_LEVELS, docs/PLAN.md "64-bit data"): the
-# 32-bit images of the level blocks and their pointer slots (MMG/SNA_wide.c), the .gpt streams read
-# as the roots of the per-module loaders (GAM/Specif/WideLoad.c). The only load path of 64-bit
-# targets, always on there; on 32-bit x86 an option, which also gives the hardware branch its elements
-option(R2_WIDE_LEVELS "32-bit x86: level data built by the loaders of the 64-bit builds, which always use them (RAYMAN2_WIDE_LEVELS, docs/PLAN.md 64-bit data)" OFF)
-if(R2_WIDE_LEVELS OR CMAKE_SIZEOF_VOID_P EQUAL 8)
-  list(APPEND R2_SOURCES ${R2_DIR}/src/MMG/SNA_wide.c
-                         ${R2_DIR}/src/GAM/Specif/WideLoad.c
-                         ${R2_DIR}/src/GAM/Specif/WideLvl.c
-                         ${R2_DIR}/src/GAM/Specif/WideFml.c
-                         ${R2_DIR}/src/GAM/Specif/WideTbl.c
-                         ${R2_DIR}/src/GAM/Specif/WideAni.c
-                         ${R2_DIR}/src/GAM/Specif/WideStdG.c
-                         ${R2_DIR}/src/GAM/Specif/WideOTyp.c
-                         ${R2_DIR}/src/GAM/Specif/WideAlw.c
-                         ${R2_DIR}/src/GAM/Specif/WideDynm.c
-                         ${R2_DIR}/src/GAM/Specif/WideCine.c
-                         ${R2_DIR}/src/GAM/Specif/WideMicr.c
-                         ${R2_DIR}/src/GAM/Specif/WideWLst.c
-                         ${R2_DIR}/src/GAM/Specif/WideColl.c
-                         ${R2_DIR}/src/GAM/Specif/WideZdx.c
-                         ${R2_DIR}/src/GAM/Specif/WideAcz.c
-                         ${R2_DIR}/src/GAM/Specif/WideSnd.c
-                         ${R2_DIR}/src/SND/Specif/WideBnk.c
-                         ${R2_DIR}/src/GAM/Specif/WideLgt.c
-                         ${R2_DIR}/src/GAM/Specif/WideSwap.c
-                         ${R2_DIR}/src/GAM/Specif/WideEng.c
-                         ${R2_DIR}/src/GLI/Specif/WideCam.c
-                         ${R2_DIR}/src/GLI/Specif/WideTex.c
-                         ${R2_DIR}/src/SCT/Specif/WideSct.c
-                         ${R2_DIR}/src/HIE/Specif/WideHie.c
-                         ${R2_DIR}/src/PO/Specif/WidePO.c
-                         ${R2_DIR}/src/PO/Specif/WideVS.c
-                         ${R2_DIR}/src/PO/Specif/WideCS.c
-                         ${R2_DIR}/src/GLI/Specif/WideGeo.c
-                         ${R2_DIR}/src/GLI/Specif/WideLight.c
-                         ${R2_DIR}/src/GLI/Specif/WideVmt.c
-                         ${R2_DIR}/src/COL/Specif/WideOct.c
-                         ${R2_DIR}/src/IPT/Specif/WideIpt.c
-                         ${R2_DIR}/src/FON/Specif/WideFon.c
-                         ${R2_DIR}/src/IPO/Specif/WideIPO.c
-                         ${R2_DIR}/src/AI/Specif/WideRule.c
-                         ${R2_DIR}/src/AI/Specif/WideDsg.c
-                         ${R2_DIR}/src/AI/Specif/WideWP.c
-                         ${R2_DIR}/src/AI/Specif/WideGrph.c
-                         ${R2_DIR}/src/MEC/Specif/WideDnm.c
-                         ${R2_DIR}/src/GMT/Specif/WideGmt.c)
-  list(APPEND R2_FORK_DEFINES RAYMAN2_WIDE_LEVELS)
-endif()
-# the fixed 60 Hz logic step: the display between two steps, the frame limiter (docs/PLAN.md Display)
-list(APPEND R2_SOURCES ${R2_DIR}/src/HIE/HieBlend.c ${R2_DIR}/src/POS/PosBlend.c ${R2_DIR}/src/GLI/DevLimit.c
-                       ${R2_DIR}/src/GAM/PlayAnim/PlaBlend.c)
-# Profiler chronos (USE_PROFILER: the PRF module, src/PRF/Profile.c; docs/PLAN.md Performance),
-# sent to the Tracy profiler through its client library, built here as TracyClient (shared: the exe
-# and the renderer module send to one client). R2_TRACY_DIR: the Tracy source tree; its version must
-# be the profiler's.
-option(R2_PROFILER "Profiler chronos sent to Tracy (USE_PROFILER; needs R2_TRACY_DIR)" OFF)
+# Profiler chronos (the PRF module; docs/PLAN.md Performance), sent to the Tracy profiler through its
+# client library. R2_TRACY_DIR: the Tracy source tree; its version must be the profiler's.
 if(R2_PROFILER)
   set(R2_TRACY_DIR "" CACHE PATH "Tracy source tree (public/TracyClient.cpp)")
   if(NOT EXISTS "${R2_TRACY_DIR}/public/TracyClient.cpp")
@@ -251,171 +86,94 @@ if(R2_PROFILER)
   endif()
   enable_language(CXX)
   add_library(TracyClient SHARED ${R2_TRACY_DIR}/public/TracyClient.cpp)
-  set_target_properties(TracyClient PROPERTIES MSVC_RUNTIME_LIBRARY MultiThreadedDLL
-    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/$<CONFIG> LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/$<CONFIG>)
+  set_target_properties(TracyClient PROPERTIES COMPILE_WARNING_AS_ERROR OFF)
   target_compile_definitions(TracyClient PUBLIC TRACY_ENABLE PRIVATE TRACY_EXPORTS INTERFACE TRACY_IMPORTS)
   target_include_directories(TracyClient PUBLIC ${R2_TRACY_DIR}/public)
   if(WIN32)
     target_link_libraries(TracyClient PRIVATE ws2_32 dbghelp)
   endif()
-  list(APPEND R2_SOURCES ${R2_DIR}/src/PRF/Profile.c)
-  list(APPEND R2_FORK_DEFINES USE_PROFILER)
+  target_compile_definitions(r2_common INTERFACE USE_PROFILER)
+  target_link_libraries(r2_common INTERFACE TracyClient)
 endif()
-# Files, ini files, the temp folder and level data on the C runtime, on every target.
-list(APPEND R2_SOURCES ${R2_DIR}/src/MMG/SNA_file.c ${R2_DIR}/src/SND/SND_file.c ${R2_DIR}/src/FIL/FIL_ini.c
-  ${R2_DIR}/src/FIL/FIL_path.c ${R2_DIR}/src/FIL/FIL_file.c)
-list(APPEND R2_SOURCES ${R2_DIR}/src/MTH/MTH_Debug.c)
-# The sound drivers WAVMWBVR (samples, mixer, output through SDL) and APMmxBVR (ADPCM streams), static
-# libraries linked into the exe, whose SND calls them directly. The game's DLL/Snd_Cpa.ini binds only
-# these two: MPEG, Midi, CD and record have no driver.
-foreach(drv WAVMWBVR APMmxBVR)
-  set(dir ${CMAKE_SOURCE_DIR}/${drv}.dll/src)
-  if(drv STREQUAL "WAVMWBVR")
-    set(srcs ${dir}/Win95/Sndstrm2.c ${dir}/Win95/pc_sndtrans.c ${dir}/sndvirt.c ${dir}/sndwave.c ${dir}/Sndxd.c
-      ${dir}/sndxdwav.c ${dir}/mixer/sndmix_pc.c ${dir}/sdl_sndwave.c)
-  else()
-    set(srcs ${dir}/SndAdpcm.c ${dir}/pc_sndxdadpcm.c ${dir}/mmx/sndadpcm_mmx_pc.c)
-  endif()
-  add_library(${drv} STATIC ${srcs})
-  set_target_properties(${drv} PROPERTIES MSVC_RUNTIME_LIBRARY MultiThreadedDLL)
-  target_include_directories(${drv} PRIVATE ${CMAKE_SOURCE_DIR}/${drv}.dll/include ${CMAKE_SOURCE_DIR}/WAVMWBVR.dll/include
-    ${R2_DIR}/include)   # cpa_std.h
-  target_compile_definitions(${drv} PRIVATE _CRT_SECURE_NO_WARNINGS)
-  target_compile_options(${drv} PRIVATE $<$<NOT:$<CONFIG:Debug>>:${R2_OPT_FLAGS}> ${R2_WARN_FLAGS})
-  if(R2_TARGET_PREFIX)
-    target_compile_options(${drv} PRIVATE ${R2_TARGET_PREFIX} -idirafter ${R2_FWD_DIR})
-  endif()
-endforeach()
-find_package(SDL3 CONFIG REQUIRED)
-# Window, events and engine loop on the main thread; timer counters; input devices; the error
-# manager's message box; the sound module's locks, threads and driver tests.
-list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/sdl_main.c)
-list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/GAM_gamedir.c)
-list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/GAM_errlog.c)
-# What the game needs from the system itself, with the entry point: one file per system (GAM/GAM_system.h)
-if(WIN32)
-  list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/Specif/PC_System.c)
-else()
-  list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/Specif/LNX_System.c)
-  # dladdr, the signal context's registers: the target prefix includes the system headers before the file's first line
-  set_source_files_properties(${R2_DIR}/src/GAM/Specif/LNX_System.c PROPERTIES COMPILE_DEFINITIONS _GNU_SOURCE)
-endif()
-# the version the log and the GitHub report name (R2_GIT_VERSION, resources section above)
-set_source_files_properties(${R2_DIR}/src/GAM/GAM_errlog.c PROPERTIES COMPILE_DEFINITIONS "RAYMAN2_VERSION=\"${R2_GIT_VERSION}\"")
-list(APPEND R2_SOURCES ${R2_DIR}/src/TMR/sdl_timer.c)
-list(APPEND R2_SOURCES ${R2_DIR}/src/INO/sdl_ino.c)
-list(APPEND R2_SOURCES ${R2_DIR}/src/IPT/Specif/sdl_ipt.c)
-list(APPEND R2_SOURCES ${R2_DIR}/src/MMG/sdl_mmg.c)
-list(APPEND R2_SOURCES ${R2_DIR}/src/ERM/sdl_erm.c)
-list(APPEND R2_SOURCES ${R2_DIR}/src/SND/sdl_snd.c)
-# The renderer drivers, static libraries linked into the exe (docs/PLAN.md "OpenGL driver",
-# "Vulkan renderer"): GliShared, OpenGL 3.3, and Vulkan 1.3 when asked for. All compile with the
-# exe's forms and target macros.
-function(r2_renderer_library name)
-  set_target_properties(${name} PROPERTIES MSVC_RUNTIME_LIBRARY MultiThreadedDLL)
-  target_include_directories(${name} PUBLIC ${CMAKE_SOURCE_DIR}/GliShared/include)
-  target_include_directories(${name} PRIVATE ${R2_DIR}/include)
-  target_compile_definitions(${name} PRIVATE inline=__inline)
-  if(CMAKE_SIZEOF_VOID_P EQUAL 8)
-    # WIDE_POINTERS: group macro of the 64-bit targets (docs/PLAN.md "Platform macros")
-    target_compile_definitions(${name} PRIVATE WIDE_POINTERS)
-  endif()
-  if(WIN32)
-    target_compile_definitions(${name} PRIVATE WIN32 _CRT_SECURE_NO_WARNINGS)
-    if(CMAKE_SIZEOF_VOID_P EQUAL 8)
-      # WIN64: the Windows x64 target macro beside WIN32 (docs/PLAN.md "Platform macros")
-      target_compile_definitions(${name} PRIVATE WIN64)
-    endif()
-  elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    target_compile_definitions(${name} PRIVATE LINUX)
-  endif()
-  target_compile_options(${name} PRIVATE $<$<NOT:$<CONFIG:Debug>>:${R2_OPT_FLAGS}> ${R2_WARN_FLAGS}
-    ${R2_TARGET_PREFIX})
-  target_link_libraries(${name} PUBLIC SDL3::SDL3)
-  if(R2_PROFILER)
-    # the PRF chronos of the device layer (Rayman2.exe/include/PRF.h)
-    target_compile_definitions(${name} PRIVATE USE_PROFILER)
-    target_link_libraries(${name} PRIVATE TracyClient)
-  endif()
-endfunction()
+
+# ---- the drivers --------------------------------------------------------------------------------
+add_subdirectory(WAVMWBVR.dll)
+add_subdirectory(APMmxBVR.dll)
 add_subdirectory(GliShared)
 add_subdirectory(GliGL3vf.dll)
 if(R2_GLI_VK)
   add_subdirectory(GliVKvf.dll)
 endif()
 
-add_executable(Rayman2 WIN32 ${R2_SOURCES} ${R2_RC} ${R2_ICO})
-# <build>/<configuration>/ on every generator (Visual Studio's default; Ninja's is <build>/)
-set_target_properties(Rayman2 PROPERTIES OUTPUT_NAME Rayman2 MSVC_RUNTIME_LIBRARY MultiThreadedDLL
-  RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/$<CONFIG>)
-target_include_directories(Rayman2 PRIVATE ${R2_DIR}/include
-  $<$<COMPILE_LANGUAGE:RC>:${CMAKE_BINARY_DIR};${R2_VERSION_RC_INCLUDES}>)
-# NO_STRICT: VC5-era windows.h typed handles as void * (STRICT was opt-in); the sources declare
-# Win32 APIs that way.
-# RAYMAN2_WINDOW_ICON: the window class loads icon group 1 of Rayman2.rc (DEVIATIONS 12).
-target_compile_definitions(Rayman2 PRIVATE inline=__inline RAYMAN2_STANDALONE ${R2_FORK_DEFINES})
-# WIN32: the Windows target macro (docs/PLAN.md "Platform macros"). MSVC got it only from CMake's
-# default flags, clang-cl did not.
-# _CRT_SECURE_NO_WARNINGS: the sources use the standard C string and file functions (strcpy,
-# sprintf, fopen, ...) on every target; the Microsoft C runtime flags them as deprecated in favour
-# of its own *_s variants, which the other targets do not have.
-if(WIN32)
-  target_compile_definitions(Rayman2 PRIVATE WIN32 _CRT_SECURE_NO_WARNINGS NO_STRICT RAYMAN2_WINDOW_ICON)
-  if(CMAKE_SIZEOF_VOID_P EQUAL 8)
-    # WIN64: the Windows x64 target macro beside WIN32 (docs/PLAN.md "Platform macros")
-    target_compile_definitions(Rayman2 PRIVATE WIN64)
-    foreach(drv WAVMWBVR APMmxBVR)
-      target_compile_definitions(${drv} PRIVATE WIN64)
-    endforeach()
-  endif()
-  foreach(drv WAVMWBVR APMmxBVR)
-    target_compile_definitions(${drv} PRIVATE WIN32)
-  endforeach()
-elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-  # LINUX: the Linux target macro (docs/PLAN.md "Platform macros").
-  target_compile_definitions(Rayman2 PRIVATE LINUX)
-  target_compile_definitions(WAVMWBVR PRIVATE LINUX)
-  target_compile_definitions(APMmxBVR PRIVATE LINUX)
-endif()
-if(CMAKE_SIZEOF_VOID_P EQUAL 8)
-  # WIDE_POINTERS: group macro of the 64-bit targets (WIN64, x86_64 LINUX), where pointers take
-  # 8 bytes (docs/PLAN.md "Platform macros")
-  target_compile_definitions(Rayman2 PRIVATE WIDE_POINTERS)
-  foreach(drv WAVMWBVR APMmxBVR)
-    target_compile_definitions(${drv} PRIVATE WIDE_POINTERS)
-  endforeach()
-endif()
-# Debug (--config Debug): CMake's /Od /RTC1 instead, to run the regression with run-time checks
-# (docs/BUGS.md). /O2 would conflict with /RTC1.
-target_compile_options(Rayman2 PRIVATE $<$<NOT:$<CONFIG:Debug>>:${R2_OPT_FLAGS}> ${R2_WARN_FLAGS} ${R2_TARGET_PREFIX})
-if(WIN32)
-  # /MANIFEST:NO: the linker's default manifest (UAC only) would clash with the one in Rayman2.rc,
-  # which makes the exe DPI aware.
-  target_link_options(Rayman2 PRIVATE /MAP /MANIFEST:NO)
-  target_link_libraries(Rayman2 PRIVATE
-    kernel32 user32 gdi32 winmm advapi32 shell32
-    # The sources call some CRT functions through their import slots (_imp__fprintf, ...). The UCRT
-    # inlines the printf family, so it has no fprintf slot; this library supplies one.
-    legacy_stdio_definitions)
-else()
-  # the C library's math functions (libm)
-  target_link_libraries(Rayman2 PRIVATE m)
-endif()
-target_link_libraries(Rayman2 PRIVATE WAVMWBVR APMmxBVR)
-if(R2_PROFILER)
-  target_link_libraries(Rayman2 PRIVATE TracyClient)
-endif()
-target_link_libraries(Rayman2 PRIVATE GliGL3vf SDL3::SDL3)
+# ---- the game -----------------------------------------------------------------------------------
+set(R2_DIR ${CMAKE_SOURCE_DIR}/Rayman2.exe)
+include(${R2_DIR}/sources.cmake)
+add_executable(Rayman2 WIN32 ${R2_SOURCES})
+target_include_directories(Rayman2 PRIVATE ${R2_DIR}/include)
+target_link_libraries(Rayman2 PRIVATE r2_common WAVMWBVR APMmxBVR GliGL3vf)
 if(R2_GLI_VK)
+  target_compile_definitions(Rayman2 PRIVATE USE_GLI_VK)
   target_link_libraries(Rayman2 PRIVATE GliVKvf)
 endif()
-target_link_libraries(WAVMWBVR PRIVATE SDL3::SDL3)
-target_link_libraries(APMmxBVR PRIVATE SDL3::SDL3)
+if(R2_REGRESS)
+  target_sources(Rayman2 PRIVATE ${R2_DIR}/src/app/regress.c)
+  target_compile_definitions(Rayman2 PRIVATE RAYMAN2_REGRESS)
+endif()
+if(R2_WIDE_LEVELS OR CMAKE_SIZEOF_VOID_P EQUAL 8)
+  target_sources(Rayman2 PRIVATE ${R2_WIDE_SOURCES})
+  target_compile_definitions(Rayman2 PRIVATE RAYMAN2_WIDE_LEVELS)
+endif()
+if(R2_DREAMCAST_LEVELS)
+  target_sources(Rayman2 PRIVATE ${R2_DREAMCAST_SOURCES})
+  target_compile_definitions(Rayman2 PRIVATE RAYMAN2_DREAMCAST_LEVELS)
+endif()
 if(R2_PROFILER)
-  # the output thread's feed step is a PRF chrono (Rayman2.exe/include/PRF.h); only that file
-  # sees it, through a folder holding PRF.h alone: the exe's other headers share names with
-  # the sound module's own (SND/sndtype.h), and gcc would take the exe's
-  configure_file(${CMAKE_SOURCE_DIR}/Rayman2.exe/include/PRF.h ${CMAKE_BINARY_DIR}/prf_include/PRF.h COPYONLY)
-  set_source_files_properties(${CMAKE_SOURCE_DIR}/WAVMWBVR.dll/src/sdl_sndwave.c PROPERTIES
-    INCLUDE_DIRECTORIES ${CMAKE_BINARY_DIR}/prf_include COMPILE_DEFINITIONS USE_PROFILER)
+  target_sources(Rayman2 PRIVATE ${R2_DIR}/src/PRF/Profile.c)
+endif()
+
+# The version the log and the GitHub report name (at configure time); release tags only (v*): a test
+# build's tag is no version
+execute_process(COMMAND git describe --tags --match "v[0-9]*" --always --dirty WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+                OUTPUT_VARIABLE R2_GIT_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+if(NOT R2_GIT_VERSION)
+  set(R2_GIT_VERSION "unknown")
+endif()
+set_source_files_properties(${R2_DIR}/src/GAM/GAM_errlog.c PROPERTIES COMPILE_DEFINITIONS "RAYMAN2_VERSION=\"${R2_GIT_VERSION}\"")
+
+if(WIN32)
+  # Resources: the icon (generated), the manifest, and VERSIONINFO: vMAJOR.MINOR.PATCH and the
+  # commits since the tag as the fourth number; 0.0.0.0 without a tag
+  foreach(n MAJOR MINOR PATCH BUILD)
+    set(R2_VI_${n} 0)
+  endforeach()
+  if(R2_GIT_VERSION MATCHES "^v([0-9]+)\\.([0-9]+)\\.([0-9]+)(-([0-9]+)-g)?")
+    set(R2_VI_MAJOR ${CMAKE_MATCH_1})
+    set(R2_VI_MINOR ${CMAKE_MATCH_2})
+    set(R2_VI_PATCH ${CMAKE_MATCH_3})
+    if(CMAKE_MATCH_5)
+      set(R2_VI_BUILD ${CMAKE_MATCH_5})
+    endif()
+  endif()
+  set(R2_VERSION_DIR ${CMAKE_BINARY_DIR}/gen/version)
+  configure_file(${R2_DIR}/src/app/R2_Version.h.in ${R2_VERSION_DIR}/R2_Version.h @ONLY)
+  find_package(Python3 REQUIRED COMPONENTS Interpreter)
+  set(R2_ICO ${CMAKE_BINARY_DIR}/Rayman2.ico)
+  add_custom_command(OUTPUT ${R2_ICO}
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/make_icon.py ${R2_ICO}
+    DEPENDS ${CMAKE_SOURCE_DIR}/tools/make_icon.py
+    COMMENT "Generating Rayman2.ico"
+    VERBATIM)
+  set(R2_RC ${R2_DIR}/src/app/Rayman2.rc)
+  set_source_files_properties(${R2_RC} PROPERTIES OBJECT_DEPENDS
+    "${R2_ICO};${R2_DIR}/src/app/Rayman2.manifest;${R2_DIR}/src/app/Version.rc2;${R2_VERSION_DIR}/R2_Version.h")
+  target_sources(Rayman2 PRIVATE ${R2_RC} ${R2_ICO})
+  target_include_directories(Rayman2 PRIVATE
+    $<$<COMPILE_LANGUAGE:RC>:${CMAKE_BINARY_DIR};${R2_VERSION_DIR};${R2_DIR}/src/app>)
+  # /MANIFEST:NO: the linker's default manifest (UAC only) would clash with the one in Rayman2.rc,
+  # which makes the exe DPI aware
+  target_link_options(Rayman2 PRIVATE /MAP /MANIFEST:NO)
+else()
+  # dladdr, the signal context's registers: the target prefix includes the system headers before the file's first line
+  set_source_files_properties(${R2_DIR}/src/GAM/Specif/LNX_System.c PROPERTIES COMPILE_DEFINITIONS _GNU_SOURCE)
+  target_link_libraries(Rayman2 PRIVATE m)
 endif()

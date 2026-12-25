@@ -106,9 +106,9 @@ add_custom_command(OUTPUT ${R2_VK_SHADER_H}
   VERBATIM)
 
 add_library(GliVKvf STATIC ${R2_VK_SOURCES} ${R2_VK_SHADER_H})
-r2_renderer_library(GliVKvf)
 target_include_directories(GliVKvf PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}/include
+  ${CMAKE_SOURCE_DIR}/Rayman2.exe/include
   ${CMAKE_CURRENT_BINARY_DIR}/gen
   ${R2_VULKAN_INCLUDE_DIR})
 target_link_libraries(GliVKvf PUBLIC GliShared)

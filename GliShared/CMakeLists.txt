@@ -55,4 +55,5 @@ add_library(GliShared STATIC
   src/texture/GLI_vTextureLoadError.c
   src/render/hw_shared.c
   src/texture/tex_convert.c)
-r2_renderer_library(GliShared)
+target_include_directories(GliShared PUBLIC include PRIVATE ${CMAKE_SOURCE_DIR}/Rayman2.exe/include)
+target_link_libraries(GliShared PUBLIC r2_common)
