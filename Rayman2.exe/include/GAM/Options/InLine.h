@@ -5,10 +5,6 @@
 #pragma once
 #endif
 
-#if defined(__cplusplus)
-#define GAME_INLINE inline
-#else
 #define GAME_INLINE
-#endif
 
 #endif

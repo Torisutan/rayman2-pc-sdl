@@ -8,10 +8,6 @@
 #include "GAM/ChanList.h"
 #include "GAM/ObjsTbls.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 #include "GAM/Actions/3dData.h"
 
 #include "GAM/ia_dnm.h"
@@ -63,7 +59,3 @@ void PLA_fn_vBlendAnimations(HIE_tdstSuperObject *_hDynamicWorld, MTH_tdxReal _x
 struct tdstEngineObject_;
 void __cdecl PLA_fn_vDesInitAllChildOfCharacter(HIE_tdxHandleToSuperObject p_stSuperObject,
                                                 struct tdstEngineObject_ *p_stObject);
-
-#ifdef __cplusplus
-}
-#endif

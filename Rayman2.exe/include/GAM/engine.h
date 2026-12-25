@@ -8,11 +8,6 @@
 #include "GAM/Header.h"
 #include "MTH/MTH3D.h"
 
-#if defined(__cplusplus)
-extern "C"
-{
-#endif
-
 extern void fn_vChooseTheGoodInit(void);
 extern void fn_vChooseTheGoodDesInit(void);
 extern void fn_vOneTrame(void);
@@ -28,9 +23,5 @@ extern void HUD_SetEnemyHealth(MTH_tdxReal xHealth, MTH_tdxReal xTransparency, i
 #endif
 
 unsigned int fn_uiEngineMainLoop(void);
-
-#if defined(__cplusplus)
-}
-#endif
 
 #endif

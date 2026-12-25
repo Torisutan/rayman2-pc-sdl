@@ -12,7 +12,6 @@ enum e_ucRNDStaticBlocks
 };
 
 #undef EXTERN
-#undef extern
 #if !defined(D_RND_Input_VariableDefine)
 #define EXTERN extern
 #else
@@ -21,10 +20,6 @@ enum e_ucRNDStaticBlocks
 
 EXTERN tdstBlockInfo g_a_stRNDBlocksInfo[E_ucRNDMaxBlocksNb];
 
-#ifdef __DYNAMIC_MALLOC_ALLOWED__
-#endif
-
 #undef EXTERN
-#undef extern
 
 #endif

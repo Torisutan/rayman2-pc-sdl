@@ -17,11 +17,10 @@
 #define GLI_C_lTGATexture               0x80000000
 #define GLI_C_lBMPTexture               0x40000000
 
-#include "cpa_expt.h"
 #include "MTH/MTH3D.h"
 /* 0x004250D0 */
-extern CPA_EXPORT void GLI_fn_vOpenBigFileTextures(char *p_szFileName);
-extern CPA_EXPORT void GLI_fn_vCloseBigFileTextures(void);
+extern void GLI_fn_vOpenBigFileTextures(char *p_szFileName);
+extern void GLI_fn_vCloseBigFileTextures(void);
 
 void __cdecl GLI_vRefreshAllCyclingTextures(MTH_tdxReal fCoefOfMultiplication);   /* 0x00424BD0 */
 

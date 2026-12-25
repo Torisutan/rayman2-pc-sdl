@@ -9,10 +9,6 @@
 #include "GLI/GLI_BigGlobals.h"
 #include "GLI/Specif/PC_Globals.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 #define GLI_DDPF_ZBUFFER 0x00000400u
 #define GLI_TEXTURE_FORMAT_RECORD_SIZE 0x20
 #define GLI_TEXTURE_FORMAT_RECORD_COUNT 20
@@ -130,7 +126,3 @@ extern const GLI_tdstDriverDevice *GLI_g_p_stDevice;
     GLI_g_p_stDevice->vSetTexture((DWORD)(Stage), (void *)(Texture))
 #define GLI_DRV_M_DrawPrimitive(Type, VertexType, Vertices, Count, Flags) \
     GLI_g_p_stDevice->vDrawPrimitive((DWORD)(Type), (DWORD)(VertexType), (void *)(Vertices), (DWORD)(Count), (DWORD)(Flags))
-
-#ifdef __cplusplus
-}
-#endif

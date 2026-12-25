@@ -1,19 +1,10 @@
 #ifndef __MATRIXPR_H__
 #define __MATRIXPR_H__
 
-#ifdef  __cplusplus
-extern "C" {
-#endif
-
-#include "cpa_expt.h"
 #include <string.h>
 #include "POS/PosPubSt.h"
 
-#ifdef POS_GLOBALS
- #define __POS_EXTERN extern
-#else
  #define __POS_EXTERN
-#endif
 
 #ifndef M_CheckPointer
 #define M_CheckPointer(a)
@@ -33,9 +24,9 @@ ACP_tdxBool POS_fn_ulIsNotScaledMatrix(POS_tdxHandleToPosition _hPosition)
 	return (ACP_tdxBool)((_hPosition->ulType <= POS_C_ulRotationMatrixFlag ) ? TRUE : FALSE);
 }
 
-extern CPA_EXPORT void POS_fn_vFirstInit();
-extern CPA_EXPORT void POS_fn_vInitPos();
-extern CPA_EXPORT void POS_fn_vInitPosMemory(unsigned long _ulMemorySize);
+extern void POS_fn_vFirstInit();
+extern void POS_fn_vInitPos();
+extern void POS_fn_vInitPosMemory(unsigned long _ulMemorySize);
 
 #define POS_M_GameFree		GEO_M_CPAFree
 
@@ -100,17 +91,17 @@ unsigned long POS_fn_ulGetType(POS_tdxHandleToPosition _hMatrix)
 	return (_hMatrix -> ulType);
 }
 
-extern CPA_EXPORT void POS_fn_vSetMatrixToIdentityConst(POS_tdxHandleToPosition *_p_hMatrix);
+extern void POS_fn_vSetMatrixToIdentityConst(POS_tdxHandleToPosition *_p_hMatrix);
 
-extern CPA_EXPORT ACP_tdxBool POS_fn_vIsMatrixIdentityConst(POS_tdxHandleToPosition _hMatrix);
+extern ACP_tdxBool POS_fn_vIsMatrixIdentityConst(POS_tdxHandleToPosition _hMatrix);
 
-extern CPA_EXPORT POS_tdxHandleToPosition POS_fn_hGetMatrixIdentityConst();
+extern POS_tdxHandleToPosition POS_fn_hGetMatrixIdentityConst();
 
-extern CPA_EXPORT void POS_fn_vResetScaleMatrix ( POS_tdxHandleToPosition _hMatrix );
+extern void POS_fn_vResetScaleMatrix ( POS_tdxHandleToPosition _hMatrix );
 
-extern CPA_EXPORT void POS_fn_vSetIdentityMatrix ( POS_tdxHandleToPosition _hMatrix );
+extern void POS_fn_vSetIdentityMatrix ( POS_tdxHandleToPosition _hMatrix );
 
-extern CPA_EXPORT void
+extern void
 POS_fn_vMulMatrixVertex ( MTH3D_tdstVector *_p_stDest ,
                        POS_tdxHandleToPosition _hMatrix ,
                        MTH3D_tdstVector *_p_stSource ) ;
@@ -118,117 +109,117 @@ POS_fn_vMulMatrixVertex ( MTH3D_tdstVector *_p_stDest ,
 #define POS_M_vFastMulMatrixVertex( p_stDest, hMatrix, p_stSource) \
 	MTH3D_M_vTransformVectorWithoutBuffer(p_stDest,&((hMatrix)->stTransformMatrixPriv),p_stSource, &((hMatrix)->stTranslationVectorPriv))
 
-extern CPA_EXPORT void POS_fn_vMulMatrixVector ( MTH3D_tdstVector *_p_stDest ,
+extern void POS_fn_vMulMatrixVector ( MTH3D_tdstVector *_p_stDest ,
 												 POS_tdxHandleToPosition _hMatrix ,
 												 MTH3D_tdstVector *_p_stSource );
 
-extern CPA_EXPORT void POS_fn_vRotateVector ( MTH3D_tdstVector *_p_stDest ,
+extern void POS_fn_vRotateVector ( MTH3D_tdstVector *_p_stDest ,
 											  POS_tdxHandleToPosition _hMatrix ,
 											  MTH3D_tdstVector *_p_stSource );
 
-extern CPA_EXPORT void POS_fn_vMulInvMatrixMatrix ( POS_tdxHandleToPosition _hDest ,
+extern void POS_fn_vMulInvMatrixMatrix ( POS_tdxHandleToPosition _hDest ,
 													POS_tdxHandleToPosition _hA ,
 													POS_tdxHandleToPosition _hB );
 
-extern CPA_EXPORT void
+extern void
 POS_fn_vInvertIsoMatrix ( POS_tdxHandleToPosition _hDest ,
                        POS_tdxHandleToPosition _hSource ) ;
 
-extern CPA_EXPORT void
+extern void
 POS_fn_vInvertMatrix ( POS_tdxHandleToPosition _hDest ,
 				   POS_tdxHandleToPosition _hSource );
 
-extern CPA_EXPORT void
+extern void
 POS_fn_vNormalizeMatrix ( POS_tdxHandleToPosition _hMatrix ) ;
 
-extern CPA_EXPORT void
+extern void
 POS_fn_vMulMatrixMatrix ( POS_tdxHandleToPosition _hDest ,
                        POS_tdxHandleToPosition _hA ,
                        POS_tdxHandleToPosition _hB ) ;
 
 #define POS_fn_ulIsIdentityMatrix(_hMatrix)		((unsigned long)POS_M_xIsIdentity(_hMatrix))
 
-extern CPA_EXPORT void POS_fn_vRotatePositionAroundAxis(POS_tdxHandleToPosition _hPos,
+extern void POS_fn_vRotatePositionAroundAxis(POS_tdxHandleToPosition _hPos,
 														MTH3D_tdstVector* _p_stAxisVector,
 														MTH_tdxReal _xAngle);
 
-extern CPA_EXPORT void POS_fn_vRotatePositionAroundAxisNoTranslation(POS_tdxHandleToPosition _hPos,
+extern void POS_fn_vRotatePositionAroundAxisNoTranslation(POS_tdxHandleToPosition _hPos,
 									  MTH3D_tdstVector* _p_stAxisVector,
 									  MTH_tdxReal _xAngle);
 
 /* 0x00445BE0 */
-extern CPA_EXPORT void POS_fn_vRotateX(POS_tdxHandleToPosition hMatrix, MTH_tdxReal xXAngle);
+extern void POS_fn_vRotateX(POS_tdxHandleToPosition hMatrix, MTH_tdxReal xXAngle);
 
-extern CPA_EXPORT void POS_fn_vRotateY(POS_tdxHandleToPosition hMatrix,MTH_tdxReal xYAngle);
+extern void POS_fn_vRotateY(POS_tdxHandleToPosition hMatrix,MTH_tdxReal xYAngle);
 
 /* 0x00445C70 */
-extern CPA_EXPORT void POS_fn_vRotateZ(POS_tdxHandleToPosition hMatrix,MTH_tdxReal xZAngle);
+extern void POS_fn_vRotateZ(POS_tdxHandleToPosition hMatrix,MTH_tdxReal xZAngle);
 
-extern CPA_EXPORT void POS_fn_vAddZRotation(POS_tdxHandleToPosition hMatrix, MTH_tdxReal xZAngle);
+extern void POS_fn_vAddZRotation(POS_tdxHandleToPosition hMatrix, MTH_tdxReal xZAngle);
 
-extern CPA_EXPORT void
+extern void
 POS_fn_vSetRotationMatrix ( POS_tdxHandleToPosition _hMatrix ,
 							MTH3D_tdstVector *_p_stI ,
 							MTH3D_tdstVector *_p_stJ ,
 							MTH3D_tdstVector *_p_stK );
 
-extern CPA_EXPORT void
+extern void
 POS_fn_vGetRotationMatrixCol2(POS_tdxHandleToPosition _hMatrix,
 							  MTH3D_tdstVector *_p_stCol2);
 
-extern CPA_EXPORT void
+extern void
 POS_fn_vGetRotationMatrix ( POS_tdxHandleToPosition _hMatrix ,
                          MTH3D_tdstVector *_p_stI ,
                          MTH3D_tdstVector *_p_stJ ,
                          MTH3D_tdstVector *_p_stK );
 
-extern CPA_EXPORT void
+extern void
 POS_fn_vGetRotationVector ( POS_tdxHandleToPosition _hMatrix ,
                          MTH3D_tdstVector **_p_p_stI ,
                          MTH3D_tdstVector **_p_p_stJ ,
                          MTH3D_tdstVector **_p_p_stK );
 
-extern CPA_EXPORT MTH_tdxReal
+extern MTH_tdxReal
 POS_fn_xGetXScale( 	POS_tdxHandleToPosition _hMatrix );
 
-extern CPA_EXPORT MTH_tdxReal
+extern MTH_tdxReal
 POS_fn_xGetYScale( 	POS_tdxHandleToPosition _hMatrix );
 
-extern CPA_EXPORT MTH_tdxReal
+extern MTH_tdxReal
 POS_fn_xGetZScale( 	POS_tdxHandleToPosition _hMatrix );
 
-extern CPA_EXPORT void
+extern void
 POS_fn_vSetScaleMatrix ( POS_tdxHandleToPosition _hMatrix ,
                       MTH3D_tdstVector *_p_stI ,
                       MTH3D_tdstVector *_p_stJ ,
                       MTH3D_tdstVector *_p_stK );
 
-extern CPA_EXPORT void
+extern void
 POS_fn_vGetScaleMatrix ( POS_tdxHandleToPosition _hMatrix ,
                       MTH3D_tdstVector *_p_stI ,
                       MTH3D_tdstVector *_p_stJ ,
                       MTH3D_tdstVector *_p_stK );
 
-extern CPA_EXPORT void
+extern void
 POS_fn_vSetZoomMatrix( POS_tdxHandleToPosition _hMatrix , MTH_tdxReal _xZoom);
 
-extern CPA_EXPORT void
+extern void
 POS_fn_vGetTransformMatrix ( POS_tdxHandleToPosition _hMatrix ,
 								MTH3D_tdstVector *_p_stI ,
 								MTH3D_tdstVector *_p_stJ ,
 								MTH3D_tdstVector *_p_stK );
 
-extern CPA_EXPORT void
+extern void
 POS_fn_vSetTransformMatrix ( POS_tdxHandleToPosition _hMatrix ,
 							 MTH3D_tdstVector *_p_stI ,
 							 MTH3D_tdstVector *_p_stJ ,
 							 MTH3D_tdstVector *_p_stK );
 
-extern CPA_EXPORT void
+extern void
 POS_fn_vSetTranslationVector ( POS_tdxHandleToPosition _hMatrix ,
 			                    MTH3D_tdstVector *_p_stTrs );
 
-extern CPA_EXPORT void
+extern void
 POS_fn_vGetTranslationVector( POS_tdxHandleToPosition _hMatrix ,
 			                    MTH3D_tdstVector *_p_stTrs );
 
@@ -238,32 +229,28 @@ MTH3D_tdstVector *POS_fn_p_stGetTranslationVector( POS_tdxHandleToPosition _hMat
 	return &(_hMatrix->stTranslationVectorPriv);
 }
 
-extern CPA_EXPORT MTH_tdxReal POS_fn_xGetMaxScale(POS_tdxHandleToPosition _hMatrix );
+extern MTH_tdxReal POS_fn_xGetMaxScale(POS_tdxHandleToPosition _hMatrix );
 
-extern CPA_EXPORT void
+extern void
 POS_fn_vUpdateMatrixType(POS_tdxHandleToPosition _hMatrix);
 
-extern CPA_EXPORT void POS_fn_vPrintUsedStaticMemory();
+extern void POS_fn_vPrintUsedStaticMemory();
 
-extern CPA_EXPORT void POS_fn_vQuatToMat(MTH3D_tdstMatrix* _p_stMatrix, MTH_tdxReal _xX,
+extern void POS_fn_vQuatToMat(MTH3D_tdstMatrix* _p_stMatrix, MTH_tdxReal _xX,
 										 MTH_tdxReal _xY,
 										 MTH_tdxReal _xZ,
 										 MTH_tdxReal _xW);
 
-extern CPA_EXPORT ACP_tdxBool POS_M_xTransformIsIdentity (POS_tdxHandleToPosition _hPosition);
+extern ACP_tdxBool POS_M_xTransformIsIdentity (POS_tdxHandleToPosition _hPosition);
 
-extern CPA_EXPORT void POS_fn_vGetTransposedRotationMatrix(POS_tdxHandleToPosition _hPosition, MTH3D_tdstMatrix *pMatrix);
+extern void POS_fn_vGetTransposedRotationMatrix(POS_tdxHandleToPosition _hPosition, MTH3D_tdstMatrix *pMatrix);
 
-extern CPA_EXPORT void POS_fn_vForcedRotation(POS_tdxHandleToPosition _hPosition ,MTH3D_tdstMatrix *pRotation);
+extern void POS_fn_vForcedRotation(POS_tdxHandleToPosition _hPosition ,MTH3D_tdstMatrix *pRotation);
 
 #define POS_fn_vHalfRotation(p_stDest)
 #define POS_fn_vInterpolatePosition(_hDest,_hPrevPos,_hNextPos)
 #define POS_fn_vSavePosition(_hPos,_p_xFile,_xMode)
 #define POS_fn_vLoadRestOfPosition(_p_xFile, _hPos, _uwType)
 #define POS_fn_vLoadRestOfPositionFromBuffer(_p_cBuffer, _hPos, _uwType)
-
-#ifdef  __cplusplus
-}
-#endif
 
 #endif

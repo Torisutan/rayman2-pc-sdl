@@ -33,17 +33,7 @@ typedef struct tdst3dData_ * MS_tdxHandleTo3dData;
 #include "GMT/GmtStruc.h"
 #include "GMT/GmtFunct.h"
 #undef EXTERN
-#undef extern
-#if !defined(D_3dData_VariableDefine)
 #define EXTERN extern
-#else
-#define EXTERN
-#endif
-
-#if defined(__cplusplus)
-extern "C"
-{
-#endif
 
 #if !defined(GLI_TEXTURE_ST_H)
 #define GLI_TEXTURE_ST_H
@@ -154,39 +144,39 @@ typedef struct tdst3dData_
 #define C_Entry3dDataBrainComputationFrequency		  "BrainComputationFrequency"
 #define C_Entry3dDataLightComputationFrequency		  "LightComputationFrequency"
 
-extern CPA_EXPORT void fn_v3dDataAlloc(struct tdstEngineObject_ *p_stObject);
-extern CPA_EXPORT MS_tdxHandleTo3dData fn_h_3dDataRealAlloc();
-extern CPA_EXPORT void fn_v3dDataFree(struct tdstEngineObject_ *p_stObject);
-extern CPA_EXPORT void fn_v3dDataInit(struct tdstEngineObject_ *p_stObject,enum tdeObjectTreeInit_ eObjectInit);
-extern CPA_EXPORT void fn_v3dDataDesinit(struct tdstEngineObject_ *p_stObject,enum tdeObjectTreeInit_ eObjectInit);
-extern CPA_EXPORT void fn_v3dDataCopyClone(struct tdstEngineObject_ * _p_stObjectDest,struct tdstEngineObject_ * _p_stObjectSrc);
-extern CPA_EXPORT void fn_v3dDataInitValueSAI(MS_tdxHandleTo3dData h_3dData);
-extern CPA_EXPORT void fn_v3dDataSavedValueSAI(MS_tdxHandleTo3dData h_3dData);
-extern CPA_EXPORT void fn_v3dDataFreeInitValueSAI(MS_tdxHandleTo3dData h_3dData);
+extern void fn_v3dDataAlloc(struct tdstEngineObject_ *p_stObject);
+extern MS_tdxHandleTo3dData fn_h_3dDataRealAlloc();
+extern void fn_v3dDataFree(struct tdstEngineObject_ *p_stObject);
+extern void fn_v3dDataInit(struct tdstEngineObject_ *p_stObject,enum tdeObjectTreeInit_ eObjectInit);
+extern void fn_v3dDataDesinit(struct tdstEngineObject_ *p_stObject,enum tdeObjectTreeInit_ eObjectInit);
+extern void fn_v3dDataCopyClone(struct tdstEngineObject_ * _p_stObjectDest,struct tdstEngineObject_ * _p_stObjectSrc);
+extern void fn_v3dDataInitValueSAI(MS_tdxHandleTo3dData h_3dData);
+extern void fn_v3dDataSavedValueSAI(MS_tdxHandleTo3dData h_3dData);
+extern void fn_v3dDataFreeInitValueSAI(MS_tdxHandleTo3dData h_3dData);
 
-extern CPA_EXPORT unsigned long fn_ul3dDataSizeOf();
+extern unsigned long fn_ul3dDataSizeOf();
 
-extern CPA_EXPORT void fn_v3dDataSetFrameRate(MS_tdxHandleTo3dData h_3dData,unsigned char ucFrameRate);
-extern CPA_EXPORT void fn_v3dDataFactorFrameRate(MS_tdxHandleTo3dData _h3dData,unsigned long _ulFactor100);
+extern void fn_v3dDataSetFrameRate(MS_tdxHandleTo3dData h_3dData,unsigned char ucFrameRate);
+extern void fn_v3dDataFactorFrameRate(MS_tdxHandleTo3dData _h3dData,unsigned long _ulFactor100);
 
-extern CPA_EXPORT BOOL fn_b3dDataGetUserEventFlag(MS_tdxHandleTo3dData h_3dData, unsigned char _ucFlagIndex, MTH3D_tdstVector *_p_stPosition  );
-extern CPA_EXPORT void fn_v3dDataSetUserEventFlag( MS_tdxHandleTo3dData h_3dData,unsigned char _ucFlagIndex, BOOL _bSet, MTH3D_tdstVector *_p_stPosition );
+extern BOOL fn_b3dDataGetUserEventFlag(MS_tdxHandleTo3dData h_3dData, unsigned char _ucFlagIndex, MTH3D_tdstVector *_p_stPosition  );
+extern void fn_v3dDataSetUserEventFlag( MS_tdxHandleTo3dData h_3dData,unsigned char _ucFlagIndex, BOOL _bSet, MTH3D_tdstVector *_p_stPosition );
 
-extern CPA_EXPORT void fn_v3dDataSetBrainComputationFrequency(MS_tdxHandleTo3dData h_3dData,unsigned char _ucFrequency);
-extern CPA_EXPORT void fn_v3dDataSetLightComputationFrequency(MS_tdxHandleTo3dData h_3dData,unsigned char _ucFrequency);
+extern void fn_v3dDataSetBrainComputationFrequency(MS_tdxHandleTo3dData h_3dData,unsigned char _ucFrequency);
+extern void fn_v3dDataSetLightComputationFrequency(MS_tdxHandleTo3dData h_3dData,unsigned char _ucFrequency);
 
-extern CPA_EXPORT void fn_v3dDataUpdateBrainCounter(HIE_tdxHandleToSuperObject _hCharacter);
-extern CPA_EXPORT ACP_tdxBool fn_b3dDataCanComputeBrain(HIE_tdxHandleToSuperObject _hCharacter);
-extern CPA_EXPORT void fn_v3dDataUpdateLightCounter(HIE_tdxHandleToSuperObject _hCharacter);
-extern CPA_EXPORT ACP_tdxBool fn_b3dDataCanComputeLight(HIE_tdxHandleToSuperObject _hCharacter);
+extern void fn_v3dDataUpdateBrainCounter(HIE_tdxHandleToSuperObject _hCharacter);
+extern ACP_tdxBool fn_b3dDataCanComputeBrain(HIE_tdxHandleToSuperObject _hCharacter);
+extern void fn_v3dDataUpdateLightCounter(HIE_tdxHandleToSuperObject _hCharacter);
+extern ACP_tdxBool fn_b3dDataCanComputeLight(HIE_tdxHandleToSuperObject _hCharacter);
 
-extern CPA_EXPORT void fn_vSetCharacterInvisible(HIE_tdxHandleToSuperObject _hCharacter);
-extern CPA_EXPORT void fn_vSetCharacterVisible(HIE_tdxHandleToSuperObject _hCharacter);
+extern void fn_vSetCharacterInvisible(HIE_tdxHandleToSuperObject _hCharacter);
+extern void fn_vSetCharacterVisible(HIE_tdxHandleToSuperObject _hCharacter);
 
 #define LME_INVALID	65535
 
-extern CPA_EXPORT void fn_vAllocArrayOfElts3d(MS_tdxHandleTo3dData h_3dData,unsigned short _wNumberOfElts3d);
-extern CPA_EXPORT void fn_vFreeArrayOfElts3d(MS_tdxHandleTo3dData h_3dData);
+extern void fn_vAllocArrayOfElts3d(MS_tdxHandleTo3dData h_3dData,unsigned short _wNumberOfElts3d);
+extern void fn_vFreeArrayOfElts3d(MS_tdxHandleTo3dData h_3dData);
 
 #include "GAM/STRUCTUR/Objects.h"
 
@@ -816,9 +806,5 @@ unsigned short fn_uw3dDataGetMainBrainCounter(MS_tdxHandleTo3dData h_3dData)
 {
 	return(unsigned short)(h_3dData ? h_3dData->uwBrainMainCounter : 0);
 }
-
-#if defined(__cplusplus)
-}
-#endif
 
 #endif

@@ -10,8 +10,6 @@
 #include "ERM/PrivErm.h"
 #endif
 
-#define __MULTI_THREAD_ERROR_MANAGEMENT__
-
 #define C_szErmVersion  "ERM V5.1.0"
 #define C_szErmFullName "Error Manager"
 #define C_szErmDate     "SEP 06 1997"
@@ -51,9 +49,7 @@ typedef struct tdstLastErrorInfo_{
         #ifdef __DEBUG_ERROR__
         long lDebugData;
         #endif
-        #ifdef __MULTI_THREAD_ERROR_MANAGEMENT__
         unsigned long ulChannelId;
-        #endif
         #ifdef __ERROR_STRINGS__
 
         char * szLastErrFileName;

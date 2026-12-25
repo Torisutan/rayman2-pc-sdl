@@ -1,16 +1,10 @@
 #ifndef _SNDTYPE_H_
 #define _SNDTYPE_H_
 
-#if defined(__cplusplus)
-extern "C" {
-#endif
-
 #include "SND\snddef.h"
 
-#ifdef M_SET_ALIGNMENT
 #pragma pack(push)
 #pragma pack(M_SET_ALIGNMENT)
-#endif
 
 #include "SND\sndhandl.h"
 
@@ -125,11 +119,7 @@ struct _MicroLink{
     SndBool bLinked;
 };
 
-#ifdef NB_MICRO_MAX
 #define NB_LINK NB_MICRO_MAX
-#else
-#define NB_LINK 8
-#endif
 
 #define C_SOUNDPARAM_NO_POSITION 1
 #define C_SOUNDPARAM_NO_DOPPLER 2
@@ -297,12 +287,6 @@ typedef struct _virtual_module *SND_tdhVirtualModule;
 
 typedef const char * (*tdpfnResNameCallback)(unsigned long);
 
-#ifdef M_SET_ALIGNMENT
 #pragma pack(pop)
-#endif
-
-#if defined(__cplusplus)
-}
-#endif
 
 #endif

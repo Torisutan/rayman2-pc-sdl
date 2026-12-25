@@ -1,16 +1,11 @@
 #ifndef __FONERM_H__
 #define __FONERM_H__
 
-#ifdef  __cplusplus
-extern "C" {
-#endif
-
 #define C_szFONVersion "FON V1.0.0"
 #define C_szFONFullName  "2D-FONT module"
 #define C_szFONDate "Oct 15 1999" /* 0x0049F6CC */
 
 #include "ERM/CpaError.h"
-#include "cpa_expt.h"
 
 #undef EXTERN
 #if !defined(FON_MainFile)
@@ -54,8 +49,8 @@ EXTERN unsigned char g_ucFONModuleId
  #endif
 ;
 
-EXTERN CPA_EXPORT  char * g_a_szFONInformationModule []
-#if defined(FON_MainFile) && !defined(CPA_WANTS_IMPORT)
+EXTERN char * g_a_szFONInformationModule []
+#if defined(FON_MainFile)
 = {C_szFONVersion, C_szFONFullName, C_szFONDate}
 #endif
 ;
@@ -137,9 +132,5 @@ EXTERN tdstErrorMsg g_a_stFONTabErr []
   M_FONFatalError(E_uwFONWarningErrorIsNotAWarningError); \
  } \
 }
-
-#ifdef  __cplusplus
-}
-#endif
 
 #endif

@@ -1,10 +1,6 @@
 #ifndef PICKING_ST_H
 #define PICKING_ST_H
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 #define GLI_C_DepthPickingElements PIC_C_DepthPickingElements
 #define GLI_C_ModePickingFace PIC_C_ModePickingFace
 #define GLI_C_ModePickingEdge PIC_C_ModePickingEdge
@@ -15,8 +11,6 @@ extern "C" {
 #define GLI_tdstDataOfElement PIC_tdstDataOfElement
 #define GLI_tdstPickedObject_ PIC_tdstPickedObject_
 #define GLI_tdstPickedObject PIC_tdstPickedObject
-
-#include "cpa_expt.h"
 
 #define PIC_C_DepthPickingElements 3
 
@@ -47,9 +41,5 @@ typedef struct PIC_tdstPickedObject_
   PIC_tdstDataOfElement   aDEF_stDataOfElement[PIC_C_DepthPickingElements];
 
 } PIC_tdstPickedObject;
-
-#ifdef __cplusplus
-};
-#endif
 
 #endif

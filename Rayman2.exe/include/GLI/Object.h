@@ -18,11 +18,11 @@ GLI_xSendObjectToViewport ( struct GLD_tdstViewportAttributes_ *p_stVpt ,
                             struct GLI_tdstLight_ *p_stLight ,
                             long lDrawModeMask);
 
-extern CPA_EXPORT  void
+extern void
 GLI_vCreateObjectsReference();
 
 struct GLI_tdstCamera_;
-extern CPA_EXPORT ACP_tdxBool GLI_vAdjustCameraToMirror(
+extern ACP_tdxBool GLI_vAdjustCameraToMirror(
 							ACP_tdxHandleOfObject hHandleOfGometricMirror,
 						   GEO_tdxHandleToMatrix	hGlobalMatrixOfMirror,
 						   GEO_tdxHandleToMatrix	hGlobalMatrixOfCamera,
@@ -65,7 +65,7 @@ void
                        MTH_tdxReal  xYPointB,
                        ACP_tdxHandleOfMaterial hMaterial);
 
-extern CPA_EXPORT void GLI_xComputeLightForObject(GEO_tdstGeometricObject *p_stObj,
+extern void GLI_xComputeLightForObject(GEO_tdstGeometricObject *p_stObj,
                                 GEO_tdstColor *Tab_stColor);
 
 /* 0x004A72AC */

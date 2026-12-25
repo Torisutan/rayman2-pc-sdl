@@ -1,10 +1,6 @@
 #ifndef __HIECONST_H__
 #define __HIECONST_H__
 
-#ifdef  __cplusplus
-extern "C" {
-#endif
-
 #define HIE_C_MaxNumberOfSPOInTheFix  32
 
 #define HIE_C_Flag_ulNotPickable				0x00000001
@@ -43,9 +39,5 @@ extern "C" {
 #define HIE_C_ulEDT_ZdR					0x00010000
 #define HIE_C_ulEDT_BdV					0x00020000
 #define HIE_C_ulEDT_TestPoint			0x00040000
-
-#ifdef  __cplusplus
-}
-#endif
 
 #endif

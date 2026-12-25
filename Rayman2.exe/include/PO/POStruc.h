@@ -5,19 +5,11 @@
 #include "PCS/PCS_Hdl.h"
 #include "GEO/GeoObj.h"
 
-#ifdef  __cplusplus
-extern "C" {
-#endif
-
 typedef struct PO_tdstPhysicalObject_
 {
   GEO_tdxHandleToVisualSet        _hVisualSet;
   PCS_tdxHandleToPhysicalCollSet      _hCollideSet;
   GEO_tdxHandleToBoundingSphere		_hBoundingVolume;
 } PO_tdstPhysicalObject;
-
-#ifdef  __cplusplus
-}
-#endif
 
 #endif

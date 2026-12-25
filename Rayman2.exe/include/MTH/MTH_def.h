@@ -1,8 +1,6 @@
 #ifndef MTH_DEF_H
 #define MTH_DEF_H
 
-#define MTH_OPTIMIZE
-
 #define MTH_UNKOWN_DEV
 
 #ifdef _MSC_VER
@@ -28,13 +26,10 @@
 #ifdef MTH_UNKOWN_DEV
 #pragma message ("*** MTH : !! ALERT !! Alien Target Machine Found (Unkown Target) !")
 #pragma message ("***  VISUAL is not defined ! Check your makefile please !")
-#define MTH_RealIsFloat
 #define NO_ASSEMBLY_IN_GLI
 #endif
 
 #ifdef MTH_PC_DEV
-
-#define MTH_RealIsFloat
 
 	#define OPTIMIZED_FOR_PC_FLOATS
 
@@ -46,7 +41,6 @@
 /* =========== MTH_C_DEV =============== */
 /* The PC float code in its C branch: targets without x86 inline assembly */
 #ifdef MTH_C_DEV
-#define MTH_RealIsFloat
 #define OPTIMIZED_FOR_PC_FLOATS
 #define NO_ASSEMBLY_IN_GLI
 /* the other modules' x86 inline assembly sites, as NO_ASSEMBLY_IN_GLI */

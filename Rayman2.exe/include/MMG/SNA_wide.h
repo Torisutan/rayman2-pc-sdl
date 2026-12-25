@@ -17,10 +17,6 @@
 
 #ifdef RAYMAN2_WIDE_LEVELS
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /* An address in the images: the 32-bit address the data were written for (0 = none). */
 typedef unsigned long SNA_tdxWideAddress;
 
@@ -125,10 +121,6 @@ extern unsigned long      SNA_fn_ulWidePoison(unsigned char _ucPattern, unsigned
 extern long               SNA_fn_lWideCounts(SNA_tdstWideCount *_d_stCount, long _lMax);
 extern void               SNA_fn_vWideGptCounts(unsigned long *_p_ulSlots, unsigned long *_p_ulReached,
                                                 unsigned long *_p_ulStreams, unsigned long *_p_ulBad);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* RAYMAN2_WIDE_LEVELS */
 

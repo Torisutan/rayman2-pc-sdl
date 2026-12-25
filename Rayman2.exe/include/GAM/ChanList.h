@@ -7,10 +7,6 @@
 #include "GAM/GAMLst.h"
 #include "PO/POHandl.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 #define C_ucUnknownChannel  ((unsigned char)0xFF)
 #define C_wMaskForZoom			((unsigned short)0x8000)
 
@@ -72,7 +68,7 @@ typedef struct tdstMorphChannelList_
     ACP_tdxIndex   MorphListIndex;
 } tdstMorphChannelList;
 
-extern CPA_EXPORT void fn_vInitMorphList(CHN_tdxHandleToMorphList *p_hMorphList);
+extern void fn_vInitMorphList(CHN_tdxHandleToMorphList *p_hMorphList);
 /* 0x00419900 */
 ACP_tdxIndex __cdecl fn_hMorphListIndex(CHN_tdxHandleToMorphList hMorphList, unsigned short uwChannel);
 /* 0x00419710 */
@@ -83,7 +79,3 @@ void __cdecl fn_vRemoveChannelFromMorphList(CHN_tdxHandleToMorphList hMorphList,
 void __cdecl fn_vFreeMorphList(CHN_tdxHandleToMorphList *p_hMorphList);
 /* 0x00419940 */
 PO_tdxHandleToPhysicalObject fn_hGetMorphedObjectInChannel (CHN_tdxHandleToMorphList hMorphList,unsigned short uwChannel);
-
-#ifdef __cplusplus
-}
-#endif

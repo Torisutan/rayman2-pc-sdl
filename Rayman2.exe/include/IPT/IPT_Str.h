@@ -81,7 +81,6 @@ typedef struct IPT_tdstKeyAndPadDefine_
 } IPT_tdstKeyAndPadDefine;
 
 #undef EXTERN
-#undef extern
 #if !defined(D_IPT_Input_VariableDefine)
 #define EXTERN extern
 #else
@@ -92,6 +91,5 @@ EXTERN struct IPT_tdstKeyAndPadDefine_ *IPT_gd_hKeyAndPadDefine;
 EXTERN struct IPT_tdstInput_ IPT_g_hInputStructure;   /* 0x00509E60 */
 
 #undef EXTERN
-#undef extern
 
 #endif

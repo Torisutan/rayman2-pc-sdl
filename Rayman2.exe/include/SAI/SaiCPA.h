@@ -3,7 +3,6 @@
 
 #define HieFriend
 #include "acp_base.h"
-#include "cpa_expt.h"
 #include "cpa_std.h"
 
 #include "MMG/CpaMmg.h"

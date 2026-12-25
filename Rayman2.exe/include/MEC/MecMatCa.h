@@ -5,10 +5,6 @@
 #include "MTH/MTH3D.h"
 #include "MEC/hMecMatC.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 typedef struct DNM_stMecMatCharacteristics
 {
 	MTH_tdxReal m_xSlide;
@@ -31,9 +27,5 @@ void DNM_fn_vMecMatCharacteristicsInitDefault(DNM_tdstMecMatCharacteristics *_p_
 
 #define C_SectionMecMatCharacteristicsDescription "MecMatCharacteristics"
 #define C_EntryMecMatCharacteristicsChamp         "Champ"
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif

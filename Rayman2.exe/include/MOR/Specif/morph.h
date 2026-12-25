@@ -1,19 +1,6 @@
 #ifndef __U_MORPH_H__
 #define __U_MORPH_H__
 
-#ifdef  __cplusplus
-extern "C" {
-#endif
-
-#undef CPA_EXPORT
-#if defined(CPA_WANTS_IMPORT)
- #define CPA_EXPORT __declspec(dllimport)
-#elif defined(CPA_WANTS_EXPORT)
- #define CPA_EXPORT __declspec(dllexport)
-#else
- #define CPA_EXPORT
-#endif
-
 #define MORPH_C_MAX_GFX_LIST_SIZE (7500)
 
 #include "PO/POHandl.h"
@@ -43,9 +30,5 @@ void MOR_fn_vRestoreOriginalPoints(MOR_tdstMorphStruct* _p_stMP,PO_tdxHandleToPh
 void MOR_fn_vPrepareMorphingPO(MOR_tdstMorphStruct* _p_stMP,PO_tdstPhysicalObject * _pPhysicalObject);
 
 void MOR_fn_vCleanSuspendedMorphTasks();
-
-#ifdef  __cplusplus
-}
-#endif
 
 #endif

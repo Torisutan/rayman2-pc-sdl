@@ -85,12 +85,10 @@ void Mmg_fn_vInitSpecificBlock (unsigned char _ucBlockId, unsigned char _ucModul
         unitAlloc * p_uaPtr;
 		struct tdstBlockInfoPriv_ *p_stMyBlockInfo = _p_stMyBlocksInfo+_ucBlockId;
 		unsigned char ucAlignment;
-#ifdef __FATAL_ERR_MMG__
 #ifdef __ERROR_STRINGS__
 		char szErrTxt[C_ucSizeOfErrTxt];
 #else
 		char * szErrTxt = NULL;
-#endif
 #endif
 
 		if (!(_ucMode & C_BlockWithoutFreeFlag)){
@@ -98,17 +96,14 @@ void Mmg_fn_vInitSpecificBlock (unsigned char _ucBlockId, unsigned char _ucModul
 		}
 		else {
 			ucAlignment = _ucAlignment;
-#ifdef D_CheckSystemForBlockWithoutFree
 			Mmg_M_BigBoundSize (_ulSize, ucAlignment);
 			_ulSize+=sizeof(tdstInformationHeaderOfBolckWithoutFree);
-#endif
 		}
 
 		Mmg_M_BigBoundSize (_ulSize, ucAlignment);
 
         p_cBegin = (char *)CPA_MALLOC(_ulSize);
 
-#ifdef __FATAL_ERR_MMG__
         ulI = (unitAlloc) p_cBegin;
 
         Mmg_M_BigBoundSize (ulI, ucAlignment);
@@ -120,16 +115,13 @@ void Mmg_fn_vInitSpecificBlock (unsigned char _ucBlockId, unsigned char _ucModul
 
 			Mmg_M_UpdateLastError (E_uwMmgPbAlignmentBlock, szErrTxt);
         }
-#endif
 
-#ifdef __WARNING3_ERR_MMG__
         if (p_cBegin  == NULL){
 
 				Mmg_M_UpdateLastError (E_uwMmgPbAllocateBlock, NULL);
 
         }
 		else{
-#endif
 
 			p_stMyBlockInfo->p_cBeginBlock = p_cBegin;
 
@@ -151,7 +143,6 @@ void Mmg_fn_vInitSpecificBlock (unsigned char _ucBlockId, unsigned char _ucModul
 			}
 
 			else{
-#ifdef D_CheckSystemForBlockWithoutFree
 
             unitAlloc lTemporaryValue; /* an address: the allocation unit's size (pointer-sized on the 64-bit targets) */
 
@@ -162,9 +153,6 @@ void Mmg_fn_vInitSpecificBlock (unsigned char _ucBlockId, unsigned char _ucModul
 				p_stMyBlockInfo->p_cMaxMem = (char*)lTemporaryValue;
 
 				p_stMyBlockInfo->p_cMaxMem-=1;
-#else D_CheckSystemForBlockWithoutFree
-				p_stMyBlockInfo->p_cMaxMem = p_cBegin-1;
-#endif
 
 				p_stMyBlockInfo->p_cFirstFree = C_FirstFreeValueForBlockWithoutFree;
 
@@ -174,7 +162,6 @@ void Mmg_fn_vInitSpecificBlock (unsigned char _ucBlockId, unsigned char _ucModul
 					}
 				}
 
-#ifdef D_CheckSystemForBlockWithoutFree
 				p_stInfoBlockHeader = (tdstInformationHeaderOfBolckWithoutFree*) p_stMyBlockInfo->p_cBeginBlock;
 
 				ulI = sizeof(tdstInformationHeaderOfBolckWithoutFree);
@@ -188,12 +175,9 @@ void Mmg_fn_vInitSpecificBlock (unsigned char _ucBlockId, unsigned char _ucModul
 					Mmg_fn_vWriteOverflowCheckKey(p_stMyBlockInfo->p_cMaxMem+1);
 				}
 
-#endif
 			}
 
-#ifdef __WARNING3_ERR_MMG__
 		}
-#endif
 
 }
 
@@ -219,7 +203,6 @@ void Mmg_fn_vFreeBlock (unsigned char ucBlockId, unsigned char ucModuleId, struc
 		}
 		else
 		{
-#ifdef D_CheckSystemForBlockWithoutFree
 			tdstInformationHeaderOfBolckWithoutFree *p_stInfoBlockHeader;
 
 			p_stInfoBlockHeader = (tdstInformationHeaderOfBolckWithoutFree*) p_cBegin;
@@ -236,9 +219,6 @@ void Mmg_fn_vFreeBlock (unsigned char ucBlockId, unsigned char ucModuleId, struc
 				Mmg_fn_vWriteOverflowCheckKey(p_stMyBlockInfo->p_cMaxMem+1);
 			}
 
-#else
-			p_stMyBlockInfo->p_cMaxMem = p_cBegin-1;
-#endif
 		}
 
 }
@@ -256,10 +236,9 @@ void Mmg_fn_vDeleteBlock (unsigned char ucBlockId, unsigned char ucModuleId, str
 
 void * fn_p_vDynAlloc (unsigned long ulSize, unsigned char ucChannel){
 
-#ifdef __DYNAMIC_MALLOC_ALLOWED__
         unitAlloc *p_uaMalloc;
 
-#if defined(__FATAL_ERR_MMG__) && defined(__ERROR_STRINGS__)
+#if defined(__ERROR_STRINGS__)
 		char szErrTxt[C_ucSizeOfErrTxt];
 #endif
 
@@ -271,11 +250,9 @@ void * fn_p_vDynAlloc (unsigned long ulSize, unsigned char ucChannel){
 #endif /* WIN64 */
 
 #ifdef _DEBUG
-#ifdef __FATAL_ERR_MMG__
 		if (g_ucBLockedAllocation == C_ucTrue){
 			Mmg_M_UpdateLastErrorWithCurrentModeInfo(E_uwMmgPbAccessMemoryDenied, "Dynamic Allocation : -> denied <-", ucChannel);
 		}
-#endif
 #endif _DEBUG
 
         if (ulSize == 0){
@@ -298,7 +275,6 @@ void * fn_p_vDynAlloc (unsigned long ulSize, unsigned char ucChannel){
 #endif /* WIN64 */
 
         Mmg_M_BigBoundSize (ulMalloc, C_uwAllocSize);
-#ifdef __FATAL_ERR_MMG__
         if (p_uaMalloc != (unitAlloc *) ulMalloc){
 #ifdef __ERROR_STRINGS__
 			sprintf (szErrTxt, "Because 0X%X it's not multiple of %d", p_uaMalloc, C_uwAllocSize);
@@ -307,12 +283,9 @@ void * fn_p_vDynAlloc (unsigned long ulSize, unsigned char ucChannel){
 			Mmg_M_UpdateLastErrorWithCurrentModeInfo (E_uwMmgPbDynAllacationAlignment, NULL, ucChannel);
 #endif
         }
-#endif
 
         if (p_uaMalloc == NULL){
-#ifdef __WARNING3_ERR_MMG__
 			Mmg_M_UpdateLastErrorWithCurrentModeInfo (E_uwMmgPbDynAllacateMemory, NULL, ucChannel);
-#endif
 				Mmg_MLeaveCriticalSection();
                 return (NULL);
         }
@@ -321,20 +294,15 @@ void * fn_p_vDynAlloc (unsigned long ulSize, unsigned char ucChannel){
 
 		Mmg_MLeaveCriticalSection();
         return ( (void *) (p_uaMalloc + C_ucMallocHeaderSize) );
-#endif
 
 }
 
 void fn_vDynFree (void *p_vMemBlock, unsigned char ucChannel){
 
-#ifdef __DYNAMIC_MALLOC_ALLOWED__
-
 #ifdef _DEBUG
-#ifdef __FATAL_ERR_MMG__
 		if (g_ucBLockedAllocation == C_ucTrue){
 			Mmg_M_UpdateLastErrorWithCurrentModeInfo (E_uwMmgPbAccessMemoryDenied, "Dynamic Free : -> denied <-", ucChannel);
 		}
-#endif
 #endif
 
 		Mmg_MEnterCriticalSection();
@@ -345,23 +313,19 @@ void fn_vDynFree (void *p_vMemBlock, unsigned char ucChannel){
 
 		}
 		Mmg_MLeaveCriticalSection();
-#endif
 
 }
 
 /* 0x00442770 */
 void *__cdecl fn_p_vDynRealloc(void *p_vMemBlock, unsigned long ulSize, unsigned char ucChannel)
 {
-#ifdef __DYNAMIC_MALLOC_ALLOWED__
         unitAlloc *p_uaTmp, *p_uaSizeMalloc;
         long lDiffSize;
 
 #ifdef _DEBUG
-#ifdef __FATAL_ERR_MMG__
 		if (g_ucBLockedAllocation == C_ucTrue){
 			Mmg_M_UpdateLastErrorWithCurrentModeInfo (E_uwMmgPbAccessMemoryDenied, "Dynamic Reallocation : -> denied <-", ucChannel);
 		}
-#endif
 #endif
 
 		Mmg_MEnterCriticalSection();
@@ -414,7 +378,6 @@ void *__cdecl fn_p_vDynRealloc(void *p_vMemBlock, unsigned long ulSize, unsigned
 					return ((void *) p_uaTmp);
 			}
 		}
-#endif
 }
 
 #ifndef M_CheckPointer
@@ -427,17 +390,13 @@ void *__cdecl fn_p_vStaAlloc (unsigned long ulSize, unsigned char ucChannel){
 		tdstBlockInfoPriv * p_stMyBlockInfo = (tdstBlockInfoPriv *) g_d_stCurrentModeInfo[ucChannel].p_vTdstBlockInfoOrTdstDynInfo;
 
 #ifdef __ERROR_STRINGS__
-#if defined(__WARNING3_ERR_MMG__)
 			char szErrTxt[C_ucSizeOfErrTxt];
-#endif
 #endif
 
 #ifdef _DEBUG
-#ifdef __FATAL_ERR_MMG__
 		if (g_ucBLockedAllocation == C_ucTrue){
 			Mmg_M_UpdateLastErrorWithCurrentModeInfo (E_uwMmgPbAccessMemoryDenied, "Static Allocation : -> denied <-", ucChannel);
 		}
-#endif
 #endif
 
         if (ulSize == 0){
@@ -515,7 +474,6 @@ void *__cdecl fn_p_vStaAlloc (unsigned long ulSize, unsigned char ucChannel){
 				return ( (void *) (p_uaMyFreeSpace + C_ucMallocHeaderSize) );
 			}
 			else{
-#ifdef __WARNING3_ERR_MMG__
 
 #ifdef __ERROR_STRINGS__
 				sprintf (szErrTxt, "there is no free space enougth big (i.e. %db)\n,even with the 'added debug information' memory\n",
@@ -525,7 +483,6 @@ void *__cdecl fn_p_vStaAlloc (unsigned long ulSize, unsigned char ucChannel){
 				Mmg_M_UpdateLastErrorWithCurrentModeInfo (E_uwMmgPbBLockFull, NULL, ucChannel);
 #endif
 
-#endif
 				Mmg_MLeaveCriticalSection();
 				return (NULL);
 			}
@@ -533,28 +490,22 @@ void *__cdecl fn_p_vStaAlloc (unsigned long ulSize, unsigned char ucChannel){
 		}
 		else{
                 unitAlloc ulI; /* an address: the allocation unit's size (pointer-sized on the 64-bit targets) */
-#ifdef D_CheckSystemForBlockWithoutFree
 			tdstInformationHeaderOfBolckWithoutFree *p_stInfoHeaderBolck =
 				(tdstInformationHeaderOfBolckWithoutFree *) p_stMyBlockInfo->p_cBeginBlock;
 
 			Mmg_M_BigBoundSize (ulSize, p_stInfoHeaderBolck->ucAlignment);
-#endif
 
 			ulI = p_stMyBlockInfo->p_cEndBlock-p_stMyBlockInfo->p_cMaxMem;
 			if (ulSize > ulI) {
-#ifdef __WARNING3_ERR_MMG__
 #ifdef __ERROR_STRINGS__
 				sprintf(szErrTxt, "the is not enought memory(%db) for the allocation size requested (%d)\n", ulI, ulSize);
 				Mmg_M_UpdateLastErrorWithCurrentModeInfo (E_uwMmgPbBLockFull, szErrTxt, ucChannel);
 #else
 				Mmg_M_UpdateLastErrorWithCurrentModeInfo (E_uwMmgPbBLockFull, NULL, ucChannel);
 #endif
-#endif
 				Mmg_MLeaveCriticalSection();
 				return (NULL);
 			}
-
-#ifdef D_CheckSystemForBlockWithoutFree
 
 			if ((p_stInfoHeaderBolck->ucMode & C_Check_OverflowFlag) &&
 				(ulI >= sizeof (C_TypeOfOverflowCheckKeyForBlockWithoutFree)) &&
@@ -590,18 +541,14 @@ void *__cdecl fn_p_vStaAlloc (unsigned long ulSize, unsigned char ucChannel){
 #endif
 				}
 			}
-#endif
 
                 ulI = (unitAlloc) p_stMyBlockInfo->p_cMaxMem + 1;
 
 			p_stMyBlockInfo->p_cMaxMem += ulSize;
 
-#ifdef D_CheckSystemForBlockWithoutFree
-
 			if ((p_stMyBlockInfo->p_cEndBlock - p_stMyBlockInfo->p_cMaxMem) >= sizeof(C_TypeOfOverflowCheckKeyForBlockWithoutFree)){
 				Mmg_fn_vWriteOverflowCheckKey(p_stMyBlockInfo->p_cMaxMem+1);
 			}
-#endif
 			Mmg_MLeaveCriticalSection();
 			return ((void*) ulI);
 
@@ -619,18 +566,14 @@ void __cdecl fn_vStaFree (void *p_vMemBlock, unsigned char ucChannel){
         unitAlloc *p_uaBeforeFreeSpace;
 
 #ifdef _DEBUG
-#ifdef __FATAL_ERR_MMG__
 		if (g_ucBLockedAllocation == C_ucTrue){
 			Mmg_M_UpdateLastErrorWithCurrentModeInfo (E_uwMmgPbAccessMemoryDenied, "Static Free : -> denied <-", ucChannel);
 		}
 #endif
-#endif
 
-#ifdef D_CheckSystemForBlockWithoutFree
 		if (p_stMyBlockInfo->p_cFirstFree == C_FirstFreeValueForBlockWithoutFree){
 			Mmg_M_UpdateLastError(E_uwMmgPbNoAvailableFunctionForBlockWithoutFree, NULL)
 		}
-#endif
 
 #ifdef RAYMAN2_WIDE_LEVELS
         /* an object outside the block is not the block's: a native object of the wide levels
@@ -702,18 +645,14 @@ void * fn_p_vStaRealloc (void *p_vMemBlock, unsigned long ulSize, unsigned char 
         unsigned char b_ucFound = C_ucFalse;
 
 #ifdef _DEBUG
-#ifdef __FATAL_ERR_MMG__
         if (g_ucBLockedAllocation == C_ucTrue){
             Mmg_M_UpdateLastErrorWithCurrentModeInfo (E_uwMmgPbAccessMemoryDenied, "Static Reallocation : -> denied <-", ucChannel);
         }
 #endif
-#endif
 
-#ifdef D_CheckSystemForBlockWithoutFree
         if (p_stMyBlockInfo->p_cFirstFree == C_FirstFreeValueForBlockWithoutFree){
             Mmg_M_UpdateLastError(E_uwMmgPbNoAvailableFunctionForBlockWithoutFree, NULL)
         }
-#endif
 
         Mmg_MEnterCriticalSection();
 
@@ -1161,7 +1100,7 @@ void *__cdecl Mmg_fn_p_vGiveTheBeginingAddress(unsigned short uwModuleBlockId)
 	unsigned char ucModuleId = (unsigned char)(uwModuleBlockId>>8);
 	unsigned char ucBlockId = (unsigned char)(uwModuleBlockId & 0xFF);
 
-#if defined(__FATAL_ERR_MMG__) && defined(_DEBUG)
+#if defined(_DEBUG)
 #ifdef __ERROR_STRINGS__
 	char szErrTxt[C_ucSizeOfErrTxt];
 #endif

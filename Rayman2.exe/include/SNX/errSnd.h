@@ -1,44 +1,11 @@
 #ifndef __ERRSND_H__
 #define __ERRSND_H__
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 #define C_szSndVersion "please cf version.txt"
 #define C_szSndFullName "Sound Module for CPA"
 #define C_szSndDate __DATE__
 
-#undef CPA_EXPORT
-#if defined(CPA_WANTS_IMPORT)
- #define CPA_EXPORT __declspec(dllimport)
-#elif defined(CPA_WANTS_EXPORT)
- #define CPA_EXPORT __declspec(dllexport)
-#else
- #define CPA_EXPORT
-#endif
-
-#ifndef NO_ACP_MEMORY
 #include "ERM/CpaError.h"
-#include "cpa_expt.h"
-#else
-#ifndef _MMG_H
-#define C_ucErmOpenInfoWindow (0xFF)
-#define C_lErmNoDebugData (0xFFFFFFFF)
-#define C_ucAllowStopForDebug (0xFF)
-#define C_ucModuleNotInitialized (0xff)
-#define __MULTI_THREAD_ERROR_MANAGEMENT__
-#define __DEBUG_ERROR__
-#define __ERROR_STRINGS__
-#endif
-#endif
-
-#ifdef NO_ACP_MEMORY
-typedef struct tdstErrorMsg_{
-        unsigned short uwErrorId;
-        char *szErrorText;
-}tdstErrorMsg;
-#endif
 
 #undef __ERRSND_EXTERN
 #ifndef __DeclareGlobalVariableErrSnd_h__
@@ -47,30 +14,30 @@ typedef struct tdstErrorMsg_{
 #define __ERRSND_EXTERN
 #endif
 
-__ERRSND_EXTERN CPA_EXPORT  unsigned char g_ucSndModuleId
-#if defined(__DeclareGlobalVariableErrSnd_h__) && !defined(CPA_WANTS_IMPORT)
+__ERRSND_EXTERN unsigned char g_ucSndModuleId
+#if defined(__DeclareGlobalVariableErrSnd_h__)
 = C_ucModuleNotInitialized
 #endif
 ;
 
 #ifdef __ERROR_STRINGS__
 
-__ERRSND_EXTERN CPA_EXPORT  char * g_a_szSndInformationModule[]
-#if defined(__DeclareGlobalVariableErrSnd_h__) && !defined(CPA_WANTS_IMPORT)
+__ERRSND_EXTERN char * g_a_szSndInformationModule[]
+#if defined(__DeclareGlobalVariableErrSnd_h__)
 ={
 #include "SNDext\version.txt"
     , C_szSndFullName,C_szSndDate}
 #endif
 ;
 
-__ERRSND_EXTERN CPA_EXPORT  char * g_szSndModuleName
-#if defined(__DeclareGlobalVariableErrSnd_h__) && !defined(CPA_WANTS_IMPORT)
+__ERRSND_EXTERN char * g_szSndModuleName
+#if defined(__DeclareGlobalVariableErrSnd_h__)
 = "Module Snd"
 #endif
 ;
 
-__ERRSND_EXTERN CPA_EXPORT tdstErrorMsg g_a_stSndTabErr[]
-#if defined(__DeclareGlobalVariableErrSnd_h__) && !defined(CPA_WANTS_IMPORT)
+__ERRSND_EXTERN tdstErrorMsg g_a_stSndTabErr[]
+#if defined(__DeclareGlobalVariableErrSnd_h__)
 ={
 #ifdef __FATAL_ERR_SND__
 
@@ -158,10 +125,6 @@ __ERRSND_EXTERN CPA_EXPORT tdstErrorMsg g_a_stSndTabErr[]
 #endif
 ;
 
-#endif
-
-#ifdef __cplusplus
-};
 #endif
 
 #endif

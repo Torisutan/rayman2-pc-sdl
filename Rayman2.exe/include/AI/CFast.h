@@ -13,21 +13,6 @@
 
 #define CFast_lMaxTreeDepth 20
 
-#ifdef __cplusplus
-
-#endif
-
-#if !defined(CPA_EXPORT)
-#if defined(CPA_WANTS_IMPORT)
-#define CPA_EXPORT __declspec(dllimport)
-#elif defined(CPA_WANTS_EXPORT)
-#define CPA_EXPORT __declspec(dllexport)
-#else
-#define CPA_EXPORT
-#endif
-#endif
-
-#undef extern
 #define EXTERN_AI_DLL extern
 
 typedef struct CFast_tdst_ArrayFunctions_
@@ -151,33 +136,23 @@ typedef struct tdstTypeEntry_
 
 extern tdstTypeEntry a_stTypeTable[] ;
 
-EXTERN_AI_DLL CPA_EXPORT tdp_fn_p_stConditionFunctionPtr      CFast_g_p_fn_CondPtr ;
-EXTERN_AI_DLL CPA_EXPORT tdp_fn_p_stOperatorFunctionPtr       CFast_g_p_fn_OpPtr ;
-EXTERN_AI_DLL CPA_EXPORT tdp_fn_p_stProcedureFunctionPtr      CFast_g_p_fn_ProcPtr ;
-EXTERN_AI_DLL CPA_EXPORT tdp_fn_p_stFunctionFunctionPtr       CFast_g_p_fn_FuncPtr ;
-EXTERN_AI_DLL CPA_EXPORT tdp_fn_p_stKeyWordFunctionPtr        CFast_g_p_fn_KeyWordPtr ;
-EXTERN_AI_DLL CPA_EXPORT tdp_fn_p_stMetaActionInitFunctionPtr CFast_g_p_fn_MetaInitPtr ;
-EXTERN_AI_DLL CPA_EXPORT tdp_fn_ucMetaActionFunctionPtr       CFast_g_p_fn_MetaPtr ;
+EXTERN_AI_DLL tdp_fn_p_stConditionFunctionPtr      CFast_g_p_fn_CondPtr ;
+EXTERN_AI_DLL tdp_fn_p_stOperatorFunctionPtr       CFast_g_p_fn_OpPtr ;
+EXTERN_AI_DLL tdp_fn_p_stProcedureFunctionPtr      CFast_g_p_fn_ProcPtr ;
+EXTERN_AI_DLL tdp_fn_p_stFunctionFunctionPtr       CFast_g_p_fn_FuncPtr ;
+EXTERN_AI_DLL tdp_fn_p_stKeyWordFunctionPtr        CFast_g_p_fn_KeyWordPtr ;
+EXTERN_AI_DLL tdp_fn_p_stMetaActionInitFunctionPtr CFast_g_p_fn_MetaInitPtr ;
+EXTERN_AI_DLL tdp_fn_ucMetaActionFunctionPtr       CFast_g_p_fn_MetaPtr ;
 
-EXTERN_AI_DLL CPA_EXPORT tdstGetSetParam                      CFast_g_a_stParam[CFast_lMaxTreeDepth] ;
-EXTERN_AI_DLL CPA_EXPORT tdstNodeInterpret                    CFast_g_a_stPseudoTree[7][CFast_lMaxTreeDepth] ;
-EXTERN_AI_DLL CPA_EXPORT long                                 CFast_g_a_lLong[CFast_lMaxTreeDepth] ;
-EXTERN_AI_DLL CPA_EXPORT tdeTypeInterpret                     CFast_g_aEvt2Eti[] ;
-EXTERN_AI_DLL CPA_EXPORT ACP_tdxBool                          CFast_g_bProcessReflex ;
-EXTERN_AI_DLL CPA_EXPORT ACP_tdxBool                          CFast_g_bMetaActionInRfx ;
+EXTERN_AI_DLL tdstGetSetParam                      CFast_g_a_stParam[CFast_lMaxTreeDepth] ;
+EXTERN_AI_DLL tdstNodeInterpret                    CFast_g_a_stPseudoTree[7][CFast_lMaxTreeDepth] ;
+EXTERN_AI_DLL long                                 CFast_g_a_lLong[CFast_lMaxTreeDepth] ;
+EXTERN_AI_DLL tdeTypeInterpret                     CFast_g_aEvt2Eti[] ;
+EXTERN_AI_DLL ACP_tdxBool                          CFast_g_bProcessReflex ;
+EXTERN_AI_DLL ACP_tdxBool                          CFast_g_bMetaActionInRfx ;
 
-#ifdef __cplusplus
-
-#endif
-
-#ifdef __cplusplus
-extern "C" {
-#endif
 EXTERN_AI_DLL char gcGlobAleat;
-EXTERN_AI_DLL CPA_EXPORT CFast_tdst_ArrayFunctions CFast_gast_ArrayFunctions[];
+EXTERN_AI_DLL CFast_tdst_ArrayFunctions CFast_gast_ArrayFunctions[];
 tdstNodeInterpret *fn_p_stEvalVector(HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue) ;
-#ifdef __cplusplus
-}
-#endif
 
 #endif

@@ -1,10 +1,6 @@
 #ifndef _SNDXDADPCM_H_
 #define _SNDXDADPCM_H_
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 SndBool SND_CALL SND_fn_bCanFreeDataADPCM(void);
 SND_tdxHandle SND_CALL SND_fn_lPlaySxdADPCM(tduRefRes res,SoundParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback);
 void SND_CALL SND_fn_vRemoveCallbackSxdADPCM(SND_tdxHandle voice);
@@ -64,9 +60,5 @@ SndBool SND_CALL SND_fn_bCheckVersionResourceSxdADPCM(tdstBlockResourceDisk* dis
 long SND_CALL SND_fn_lGetNbVoiceWishedSxdADPCM();
 SndBool SND_CALL SND_fn_bIsLibActiveSxdADPCM(void);
 SndBool SND_CALL SND_fn_bSetResourceStaticVolumeSxdADPCM(tduRefRes res, unsigned char ucVolume);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif

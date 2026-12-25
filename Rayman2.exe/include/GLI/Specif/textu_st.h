@@ -1,10 +1,6 @@
 #ifndef GLI_TEXTURE_ST_H
 #define GLI_TEXTURE_ST_H
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 typedef struct GLI_tdstTexture_
 {
     int            bIsAvailable;
@@ -40,9 +36,5 @@ typedef struct GLI_tdstTexture_
 
     char           szFileName[128];
 } GLI_tdstTexture;
-
-#ifdef __cplusplus
-};
-#endif
 
 #endif

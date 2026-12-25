@@ -64,14 +64,6 @@ static void __cdecl GLI_PipelineListAppend(void)
     unsigned int   v0, v1, v2, key;
     unsigned char *stage;
 
-#ifdef GLI_DX6_FIXES
-
-    if (list_block == NULL) {
-        GLI_g_pStagingCursor += 0x60;
-        return;
-    }
-#endif
-
     alloc_bnd  = list_block->p_ucAllocBase;
     limit      = alloc_bnd + GLI_LIST_TRIANGLE_BOUND_ADDEND;
     alloc_cur  = list_block->p_ucAllocCursor;
@@ -124,16 +116,6 @@ void __cdecl GLI_FinalizeSpriteStaging(void)
         ctx->lCurrentDrawMask &= GLI_CTX_FLAGS1_CLEAR_BIT2_MASK;
         {
             unsigned char *alloc_cur, *alloc_bnd;
-
-#ifdef GLI_DX6_FIXES
-
-            if (M_ZList == NULL) {
-                memcpy(GLI_g_pStagingCursor + 0x80, GLI_g_pStagingCursor + 0x40, 0x20);
-                memcpy(GLI_g_pStagingCursor + 0xa0, GLI_g_pStagingCursor, 0x20);
-                GLI_g_pStagingCursor += 0xc0;
-                return;
-            }
-#endif
 
             alloc_bnd   = M_ZList->p_ucAllocBase;
             alloc_cur   = M_ZList->p_ucAllocCursor;

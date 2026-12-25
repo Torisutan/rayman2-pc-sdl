@@ -13,17 +13,8 @@
 struct tdstEngineObject_;   /* file scope: the prototypes below name it */
 
 #undef EXTERN
-#undef extern
-#if !defined(D_MSMagnet_VariableDefine)
 #define EXTERN extern
-#else
-#define EXTERN
-#endif
 
-#if defined(__cplusplus)
-extern "C"
-{
-#endif
 #include "MGT/MGTStruc.h"
 
 #define MAGNETOFF			0
@@ -63,49 +54,45 @@ typedef struct tdstMSMagnet_ * MS_tdxHandleToMSMagnet;
 #define C_EntryMagnetStrength           "Strength"
 #define C_EntryMagnetDuration           "Duration"
 
-extern CPA_EXPORT unsigned long fn_ulMSMagnetSizeOf();
-extern CPA_EXPORT void fn_vMSMagnetAlloc(struct tdstEngineObject_ *p_stObject);
-extern CPA_EXPORT MS_tdxHandleToMSMagnet fn_h_MSMagnetRealAlloc();
-extern CPA_EXPORT void fn_vMSMagnetFree(struct tdstEngineObject_ *p_stObject);
-extern CPA_EXPORT void fn_vMSMagnetInit(struct tdstEngineObject_ *p_stObject,enum tdeObjectTreeInit_ eObjectInit);
-extern CPA_EXPORT void fn_vMSMagnetDesinit(struct tdstEngineObject_ *p_stObject,enum tdeObjectTreeInit_ eObjectInit);
-extern CPA_EXPORT void fn_vMSMagnetCopyClone(struct tdstEngineObject_ * _p_stObjectDest,struct tdstEngineObject_ * _p_stObjectSrc);
+extern unsigned long fn_ulMSMagnetSizeOf();
+extern void fn_vMSMagnetAlloc(struct tdstEngineObject_ *p_stObject);
+extern MS_tdxHandleToMSMagnet fn_h_MSMagnetRealAlloc();
+extern void fn_vMSMagnetFree(struct tdstEngineObject_ *p_stObject);
+extern void fn_vMSMagnetInit(struct tdstEngineObject_ *p_stObject,enum tdeObjectTreeInit_ eObjectInit);
+extern void fn_vMSMagnetDesinit(struct tdstEngineObject_ *p_stObject,enum tdeObjectTreeInit_ eObjectInit);
+extern void fn_vMSMagnetCopyClone(struct tdstEngineObject_ * _p_stObjectDest,struct tdstEngineObject_ * _p_stObjectSrc);
 
-extern CPA_EXPORT MTH_tdxReal	fn_xMSMagnetGetFar(MS_tdxHandleToMSMagnet h_MSMagnet);
-extern CPA_EXPORT void			fn_vMSMagnetSetFar(MS_tdxHandleToMSMagnet h_MSMagnet,MTH_tdxReal xValue);
+extern MTH_tdxReal	fn_xMSMagnetGetFar(MS_tdxHandleToMSMagnet h_MSMagnet);
+extern void			fn_vMSMagnetSetFar(MS_tdxHandleToMSMagnet h_MSMagnet,MTH_tdxReal xValue);
 
-extern CPA_EXPORT MTH_tdxReal	fn_xMSMagnetGetNear(MS_tdxHandleToMSMagnet h_MSMagnet);
-extern CPA_EXPORT void			fn_vMSMagnetSetNear(MS_tdxHandleToMSMagnet h_MSMagnet,MTH_tdxReal xValue);
+extern MTH_tdxReal	fn_xMSMagnetGetNear(MS_tdxHandleToMSMagnet h_MSMagnet);
+extern void			fn_vMSMagnetSetNear(MS_tdxHandleToMSMagnet h_MSMagnet,MTH_tdxReal xValue);
 
-extern CPA_EXPORT MTH_tdxReal	fn_xMSMagnetGetStrength(MS_tdxHandleToMSMagnet h_MSMagnet);
-extern CPA_EXPORT void			fn_vMSMagnetSetStrength(MS_tdxHandleToMSMagnet h_MSMagnet,MTH_tdxReal xValue);
+extern MTH_tdxReal	fn_xMSMagnetGetStrength(MS_tdxHandleToMSMagnet h_MSMagnet);
+extern void			fn_vMSMagnetSetStrength(MS_tdxHandleToMSMagnet h_MSMagnet,MTH_tdxReal xValue);
 
-extern CPA_EXPORT unsigned char fn_lMSMagnetGetStatus(MS_tdxHandleToMSMagnet h_MSMagnet);
-extern CPA_EXPORT void			fn_vMSMagnetSetStatus(MS_tdxHandleToMSMagnet h_MSMagnet,unsigned char xValue);
+extern unsigned char fn_lMSMagnetGetStatus(MS_tdxHandleToMSMagnet h_MSMagnet);
+extern void			fn_vMSMagnetSetStatus(MS_tdxHandleToMSMagnet h_MSMagnet,unsigned char xValue);
 
-extern CPA_EXPORT void			fn_vMSMagnetAddMagnetModification(MS_tdxHandleToMSMagnet h_MSMagnet, MGT_tdxHandleToMagnetModification h_MagnetModif );
-extern CPA_EXPORT void			fn_vMSMagnetDeleteMagnetModification(MS_tdxHandleToMSMagnet h_MSMagnet, MGT_tdxHandleToMagnetModification h_MagnetModif );
-extern CPA_EXPORT MGT_tdxHandleToMagnetModification fn_hMSMagnetGetMagnetModification(MS_tdxHandleToMSMagnet h_MSMagnet, ACP_tdxIndex xIndex );
-extern CPA_EXPORT ACP_tdxIndex	fn_xMSMagnetGetMaxIndexOfMagnetModification(MS_tdxHandleToMSMagnet h_MSMagnet);
+extern void			fn_vMSMagnetAddMagnetModification(MS_tdxHandleToMSMagnet h_MSMagnet, MGT_tdxHandleToMagnetModification h_MagnetModif );
+extern void			fn_vMSMagnetDeleteMagnetModification(MS_tdxHandleToMSMagnet h_MSMagnet, MGT_tdxHandleToMagnetModification h_MagnetModif );
+extern MGT_tdxHandleToMagnetModification fn_hMSMagnetGetMagnetModification(MS_tdxHandleToMSMagnet h_MSMagnet, ACP_tdxIndex xIndex );
+extern ACP_tdxIndex	fn_xMSMagnetGetMaxIndexOfMagnetModification(MS_tdxHandleToMSMagnet h_MSMagnet);
 
-extern CPA_EXPORT MTH3D_tdstVector *fn_hMSMagnetGetPosition(MS_tdxHandleToMSMagnet h_MSMagnet);
-extern CPA_EXPORT void fn_vMSMagnetSetPosition(MS_tdxHandleToMSMagnet h_MSMagnet,MTH3D_tdstVector *stPosition);
+extern MTH3D_tdstVector *fn_hMSMagnetGetPosition(MS_tdxHandleToMSMagnet h_MSMagnet);
+extern void fn_vMSMagnetSetPosition(MS_tdxHandleToMSMagnet h_MSMagnet,MTH3D_tdstVector *stPosition);
 
-extern CPA_EXPORT unsigned long		fn_ulMSMagnetGetDuration(MS_tdxHandleToMSMagnet h_MSMagnet);
-extern CPA_EXPORT void				fn_vMSMagnetSetDuration(MS_tdxHandleToMSMagnet h_MSMagnet,unsigned long ulDuration);
-extern CPA_EXPORT void				fn_vMSMagnetSetNearFarModification(MS_tdxHandleToMSMagnet h_MSMagnet,ACP_tdxBool _bModified);
-extern CPA_EXPORT ACP_tdxBool		fn_bMSMagnetIsNearFarModified(MS_tdxHandleToMSMagnet h_MSMagnet);
-extern CPA_EXPORT void				fn_vMSMagnetSetStrengthModification(MS_tdxHandleToMSMagnet h_MSMagnet,ACP_tdxBool _bModified);
-extern CPA_EXPORT ACP_tdxBool		fn_bMSMagnetIsStrengthModified(MS_tdxHandleToMSMagnet h_MSMagnet);
-extern CPA_EXPORT void				fn_vMSMagnetSetPositionModification(MS_tdxHandleToMSMagnet h_MSMagnet,ACP_tdxBool _bModified);
-extern CPA_EXPORT ACP_tdxBool		fn_bMSMagnetIsPositionModified(MS_tdxHandleToMSMagnet h_MSMagnet);
+extern unsigned long		fn_ulMSMagnetGetDuration(MS_tdxHandleToMSMagnet h_MSMagnet);
+extern void				fn_vMSMagnetSetDuration(MS_tdxHandleToMSMagnet h_MSMagnet,unsigned long ulDuration);
+extern void				fn_vMSMagnetSetNearFarModification(MS_tdxHandleToMSMagnet h_MSMagnet,ACP_tdxBool _bModified);
+extern ACP_tdxBool		fn_bMSMagnetIsNearFarModified(MS_tdxHandleToMSMagnet h_MSMagnet);
+extern void				fn_vMSMagnetSetStrengthModification(MS_tdxHandleToMSMagnet h_MSMagnet,ACP_tdxBool _bModified);
+extern ACP_tdxBool		fn_bMSMagnetIsStrengthModified(MS_tdxHandleToMSMagnet h_MSMagnet);
+extern void				fn_vMSMagnetSetPositionModification(MS_tdxHandleToMSMagnet h_MSMagnet,ACP_tdxBool _bModified);
+extern ACP_tdxBool		fn_bMSMagnetIsPositionModified(MS_tdxHandleToMSMagnet h_MSMagnet);
 
-extern CPA_EXPORT void fn_vMSMagnetInitValueSAI(MS_tdxHandleToMSMagnet h_MSMagnet);
-extern CPA_EXPORT void fn_vMSMagnetSavedValueSAI(MS_tdxHandleToMSMagnet h_MSMagnet);
-extern CPA_EXPORT void fn_vMSMagnetFreeInitValueSAI(MS_tdxHandleToMSMagnet h_MSMagnet);
-
-#if defined(__cplusplus)
-}
-#endif
+extern void fn_vMSMagnetInitValueSAI(MS_tdxHandleToMSMagnet h_MSMagnet);
+extern void fn_vMSMagnetSavedValueSAI(MS_tdxHandleToMSMagnet h_MSMagnet);
+extern void fn_vMSMagnetFreeInitValueSAI(MS_tdxHandleToMSMagnet h_MSMagnet);
 
 #endif

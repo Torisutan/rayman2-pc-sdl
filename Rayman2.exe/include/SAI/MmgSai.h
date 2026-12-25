@@ -11,7 +11,6 @@
 
 
 #undef EXTERN
-#undef extern
 #if !defined(D_SAI_Input_VariableDefine)
 #define EXTERN extern
 #else

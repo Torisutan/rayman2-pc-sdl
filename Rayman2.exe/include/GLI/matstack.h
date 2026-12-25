@@ -1,12 +1,6 @@
 #ifndef GLI_MATSTACK_H
 #define GLI_MATSTACK_H
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
-#include "cpa_expt.h"
-
 #include "POS/PosPubSt.h"
 
 extern POS_tdstCompletePosition *g_p_stCurrentMatrix ;   /* 0x00506B00 */
@@ -19,11 +13,7 @@ extern POS_tdstCompletePosition g_aDEF_stMatrixStack [ GLI_C_lMaxMatrixInStack ]
 
 extern long g_lNbMatrixInStack ;
 
-extern CPA_EXPORT void
+extern void
 GLI_xInitMatrixStack ( void ) ;
-
-#ifdef __cplusplus
-};
-#endif
 
 #endif

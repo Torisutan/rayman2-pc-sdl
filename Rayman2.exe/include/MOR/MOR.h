@@ -5,10 +5,6 @@
 #include "GAM/PlayAnim.h"
 #include "SPO/HieHand.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 #define MORPH_STOPATEND                 1
 #define MORPH_WAITATEND					2
 #define MORPH_ROLLBACKATEND				3
@@ -57,7 +53,3 @@ void __cdecl MOR_fn_vDeleteGeometricObject(ACP_tdxHandleOfObject *_ppGeometricOb
 /* 0x00444570 */
 struct PO_tdstPhysicalObject_;
 void __cdecl MOR_fn_vDeletePhysicalObject(struct PO_tdstPhysicalObject_ *_pPhysicalObject);
-
-#ifdef __cplusplus
-}
-#endif

@@ -10,11 +10,6 @@
 #include <windows.h>
 #endif
 
-#if defined(__cplusplus)
-extern "C"
-{
-#endif
-
 typedef struct stTfmtStatus_
 {
   MTH_tdxReal xScreenWidth;
@@ -73,9 +68,5 @@ void TFMT_vInitScapingTable ( MTH_tdxReal xValue ) ;
 void TFMT_vUpdateSpacingTable ( char *szText ) ;
 void TFMT_vInitScaleTable ( MTH_tdxReal xValue ) ;
 void TFMT_vUpdateScaleTable ( char *szText ) ;
-
-#if defined(__cplusplus)
-}
-#endif
 
 #endif

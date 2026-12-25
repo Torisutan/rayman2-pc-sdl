@@ -17,10 +17,6 @@
 
 #include "acp_base.h"
 
-#if defined(__cplusplus)
-extern "C" {
-#endif
-
 /* ======================================== Constants ========================================*/
 
 #define PRF_C_lMaxNbFunction        50
@@ -136,9 +132,5 @@ void PRF_fn_vSetIndependantVariable(unsigned long i, long lValue);
 #define PRF_fn_vUpdateMonitorFrequency(_ulFrequency)
 
 #endif /* USE_PROFILER */
-
-#if defined(__cplusplus)
-}
-#endif
 
 #endif /* _PRF_H__ */

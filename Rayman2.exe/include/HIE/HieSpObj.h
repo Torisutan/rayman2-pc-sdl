@@ -1,7 +1,6 @@
 #ifndef RAYMAN2_HIE_HIESPOBJ_H
 #define RAYMAN2_HIE_HIESPOBJ_H
 
-#include "cpa_expt.h"
 #include "acp_base.h"
 #include "HDL/HDL.h"
 #include "MTH/MTH3D.h"
@@ -48,11 +47,7 @@ typedef struct HIE_tdstSuperObject_
 } HIE_tdstSuperObject;
 
 #undef __HIE_EXTERN
-#ifdef __HIE_GLOBALS
-#define __HIE_EXTERN
-#else
 #define __HIE_EXTERN extern
-#endif
 
 __HIE_EXTERN long HIE_gs_lCurrentFrame ;
 

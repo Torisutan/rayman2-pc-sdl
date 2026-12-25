@@ -1,11 +1,6 @@
 #ifndef __CULLING_H__
 #define __CULLING_H__
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
-#include "cpa_expt.h"
 #include "GLD/GLD_Pub.h"
 #include "POS.h"
 
@@ -21,15 +16,15 @@ extern "C" {
 
 extern float GEO_g_xZFarTransparencyLevel;
 
-extern CPA_EXPORT MTH_tdxReal GEO_xGetZFar( void );
-extern CPA_EXPORT void        GEO_vSetZFar( MTH_tdxReal _xZ );
-extern CPA_EXPORT MTH_tdxReal GEO_xGetZFarTransparencyZone( void );
-extern CPA_EXPORT void        GEO_vSetZFarTransparencyZone( MTH_tdxReal _xZ );
-extern CPA_EXPORT MTH_tdxReal GEO_xGetZFarTransparencyLevel( void );
+extern MTH_tdxReal GEO_xGetZFar( void );
+extern void        GEO_vSetZFar( MTH_tdxReal _xZ );
+extern MTH_tdxReal GEO_xGetZFarTransparencyZone( void );
+extern void        GEO_vSetZFarTransparencyZone( MTH_tdxReal _xZ );
+extern MTH_tdxReal GEO_xGetZFarTransparencyLevel( void );
 
-extern CPA_EXPORT void GEO_fn_vComputeCameraParametersForCulling( GLD_tdstViewportAttributes *p_stVpt, MTH_tdxReal _xZFar );
+extern void GEO_fn_vComputeCameraParametersForCulling( GLD_tdstViewportAttributes *p_stVpt, MTH_tdxReal _xZFar );
 
-extern CPA_EXPORT long GEO_lCullingSphere
+extern long GEO_lCullingSphere
 (
 	GLD_tdstViewportAttributes	*p_stVpt ,
 	MTH3D_tdstVector			*p_stSphereCenter ,
@@ -38,7 +33,7 @@ extern CPA_EXPORT long GEO_lCullingSphere
 	long _lCullingresult
 );
 
-extern CPA_EXPORT long GEO_lCullingGlobalSphere
+extern long GEO_lCullingGlobalSphere
 (
 	GLD_tdstViewportAttributes	*_p_stVpt,
 	MTH3D_tdstVector			*_p_stSphereCenter,
@@ -46,7 +41,7 @@ extern CPA_EXPORT long GEO_lCullingGlobalSphere
 	long _lCullingresult
 );
 
-extern CPA_EXPORT long GEO_lCullingBox
+extern long GEO_lCullingBox
 (
 	GLD_tdstViewportAttributes	*p_stVpt,
 	MTH3D_tdstVector			*p_stMin,
@@ -54,7 +49,7 @@ extern CPA_EXPORT long GEO_lCullingBox
 	long _lCullingresult
 );
 
-extern CPA_EXPORT long GEO_lCullingSphereNoMMM
+extern long GEO_lCullingSphereNoMMM
 (
 	GLD_tdstViewportAttributes	*p_stVpt ,
 	MTH3D_tdstVector			*p_stShereCenter ,
@@ -62,9 +57,5 @@ extern CPA_EXPORT long GEO_lCullingSphereNoMMM
 	POS_tdstCompletePosition	*p_stMatrix,
 	long _lCullingresult
 );
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif

@@ -1,16 +1,11 @@
 #if !defined __GLI_TEX_H__
 #define __GLI_TEX_H__
 
-#include "cpa_expt.h"
 #ifdef WIN32
 #include <windows.h>
 #endif /* WIN32 */
 #include "GLD/GLD_Pub.h"
 
-#ifdef __cplusplus
-extern "C"
-{
-#endif
 
 #define TEX_C_QNORMAL       20
 #define TEX_C_QHIGH         30
@@ -53,30 +48,30 @@ typedef struct TEX_tdstPalette_
 #define C_lMaxNumberOfTexture 1024
 #define GLI_TEXIsUnallocated 0xC0DE0005
 
-extern CPA_EXPORT void              TEX_vGetTextureSize             (struct GLI_tdstTexture_ *p_stTexture ,long *p_lSizeX, long *p_lSizeY);
-extern CPA_EXPORT void              TEX_vSetTextureTilingMode       (struct GLI_tdstTexture_ *p_stTexture, BOOL bTilingX , BOOL bTilingY );
-extern CPA_EXPORT void              TEX_vGetTextureTilingMode       (struct GLI_tdstTexture_ *p_stTexture, BOOL *p_bTilingX , BOOL *p_bTilingY );
-extern CPA_EXPORT void              TEX_vSetTextureCyclingMode      (struct GLI_tdstTexture_ *_p_stTexture, unsigned char _ucNewCyclingMode );
-extern CPA_EXPORT unsigned char     TEX_ucGetTextureCyclingMode     (struct GLI_tdstTexture_ *_p_stTexture );
-extern CPA_EXPORT void              TEX_vGetTextureBilinearMode     (struct GLI_tdstTexture_ *p_stTexture, BOOL *p_bFilteringX , BOOL *p_bFilteringY );
-extern CPA_EXPORT void              TEX_vSetTextureBilinearMode     (struct GLI_tdstTexture_ *p_stTexture, BOOL bFilteringX , BOOL bFilteringY );
-extern CPA_EXPORT void              TEX_vSetTextureZWriteMode       (struct GLI_tdstTexture_ *p_Texture , long ON_OFF);
-extern CPA_EXPORT long              TEX_vGetTextureZWriteMode       (struct GLI_tdstTexture_ *p_Texture );
-extern CPA_EXPORT void              TEX_vSetTextureQualityLevel     (struct GLI_tdstTexture_ *p_stTexture , char ucTextQuality);
-extern CPA_EXPORT unsigned char     TEX_ucGetTextureQualityLevel    (struct GLI_tdstTexture_ *p_stTexture);
-extern CPA_EXPORT long              TEX_bIsTextureNZ                (struct GLI_tdstTexture_ *p_stTexture);
-extern CPA_EXPORT void              TEX_vSetTextureChromakey        (struct GLI_tdstTexture_ *p_stTexture , BOOL bSwitchOnOff , BOOL bFilteringOnOff , unsigned char R , unsigned char G , unsigned char B , unsigned char A);
-extern CPA_EXPORT void              TEX_vGetTextureChromakey        (struct GLI_tdstTexture_ *p_stTexture , BOOL *bSwitchOnOff, BOOL *bFilteringOnOff, unsigned char *ucR   , unsigned char *ucG , unsigned char *ucB , unsigned char *ucA);
-extern CPA_EXPORT void              TEX_vSetPaletteOfTexture        (struct GLI_tdstTexture_ *p_stTexture,TEX_tdstPalette *p_Palette);
-extern CPA_EXPORT TEX_tdstPalette * TEX_vGetPaletteOfTexture        (struct GLI_tdstTexture_ *p_stTexture);
-extern CPA_EXPORT void              TEX_vSetTextureCompressionMode  (struct GLI_tdstTexture_ *p_stTexture,long typeOfCompression);
-extern CPA_EXPORT long              TEX_vGetTextureCompressionMode  (struct GLI_tdstTexture_ *p_stTexture);
-extern CPA_EXPORT void              TEX_vSetTextureMipMappingMode   (struct GLI_tdstTexture_ *p_stTexture, long lTypeOfMipMapping);
-extern CPA_EXPORT long              TEX_lGetTextureMipMappingMode   (struct GLI_tdstTexture_ *p_stTexture);
-extern CPA_EXPORT void              GLI_vSetTextureName             (struct GLI_tdstTexture_ *p_stTexture , char *p_cName );
-extern CPA_EXPORT void              GLI_vGetTextureName             (struct GLI_tdstTexture_ *p_stTexture , char *p_cName );
-extern CPA_EXPORT void              TEX_vSetSupplyTexture           (struct GLI_tdstTexture_ *p_stTexture, struct GLI_tdstTexture_ *p_stSupplyTexture);
-extern CPA_EXPORT struct GLI_tdstTexture_ *TEX_p_tdstGetSupplyTexture(struct GLI_tdstTexture_ *p_stTexture);
+extern void              TEX_vGetTextureSize             (struct GLI_tdstTexture_ *p_stTexture ,long *p_lSizeX, long *p_lSizeY);
+extern void              TEX_vSetTextureTilingMode       (struct GLI_tdstTexture_ *p_stTexture, BOOL bTilingX , BOOL bTilingY );
+extern void              TEX_vGetTextureTilingMode       (struct GLI_tdstTexture_ *p_stTexture, BOOL *p_bTilingX , BOOL *p_bTilingY );
+extern void              TEX_vSetTextureCyclingMode      (struct GLI_tdstTexture_ *_p_stTexture, unsigned char _ucNewCyclingMode );
+extern unsigned char     TEX_ucGetTextureCyclingMode     (struct GLI_tdstTexture_ *_p_stTexture );
+extern void              TEX_vGetTextureBilinearMode     (struct GLI_tdstTexture_ *p_stTexture, BOOL *p_bFilteringX , BOOL *p_bFilteringY );
+extern void              TEX_vSetTextureBilinearMode     (struct GLI_tdstTexture_ *p_stTexture, BOOL bFilteringX , BOOL bFilteringY );
+extern void              TEX_vSetTextureZWriteMode       (struct GLI_tdstTexture_ *p_Texture , long ON_OFF);
+extern long              TEX_vGetTextureZWriteMode       (struct GLI_tdstTexture_ *p_Texture );
+extern void              TEX_vSetTextureQualityLevel     (struct GLI_tdstTexture_ *p_stTexture , char ucTextQuality);
+extern unsigned char     TEX_ucGetTextureQualityLevel    (struct GLI_tdstTexture_ *p_stTexture);
+extern long              TEX_bIsTextureNZ                (struct GLI_tdstTexture_ *p_stTexture);
+extern void              TEX_vSetTextureChromakey        (struct GLI_tdstTexture_ *p_stTexture , BOOL bSwitchOnOff , BOOL bFilteringOnOff , unsigned char R , unsigned char G , unsigned char B , unsigned char A);
+extern void              TEX_vGetTextureChromakey        (struct GLI_tdstTexture_ *p_stTexture , BOOL *bSwitchOnOff, BOOL *bFilteringOnOff, unsigned char *ucR   , unsigned char *ucG , unsigned char *ucB , unsigned char *ucA);
+extern void              TEX_vSetPaletteOfTexture        (struct GLI_tdstTexture_ *p_stTexture,TEX_tdstPalette *p_Palette);
+extern TEX_tdstPalette * TEX_vGetPaletteOfTexture        (struct GLI_tdstTexture_ *p_stTexture);
+extern void              TEX_vSetTextureCompressionMode  (struct GLI_tdstTexture_ *p_stTexture,long typeOfCompression);
+extern long              TEX_vGetTextureCompressionMode  (struct GLI_tdstTexture_ *p_stTexture);
+extern void              TEX_vSetTextureMipMappingMode   (struct GLI_tdstTexture_ *p_stTexture, long lTypeOfMipMapping);
+extern long              TEX_lGetTextureMipMappingMode   (struct GLI_tdstTexture_ *p_stTexture);
+extern void              GLI_vSetTextureName             (struct GLI_tdstTexture_ *p_stTexture , char *p_cName );
+extern void              GLI_vGetTextureName             (struct GLI_tdstTexture_ *p_stTexture , char *p_cName );
+extern void              TEX_vSetSupplyTexture           (struct GLI_tdstTexture_ *p_stTexture, struct GLI_tdstTexture_ *p_stSupplyTexture);
+extern struct GLI_tdstTexture_ *TEX_p_tdstGetSupplyTexture(struct GLI_tdstTexture_ *p_stTexture);
 
                   long              GLI_lGetSizeOfTexture           (struct GLI_tdstTexture_ *p_stTexture );
 
@@ -97,8 +92,5 @@ void GLI_vUnloadTexture(void);						/* 0x004269A0 */
 
 void TEX_SetNameOfBinaryFile(unsigned char *p_ucBinaryFile);
 
-#ifdef __cplusplus
-}
-#endif
 
 #endif

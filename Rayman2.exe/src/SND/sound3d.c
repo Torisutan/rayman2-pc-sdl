@@ -828,24 +828,15 @@ void get_param_objet2(SND_tdxHandle indice,long type,SND_tduRefEvt evt,SoundPara
 void __cdecl get_param_objet(long key,SND_tdxHandle indice,long type,SND_tduRefEvt evt,SoundParam* param,SndReal deTune)
 {
 	SoundParam *pstPreFilledParam;
-#ifdef NB_MICRO_MAX
 	SoundParam stSoundParam;
-#endif
 
-#ifdef NB_MICRO_MAX
 	pstPreFilledParam=&stSoundParam;
 	stSoundParam.iNbLinks=g_iNbActiveMicros;
-#else
-	pstPreFilledParam=SND_fn_pCreateSoundParam(g_iNbActiveMicros);
-#endif
 
 	fill_pre_filled_param(key,indice,type,pstPreFilledParam);
 
 	get_param_objet2(indice,type,evt,param,deTune,pstPreFilledParam);
 
-#ifndef NB_MICRO_MAX
-	SND_fn_vDestroySoundParam(pstPreFilledParam);
-#endif
 }
 
 /* 0x004527D0 */
@@ -1056,19 +1047,13 @@ void __cdecl fn_vRajAllVolumeForLine(ptdstVolumeLine pVolumeLine)
         int i;
         SoundParam *pstSoundParam;
         pASSOCIATION_DESCRIPTION pAsso,pAssoNext;
-#ifdef NB_MICRO_MAX
         SoundParam stSoundParam;
-#endif
 
         SND_fn_vEnterCriticalSectionThreadSnd_();
         SND_fn_vMouchardThreadsnd(SND_C_szSound3DSrcFile, 0x6A1);
 
-#ifdef NB_MICRO_MAX
 		pstSoundParam=&stSoundParam;
 		stSoundParam.iNbLinks=g_iNbActiveMicros;
-#else
-        pstSoundParam=SND_fn_pCreateSoundParam(g_iNbActiveMicros);
-#endif
 
         SNDLST2_M_DynamicForEachMovingElementOf(&association.pList,pAsso,pAssoNext,i)
         {
@@ -1091,9 +1076,6 @@ void __cdecl fn_vRajAllVolumeForLine(ptdstVolumeLine pVolumeLine)
                 }
         }
 
-#ifndef NB_MICRO_MAX
-        SND_fn_vDestroySoundParam(pstSoundParam);
-#endif
         SND_fn_vQuitCriticalSectionThreadSnd();
 }
 
@@ -1105,9 +1087,7 @@ void __cdecl SND_fn_vSynchroSound(void)
         pASSOCIATION_DESCRIPTION                pAsso,pAssoNext;
         pMICRO_DESCRIPTION               pMicro;
 		long	prev_key=-1;SND_tdxHandle prev_indice=-1;long prev_type=-1;
-#ifdef NB_MICRO_MAX
 		SoundParam stSoundParam,stPreFilledParam;
-#endif
 
         SND_fn_vEnterCriticalSectionThreadSnd_();
         SND_fn_vMouchardThreadsnd(SND_C_szSound3DSrcFile, 0x714);
@@ -1121,12 +1101,8 @@ void __cdecl SND_fn_vSynchroSound(void)
         }
 		snd_assert(g_iNbActiveMicros==i);
 
-#ifdef NB_MICRO_MAX
 		pstSoundParam=&stSoundParam;
 		stSoundParam.iNbLinks=g_iNbActiveMicros;
-#else
-        pstSoundParam=SND_fn_pCreateSoundParam(g_iNbActiveMicros);
-#endif
 
         SNDLST2_M_DynamicForEachMovingElementOf(&association.pList,pAsso,pAssoNext,i)
         {
@@ -1139,12 +1115,8 @@ void __cdecl SND_fn_vSynchroSound(void)
                 {
 					if (!pstPreFilledParam)
 					{
-					#ifdef NB_MICRO_MAX
 						pstPreFilledParam=&stPreFilledParam;
 						stPreFilledParam.iNbLinks=g_iNbActiveMicros;
-					#else
-						pstPreFilledParam=SND_fn_pCreateSoundParam(g_iNbActiveMicros);
-					#endif
 						prev_key=pAsso->pc_lKey;prev_indice=pAsso->indice;prev_type=pAsso->type;
 						fill_pre_filled_param(prev_key,prev_indice,prev_type,pstPreFilledParam);
 					}
@@ -1175,13 +1147,6 @@ void __cdecl SND_fn_vSynchroSound(void)
             }
         }
 
-#ifndef NB_MICRO_MAX
-		if (pstPreFilledParam)
-			SND_fn_vDestroySoundParam(pstPreFilledParam);
-
-        SND_fn_vDestroySoundParam(pstSoundParam);
-#endif
-
 		SND_fn_vSynchroSnd();
         SND_fn_vQuitCriticalSectionThreadSnd();
 }
@@ -1197,9 +1162,7 @@ long __cdecl SND_fn_lSendRequestChannelSound(
     long lPcExtra, SND_tdxHandle indice, long type, SND_tduRefEvt evt, long prio, void *proc)
 {
 	SoundParam		*pstSoundParam;
-#ifdef NB_MICRO_MAX
 	SoundParam		stSoundParam;
-#endif
 	tduRefRes		res_hi;
 	tduRefRes		res_low;
 	SND_tdxHandle            voice;
@@ -1216,12 +1179,8 @@ long __cdecl SND_fn_lSendRequestChannelSound(
 	SND_fn_vEnterCriticalSectionThreadSnd_();
 	SND_fn_vMouchardThreadsnd(SND_C_szSound3DSrcFile, 0x7CB);
 
-#ifdef NB_MICRO_MAX
 	pstSoundParam = &stSoundParam;
 	stSoundParam.iNbLinks = g_iNbActiveMicros;
-#else
-	pstSoundParam = SND_fn_pCreateSoundParam(g_iNbActiveMicros);
-#endif
 
 	lHandle = HandleCallback++;
 	if ((HandleCallback == SND_C_EVT_CALLBACK_FAILED) || (HandleCallback == SND_C_EVT_FAILED))
@@ -1315,10 +1274,6 @@ long __cdecl SND_fn_lSendRequestChannelSound(
 		res_low=SND_fn_tduGetLowestResourceSnd(res_hi,pstSoundParam,FALSE);
 	else
 		res_low.pstPtr=NULL;
-
-#ifndef NB_MICRO_MAX
-	SND_fn_vDestroySoundParam(pstSoundParam);
-#endif
 
 	fnSetLastEventForSoundObjectType(type,evt.pstPtr);
 	SND_fn_vQuitCriticalSectionThreadSnd();

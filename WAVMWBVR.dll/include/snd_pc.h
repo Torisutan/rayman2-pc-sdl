@@ -1,10 +1,6 @@
 #ifndef _SND_PC_H_
 #define _SND_PC_H_
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 SND_tdxHandle	FUN_10006310(tduRefRes res,SoundParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback);
 void	FUN_10006500(SND_tdxHandle voice);
 SndBool	FUN_10006510(SND_tdxHandle voice,SoundParam *par);
@@ -58,9 +54,5 @@ SND_tdhVirtualModule FUN_10007d10(long lNbVoices,SND_pc_tdstVirtualVoiceFunction
 void	FUN_10007dd0(SND_tdhVirtualModule hModule);
 void	FUN_10007e30(SND_tdhVirtualModule hModule);
 void	FUN_10007e50(SND_tdhVirtualModule hModule,long lNbVoices);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif

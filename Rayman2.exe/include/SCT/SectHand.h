@@ -1,10 +1,6 @@
 #ifndef __SECTHAND
 #define __SECTHAND
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 typedef struct SECT_tdstSector_* SECT_tdxHandleOfSectorObject;
 typedef struct SECT_tdstListOfSOSectorsInGraphicInteraction_* SECT_tdxHandleOfElementLstGraphicInteraction;
 typedef struct SECT_tdstListOfSOSectorsInCollisionInteraction_* SECT_tdxHandleOfElementLstCollisionInteraction;
@@ -14,9 +10,5 @@ typedef struct SECT_tdstListOfSOSectorsInSoundInteraction_ * SECT_tdxHandleOfEle
 typedef struct SCT_tdstListOfSoundEvent_* SCT_tdxHandleOfLstSoundEvent;
 typedef struct SECT_tdstListOfDNMLights_* SECT_tdxHandleOfElementLstDNMLights;
 typedef struct SECT_tdstListOfStaticLights_* SECT_tdxHandleOfElementLstStaticLights;
-
-#ifdef __cplusplus
-};
-#endif
 
 #endif

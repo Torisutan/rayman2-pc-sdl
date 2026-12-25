@@ -39,9 +39,7 @@ typedef struct tdstNodeInterpret_
   }
   ;
 
-#if defined(OPTIMIZE_SWAP_PARAMETER)
   unsigned short             uwNodeToSkip;
-#endif
   unsigned char              ucDepth;
   unsigned char eType;
 

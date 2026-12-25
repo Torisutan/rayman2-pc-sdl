@@ -1,10 +1,6 @@
 #ifndef __GAMEMAT_H__
 #define __GAMEMAT_H__
 
-#ifdef  __cplusplus
-extern "C" {
-#endif
-
 #define GMT_M_hGetVisualMaterial(_handle) \
 ((_handle)->hVisualMaterial)
 
@@ -66,9 +62,5 @@ __GMTFUNCTIONPOINTERS_EXTERN void (* GMT_p_fn_vVirtualCopy)(GMT_tdxHandleToGameM
 =NULL
 #endif
 ;
-
-#ifdef  __cplusplus
-}
-#endif
 
 #endif

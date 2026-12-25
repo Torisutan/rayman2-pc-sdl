@@ -3,10 +3,6 @@
 
 #include "MTH/MTH3D.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
   typedef struct DNM_stParsingDatas
   {
 	MTH3D_tdstVector stPosition;
@@ -17,9 +13,5 @@ extern "C" {
 #define DNM_M_p_stCPDGetPosition(_p_stParsingDatas)			(&(_p_stParsingDatas)->stPosition)
 #define DNM_M_p_stCPDGetTarget(_p_stParsingDatas)			(&(_p_stParsingDatas)->stVector)
 #define DNM_M_xCPDGetLastAngleMoveCam(_p_stParsingDatas)	((_p_stParsingDatas)->xOutAlpha)
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif

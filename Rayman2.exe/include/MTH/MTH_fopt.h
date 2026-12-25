@@ -3,13 +3,6 @@
 
 #include "acp_base.h"
 
-#if defined(__cplusplus)
-    extern "C"
-    {
-#endif
-
-#include "cpa_expt.h"
-
 #define MTH_M_xQuickDiv MTH_M_xDivLow
 
 #define MTH_M_xDivOpt MTH_M_xDivMedium
@@ -140,7 +133,7 @@ INLINE void MTH_CALL MTH_fn_vSet64bitFPU(void)
 }
 #endif /* MTH_C_DEV */
 
-extern CPA_EXPORT double MTH_gs_dDecal;
+extern double MTH_gs_dDecal;
 
 #ifndef MTH_C_DEV
 INLINE long  MTH_fn_fFloat2LongRoundOptASM  (float f)
@@ -241,7 +234,7 @@ INLINE long  MTH_fn_fFloat2LongOpt  (double f)
     }
 }
 
-extern CPA_EXPORT unsigned long MTH_g_a2048_fSquareRootTable[1024*2];
+extern unsigned long MTH_g_a2048_fSquareRootTable[1024*2];
 
 INLINE float MTH_CALL MTH_fn_fSquareRootOpt(float f)
 {
@@ -282,7 +275,7 @@ INLINE float MTH_CALL MTH_fn_fSquareRootOpt(float f)
   return (res_sqrt);
 }
 
-extern CPA_EXPORT unsigned long MTH_g_a1024_fInverse[1024];
+extern unsigned long MTH_g_a1024_fInverse[1024];
 
 INLINE float MTH_CALL MTH_fn_fInverseOpt(float f)
 {
@@ -318,7 +311,7 @@ INLINE float MTH_CALL MTH_fn_fInverseOpt(float f)
   return (res_inv);
 }
 
-extern CPA_EXPORT unsigned long MTH_g_a2048_fInvSquareRootTable[1024*2];
+extern unsigned long MTH_g_a2048_fInvSquareRootTable[1024*2];
 
 INLINE float MTH_CALL MTH_fn_fInvSquareRootOpt(float f)
 {
@@ -359,7 +352,7 @@ INLINE float MTH_CALL MTH_fn_fInvSquareRootOpt(float f)
   return (res_invsqrt);
 }
 
-extern CPA_EXPORT void MTH_fn_vInit( void );
+extern void MTH_fn_vInit( void );
 
 #ifndef MTH_C_DEV
 #pragma warning( disable : 4035 )
@@ -433,9 +426,5 @@ static __inline unsigned char __fastcall MTH_M_bGreaterEqualZeroAsm( float A)
 		}
 	}
 #endif /* MTH_C_DEV */
-
-#if defined(__cplusplus)
-    }
-#endif
 
 #endif

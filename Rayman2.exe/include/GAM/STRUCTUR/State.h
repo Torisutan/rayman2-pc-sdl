@@ -3,11 +3,6 @@
 #include <stddef.h>
 #include "MTH/MTH3D.h"
 #include "GAM/GAMLst.h"
-#include "cpa_expt.h"
-
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 #define C_ucAllowedState      0
 #define C_ucProhibitedState   1
@@ -69,8 +64,4 @@ tdxHandleToTransition __cdecl fn_hIfExistTransitionalWithTargetState(
 long             __cdecl fn_hIfExistProhibitedState(
     tdxHandleToState h_State, tdxHandleToState h_TargetState);                       /* 0x004199F0 */
 /* 0x0042DE30 */
-extern CPA_EXPORT struct tdstAnim3d_* fn_p_stGetAnimInState(tdxHandleToState h_State);
-
-#ifdef __cplusplus
-}
-#endif
+extern struct tdstAnim3d_* fn_p_stGetAnimInState(tdxHandleToState h_State);

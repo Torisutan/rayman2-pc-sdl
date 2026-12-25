@@ -46,14 +46,9 @@
  } \
 }
 
-#define __FATAL_ERR_INPUT__
-#define __INFORMATION_ERR_INPUT__
-#define __WARNING_ERR_INPUT__
-
 enum e_uwRNDErrNumber
 {
  E_uwRNDFatalErr,
- #if defined(__FATAL_ERR_INPUT__)
 
  E_uwRNDFatalErrorNotAFatalError,
  E_uwRNDInformationErrorIsNotAInformationError,
@@ -63,23 +58,15 @@ enum e_uwRNDErrNumber
 
  E_uwRNDIncreaseRND_C_MaxIndex,
  E_uwRNDHandleNotAllowed,
- #endif
 
  E_uwRNDStartOfWarning,
 
- #if defined(__WARNING_ERR_INPUT__)
- #endif
-
  E_uwRNDStartOfInformationWarning,
-
- #if defined(__INFORMATION_ERR_INPUT__)
- #endif
 
 	E_uwRNDErrNumber
 };
 
 #undef EXTERN
-#undef extern
 #undef LOCAL
 #if !defined(D_RND_Input_VariableDefine)
 #define EXTERN extern
@@ -96,8 +83,8 @@ EXTERN unsigned char g_ucRNDModuleId
 ;
 
 #if defined(__ERROR_STRINGS__)
-EXTERN CPA_EXPORT char * g_a_szRNDInformationModule []
-#if defined(D_RND_Input_VariableDefine) && !defined(CPA_WANTS_IMPORT)
+EXTERN char * g_a_szRNDInformationModule []
+#if defined(D_RND_Input_VariableDefine)
 = {C_szRNDVersion, C_szRNDFullName, C_szRNDDate}
 #endif
 ;
@@ -112,7 +99,6 @@ EXTERN tdstErrorMsg g_a_stRNDTabErr[]
 #if defined(D_RND_Input_VariableDefine)
 =
 {
- #if defined(__FATAL_ERR_INPUT__)
 
  E_uwRNDFatalErrorNotAFatalError,"M_RNDFatalError : Try to raise a warning or an information",
  E_uwRNDInformationErrorIsNotAInformationError,"M_RNDInformationError : Try to raise a fatal or a warning",
@@ -122,13 +108,6 @@ EXTERN tdstErrorMsg g_a_stRNDTabErr[]
 
  E_uwRNDIncreaseRND_C_MaxIndex,"fn_hReserveAnNewHandleIndex : Increase the max number of handle (RND_C_MaxIndex)",
  E_uwRNDHandleNotAllowed,"fn_hReserveAnNewHandleIndex : Increase the max number of handle (RND_C_MaxIndex)",
- #endif
-
- #ifdef __WARNING_ERR_INPUT__
- #endif
-
- #ifdef __INFORMATION_ERR_INPUT__
- #endif
 
 	0xffff,"\0"
 }
@@ -137,6 +116,5 @@ EXTERN tdstErrorMsg g_a_stRNDTabErr[]
 #endif
 
 #undef EXTERN
-#undef extern
 
 #endif

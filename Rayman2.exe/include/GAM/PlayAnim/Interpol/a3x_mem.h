@@ -50,8 +50,6 @@ extern	tdstPLA_Hierarchy			*p_stHierarchy;
 extern	tdstElement3d				*p_stElement3d;
 extern	POS_tdstCompletePosition	*p_stPosMatrix;
 
-#ifndef A3X_MEM_C
-
 extern	unsigned long	fn_ul_GetStackAlloc(	unsigned short	_uwNumStack );
 extern	unsigned long	fn_ul_GetStackPos(		unsigned short	_uwNumStack );
 extern	void			fn_v_AllocateOnStack(	unsigned short	uwNumStack,
@@ -70,7 +68,5 @@ extern void fn_v_InitInterpol( void );	/* 0x00406820 */
 extern void fn_vSetStackSize(unsigned short uwNumStack,unsigned long ulSize);
 
 extern void fn_vAnimStackLog(FILE * fLogFile);
-
-#endif
 
 #endif

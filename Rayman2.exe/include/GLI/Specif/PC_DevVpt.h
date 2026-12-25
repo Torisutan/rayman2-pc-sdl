@@ -19,6 +19,6 @@ long __cdecl GLD_PC_lFindFreeDeviceHandle(short *p_hDev);
 /* 0x00420d90 */
 void __cdecl GLD_PC_fn_vRestartFrameTimer(void);
 
-extern    CPA_EXPORT BOOL GLD_fn_bChangeDeviceDisplayMode( GLD_tdhDevice );
+extern    BOOL GLD_fn_bChangeDeviceDisplayMode( GLD_tdhDevice );
 
 #endif

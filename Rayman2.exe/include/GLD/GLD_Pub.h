@@ -6,19 +6,6 @@
 #endif
 #include "MTH/MTH3D.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
-#undef CPA_EXPORT
-#if defined(CPA_WANTS_IMPORT)
- #define CPA_EXPORT __declspec(dllimport)
-#elif defined(CPA_WANTS_EXPORT)
- #define CPA_EXPORT __declspec(dllexport)
-#else
- #define CPA_EXPORT
-#endif
-
 typedef short   GLD_tdhDevice;
 typedef short   GLD_tdhViewport;
 
@@ -105,66 +92,62 @@ typedef struct GLD_tdstDeviceAttributes_
 #endif
 } GLD_tdstDeviceAttributes, *GLD_tdpstDeviceAttributes;
 
-extern    CPA_EXPORT BOOL GLD_bIsDeviceHandleValid( GLD_tdhDevice );
-extern    CPA_EXPORT void GLD_vInvalidateDeviceHandle( GLD_tdhDevice * );
+extern    BOOL GLD_bIsDeviceHandleValid( GLD_tdhDevice );
+extern    void GLD_vInvalidateDeviceHandle( GLD_tdhDevice * );
 
-extern    CPA_EXPORT BOOL GLD_bCreateDevice( GLD_tdpstDeviceAttributes, GLD_tdhDevice * );
-extern    CPA_EXPORT BOOL GLD_bGetDeviceAttributes( GLD_tdhDevice, GLD_tdpstDeviceAttributes );
-extern    CPA_EXPORT BOOL GLD_bRequestWriteToDevice( GLD_tdhDevice, GLD_tdpstDeviceAttributes, BOOL * );
-extern    CPA_EXPORT BOOL GLD_bWriteToDeviceFinished( GLD_tdhDevice );
-extern    CPA_EXPORT BOOL GLD_bAdjustDeviceToWindow( GLD_tdhDevice );
+extern    BOOL GLD_bCreateDevice( GLD_tdpstDeviceAttributes, GLD_tdhDevice * );
+extern    BOOL GLD_bGetDeviceAttributes( GLD_tdhDevice, GLD_tdpstDeviceAttributes );
+extern    BOOL GLD_bRequestWriteToDevice( GLD_tdhDevice, GLD_tdpstDeviceAttributes, BOOL * );
+extern    BOOL GLD_bWriteToDeviceFinished( GLD_tdhDevice );
+extern    BOOL GLD_bAdjustDeviceToWindow( GLD_tdhDevice );
 
 extern BOOL GLD_bBeginWriteToDevice( GLD_tdhDevice hNotUsed );
 extern BOOL GLD_bEndWriteToDevice( GLD_tdhDevice hNotUsed );
-extern CPA_EXPORT BOOL GLD_bFlipDeviceWithSynchro(GLD_tdhDevice hDev,enum Synchro eSynchro);
+extern BOOL GLD_bFlipDeviceWithSynchro(GLD_tdhDevice hDev,enum Synchro eSynchro);
 
-extern    CPA_EXPORT BOOL GLD_bDeleteDevice( GLD_tdhDevice );
-extern    CPA_EXPORT BOOL GLD_bSwapDeviceMode( GLD_tdhDevice, BOOL );
-extern    CPA_EXPORT BOOL GLD_bSwapToWindowedMode( GLD_tdhDevice, BOOL );
-extern    CPA_EXPORT BOOL GLD_bSwapToFullScreen( GLD_tdhDevice, BOOL );
-extern    CPA_EXPORT BOOL GLD_bSetNewWindowForDevice( GLD_tdhDevice, HWND );
-extern    CPA_EXPORT BOOL GLD_bClearDevice( GLD_tdhDevice );
-extern    CPA_EXPORT BOOL GLD_bClearDeviceWithChoice( GLD_tdhDevice, short );
-extern    CPA_EXPORT BOOL GLD_bSetFullScreenModeForDevice( GLD_tdhDevice, DWORD, DWORD, DWORD, HWND );
+extern    BOOL GLD_bDeleteDevice( GLD_tdhDevice );
+extern    BOOL GLD_bSwapDeviceMode( GLD_tdhDevice, BOOL );
+extern    BOOL GLD_bSwapToWindowedMode( GLD_tdhDevice, BOOL );
+extern    BOOL GLD_bSwapToFullScreen( GLD_tdhDevice, BOOL );
+extern    BOOL GLD_bSetNewWindowForDevice( GLD_tdhDevice, HWND );
+extern    BOOL GLD_bClearDevice( GLD_tdhDevice );
+extern    BOOL GLD_bClearDeviceWithChoice( GLD_tdhDevice, short );
+extern    BOOL GLD_bSetFullScreenModeForDevice( GLD_tdhDevice, DWORD, DWORD, DWORD, HWND );
 void GLD_vSetWindowOfDevice(GLD_tdhDevice hDev, HWND hWnd);     /* the game's window was replaced */
-extern    CPA_EXPORT BOOL GLD_bSetBackgroundColorForDevice( GLD_tdhDevice, COLORREF );
-extern    CPA_EXPORT BOOL GLD_bHandleResolutionChange();
+extern    BOOL GLD_bSetBackgroundColorForDevice( GLD_tdhDevice, COLORREF );
+extern    BOOL GLD_bHandleResolutionChange();
 #ifdef WIN32
-extern    CPA_EXPORT LRESULT GLD_lDeviceCallback ( GLD_tdhDevice hDevice, HWND xHWnd , UINT xMessage, WPARAM wParam, LPARAM lParam );
+extern    LRESULT GLD_lDeviceCallback ( GLD_tdhDevice hDevice, HWND xHWnd , UINT xMessage, WPARAM wParam, LPARAM lParam );
 #endif
 
-extern    CPA_EXPORT BOOL GLD_bIsViewportHandleValid( GLD_tdhViewport );
-extern    CPA_EXPORT void GLD_vInvalidateViewportHandle( GLD_tdhViewport * );
+extern    BOOL GLD_bIsViewportHandleValid( GLD_tdhViewport );
+extern    void GLD_vInvalidateViewportHandle( GLD_tdhViewport * );
 
-extern    CPA_EXPORT BOOL GLD_bCreateViewport( GLD_tdhDevice, GLD_tdpstViewportAttributes, GLD_tdhViewport * );
-extern    CPA_EXPORT BOOL GLD_bSetViewportPosition( GLD_tdhDevice, GLD_tdhViewport, GLD_tdpstViewportAttributes );
-extern    CPA_EXPORT BOOL GLD_bGetViewportAttributes( GLD_tdhDevice, GLD_tdhViewport, GLD_tdpstViewportAttributes );
-extern    CPA_EXPORT BOOL GLD_bRequestWriteToViewport( GLD_tdhDevice, GLD_tdhViewport, GLD_tdpstViewportAttributes, BOOL * );
-extern    CPA_EXPORT BOOL GLD_bWriteToViewportFinished( GLD_tdhDevice, GLD_tdhViewport );
-extern    CPA_EXPORT BOOL GLD_bRequestWriteToViewport2D( GLD_tdhDevice, GLD_tdhViewport, GLD_tdpstViewportAttributes, BOOL * );
-extern    CPA_EXPORT BOOL GLD_bWriteToViewportFinished2D( GLD_tdhDevice, GLD_tdhViewport );
-extern    CPA_EXPORT BOOL GLD_bRequestWriteToViewport3D( GLD_tdhDevice, GLD_tdhViewport, GLD_tdpstViewportAttributes, BOOL * );
-extern    CPA_EXPORT BOOL GLD_bWriteToViewportFinished3D( GLD_tdhDevice, GLD_tdhViewport );
-extern    CPA_EXPORT BOOL GLD_bDeleteViewport( GLD_tdhDevice, GLD_tdhViewport );
-extern    CPA_EXPORT BOOL GLD_bClearViewport( GLD_tdhDevice, GLD_tdhViewport );
-extern    CPA_EXPORT BOOL GLD_bClearViewportWithChoice( GLD_tdhDevice, GLD_tdhViewport, short );
-extern    CPA_EXPORT BOOL GLD_bGiveSpecificAttributesToViewport( GLD_tdhDevice, GLD_tdhViewport, void * );
+extern    BOOL GLD_bCreateViewport( GLD_tdhDevice, GLD_tdpstViewportAttributes, GLD_tdhViewport * );
+extern    BOOL GLD_bSetViewportPosition( GLD_tdhDevice, GLD_tdhViewport, GLD_tdpstViewportAttributes );
+extern    BOOL GLD_bGetViewportAttributes( GLD_tdhDevice, GLD_tdhViewport, GLD_tdpstViewportAttributes );
+extern    BOOL GLD_bRequestWriteToViewport( GLD_tdhDevice, GLD_tdhViewport, GLD_tdpstViewportAttributes, BOOL * );
+extern    BOOL GLD_bWriteToViewportFinished( GLD_tdhDevice, GLD_tdhViewport );
+extern    BOOL GLD_bRequestWriteToViewport2D( GLD_tdhDevice, GLD_tdhViewport, GLD_tdpstViewportAttributes, BOOL * );
+extern    BOOL GLD_bWriteToViewportFinished2D( GLD_tdhDevice, GLD_tdhViewport );
+extern    BOOL GLD_bRequestWriteToViewport3D( GLD_tdhDevice, GLD_tdhViewport, GLD_tdpstViewportAttributes, BOOL * );
+extern    BOOL GLD_bWriteToViewportFinished3D( GLD_tdhDevice, GLD_tdhViewport );
+extern    BOOL GLD_bDeleteViewport( GLD_tdhDevice, GLD_tdhViewport );
+extern    BOOL GLD_bClearViewport( GLD_tdhDevice, GLD_tdhViewport );
+extern    BOOL GLD_bClearViewportWithChoice( GLD_tdhDevice, GLD_tdhViewport, short );
+extern    BOOL GLD_bGiveSpecificAttributesToViewport( GLD_tdhDevice, GLD_tdhViewport, void * );
 
-extern CPA_EXPORT BOOL GLD_bReleaseViewportAndDevice(GLD_tdhDevice hDev, GLD_tdhViewport hVP);
-extern CPA_EXPORT void GLD_bHardwareSetContrast( float fContrast);
-extern CPA_EXPORT void GLD_bHardwareSetLuminosity( float fLuminosity);
-extern CPA_EXPORT void GLD_PrintUsedStaticMemory();
+extern BOOL GLD_bReleaseViewportAndDevice(GLD_tdhDevice hDev, GLD_tdhViewport hVP);
+extern void GLD_bHardwareSetContrast( float fContrast);
+extern void GLD_bHardwareSetLuminosity( float fLuminosity);
+extern void GLD_PrintUsedStaticMemory();
 
-extern CPA_EXPORT void GLD_vSetUpperBrightness(BOOL bVisible, int iRate);
-extern CPA_EXPORT void GLD_vForceUpperBrightness(BOOL bVisible);
-extern CPA_EXPORT void GLD_vWaitForBrightnessChange();
-extern CPA_EXPORT void GLD_vUpdateObjAttrInVBL(BOOL bEnable);
-extern CPA_EXPORT void GLD_vClearObjAttrTable();
-extern CPA_EXPORT void GLD_vUploadObjAttrTable();
-extern CPA_EXPORT void GLD_vDisplayLoading(BOOL bEnable, unsigned char ucLanguage);
-
-#ifdef __cplusplus
-};
-#endif
+extern void GLD_vSetUpperBrightness(BOOL bVisible, int iRate);
+extern void GLD_vForceUpperBrightness(BOOL bVisible);
+extern void GLD_vWaitForBrightnessChange();
+extern void GLD_vUpdateObjAttrInVBL(BOOL bEnable);
+extern void GLD_vClearObjAttrTable();
+extern void GLD_vUploadObjAttrTable();
+extern void GLD_vDisplayLoading(BOOL bEnable, unsigned char ucLanguage);
 
 #endif

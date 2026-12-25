@@ -3,11 +3,6 @@
 
 #include "AI.h"
 
-#if defined(__cplusplus)
-extern "C"
-{
-#endif
-
 #define _WP_D_DEFINE_WAYPOINTS_
 #include "AI/WP_Func.h"
 #undef _WP_D_DEFINE_WAYPOINTS_
@@ -69,17 +64,8 @@ void __cdecl fn_vReInitAllDynamicActors(void);
 #define AI_C_ActionFree    2
 
 #undef EXTERN
-#undef extern
-#if !defined(__DeclareGlobalVariableAIProto_h__)
 #define EXTERN extern
-#else
-#define EXTERN
-#endif
 
 EXTERN unsigned char AI_g_ucMemoryBlockUsed;
-
-#if defined(__cplusplus)
-}
-#endif
 
 #endif

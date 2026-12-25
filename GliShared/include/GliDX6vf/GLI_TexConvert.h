@@ -16,10 +16,6 @@
 #include "GLI/Specif/PC_DevInfo.h"
 #include "GLI.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif /* __cplusplus */
-
 /* The engine's texture (GLI_tdstTexture, as the Direct3D 6 driver reads it: 0x00 available,
    0x08 bitmap, 0x0c colour table, 0x10 specific parameter, 0x14 caps, 0x18 height, 0x1a width,
    0x2c chroma key, 0x30 number of levels; the members' offsets on every target) */
@@ -60,9 +56,5 @@ void __cdecl GLI_fn_vInitTextureFormats(void);
 void __cdecl GLI_fn_vConvertTextureLevel(const unsigned int *p_ulSource, unsigned int *p_ulDest,
                                          long lWidth, long lHeight, const tdstPixelFormat *p_stFormat,
                                          unsigned char *p_ucTexture);
-
-#ifdef __cplusplus
-}
-#endif /* __cplusplus */
 
 #endif /* GLI_TEXCONVERT_H */

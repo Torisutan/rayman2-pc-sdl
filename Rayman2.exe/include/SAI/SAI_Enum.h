@@ -5,10 +5,6 @@
 #define  C_PrivateFlags                      (unsigned short) 0xFC00
 #define  C_TypesFlags                        (unsigned short) 0xFC00
 
-#if defined(__cplusplus)
-    extern "C" {
-#endif
-
 #define  SAI_tdeFlags                        unsigned short
 
 #define  SAI_eInitWhenNewGameStart           (unsigned short) 0x0001
@@ -33,9 +29,5 @@
 #define  SAI_eTypeXX                         (unsigned short) 0x5000
 #define  SAI_eTypePointer                    (unsigned short) 0x7000
 #define  SAI_eType1                          (unsigned short) 0x8000
-
-#if defined(__cplusplus)
-    }
-#endif
 
 #endif

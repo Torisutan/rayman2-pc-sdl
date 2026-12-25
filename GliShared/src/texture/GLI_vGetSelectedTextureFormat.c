@@ -12,9 +12,6 @@ void __cdecl GLI_vGetSelectedTextureFormat(char formatIndex, void *pixelFormat)
     if (index < GLI_TEXTURE_FORMAT_SELECTED_COUNT) {
         selected = GLI_g_SelectedTextureFormats[index];
         if (selected != -1
-#ifdef GLI_DX6_FIXES
-            && selected < GLI_TEXTURE_FORMAT_RECORD_COUNT
-#endif
         ) {
             memcpy(pixelFormat, GLI_g_TextureFormats[selected], GLI_TEXTURE_FORMAT_RECORD_SIZE);
             return;

@@ -3,10 +3,6 @@
 
 #include "AI/Specif/AIOption.h"
 
-#if !defined(OPTIMIZED_COMMAND)
-void fn_vInitProcedureEntries(void);
-#endif
-
 extern signed char g_cJoystickXcenter;
 extern signed char g_cJoystickYcenter;
 

@@ -3,8 +3,6 @@
 
 #include "HIE/HieSpObj.h"
 
-#include "cpa_expt.h"
-
 HIE_tdxHandleToSuperObject HIE_fn_hCreateSuperObject(void);
 
 void HIE_fn_vDestroySuperObject(HIE_tdxHandleToSuperObject hOldSuperObject);
@@ -18,11 +16,11 @@ void HIE_fn_vInvalidateAllGlobalMatrices(void);
 void HIE_fn_vPushMatrix(HIE_tdxHandleToSuperObject hSprObj);
 
 /* 0x0045BFF0 */
-extern CPA_EXPORT void HIE_fn_vPopMatrix (void);
+extern void HIE_fn_vPopMatrix (void);
 
 void HIE_fn_vPushOnCameraMatrixStack(HIE_tdxHandleToSuperObject _hSprObj);
 
-extern CPA_EXPORT void HIE_fn_vPopOnCameraMatrixStack();
+extern void HIE_fn_vPopOnCameraMatrixStack();
 
 void HIE_fn_vComputeNewRelativeMatrix(HIE_tdxHandleToSuperObject _hSprObj);
 
@@ -36,7 +34,7 @@ void HIE_fn_vPseudoIsolate(HIE_tdxHandleToSuperObject _hSprObj);
 
 HIE_tdxHandleToSuperObjectTab HIE_fn_p_stCreateSuperObjectTab(long _lSize);
 
-extern CPA_EXPORT HIE_tdxHandleToSuperObject HIE_fn_hGetChildNumber(HIE_tdxHandleToSuperObject _hParent, long _lNumber);
+extern HIE_tdxHandleToSuperObject HIE_fn_hGetChildNumber(HIE_tdxHandleToSuperObject _hParent, long _lNumber);
 
 void HIE_fn_vInvalidateOneGlobalMatrix(HIE_tdxHandleToSuperObject _hSprObj);
 

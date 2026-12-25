@@ -15,20 +15,6 @@
 #undef ONLY_TYPES
 #endif
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
-#if !defined(CPA_EXPORT)
-#if defined(CPA_WANTS_IMPORT)
-#define CPA_EXPORT __declspec(dllimport)
-#elif defined(CPA_WANTS_EXPORT)
-#define CPA_EXPORT __declspec(dllexport)
-#else
-#define CPA_EXPORT
-#endif
-#endif
-
 #define DNM_Card_C_Animation			0x00000001
 #define DNM_Card_C_Collide				0x00000002
 #define DNM_Card_C_Gravity				0x00000004
@@ -131,9 +117,5 @@ typedef struct DNM_stMecBaseIdCard
 #define DNM_M_vBaseIdCardSetMaxSpeed(_p_stBaseIdCard,pstSpeedLimit) MTH3D_M_vCopyVector ( DNM_M_pBaseIdCardGetMaxSpeed(_p_stBaseIdCard), pstSpeedLimit )
 
 #define DNM_M_eBaseIdCardSetIdentity(_p_stBaseIdCard,_eValue) (DNM_M_eBaseIdCardGetIdentity(_p_stBaseIdCard) = _eValue)
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif

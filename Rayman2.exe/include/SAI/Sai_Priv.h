@@ -1,13 +1,6 @@
 #if !defined(__SAI_Priv_h__)
 #define __SAI_Priv_h__
 
-#include "cpa_expt.h"
-
-#if defined(__cplusplus)
-extern "C"
-{
-#endif
-
 SAI_tdxHandleToListEntry SAI_fn_hCreateAListEntry(void);
 void SAI_fn_vIsolateAllListEntryByMemoryLevel(struct SAI_tdstInternalStructure_ *p_stInternalStructure,unsigned char ucMemoryLevel);
 void SAI_fn_vDeleteAListEntry(SAI_tdxHandleToListEntry hListEntry);
@@ -20,9 +13,5 @@ unsigned char SAI_fn_bInitAllTableWhen(struct SAI_tdstInternalStructure_ *p_stIn
 unsigned char SAI_fn_bInitOneTableElementWhen(struct SAI_tdstInternalStructure_ *p_stInternalStructure,void *_p_vValue,SAI_tdeFlags eUserFlags);
 
 unsigned char SAI_fn_ucComputeBitPosition( unsigned char _ucMask );
-
-#if defined(__cplusplus)
-}
-#endif
 
 #endif

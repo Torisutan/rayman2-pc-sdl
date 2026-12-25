@@ -3,17 +3,6 @@
 
 #include "GAM/Options/EnumCsts.h"
 
-#if defined(D_EnumerateConstants)
-
-#define M_BeginDeclareEnumerate(tdeWhatever)     \
-typedef enum tdeWhatever##_                      \
-{
-
-#define M_EndDeclareEnumerate(tdeWhatever, type) \
-} tdeWhatever;
-
-#else
-
 #define M_BeginDeclareEnumerate(tdeWhatever)     \
 enum tdeWhatever##_                              \
 {
@@ -21,8 +10,6 @@ enum tdeWhatever##_                              \
 #define M_EndDeclareEnumerate(tdeWhatever, type) \
 };                                               \
 typedef type tdeWhatever;
-
-#endif
 
 #define M_GameFatalError(ErrorNum) \
 { \

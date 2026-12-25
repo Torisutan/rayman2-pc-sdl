@@ -26,13 +26,13 @@ typedef struct tdstBrain_ * MS_tdxHandleToBrain;
 #define AI_M_stGetMindOfSuperObj(hSupObj) ((AI_tdstMind *)fn_p_stBrainGetMind(M_GetMSHandle((hSupObj), Brain)))
 
 /* 0x00417E80 */
-extern CPA_EXPORT unsigned long fn_ulBrainSizeOf();
-extern CPA_EXPORT void fn_vBrainAlloc(struct tdstEngineObject_ *p_stObject);
-extern CPA_EXPORT MS_tdxHandleToBrain fn_h_BrainRealAlloc();
-extern CPA_EXPORT void fn_vBrainFree(struct tdstEngineObject_ *p_stObject);
-extern CPA_EXPORT void fn_vBrainInit(struct tdstEngineObject_ *p_stObject,enum tdeObjectTreeInit_ eObjectInit);
-extern CPA_EXPORT void fn_vBrainDesinit(struct tdstEngineObject_ *p_stObject,enum tdeObjectTreeInit_ eObjectInit);
-extern CPA_EXPORT void fn_vBrainCopyClone(struct tdstEngineObject_ * _p_stObjectDest,struct tdstEngineObject_ * _p_stObjectSrc);
+extern unsigned long fn_ulBrainSizeOf();
+extern void fn_vBrainAlloc(struct tdstEngineObject_ *p_stObject);
+extern MS_tdxHandleToBrain fn_h_BrainRealAlloc();
+extern void fn_vBrainFree(struct tdstEngineObject_ *p_stObject);
+extern void fn_vBrainInit(struct tdstEngineObject_ *p_stObject,enum tdeObjectTreeInit_ eObjectInit);
+extern void fn_vBrainDesinit(struct tdstEngineObject_ *p_stObject,enum tdeObjectTreeInit_ eObjectInit);
+extern void fn_vBrainCopyClone(struct tdstEngineObject_ * _p_stObjectDest,struct tdstEngineObject_ * _p_stObjectSrc);
 
 #define fn_bBrainWaterCollideSO(hSupObj)	fn_bBrainGetWarnMechanicsFlag(M_GetMSHandle(hSupObj,Brain));
 

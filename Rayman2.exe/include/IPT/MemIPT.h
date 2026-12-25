@@ -12,7 +12,6 @@ enum e_ucIPTStaticBlocks
 };
 
 #undef EXTERN
-#undef extern
 #if !defined(D_IPT_Input_VariableDefine)
 #define EXTERN extern
 #else
@@ -21,10 +20,6 @@ enum e_ucIPTStaticBlocks
 
 EXTERN tdstBlockInfo g_a_stIPTBlocksInfo[E_ucIPTMaxBlocksNb];
 
-#ifdef __DYNAMIC_MALLOC_ALLOWED__
-#endif
-
 #undef EXTERN
-#undef extern
 
 #endif

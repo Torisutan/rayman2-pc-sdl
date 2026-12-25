@@ -1,19 +1,6 @@
 #ifndef __MemSnd_H__
 #define __MemSnd_H__
 
-#undef CPA_EXPORT
-#if defined(CPA_WANTS_IMPORT)
- #define CPA_EXPORT __declspec(dllimport)
-#elif defined(CPA_WANTS_EXPORT)
- #define CPA_EXPORT __declspec(dllexport)
-#else
- #define CPA_EXPORT
-#endif
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 #undef __MEMSND_EXTERN
 #ifdef __DeclareGlobalVariableMmgSnd_h__
 #define __MEMSND_EXTERN
@@ -21,13 +8,6 @@ extern "C" {
 #define __MEMSND_EXTERN extern
 #endif
 
-__MEMSND_EXTERN CPA_EXPORT  struct tdstBlockInfo_ g_a_stSndBlocksInfo[E_ucSndMaxBlocksNb];
-
-#ifdef __DYNAMIC_MALLOC_ALLOWED__
-#endif
-
-#ifdef __cplusplus
-}
-#endif
+__MEMSND_EXTERN struct tdstBlockInfo_ g_a_stSndBlocksInfo[E_ucSndMaxBlocksNb];
 
 #endif

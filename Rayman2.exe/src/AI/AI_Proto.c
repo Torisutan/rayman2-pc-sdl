@@ -237,16 +237,6 @@ void AI_fn_vTrueFree(void *p_vPointer)
 void fn_vInitAI(ACP_tdxBool _bLoadSnapShot)
 {
 
-#if !defined(OPTIMIZED_COMMAND)
-	fn_vInitFieldEntries();
- 	fn_vInitOperatorEntries();
-	fn_vInitMetaActionEntries();
-	fn_vInitProcedureEntries();
-	fn_vInitConditionEntries();
-	fn_vInitFunctionEntries();
-	fn_vInitKeyWordEntries();
-#endif
-
 	g_ucNewActionReturn = C_ACTION_ENGINE_NOTDEFINED;
 	g_ucUseDefaultActionReturn = TRUE;
 

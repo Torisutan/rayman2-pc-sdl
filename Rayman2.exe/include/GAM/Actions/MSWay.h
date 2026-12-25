@@ -31,22 +31,21 @@ long __cdecl MSWay_fn_lGetWeightForNextWayPointOfPath(MS_tdxHandleToMSWay hWay, 
 long __cdecl MSWay_fn_lChangeWeightForNextWayPointOfPath(MS_tdxHandleToMSWay hWay, int iIndex, long lWeight); /* 0x004173E0 */
 long __cdecl MSWay_fn_lChangeCapsForNextWayPointOfPath(MS_tdxHandleToMSWay hWay, int iIndex, unsigned long ulNewCaps, long lValue); /* 0x004172E0 */
 
-#include "cpa_expt.h"
 #include "GAM/InitEnum.h"
 struct WP_tdstGraph_;   /* file scope: the prototypes below name it */
 struct tdstEngineObject_;
 /* 0x00412BD0 */
-extern CPA_EXPORT unsigned long fn_ulMSWaySizeOf();
-extern CPA_EXPORT void fn_vMSWayAlloc(struct tdstEngineObject_ *p_stObject);
-extern CPA_EXPORT MS_tdxHandleToMSWay fn_h_MSWayRealAlloc();
-extern CPA_EXPORT void fn_vMSWayFree(struct tdstEngineObject_ *p_stObject);
-extern CPA_EXPORT void fn_vMSWayInit(struct tdstEngineObject_ *p_stObject,enum tdeObjectTreeInit_ eObjectInit);
-extern CPA_EXPORT void fn_vMSWayDesinit(struct tdstEngineObject_ *p_stObject,enum tdeObjectTreeInit_ eObjectInit);
-extern CPA_EXPORT void fn_vMSWayCopyClone(struct tdstEngineObject_ * _p_stObjectDest,struct tdstEngineObject_ * _p_stObjectSrc);
+extern unsigned long fn_ulMSWaySizeOf();
+extern void fn_vMSWayAlloc(struct tdstEngineObject_ *p_stObject);
+extern MS_tdxHandleToMSWay fn_h_MSWayRealAlloc();
+extern void fn_vMSWayFree(struct tdstEngineObject_ *p_stObject);
+extern void fn_vMSWayInit(struct tdstEngineObject_ *p_stObject,enum tdeObjectTreeInit_ eObjectInit);
+extern void fn_vMSWayDesinit(struct tdstEngineObject_ *p_stObject,enum tdeObjectTreeInit_ eObjectInit);
+extern void fn_vMSWayCopyClone(struct tdstEngineObject_ * _p_stObjectDest,struct tdstEngineObject_ * _p_stObjectSrc);
 
 /* 0x00417040 */
-CPA_EXPORT void MSWay_fn_vDesinitPath(MS_tdxHandleToMSWay hWay) ;
+void MSWay_fn_vDesinitPath(MS_tdxHandleToMSWay hWay) ;
 
-CPA_EXPORT void MSWay_fn_vSetPath(MS_tdxHandleToMSWay hWay, struct WP_tdstGraph_ *hPath, char _bIsCircular);
+void MSWay_fn_vSetPath(MS_tdxHandleToMSWay hWay, struct WP_tdstGraph_ *hPath, char _bIsCircular);
 
 #endif

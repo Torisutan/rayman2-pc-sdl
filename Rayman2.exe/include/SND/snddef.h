@@ -14,36 +14,7 @@
 
 #define NB_MICRO_MAX 2
 
-#if !defined(SND_SCRIPT_VERSION) && !defined(SND_HYBRID_VERSION) && !defined(SND_BINARY_VERSION)
-#define SND_HYBRID_VERSION
-#endif
-
-#ifdef SND_SCRIPT_VERSION
-#define NO_ACP_LDBIN
-#if defined(NO_ACP_SCRIPT) || defined(SND_HYBRID_VERSION) || defined (SND_BINARY_VERSION)
-#error Macros not coherent
-#endif
-#endif
-
-#ifdef SND_HYBRID_VERSION
-#if defined(NO_ACP_LDBIN) || defined(NO_ACP_SCRIPT) || defined(SND_SCRIPT_VERSION) || defined(SND_BINARY_VERSION)
-#error Macros not coherent
-#endif
-#endif
-
-#ifdef SND_BINARY_VERSION
-#define NO_ACP_SCRIPT
-#if defined(NO_ACP_LDBIN) || defined(SND_HYBRID_VERSION) || defined(SND_SCRIPT_VERSION)
-#error Macros not coherent
-#endif
-#endif
-
 #define M_SET_ALIGNMENT 4
-
-#ifdef NO_ACP_ERROR
-#undef NO_ACP_MEMORY
-#define NO_ACP_MEMORY
-#endif
 
 #define SND_C_RES_FANTOME_PTR NULL
 #define SND_C_RES_FANTOME_ID -1

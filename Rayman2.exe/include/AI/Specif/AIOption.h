@@ -1,14 +1,8 @@
 #if !defined(__AIOPTION_H__)
 #define __AIOPTION_H__
 
-#if !defined(OPTIMIZED_COMMAND)
-	#define OPTIMIZED_COMMAND
-#endif
-
 #define __FATAL_ERR_AI__
 	#define __WARNING_ERR_AI__
-
-#define OPTIMIZE_SWAP_PARAMETER
 
 #define OPTIMIZE_ACTION_TABLE
 

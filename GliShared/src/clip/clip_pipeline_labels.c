@@ -261,11 +261,6 @@ void __cdecl GLI_PL_ZNearClip(void)
     unsigned long ulFlags, nOut, ulCur, ulPrev;
     GLI_PipelineLabel *pSave;
 
-#ifdef GLI_DX6_FIXES
-
-    memset(a_stOut, 0, sizeof(a_stOut));
-#endif
-
     if (((M_BITS(M_V[0].rhw) | M_BITS(M_V[1].rhw) | M_BITS(M_V[2].rhw)) & 0x80000000) == 0)
         goto passthrough;
 

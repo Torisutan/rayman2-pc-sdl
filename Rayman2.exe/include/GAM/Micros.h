@@ -9,7 +9,6 @@
 #include "SND/sndtype.h"
 
 #undef EXTERN
-#undef extern
 #if !defined(D_Micros_VariableDefine)
 #define EXTERN extern
 #else

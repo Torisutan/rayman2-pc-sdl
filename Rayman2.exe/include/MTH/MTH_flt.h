@@ -77,12 +77,7 @@
 
 #define MTH_M_xInterpretLongAsFloat(a) (*((float*)&(a)))
 
-#ifdef MTH_OPTIMIZE
 #define MTH_M_xRealToLongRound MTH_M_xRealToLongRoundOpt
-#else
-#define MTH_M_xRealToLongRound(A)               \
- (long) ( (long)(A*2.0F)-(long)(A) )
-#endif
 
 #define MTH_M_xAdd( A, B)                       \
                 ((A) + (B))
@@ -93,12 +88,7 @@
 #define MTH_M_xMul( A, B)                       \
                 ((A) * (B))
 
-#ifdef MTH_OPTIMIZE
 #define MTH_M_xDiv MTH_M_xDivOpt
-#else
-#define MTH_M_xDiv( A, B)                       \
-                ((A) / (B))
-#endif
 
 INLINE
 float MTH_M_xNegOpt( MTH_tdxReal xA )
@@ -128,11 +118,7 @@ float MTH_M_xSqrOpt( MTH_tdxReal xA )
 	}
 	#define MTH_M_xSqr(a) (MTH_M_xSqrOpt(a))
 
-#ifdef MTH_OPTIMIZE
 	#define MTH_M_xSqrt MTH_M_xSqrtOpt
-#else
-			#define MTH_M_xSqrt(A) ( (float) sqrt((double) (A)) )
-#endif
 
 /* =========== values kept on the x87 stack =============== */
 /* The retail compiler keeps some intermediates and locals on the x87 stack (53 bits) up to the store
@@ -154,17 +140,9 @@ float MTH_M_xSqrOpt( MTH_tdxReal xA )
 #define MTH_M_xStackCos( A )    MTH_M_xCos( A )
 #endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
-#ifdef MTH_OPTIMIZE
 #define MTH_M_xInvSqrt MTH_M_xInvSqrtOpt
-#else
-#define MTH_M_xInvSqrt( A ) (  MTH_C_ONE / MTH_M_xSqrt( A ) )
-#endif
 
-#ifdef MTH_OPTIMIZE
 #define MTH_M_xInv MTH_M_xInvOpt
-#else
-#define MTH_M_xInv(A) (  MTH_C_ONE / (A) )
-#endif
 
 INLINE
 MTH_tdxReal MTH_M_xSign( MTH_tdxReal x)

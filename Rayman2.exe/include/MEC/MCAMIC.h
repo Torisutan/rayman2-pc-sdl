@@ -14,10 +14,6 @@
 #undef ONLY_TYPES
 #endif
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 typedef struct DNM_stMecCameraIdCard
 {
 
@@ -45,9 +41,5 @@ typedef struct DNM_stMecCameraIdCard
 #define DNM_M_eCameraIdCardSetIdentity(_p_stCameraIdCard,_eValue) (DNM_M_eCameraIdCardGetIdentity(_p_stCameraIdCard) = _eValue)
 
 #define DNM_M_xCameraIdCardGetInstructionSpeed(_p_stCameraIdCard) DNM_M_Float2Real(5.)
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif

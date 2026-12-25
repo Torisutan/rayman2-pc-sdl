@@ -30,10 +30,6 @@
 #include "GLI/Specif/PC_DisplayMode.h"
 #include "GLD/Specif/DevVpt.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif /* __cplusplus */
-
 /* ---- Vulkan functions --------------------------------------------------------------- */
 /* The functions the driver calls, looked up from SDL's vkGetInstanceProcAddr (instance level)
    and vkGetDeviceProcAddr (device level). One list per level, expanded into the table and
@@ -341,9 +337,5 @@ void __cdecl GLI_VK_fn_vSetRenderState(DWORD ulState, DWORD ulValue);
 void __cdecl GLI_VK_fn_vSetTextureStageState(DWORD ulStage, DWORD ulType, DWORD ulValue);
 void __cdecl GLI_VK_fn_vSetTexture(DWORD ulStage, void *p_vTexture);
 void __cdecl GLI_VK_fn_vDrawPrimitive(DWORD ulType, DWORD ulVertexType, void *p_vVertices, DWORD ulCount, DWORD ulFlags);
-
-#ifdef __cplusplus
-}
-#endif /* __cplusplus */
 
 #endif /* GLIVKVF_H */

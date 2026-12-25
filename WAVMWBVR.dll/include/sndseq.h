@@ -6,9 +6,7 @@ SndBool		SND_fn_bTestInitSeq(void);
 SndBool		SND_CALL SND_fn_bTestIsPlayingSeq(SND_tdxHandle voice);
 int			SND_fn_iInitSeq(void);
 SND_tdxHandle		SND_fn_lPlaySeq(tduRefRes res,SoundParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback,SndBool* valid);
-#ifndef NO_ACP_LDBIN
 SndBool		SND_fn_bLoadResBinarySeq(tdstBlockResourceDisk *disk,tdstBlockResourceMem *mem,char *pDataBloc);
-#endif
 
 void		SND_fn_vDesInitSeq(void);
 void		SND_CALL	SND_fn_vPauseSeq(SND_tdxHandle voice);

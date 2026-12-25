@@ -85,12 +85,6 @@ typedef enum e_uwGLDErrNumber_{
 
     E_uwGLDWarningCanNotFree,
 #endif
-#ifdef __WARNING2_ERR_GLD__
-
-#endif
-#ifdef __WARNING3_ERR_GLD__
-
-#endif
 	E_uwGLDErrNumber
 } e_uwGLDErrNumber;
 

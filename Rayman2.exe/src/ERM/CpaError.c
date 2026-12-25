@@ -26,21 +26,14 @@ unsigned char Erm_fn_ucInitErrMsg (char ** a_szModuleName, struct tdstErrorMsg_ 
 unsigned char Erm_fn_ucInitErrMsg (void)
 #endif
 {
-    #if defined(__MULTI_THREAD_ERROR_MANAGEMENT__) || defined(__ERROR_STRINGS__)
     unsigned char ucI;
-    #endif
 
-    #ifdef __FATAL_ERR_ERM__
-    if (g_ucErmNbOfModule == C_ucNbOfMaxModule)
-        Erm_M_UpdateLastError(Erm, C_ucErmDefaultChannel, E_uwErmTooManyModulesErr, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
-    #endif
     #ifdef __ERROR_STRINGS__
     g_a_a_szErmModuleInformationTab [g_ucErmNbOfModule] = a_szModuleName;
     g_a_p_stErmGeneralTabErr[g_ucErmNbOfModule] = a_stTabErr;
     #endif
     if (g_ucErmNbOfModule == 0)
     {
-        #ifdef __MULTI_THREAD_ERROR_MANAGEMENT__
         {
 
             for (ucI=0; ucI<C_ucErmNbOfErrorChannel; ucI++)
@@ -49,16 +42,12 @@ unsigned char Erm_fn_ucInitErrMsg (void)
                 g_stErmTheLastErrorInfo[ucI].ulChannelId = C_ucErmDefaultChannel;
             }
         }
-        #else
-        g_stErmTheLastErrorInfo.uwLastErr = C_uwErmNoErr;
-        #endif
     }
     return (g_ucErmNbOfModule++);
 }
 
 unsigned short Erm_fn_uwCheckError(unsigned char ucModuleId, unsigned long ulChannelId)
 {
-    #ifdef __MULTI_THREAD_ERROR_MANAGEMENT__
     unsigned char ucI;
     for (ucI=0;
          (  ucI < C_ucErmNbOfErrorChannel)&&
@@ -84,21 +73,6 @@ unsigned short Erm_fn_uwCheckError(unsigned char ucModuleId, unsigned long ulCha
         }
         return g_stErmTheLastErrorInfo[ucI].uwLastErr;
     }
-    #else
-    if ((g_stErmTheLastErrorInfo.uwLastErr !=C_uwErmNoErr) && (g_stErmTheLastErrorInfo.ucLastFailedModuleId != ucModuleId))
-    {
-        char szTxt[C_ucSizeOfErrTxt];
-        #ifdef __ERROR_STRINGS__
-        sprintf (szTxt, "Strange!\nThe Erm_fn_uwCheckError macro is called for the specific Module (%s),\nbut the last error does not come from this module.", g_a_a_szErmModuleNameTab[ucModuleId][C_ucErmFullNameAccessId]);
-        #else
-        sprintf (szTxt, "Strange!\nThe Erm_fn_uwCheckError macro is called for the specific Module,\nbut the last error does not come from this module.");
-        #endif
-        Erm_M_CheckLenOfTxt (szTxt);
-        Erm_fn_v_PrintErrMsg(szTxt,"");
-        Erm_M_PrintInfoWindow(szTxt,"");
-    }
-    return (g_stErmTheLastErrorInfo.uwLastErr);
-    #endif
 }
 
 tdstLastErrorInfo *Erm_fn_p_stFindstMyLastErrorInfo(unsigned long ulChannelId)

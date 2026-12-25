@@ -27,10 +27,6 @@
 #include "GLI/Specif/PC_DisplayMode.h"
 #include "GLD/Specif/DevVpt.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif /* __cplusplus */
-
 /* ---- GL types and constants used by the driver (OpenGL 3.3 core) ------------------- */
 typedef unsigned int    GLenum;
 typedef unsigned char   GLboolean;
@@ -322,9 +318,5 @@ void __cdecl GLI_GL3_fn_vSetRenderState(DWORD ulState, DWORD ulValue);
 void __cdecl GLI_GL3_fn_vSetTextureStageState(DWORD ulStage, DWORD ulType, DWORD ulValue);
 void __cdecl GLI_GL3_fn_vSetTexture(DWORD ulStage, void *p_vTexture);
 void __cdecl GLI_GL3_fn_vDrawPrimitive(DWORD ulType, DWORD ulVertexType, void *p_vVertices, DWORD ulCount, DWORD ulFlags);
-
-#ifdef __cplusplus
-}
-#endif /* __cplusplus */
 
 #endif /* GLIGL3VF_H */

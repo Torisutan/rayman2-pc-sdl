@@ -3,37 +3,16 @@
 
 #include "AI/Specif/AIOption.h"
 #include "AI/TypePtr.h"
-#include "cpa_expt.h"
 
-#if !defined(CPA_EXPORT)
-#if defined(CPA_WANTS_IMPORT)
-#define CPA_EXPORT __declspec(dllimport)
-#elif defined(CPA_WANTS_EXPORT)
-#define CPA_EXPORT __declspec(dllexport)
-#else
-#define CPA_EXPORT
-#endif
-#endif
-
-#undef extern
 #define EXTERN_AI_DLL extern
 
 enum tdeKeyWordId_;
 
-EXTERN_AI_DLL CPA_EXPORT enum tdeKeyWordId_ fn_eFindKeyWordIdFromScriptName(char *szKeyWord);
-EXTERN_AI_DLL CPA_EXPORT enum tdeKeyWordId_ fn_eGetNbKeyWord();
+EXTERN_AI_DLL enum tdeKeyWordId_ fn_eFindKeyWordIdFromScriptName(char *szKeyWord);
+EXTERN_AI_DLL enum tdeKeyWordId_ fn_eGetNbKeyWord();
 #define M_IsKeyWordIdValid(eKeyWordId) ((eKeyWordId)<fn_eGetNbKeyWord())
 
 	tdp_fn_p_stKeyWordFunctionPtr fn_p_fn_pGetKeyWordFunctionPtr(enum tdeKeyWordId_ eKeyWordId);
-
-#if !defined(OPTIMIZED_COMMAND)
-
-	#if defined(_AI_LIB_)
-		#define M_KEYWORD_ENTRY(a,b,g,c,d,e,f) a,c,d,e,f
-		void fn_vDefineKeyWordEntry(enum tdeKeyWordId_ eKeyWordId,char *szKeyWordScriptName,tdp_fn_p_stKeyWordFunctionPtr p_fn_p_stKeyWordFunction,char *szKeyWordTypeInParam,char *szKeyWordTypeOutParam);
-	#endif
-
-#endif
 
 #undef EXTERN_AI_DLL
 

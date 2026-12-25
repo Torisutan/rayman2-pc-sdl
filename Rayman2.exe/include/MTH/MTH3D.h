@@ -251,8 +251,6 @@ extern MTH_tdxReal MTH3D_M_xAngleBetweenUnitVectors(MTH3D_tdstVector *pVec1, MTH
 
 #define MTH3D_M_vSetZofVector( VectDest, Vz)                            { (VectDest)->xZ = (Vz); }
 
-#if (defined(OPTIMIZED_FOR_PC_FLOATS) || defined(MTH_RealIsFloat))
-
 #if defined(LINUX)
 /* the floats copied as 4-byte integers (long has 8 bytes on x86_64 Linux) */
 #define MTH3D_M_vCopyVector( VectDest, VectA)                                           \
@@ -267,11 +265,6 @@ extern MTH_tdxReal MTH3D_M_xAngleBetweenUnitVectors(MTH3D_tdstVector *pVec1, MTH
 		((unsigned long *) (VectDest))[2]=	((unsigned long *) (VectA))[2];				\
 	}
 #endif /* LINUX */
-
-#else
-	#define MTH3D_M_vCopyVector( VectDest, VectA)                                   \
-     {  memcpy(VectDest, VectA, sizeof(MTH3D_tdstVector)); }
-#endif
 
 #if defined(OPTIMIZED_FOR_PC_FLOATS)
 #define MTH3D_M_vNullVector( VectDest)    { (VectDest)->xZ=(VectDest)->xY=(VectDest)->xX=MTH_C_ZERO; }

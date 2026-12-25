@@ -5,10 +5,6 @@
 
 #ifdef PCS_MAIN
 
-#ifdef  __cplusplus
-extern "C" {
-#endif
-
 typedef struct tdstPhysicalCollSet_
 {
    ACP_tdxHandleOfObject hZdm;
@@ -17,10 +13,6 @@ typedef struct tdstPhysicalCollSet_
    ACP_tdxHandleOfObject hZdr;
 
 } tdstPhysicalCollSet;
-
-#ifdef  __cplusplus
-}
-#endif
 
 #endif
 

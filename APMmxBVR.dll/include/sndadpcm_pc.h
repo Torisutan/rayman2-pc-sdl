@@ -3,10 +3,6 @@
 
 #include <SDL3/SDL_mutex.h>
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 #define SND_pc_C_lNbVoicesADPCM			30		/* 0x100E67D8 */
 #define SND_pc_C_lNbThemeVoicesADPCM	1		/* 0x100E66F0 */
 #define SND_pc_C_lStreamBufferSize		60000	/* 0x100163E8 */
@@ -199,9 +195,5 @@ void SND_CALL SND_fn_vDeleteBufferSxd(SND_tdxHandle id_buffer);
 void SND_CALL SND_fn_vPauseBufferSxd(SND_tdxHandle id_buffer);
 void SND_CALL SND_fn_vResumeBufferSxd(SND_tdxHandle id_buffer);
 void SND_CALL SND_fn_vConvertResDiskToMemSxd(tdstBlockResourceDisk *disk,tdstBlockResourceMem *mem,void *ptrBegin);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif

@@ -239,7 +239,6 @@ tdstNodeInterpret *__cdecl fn_p_stBooleanCondition(
 	case eCond_Et :
         if (*p_lValue==FALSE)
         {
-#if defined(OPTIMIZE_SWAP_PARAMETER)
 			if(M_NodeToSkip(p_stTree))
 			{
 				p_stTree+=M_NodeToSkip(p_stTree);
@@ -250,9 +249,6 @@ tdstNodeInterpret *__cdecl fn_p_stBooleanCondition(
 				p_stTree = fn_p_stSwapNextParameter(p_stTree);
 				M_NodeToSkip(p_stTreeInit)=(unsigned short) (p_stTree-p_stTreeInit);
 			}
-#else
-            p_stTree = fn_p_stSwapNextParameter(p_stTree);
-#endif
         }
         else
         {
@@ -267,7 +263,6 @@ tdstNodeInterpret *__cdecl fn_p_stBooleanCondition(
         if (*p_lValue!=FALSE)
         {
 
-#if defined(OPTIMIZE_SWAP_PARAMETER)
 			if(M_NodeToSkip(p_stTree))
 			{
 				p_stTree+=M_NodeToSkip(p_stTree);
@@ -278,9 +273,6 @@ tdstNodeInterpret *__cdecl fn_p_stBooleanCondition(
 				p_stTree = fn_p_stSwapNextParameter(p_stTree);
 				M_NodeToSkip(p_stTreeInit)=(unsigned short) (p_stTree-p_stTreeInit);
 			}
-#else
-            p_stTree = fn_p_stSwapNextParameter(p_stTree);
-#endif
         }
         else
         {

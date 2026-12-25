@@ -8,16 +8,6 @@
 #include "MTH/MTH3D.h"
 #include "RND/RND_Main.h"
 
-#if !defined(CPA_EXPORT)
-#if defined(CPA_WANTS_IMPORT)
-#define CPA_EXPORT __declspec(dllimport)
-#elif defined(CPA_WANTS_EXPORT)
-#define CPA_EXPORT __declspec(dllexport)
-#else
-#define CPA_EXPORT
-#endif
-#endif
-
 #define RND_C_MaxIndex 50
 
 #if defined(D_RND_Input_StructureDefine)
@@ -34,7 +24,6 @@ struct RND_tdstRandom_
 #endif
 
 #undef EXTERN
-#undef extern
 #if !defined(D_RND_Input_VariableDefine)
 #define EXTERN extern
 #else
@@ -44,6 +33,5 @@ struct RND_tdstRandom_
 EXTERN struct RND_tdstRandom_ RND_g_stRandomStructure;
 
 #undef EXTERN
-#undef extern
 
 #endif

@@ -15,10 +15,6 @@
 void __cdecl GLI_DRV_xSendListToViewport(struct GLD_tdstViewportAttributes_ *pVpt)
 {
     long           lSelector;
-#ifdef GLI_DX6_FIXES
-
-    unsigned long  drainedNodes = 0;
-#endif
 
     (void)pVpt;
 
@@ -48,16 +44,6 @@ void __cdecl GLI_DRV_xSendListToViewport(struct GLD_tdstViewportAttributes_ *pVp
                 GLI_tdstZListeNode *node;
 
                 for (node = *pBucket; node != NULL; node = node->p_stNext) {
-#ifdef GLI_DX6_FIXES
-                    ++drainedNodes;
-
-                    if (GLI_g_ActivateGliFlag && GLI_DiagVerbose()) {
-                        GLI_DiagLog("drain n=%lu node=%p next=%p pay=%p tex=%p dm=0x%x",
-                                    drainedNodes, (void *)node, (void *)node->p_stNext,
-                                    (void *)node->p_ucData, (void *)node->p_stTexture,
-                                    node->ulDrawMask);
-                    }
-#endif
 
                     if (GLI_CTXP->p_stCurrentTexture  != node->p_stTexture  ||
                         (unsigned int)GLI_CTXP->lCurrentDrawMask != node->ulDrawMask ||
@@ -95,9 +81,6 @@ void __cdecl GLI_DRV_xSendListToViewport(struct GLD_tdstViewportAttributes_ *pVp
 
     }
 
-#ifdef GLI_DX6_FIXES
-    GLI_DiagLog("xSendListToViewport drained nodes=%lu -> final flush", drainedNodes);
-#endif
     GLI_FlushStagedPrimitives();
     GLI_DRV_xClearViewingList();
     GLI_DiagLog("xSendListToViewport EXIT");

@@ -3,37 +3,16 @@
 
 #include "AI/Specif/AIOption.h"
 #include "AI/TypePtr.h"
-#include "cpa_expt.h"
 
-#if !defined(CPA_EXPORT)
-#if defined(CPA_WANTS_IMPORT)
-#define CPA_EXPORT __declspec(dllimport)
-#elif defined(CPA_WANTS_EXPORT)
-#define CPA_EXPORT __declspec(dllexport)
-#else
-#define CPA_EXPORT
-#endif
-#endif
-
-#undef extern
 #define EXTERN_AI_DLL extern
 
 enum tdeOperatorId_;
 
-EXTERN_AI_DLL CPA_EXPORT enum tdeOperatorId_ fn_eFindOperatorIdFromScriptName(char *szOperator);
-EXTERN_AI_DLL CPA_EXPORT enum tdeOperatorId_ fn_eGetNbOperator();
+EXTERN_AI_DLL enum tdeOperatorId_ fn_eFindOperatorIdFromScriptName(char *szOperator);
+EXTERN_AI_DLL enum tdeOperatorId_ fn_eGetNbOperator();
 #define M_IsOperatorIdValid(eOperatorId) ((eOperatorId)<fn_eGetNbOperator())
 
 	tdp_fn_p_stOperatorFunctionPtr fn_p_fn_pGetOperatorFunctionPtr(enum tdeOperatorId_ eOperatorId);
-
-#if !defined(OPTIMIZED_COMMAND)
-
-	#if defined(_AI_LIB_)
-		#define M_OPERATOR_ENTRY(a,b,c,d,e,f) a,c,d,e,f
-		void fn_vDefineOperatorEntry(enum tdeOperatorId_ eOperatorId,char *szOperatorScriptName,tdp_fn_p_stOperatorFunctionPtr p_fn_p_stOperatorFunction,char *szOperatorTypeInParam,char *szOperatorTypeOutParam);
-	#endif
-
-#endif
 
 #undef EXTERN_AI_DLL
 

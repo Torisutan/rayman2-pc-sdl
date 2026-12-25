@@ -36,8 +36,6 @@ typedef struct	tdstOutputCacheLine_
 	MTH3D_tdstMatrix	stAngularSpeedMatrix;
 }	tdstOutputCacheLine;
 
-#ifndef	A3X_CACH_C
-
 extern	tdstA3dGENERAL		*fn_p_GetA3dGENERAL(	unsigned short	uwNumOfA3dGENERAL,
 													unsigned long	ulFrameNumber );
 extern	void				fn_v_InitCache( void );
@@ -53,5 +51,4 @@ extern char* g_p_cROMAnimBlocStop;
 extern int g_bRealTimeAnimationLoad;
 extern char	*p_cCompressedAnimBuf;
 
-#endif
 #endif

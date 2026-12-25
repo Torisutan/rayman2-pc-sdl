@@ -15,10 +15,6 @@ typedef long LONG_PTR;
 #include "GLI/Init_Gli.h"
 #include "GLI/Specif/PC_DevInfo.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 struct GLI_tdstTexture_;
 
 struct GLD_tdstViewportAttributes_;
@@ -75,7 +71,3 @@ unsigned long __cdecl GLI_ulGetTextureMemoryCost(char formatClass, char plane, u
 void __cdecl GLI_vTextureLoadError(void *textureRecord, unsigned int hr, char const *errorString);     /* 0x10009f10 */
 void __cdecl GLI_vAnalyzeColorMask(unsigned int mask, int *shiftOut, int *adjustOut);                  /* 0x10009d10 */
 void __cdecl GLI_vSelectPixelFormatForTexture(unsigned int textureFlags, void *pixelFormat);           /* 0x10009d60 */
-
-#ifdef __cplusplus
-}
-#endif

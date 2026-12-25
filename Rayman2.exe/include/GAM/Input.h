@@ -17,13 +17,6 @@ void fn_vAnalyse3DOSSpecialInputActions();
 void fn_vEngineReadInput(void);
 void fn_vCommandsMode(void);
 
-#if defined(__cplusplus)
-extern "C"
-{
-#endif
     extern unsigned char g_ucDisplayCenters;
-#if defined(__cplusplus)
-}
-#endif
 
 #endif

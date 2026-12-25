@@ -3,20 +3,10 @@
 
 #include "HDL/HDL.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
-#include "cpa_expt.h"
-
 #ifdef EXTERN_GLI
 #undef EXTERN_GLI
 #endif
-#ifdef MAIN_GLI
-#define EXTERN_GLI
-#else
 #define EXTERN_GLI extern
-#endif
 
 #define GLI_C_SectionTexture "Texture"
 #define GLI_C_SectionVisualMaterial "Material"
@@ -42,21 +32,17 @@ typedef struct GLI_tdstGeometricInfo_
   ACP_tdxHandleOfObject hObject;
 } GLI_tdstGeometricInfo;
 
-extern CPA_EXPORT ACP_tdxHandleOfObject GLI_pLoadGeometricInFile(char *szGeometricName);
-extern CPA_EXPORT ACP_tdxHandleOfObject GLI_pLoadBinGeometricInFile(char *szGeometricName);
+extern ACP_tdxHandleOfObject GLI_pLoadGeometricInFile(char *szGeometricName);
+extern ACP_tdxHandleOfObject GLI_pLoadBinGeometricInFile(char *szGeometricName);
 
-extern CPA_EXPORT void GLI_vLoadMODFile(char *szPathName, char *szFileName, GLI_tdstGeometricInfo **h_xGeometricInFile, ACP_tdxIndex *p_xNbGeometric);
+extern void GLI_vLoadMODFile(char *szPathName, char *szFileName, GLI_tdstGeometricInfo **h_xGeometricInFile, ACP_tdxIndex *p_xNbGeometric);
 
-extern CPA_EXPORT void GLI_vInitLoad();
-extern CPA_EXPORT double GLI_dGetFileVersion(char *szGeometricFile);
-extern CPA_EXPORT double GLI_dGetUnitInMeterInFile(char *szGeometricFile);
-extern CPA_EXPORT void GLI_vSetPathOfTexture(char *szLoadPath);
-extern CPA_EXPORT char *GLI_fn_szGetPathOfTexture(void);
+extern void GLI_vInitLoad();
+extern double GLI_dGetFileVersion(char *szGeometricFile);
+extern double GLI_dGetUnitInMeterInFile(char *szGeometricFile);
+extern void GLI_vSetPathOfTexture(char *szLoadPath);
+extern char *GLI_fn_szGetPathOfTexture(void);
 
-extern CPA_EXPORT void GLI_fn_vPrepareSaveMaterialBinaryBloc();
-
-#ifdef __cplusplus
-};
-#endif
+extern void GLI_fn_vPrepareSaveMaterialBinaryBloc();
 
 #endif

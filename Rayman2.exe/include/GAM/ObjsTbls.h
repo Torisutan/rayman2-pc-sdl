@@ -3,12 +3,7 @@
 #include "MTH/MTH3D.h"
 #include "GAM/GAMLst.h"
 #include "SPO/HieHand.h"
-#include "cpa_expt.h"
 #include "acp_base.h"
-
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 #define C_wTdO_Undefined        0xffff
 #define C_wTdO_PhysicalObject   0
@@ -47,20 +42,16 @@ void fn_vExchangeTwoObjectsInCurrentObjectsTable(HIE_tdxHandleToSuperObject p_st
 																								 ,unsigned short w_ObjectA ,unsigned short w_ObjectB);
 
 /* 0x004194C0 */
-extern CPA_EXPORT ACP_tdxBool fn_bObjectTableHasZde (tdxHandleToObjectsTablesList _hObjectTableList);
+extern ACP_tdxBool fn_bObjectTableHasZde (tdxHandleToObjectsTablesList _hObjectTableList);
 
 /* 0x004194B0 */
-extern CPA_EXPORT tdxHandleToObjectsTableElement fn_d_hGetInitObjectsTable(tdxHandleToObjectsTablesList h_ObjectsTablesListElement);
+extern tdxHandleToObjectsTableElement fn_d_hGetInitObjectsTable(tdxHandleToObjectsTablesList h_ObjectsTablesListElement);
 
 /* 0x00419480 */
-extern CPA_EXPORT void fn_vReInitObjectTable(tdxHandleToObjectsTablesList hObjTableList);
+extern void fn_vReInitObjectTable(tdxHandleToObjectsTablesList hObjTableList);
 
 /* 0x00419420 */
 void __cdecl fn_vCopyObjectFromObjectTabletoAnother(tdxHandleToObjectsTablesList _hTargetTable, tdxHandleToObjectsTablesList _hSourceTable, unsigned short _uwTargetObject, unsigned short _uwSourceObject);
 
 /* 0x00419460 */
 unsigned short __cdecl fn_uwGetObjectTableNumberOfelements(tdxHandleToObjectsTablesList _hTargetTable);
-
-#ifdef __cplusplus
-}
-#endif

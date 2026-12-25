@@ -1,10 +1,6 @@
 #ifndef _DNMMTH_H_
 #define _DNMMTH_H_
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 #include "MTH/MTH3D.h"
 
 typedef struct MTH_stRotation
@@ -90,9 +86,5 @@ MTH3D_tdstVector *MTH_p_stRotationMulVector
     MTH3D_tdstVector	*_p_stSource,
     MTH3D_tdstVector	*_p_stResult
 );
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif

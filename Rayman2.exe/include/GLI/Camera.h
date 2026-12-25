@@ -54,7 +54,7 @@ void __cdecl GLI_xSetViewportCamera ( GLD_tdhDevice, GLD_tdhViewport,
                          struct GLI_tdstCamera_ * ) ;
 
 /* 0x00422AB0 */
-extern CPA_EXPORT void
+extern void
 GLI_xAdjustCameraToViewport2 ( GLD_tdstDeviceAttributes *p_stDev,
                                GLD_tdstViewportAttributes *p_stVpt,
                                struct GLI_tdstCamera_ *p_stCam ) ;
@@ -73,4 +73,4 @@ void GLI_xAdjustCameraToViewport ( GLD_tdhDevice hDevice,
                               struct GLI_tdstCamera_ *p_stCam ) ;
 
 /* 0x00422940 */
-extern CPA_EXPORT void GLI_vGet3DVertexFromScreenPos ( GLD_tdstViewportAttributes *p_stVpt,MTH3D_tdstVector *p_stVertex,MTH_tdxReal xX, MTH_tdxReal xY, MTH_tdxReal xSize ) ;
+extern void GLI_vGet3DVertexFromScreenPos ( GLD_tdstViewportAttributes *p_stVpt,MTH3D_tdstVector *p_stVertex,MTH_tdxReal xX, MTH_tdxReal xY, MTH_tdxReal xSize ) ;

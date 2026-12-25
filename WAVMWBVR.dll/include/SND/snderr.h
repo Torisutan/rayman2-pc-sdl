@@ -1,14 +1,7 @@
 #ifndef _SNDERR_H_
 #define _SNDERR_H_
 
-#ifndef NO_ACP_ERROR
 #define SNDERR_USE_ACP
-#endif
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 
 #define SNDERR_DISPLAY_ALLWAYS 1
 #define SNDERR_DISPLAY_ONLY_ONCE 2
@@ -145,44 +138,23 @@ unsigned short SND_fn_vCheckError(unsigned long ulChannelId);
 
 #endif
 
-#undef DLL_IMPEXP
-#undef CPA_EXPORT
-	#define DLL_IMPEXP
+	void SND_CALL SND_fn_vInitErrorSnd(SND_tdstInitStruct *pInitStruct);
+	void SND_CALL SND_fn_vDesInitErrorSnd();
+    void SND_CALL SND_fn_vDisplayError(unsigned short uwErrNum,char * message);
+    int SND_CALL snd_erreur_init(int num_err);
 
-	#if defined(CPA_WANTS_IMPORT)
-	#define CPA_EXPORT __declspec(dllimport)
-	#elif defined(CPA_WANTS_EXPORT)
-	#define CPA_EXPORT __declspec(dllexport)
-	#else
-	#define CPA_EXPORT
-	#endif
-
-
-	DLL_IMPEXP CPA_EXPORT void SND_CALL SND_fn_vInitErrorSnd(SND_tdstInitStruct *pInitStruct);
-	DLL_IMPEXP CPA_EXPORT void SND_CALL SND_fn_vDesInitErrorSnd();
-    DLL_IMPEXP CPA_EXPORT void SND_CALL SND_fn_vDisplayError(unsigned short uwErrNum,char * message);
-    DLL_IMPEXP CPA_EXPORT int SND_CALL snd_erreur_init(int num_err);
-
-    DLL_IMPEXP CPA_EXPORT int SND_CALL SND_fn_iErreurInit(int idErr);
-    DLL_IMPEXP CPA_EXPORT void SND_CALL _snd_assert(char* test,char* file,int line);
+    int SND_CALL SND_fn_iErreurInit(int idErr);
+    void SND_CALL _snd_assert(char* test,char* file,int line);
 	#ifdef DEBUG_SON
 		#define snd_assert(fct) if (!(fct)) _snd_assert(#fct, __FILE__, __LINE__)
 	#else
 		#define snd_assert(fct)
 	#endif
 
-    DLL_IMPEXP CPA_EXPORT void SND_CALL SND_fn_vDisplayErrorEx(unsigned short uwErrNum,char * message,int flags);
+    void SND_CALL SND_fn_vDisplayErrorEx(unsigned short uwErrNum,char * message,int flags);
 
-
-
-#ifdef SND_DISPLAY_ERROR_MESSAGE
 #define SND_M_DisplayError(err_num,message) SND_fn_vDisplayError(err_num,message)
 #define SND_M_DisplayErrorEx(err_num,message,flags) SND_fn_vDisplayErrorEx(err_num,message,flags)
-#else
-#define SND_M_DisplayError(err_num,message) SND_fn_vDisplayError(err_num,"")
-#define SND_M_DisplayErrorEx(err_num,message,flags) SND_fn_vDisplayErrorEx(err_num,"",flags)
-#endif
-
 
 #define SND_ERREUR_INIT_BADSNDDRIVER 30
 #define SND_ERREUR_INIT_SNDDRIVERBUSY 31
@@ -197,12 +169,5 @@ unsigned short SND_fn_vCheckError(unsigned long ulChannelId);
 #define INIT_FAILED 4
 #define INIT_PLAY	5
 #define INIT_PLAYASIF	6
-
-
-
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif

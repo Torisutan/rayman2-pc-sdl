@@ -83,29 +83,28 @@ void GLI_vSetFog2(MTH_tdxReal xBlendStart, MTH_tdxReal xDepthStart, MTH_tdxReal 
 void GLI_vFogOn();		/* 0x00424180 */
 void GLI_vFogOff();		/* 0x00424190 */
 
-#include "cpa_expt.h"
 struct GLD_tdstViewportAttributes_;
-extern CPA_EXPORT void GLI_vResetTableOfActiveLightsForChar(char _cValue);
+extern void GLI_vResetTableOfActiveLightsForChar(char _cValue);
 
 void __cdecl GLI_vSetLightActivityForChar(int iNum, unsigned char ucState); /* 0x00426A70 */
-extern CPA_EXPORT void GLI_vAddLightToViewport(struct GLD_tdstViewportAttributes_ *p_stVpt , struct GLI_tdstLight_ *p_stLight );
+extern void GLI_vAddLightToViewport(struct GLD_tdstViewportAttributes_ *p_stVpt , struct GLI_tdstLight_ *p_stLight );
 /* 0x00426BA0 */
-extern CPA_EXPORT void GLI_vPopLightsInViewport(struct GLD_tdstViewportAttributes_ *p_stVpt , unsigned long lNbLightsToPop);
-extern CPA_EXPORT void GLI_vClearListOfLightInViewport (struct GLD_tdstViewportAttributes_ *p_stVpt);
+extern void GLI_vPopLightsInViewport(struct GLD_tdstViewportAttributes_ *p_stVpt , unsigned long lNbLightsToPop);
+extern void GLI_vClearListOfLightInViewport (struct GLD_tdstViewportAttributes_ *p_stVpt);
 /* 0x00426A80 */
 ACP_tdxBool GLI_bDoesLightAffectBV( struct GLI_tdstLight_ * p_stLight, MTH3D_tdstVector * p_stCenter, MTH_tdxReal xRadius );
 
-extern CPA_EXPORT void GLI_xSetViewportLightsOnOff(unsigned char bOnOff);
+extern void GLI_xSetViewportLightsOnOff(unsigned char bOnOff);
 /* 0x00426C00 */
-extern CPA_EXPORT void GLI_xCreateLight ( struct GLI_tdstLight_ **h_stLight , long lTypeOfThis ) ;
-extern CPA_EXPORT void GLI_vCopyLight(struct GLI_tdstLight_ *p_stLightDst,struct GLI_tdstLight_ *p_stLightSrc);
+extern void GLI_xCreateLight ( struct GLI_tdstLight_ **h_stLight , long lTypeOfThis ) ;
+extern void GLI_vCopyLight(struct GLI_tdstLight_ *p_stLightDst,struct GLI_tdstLight_ *p_stLightSrc);
 /* 0x00426DA0 */
-extern CPA_EXPORT void GLI_vStoreLightForInit(struct GLI_tdstLight_ *p_stLight,SAI_tdeFlags eUserFlags);
-extern CPA_EXPORT void GLI_vRemoveLightForInit(struct GLI_tdstLight_ *p_stLight,SAI_tdeFlags eUserFlags);
+extern void GLI_vStoreLightForInit(struct GLI_tdstLight_ *p_stLight,SAI_tdeFlags eUserFlags);
+extern void GLI_vRemoveLightForInit(struct GLI_tdstLight_ *p_stLight,SAI_tdeFlags eUserFlags);
 /* 0x00428CB0 */
 struct GLI_tdstInternalGlobalValuesFor3dEngine_;
 struct GEO_tdstGeometricObject_;
-extern CPA_EXPORT void GLI_vSendObjectToLights
+extern void GLI_vSendObjectToLights
 							(
 								struct GLI_tdstLight_ **p_stLight ,
 								struct GEO_tdstGeometricObject_ *p_stObject ,
@@ -116,7 +115,7 @@ extern CPA_EXPORT void GLI_vSendObjectToLights
 								struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobaleMT
 							);
 
-extern CPA_EXPORT void GLI_vSpecularOff();
+extern void GLI_vSpecularOff();
 
 struct ISI_tdstColor_;
 void          __cdecl GLI_vCopyRLI2ComputeBufferISI(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals,

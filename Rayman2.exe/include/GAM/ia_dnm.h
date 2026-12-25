@@ -37,15 +37,15 @@ char fn_cCollideWithGroundFunction(HIE_tdxHandleToSuperObject hSuperObjPerso);
 void fn_vMakeCharacterReact(HIE_tdxHandleToSuperObject);
 void fn_vMakeCharacterThink(HIE_tdxHandleToSuperObject);
 void fn_vMakeCharacterMechanicallyReact(HIE_tdxHandleToSuperObject);
-extern CPA_EXPORT void fn_vAverageLinearSpeed(HIE_tdxHandleToSuperObject p_stSuperObj,unsigned char NbUsedFrames,MTH3D_tdstVector *p_result);
-extern CPA_EXPORT void fn_vAveragePosition(HIE_tdxHandleToSuperObject p_stSuperObj,MTH_tdxReal xTimeWindow,MTH3D_tdstVector *p_result);
-extern CPA_EXPORT void fn_vAverageSpeed(HIE_tdxHandleToSuperObject p_stSuperObj,MTH_tdxReal xTimeWindow,MTH3D_tdstVector *p_result);
-extern CPA_EXPORT void fn_vLinearApprochOnPosition(HIE_tdxHandleToSuperObject p_stSuperObj,MTH_tdxReal xTimeWindow,MTH3D_tdstVector *p_result);
+extern void fn_vAverageLinearSpeed(HIE_tdxHandleToSuperObject p_stSuperObj,unsigned char NbUsedFrames,MTH3D_tdstVector *p_result);
+extern void fn_vAveragePosition(HIE_tdxHandleToSuperObject p_stSuperObj,MTH_tdxReal xTimeWindow,MTH3D_tdstVector *p_result);
+extern void fn_vAverageSpeed(HIE_tdxHandleToSuperObject p_stSuperObj,MTH_tdxReal xTimeWindow,MTH3D_tdstVector *p_result);
+extern void fn_vLinearApprochOnPosition(HIE_tdxHandleToSuperObject p_stSuperObj,MTH_tdxReal xTimeWindow,MTH3D_tdstVector *p_result);
 
-extern CPA_EXPORT void fn_vSuperObjectSetLastCollidedCharacter(HIE_tdxHandleToSuperObject hCharacter,
+extern void fn_vSuperObjectSetLastCollidedCharacter(HIE_tdxHandleToSuperObject hCharacter,
 																HIE_tdxHandleToSuperObject _h_LastCollidedCharacter);
-extern CPA_EXPORT HIE_tdxHandleToSuperObject fn_hSuperObjectGetLastCollidedCharacter(HIE_tdxHandleToSuperObject hCharacter);
+extern HIE_tdxHandleToSuperObject fn_hSuperObjectGetLastCollidedCharacter(HIE_tdxHandleToSuperObject hCharacter);
 
-extern CPA_EXPORT void fn_vGetScrollSpeedMatCollided(HIE_tdxHandleToSuperObject p_stSuperObj,MTH3D_tdstVector * p_stVector,unsigned long ulObstacleType);
+extern void fn_vGetScrollSpeedMatCollided(HIE_tdxHandleToSuperObject p_stSuperObj,MTH3D_tdstVector * p_stVector,unsigned long ulObstacleType);
 
 #endif

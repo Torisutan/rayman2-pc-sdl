@@ -15,10 +15,6 @@
 #include "MEC/MecMatCa.h"
 #include "MEC/DNMObsTy.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 typedef struct DNM_stObstacle
 {
   MTH_tdxReal m_xRate;
@@ -89,9 +85,5 @@ typedef struct DNM_stMecObstacle
 
 #define DNM_M_ObstacleCopyClone(_p_stDst,_p_stSrc) memcpy(_p_stDst,_p_stSrc,sizeof(DNM_tdstObstacle))
 #define DNM_M_MecObstacleCopyClone(_p_stDst,_p_stSrc) memcpy(_p_stDst,_p_stSrc,sizeof(DNM_tdstMecObstacle))
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif

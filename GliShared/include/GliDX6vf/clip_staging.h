@@ -2,10 +2,6 @@
 
 #include "GliDX6vf/GliDX6vf_State.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 #define GLI_C_lZListeNbSelectors 1
 #define GLI_C_lZListeNbBuckets   0x1000
 #define GLI_C_lZListeNbNodes     2048
@@ -120,7 +116,3 @@ void __cdecl GLI_PL_LoadVertex(void);
 void __cdecl GLI_PL_FlagClip(void);
 /* 0x10005630 */
 void __cdecl GLI_PL_FlagClipComposite(void);
-
-#ifdef __cplusplus
-}
-#endif

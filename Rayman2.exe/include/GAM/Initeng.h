@@ -8,11 +8,6 @@
 #include "GAM/Header.h"
 #include "SND/sndtype.h"
 
-#if defined(__cplusplus)
-extern "C"
-{
-#endif
-
 extern SND_tduRefEvt g_stBeginMapSoundEvent;
 
 extern ACP_tdxBool g_bBeginMapSoundEventFlag;
@@ -38,9 +33,5 @@ void fn_vReinitTheStaticHierarchie(HIE_tdxHandleToSuperObject hSuperObject);
 void fn_vVerifySomeProgramVariables(void);
 
 unsigned char GetCurrentLanguage();
-
-#if defined(__cplusplus)
-}
-#endif
 
 #endif

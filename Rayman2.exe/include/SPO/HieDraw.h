@@ -1,20 +1,19 @@
 #ifndef RAYMAN2_SPO_HIEDRAW_H
 #define RAYMAN2_SPO_HIEDRAW_H
 
-#include "cpa_expt.h"
 #include "acp_base.h"
 #include "HDL/HDL.h"
 #include "SPO/HieHand.h"
 
 /* 0x0045C210 */
-extern CPA_EXPORT void HIE_fn_vSendStaticWorldToViewport(
+extern void HIE_fn_vSendStaticWorldToViewport(
 	GLD_tdxHandleToViewportAttributes _hVpt,
 	HIE_tdxHandleToSuperObject   _hSprObj,
 	long _DrawMask,
 	long _lCullingResult
 );
 
-extern CPA_EXPORT void HIE_fn_vSendCharacterToViewport(
+extern void HIE_fn_vSendCharacterToViewport(
 	GLD_tdxHandleToViewportAttributes _hVpt,
 	HIE_tdxHandleToSuperObject   _hSprObj,
 	long _DrawMask,
@@ -22,7 +21,7 @@ extern CPA_EXPORT void HIE_fn_vSendCharacterToViewport(
 );
 
 /* 0x0045C850 */
-extern CPA_EXPORT void HIE_fn_hFindAllMirrorsInHierarchy(
+extern void HIE_fn_hFindAllMirrorsInHierarchy(
 	GLD_tdxHandleToViewportAttributes _hVpt ,
 	HIE_tdxHandleToSuperObject   _hSprObj,
 	HIE_tdxHandleToSuperObject *p_hHandleOfMirror,
@@ -33,10 +32,10 @@ extern CPA_EXPORT void HIE_fn_hFindAllMirrorsInHierarchy(
 
 /* 0x0045CC80 */
 struct GLD_tdstViewportAttributes_;
-extern CPA_EXPORT ACP_tdxBool HIE_fn_bSendSPOToFixViewport ( struct GLD_tdstViewportAttributes_ *p_stFixViewportAttr, long _lDrawMask ) ;
+extern ACP_tdxBool HIE_fn_bSendSPOToFixViewport ( struct GLD_tdstViewportAttributes_ *p_stFixViewportAttr, long _lDrawMask ) ;
 
 /* 0x0045CD30 */
-extern CPA_EXPORT GEO_tdstGeometricObject *HIE_fn_p_stGetGeometricObjectFromSuperObject( HIE_tdxHandleToSuperObject  h_SuperObject );
+extern GEO_tdstGeometricObject *HIE_fn_p_stGetGeometricObjectFromSuperObject( HIE_tdxHandleToSuperObject  h_SuperObject );
 
 POS_tdstCompletePosition *HIE_hRetrieveCurrentMatrix(void);
 

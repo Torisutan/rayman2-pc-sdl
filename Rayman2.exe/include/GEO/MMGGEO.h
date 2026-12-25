@@ -6,15 +6,6 @@
 #include "MMG/CpaMmg.h"
 #include "GEO/ErrGEO.h"
 
-#undef CPA_EXPORT
-#if defined(CPA_WANTS_IMPORT)
- #define CPA_EXPORT __declspec(dllimport)
-#elif defined(CPA_WANTS_EXPORT)
- #define CPA_EXPORT __declspec(dllexport)
-#else
- #define CPA_EXPORT
-#endif
-
 typedef enum e_ucGEOStaticBlocks_{
 	E_ucGEOBlock1,
 	E_ucGEOBlock2,
@@ -33,17 +24,17 @@ typedef enum e_ucGEOStaticBlocks_{
 #define __MMGGEO_EXTERN
 #endif
 
-__MMGGEO_EXTERN CPA_EXPORT  unsigned char g_ucGEOMMemMallocMode
-#if defined(__DeclareGlobalVariableMmgGEO_h__) && !defined(CPA_WANTS_IMPORT)
+__MMGGEO_EXTERN unsigned char g_ucGEOMMemMallocMode
+#if defined(__DeclareGlobalVariableMmgGEO_h__)
 = E_ucDynamic
 #endif
 ;
 
-__MMGGEO_EXTERN CPA_EXPORT unsigned char GEO_g_bDynamicAllocation;
+__MMGGEO_EXTERN unsigned char GEO_g_bDynamicAllocation;
 
-__MMGGEO_EXTERN CPA_EXPORT struct tdstBlockInfo_ GEO_g_stMyBlockInfo;
+__MMGGEO_EXTERN struct tdstBlockInfo_ GEO_g_stMyBlockInfo;
 
-__MMGGEO_EXTERN CPA_EXPORT struct tdstBlockInfo_ g_a_stGEOBlocksInfo[E_ucGEOMaxBlocksNb];
+__MMGGEO_EXTERN struct tdstBlockInfo_ g_a_stGEOBlocksInfo[E_ucGEOMaxBlocksNb];
 
 #define GEO_C_ActionMalloc  0
 #define GEO_C_ActionRealloc 1

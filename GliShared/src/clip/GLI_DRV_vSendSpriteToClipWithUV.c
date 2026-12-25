@@ -65,11 +65,7 @@ GLI_DRV_vSendSpriteToClipWithUV(float *param_1, float *param_2,
 
     tex = p_stGlobals->p_stCurrentTexture;
 
-#ifdef GLI_DX6_FIXES
-    if (tex != NULL && tex->lIncrementIsEnable != 0) {
-#else
     if (tex->lIncrementIsEnable != 0) {
-#endif
         u_off = tex->xAddU;
         v_off = tex->xAddV;
         *(float *)(GLI_g_pStagingCursor + 0x58) = param_2[4] + u_off;

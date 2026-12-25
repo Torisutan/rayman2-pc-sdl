@@ -30,9 +30,8 @@ ACP_tdxBool INT_fn_bDetectIntersectGeomObjWithGeomObj(
     GMT_tdxHandleToGameMaterial *_p_hMat1,
     GMT_tdxHandleToGameMaterial *_p_hMat2);
 
-#include "cpa_expt.h"
 struct GLI_tdstDataOfElement_;
-extern CPA_EXPORT ACP_tdxBool INT_fn_bIntersectSegmentWithFaceOfGeometricObject ( MTH3D_tdstVector *p_stVertexA,
+extern ACP_tdxBool INT_fn_bIntersectSegmentWithFaceOfGeometricObject ( MTH3D_tdstVector *p_stVertexA,
                                                          MTH3D_tdstVector *p_stVertexB,
                                                          MTH3D_tdstVector *p_stVectAB,
                                                          GEO_tdstGeometricObject *p_stGeomObj,

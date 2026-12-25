@@ -1,10 +1,6 @@
 #ifndef GLI_POLYGON_H
 #define GLI_POLYGON_H
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 #include "GLI/vertex.h"
 
 #define C_MaxVertexInPolygLine    30
@@ -53,9 +49,5 @@ typedef struct GLI_tdst2DPolygLine_
   GLI_tdst2DVertex aDEF_st2DVertex[C_MaxVertexInPolygLine] ;
 }
   GLI_tdst2DPolygLine ;
-
-#ifdef __cplusplus
-};
-#endif
 
 #endif

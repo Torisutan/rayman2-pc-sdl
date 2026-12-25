@@ -3,10 +3,8 @@
 
 #include "SND/snddef.h"
 
-#ifdef M_SET_ALIGNMENT
 #pragma pack(push)
 #pragma pack(M_SET_ALIGNMENT)
-#endif
 
 /* a handle the sound module hands out (volume line, micro, voice, sound object): an address in
    a long on the original's 32-bit targets; pointer-wide on WIN64, where long keeps 4 bytes
@@ -116,11 +114,7 @@ struct _MicroLink{
     SndBool bLinked;
 };
 
-#ifdef NB_MICRO_MAX
 #define NB_LINK NB_MICRO_MAX
-#else
-#define NB_LINK 8
-#endif
 
 #define C_SOUNDPARAM_NO_POSITION 1
 #define C_SOUNDPARAM_NO_DOPPLER 2
@@ -229,8 +223,6 @@ typedef enum{
     SAMPLE_FOR_ALIGNEMENT=SND_ENUM_ALIGNEMENT
 } tdeTypeZip;
 
-#ifdef M_SET_ALIGNMENT
 #pragma pack(pop)
-#endif
 
 #endif

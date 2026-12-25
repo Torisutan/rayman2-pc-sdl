@@ -828,11 +828,9 @@ SND_tdxHandle SND_fn_lPlayTransitionSnd(tduRefRes FirstRes,tduRefRes NextRes,SND
         else
             voice_sxd=C_PLAY_FAILED;
 		break;
-#ifndef DISABLE_THEME_MIDI
 	case TYPE_MIDI:
         voice_sxd=C_PLAY_FAILED;
 		break;
-#endif
 	default:
         SND_M_DisplayError(E_uwSndInvalidTypeOfResource,"");
         voice_sxd=C_PLAY_FAILED;
@@ -852,11 +850,9 @@ SndBool SND_fn_bSetParamTransitionSnd(SND_tdxHandle voice,SoundParam *par)
 	case TYPE_SAMPLE:
         ret=SND_fn_bSetParamTransitionSxd(((voice_description*)voice)->voice_sxd,par);
 		break;
-#ifndef DISABLE_THEME_MIDI
 	case TYPE_MIDI:
         ret=FALSE;
 		break;
-#endif
 	default:
         SND_M_DisplayError(E_uwSndInvalidTypeOfResource,"");
         ret=FALSE;
@@ -879,11 +875,9 @@ SndBool SND_fn_bSetNextTransitionSnd(SND_tdxHandle voice,tduRefRes new_res)
 	case TYPE_SAMPLE:
         ret=SND_fn_bSetNextTransitionSxd(((voice_description*)voice)->voice_sxd,new_res);
 		break;
-#ifndef DISABLE_THEME_MIDI
 	case TYPE_MIDI:
         ret=FALSE;
 		break;
-#endif
 	default:
         SND_M_DisplayError(E_uwSndInvalidTypeOfResource,"");
         ret=FALSE;
@@ -905,11 +899,9 @@ SndBool SND_fn_bDoTransitionWithFadeSnd(SND_tdxHandle voice,tduRefRes new_res)
 	case TYPE_SAMPLE:
         ret=SND_fn_bDoTransitionWithFadeSxd(((voice_description*)voice)->voice_sxd,new_res);
 		break;
-#ifndef DISABLE_THEME_MIDI
 	case TYPE_MIDI:
         ret=FALSE;
 		break;
-#endif
 	default:
         SND_M_DisplayError(E_uwSndInvalidTypeOfResource,"");
         ret=FALSE;

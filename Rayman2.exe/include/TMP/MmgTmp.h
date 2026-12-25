@@ -6,7 +6,6 @@
 #endif
 
 #undef EXTERN
-#undef extern
 #if !defined(D_TMP_VariableDefine)
 #define EXTERN extern
 #else
@@ -24,8 +23,5 @@ enum e_ucGameStaticBlocks{
 #define C_ucTMPFirstBlockMemory E_ucTMPMemory
 
 EXTERN tdstBlockInfo g_a_stTMPBlocksInfo[E_ucTMPMaxBlocksNb];
-
-#ifdef __DYNAMIC_MALLOC_ALLOWED__
-#endif
 
 #endif

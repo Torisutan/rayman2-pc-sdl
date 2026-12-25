@@ -58,7 +58,6 @@ void fn_vSetProcedureActionReturn(tducActionReturn ucActionReturn);
 tducActionReturn fn_ucGetProcedureActionReturn(void);
 
 #undef EXTERN
-#undef extern
 #if !defined(__DeclareGlobalVariableIntell_h__)
 #define EXTERN extern
 #else

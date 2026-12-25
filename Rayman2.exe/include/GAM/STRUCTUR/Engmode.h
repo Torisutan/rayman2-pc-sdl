@@ -5,10 +5,6 @@
 #pragma once
 #endif
 
-#ifdef  __cplusplus
-extern "C" {
-#endif
-
 #include "TMR/TMR.h"
 
 #include "GAM/Header.h"
@@ -148,12 +144,8 @@ typedef struct tdstEngineStructure_
 #define C_CamModeNormal 0
 #define C_CamModeLook	1
 
-EXTERN CPA_EXPORT struct tdstEngineStructure_ g_stEngineStructure;	/* 0x00500380 */
+EXTERN struct tdstEngineStructure_ g_stEngineStructure;	/* 0x00500380 */
 
-EXTERN CPA_EXPORT char	g_cIsLevelOk;		/* 0x00500371 */
-
-#ifdef  __cplusplus
-}
-#endif
+EXTERN char	g_cIsLevelOk;		/* 0x00500371 */
 
 #endif

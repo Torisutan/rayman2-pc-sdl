@@ -13,10 +13,6 @@
 
 #include "GLI/hwdrv_st.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif /* __cplusplus */
-
 /* a vertex of a resident element: position, normal, UV, tangent (xyz, w: handedness), and
    the object's point it was made from (32 bits), GLI_C_ulHwVertexBytes */
 #define GLI_C_lHwVertexWords        13
@@ -121,9 +117,5 @@ void __cdecl GLI_fn_vHwBuildDrawData(GLI_tdstHwDrawData *p_stData, const GLI_tds
 /* the light i of a draw's data */
 #define GLI_M_p_stHwDrawLight(p_stData, i) \
     ((GLI_tdstHwLightData *)((uint32_t *)((p_stData) + 1) + (p_stData)->a4_ulLights[1]) + (i))
-
-#ifdef __cplusplus
-}
-#endif /* __cplusplus */
 
 #endif /* GLI_HWSHARED_H */

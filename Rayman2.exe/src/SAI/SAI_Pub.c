@@ -33,21 +33,13 @@ unsigned char __cdecl SAI_fn_bInsertPointerInTable(void *_p_vValue, SAI_tdeFlags
 /* 0x00449d60 */
 unsigned char SAI_fn_bInsertMTHRealInTable(void *_p_vValue, SAI_tdeFlags _eFlags)
 {
- #if defined(MTH_RealIsFloat)
  return(SAI_fn_bInsertFloatInTable(_p_vValue,_eFlags));
- #else
- #error Unknown MTH_tdxReal define
- #endif
 }
 
 /* 0x00449d80 */
 unsigned char SAI_fn_bInsertMTHVectorInTable(void *_p_vValue, SAI_tdeFlags _eFlags)
 {
- #if defined(MTH_RealIsFloat)
  return(SAI_fn_bInsertArrayInTable(_p_vValue,3*4,_eFlags));
- #else
- #error Unknown MTH_tdxReal define
- #endif
 }
 
 /* 0x00449da0 */
