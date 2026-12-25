@@ -73,6 +73,7 @@
 #define C_szActionDisplay       "R2:AdvancedSettings:Display"
 #define C_szActionGraphics      "R2:AdvancedSettings:Graphics"
 #define C_szActionLighting      "R2:AdvancedSettings:Lighting"
+#define C_szActionEffects       "R2:AdvancedSettings:Effects"
 
 /* the Menu level's data (measured, PLAN "Advanced settings and Dreamcast levels") */
 #define C_ulProcShellExecute    0x171   /* procedure: open a file with the shell */
@@ -97,7 +98,7 @@
 #define C_lEntryLastLine        850
 #define C_lMaxEntries           (1 + (C_lEntryLastLine - C_lEntryFirstLine) / C_lEntryLineStepDense)
 
-#define C_lNbPages              5       /* the pages with a behaviour of their own */
+#define C_lNbPages              6       /* the pages with a behaviour of their own */
 #define C_lMaxPatchedTrees      8
 #define C_lMaxPageRules         8
 #define C_lMaxCameraRules       16      /* the camera target's behaviour, the page's rule included */
@@ -154,6 +155,16 @@ static char *const gs_a_szLightingTitle[] =
     "/C:ILUMINACION",
     "/C:ILLUMINAZIONE",
     "/C:BELEUCHTUNG"
+};
+/* the Effects page: its entry on the Port Options page and its title */
+static char gs_szActionEffects[] = C_szActionEffects;
+static char *const gs_a_szEffectsTitle[] =
+{
+    "/C:EFFECTS",
+    "/C:EFFETS",
+    "/C:EFECTOS",
+    "/C:EFFETTI",
+    "/C:EFFEKTE"
 };
 static char *const gs_a_szPadButtonsTitle[] =
 {
@@ -221,12 +232,12 @@ struct tdstSettingKind_
     void        (*p_fn_vValueText)(char *szValue, long lValue, long lLanguage);
 };
 
-/* A setting: its text's handle and its action, the string of procedure 0x171 (0 and NULL: no
-   entry yet), its ubi.ini key, its kind, whether it can be used now (NULL: always; else its entry
-   is inactive), the renderer's quality it is (GLI/DevQual.c) or C_lNoQuality, its own get and set
-   (NULL: the quality's), its text per language (%s: the value), the text shown last: one per
-   setting, the menu may ask for every line's text before it draws them, and whether its entry
-   was last written inactive (fn_vWriteEntryStates) */
+/* A setting: its text's handle and its action, the string of procedure 0x171, its ubi.ini key,
+   its kind, whether it can be used now (NULL: always; else its entry is inactive), the renderer's
+   quality it is (GLI/DevQual.c) or C_lNoQuality, its own get and set (NULL: the quality's), its
+   text per language (%s: the value), the text shown last: one per setting, the menu may ask for
+   every line's text before it draws them, and whether its entry was last written inactive
+   (fn_vWriteEntryStates) */
 struct tdstSetting_
 {
     long                  hText;
@@ -448,6 +459,13 @@ static ACP_tdxBool fn_bToneMap(void)
     return (ACP_tdxBool)(GLD_PC_lGetQualityLimit(GLD_PC_C_lQualityToneMap) >= 1);
 }
 
+/* The bloom is the tone map's: HDR on, and the bound driver has the bloom's passes */
+static ACP_tdxBool fn_bBloom(void)
+{
+    return (ACP_tdxBool)(fn_bToneMap() && GLD_PC_lGetQuality(GLD_PC_C_lQualityToneMap) == 1
+                         && GLD_PC_lGetQualityLimit(GLD_PC_C_lQualityBloom) >= 1);
+}
+
 /* The bound driver lights in its hardware branch (GLI/GLI_hwdrv.c: built with the wide level
    loader, bound from a driver that offers it) */
 static ACP_tdxBool fn_bPixelLighting(void)
@@ -569,7 +587,7 @@ static tdstSetting gs_a_stSettings[] =
         "/C:ANISOTROPIE - %s" } },
     { GAM_C_hGraphicsRenderScale, "R2:AdvancedSettings:RenderScale", GAM_C_szIniRenderScale,
       &gs_stKindRenderScale, fn_bRenderScale, GLD_PC_C_lQualityRenderScale, NULL, NULL,
-      { "/C:RENDER SCALE - %s", "/C:ECHELLE DE RENDU - %s", "/C:ESCALA DE RENDERIZADO - %s", "/C:SCALA DI RENDERING - %s",
+      { "/C:RENDER SCALE - %s", "/C:ECHELLE DE RENDU - %s", "/C:ESCALA DE IMAGEN - %s", "/C:SCALA DI RENDERING - %s",
         "/C:RENDERSKALIERUNG - %s" } },
     { GAM_C_hGraphicsAntiAliasing, "R2:AdvancedSettings:AntiAliasing", GAM_C_szIniAntiAliasing,
       &gs_stKindAntiAliasing, fn_bAntiAliasing, GLD_PC_C_lQualityAntiAliasing, NULL, NULL,
@@ -580,28 +598,33 @@ static tdstSetting gs_a_stSettings[] =
       { "/C:HDR - %s", "/C:HDR - %s", "/C:HDR - %s", "/C:HDR - %s", "/C:HDR - %s" } },
     { GAM_C_hGraphicsPixelLighting, "R2:AdvancedSettings:PixelLighting", GAM_C_szIniPixelLighting,
       &gs_stKindOff, fn_bPixelLighting, GLD_PC_C_lQualityPixelLighting, NULL, NULL,
-      { "/C:PER-PIXEL LIGHTING - %s", "/C:ECLAIRAGE PAR PIXEL - %s", "/C:ILUMINACION POR PIXEL - %s",
-        "/C:ILLUMINAZIONE PER PIXEL - %s", "/C:PIXELBELEUCHTUNG - %s" } },
+      { "/C:PER-PIXEL LIGHTING - %s", "/C:LUMI\xE8RE PAR PIXEL - %s", "/C:LUZ POR PIXEL - %s",
+        "/C:LUCE PER PIXEL - %s", "/C:PIXELBELEUCHTUNG - %s" } },
     { GAM_C_hLightingShadows, "R2:AdvancedSettings:Shadows", GAM_C_szIniShadows,
       &gs_stKindOff, fn_bShadows, GLD_PC_C_lQualityShadows, NULL, fn_vSetShadows,
       { "/C:SHADOWS - %s", "/C:OMBRES - %s", "/C:SOMBRAS - %s", "/C:OMBRE - %s", "/C:SCHATTEN - %s" } },
     { GAM_C_hLightingAmbientOcclusion, "R2:AdvancedSettings:AmbientOcclusion", GAM_C_szIniAmbientOcclusion,
       &gs_stKindOff, fn_bAmbientOcclusion, GLD_PC_C_lQualityAmbientOcclusion, NULL, NULL,
       { "/C:AMBIENT OCCLUSION - %s", "/C:OCCLUSION AMBIANTE - %s", "/C:OCLUSION AMBIENTAL - %s",
-        "/C:OCCLUSIONE AMBIENTALE - %s", "/C:UMGEBUNGSVERDECKUNG - %s" } },
+        "/C:OMBRE AMBIENTALI - %s", "/C:UMGEBUNGSSCHATTEN - %s" } },
     { GAM_C_hLightingGlobalIllumination, "R2:AdvancedSettings:GlobalIllumination", GAM_C_szIniGlobalIllumination,
       &gs_stKindOff, fn_bGlobalIllumination, GLD_PC_C_lQualityGlobalIllumination, NULL, NULL,
-      { "/C:GLOBAL ILLUMINATION - %s", "/C:ILLUMINATION GLOBALE - %s", "/C:ILUMINACION GLOBAL - %s",
-        "/C:ILLUMINAZIONE GLOBALE - %s", "/C:GLOBALE BELEUCHTUNG - %s" } },
+      { "/C:GLOBAL ILLUMINATION - %s", "/C:LUMI\xE8RE GLOBALE - %s", "/C:ILUMINACION GLOBAL - %s",
+        "/C:LUCE GLOBALE - %s", "/C:GLOBALES LICHT - %s" } },
     /* every driver: the scenery's lights go through the engine's light pipeline, the sectors
        take a change at their next draw (SCT/Specif/SectLgt.c) */
     { GAM_C_hLightingSceneryLights, "R2:AdvancedSettings:SceneryLights", GAM_C_szIniSceneryLights,
       &gs_stKindOff, NULL, GLD_PC_C_lQualitySceneryLights, NULL, NULL,
-      { "/C:DYNAMIC LIGHTING - %s", "/C:ECLAIRAGE DYNAMIQUE - %s", "/C:ILUMINACION DINAMICA - %s",
-        "/C:ILLUMINAZIONE DINAMICA - %s", "/C:DYNAMISCHE BELEUCHTUNG - %s" } },
-    /* ubi.ini only */
-    { 0, NULL, GAM_C_szIniMovingLights, &gs_stKindOff, NULL, GLD_PC_C_lQualityMovingLights, NULL, NULL },
-    { 0, NULL, GAM_C_szIniBloom, &gs_stKindOff, NULL, GLD_PC_C_lQualityBloom, NULL, NULL }
+      { "/C:DYNAMIC LIGHTING - %s", "/C:LUMI\xE8RE DYNAMIQUE - %s", "/C:LUZ DIN\xE1MICA - %s",
+        "/C:LUCE DINAMICA - %s", "/C:DYNAMISCHES LICHT - %s" } },
+    /* every driver: the luminous actors' lights (SCT/Specif/SectMov.c) */
+    { GAM_C_hLightingMovingLights, "R2:AdvancedSettings:MovingLights", GAM_C_szIniMovingLights,
+      &gs_stKindOff, NULL, GLD_PC_C_lQualityMovingLights, NULL, NULL,
+      { "/C:MOVING LIGHTS - %s", "/C:LUMI\xE8RES MOBILES - %s", "/C:LUCES M\xF3VILES - %s", "/C:LUCI MOBILI - %s",
+        "/C:BEWEGTE LICHTER - %s" } },
+    { GAM_C_hEffectsBloom, "R2:AdvancedSettings:Bloom", GAM_C_szIniBloom,
+      &gs_stKindOff, fn_bBloom, GLD_PC_C_lQualityBloom, NULL, NULL,
+      { "/C:BLOOM - %s", "/C:BLOOM - %s", "/C:BLOOM - %s", "/C:BLOOM - %s", "/C:BLOOM - %s" } }
 };
 #define C_lNbSettings   M_lNbOf(gs_a_stSettings)
 
@@ -613,7 +636,7 @@ static tdstSetting *fn_p_stSettingOfText(long hText)
 
     for (l = 0; l < C_lNbSettings; l++)
     {
-        if (gs_a_stSettings[l].szAction != NULL && gs_a_stSettings[l].hText == hText)
+        if (gs_a_stSettings[l].hText == hText)
             return &gs_a_stSettings[l];
     }
     return NULL;
@@ -626,7 +649,7 @@ static tdstSetting *fn_p_stSettingOfAction(const char *szAction)
 
     for (l = 0; l < C_lNbSettings; l++)
     {
-        if (gs_a_stSettings[l].szAction != NULL && strcmp(gs_a_stSettings[l].szAction, szAction) == 0)
+        if (strcmp(gs_a_stSettings[l].szAction, szAction) == 0)
             return &gs_a_stSettings[l];
     }
     return NULL;
@@ -781,11 +804,12 @@ static const tdstPageEntry gs_a_stGraphicsEntries[] =
 static tdstPage gs_stGraphics = { gs_a_stGraphicsEntries, M_lNbOf(gs_a_stGraphicsEntries), GAM_C_hGraphicsTitle, TRUE };
 
 /* The Lighting page (docs/PLAN.md "Vulkan renderer" V4d, VKL): the scenery lit by its lights
-   (every driver), the hardware branch's lighting and shadows (the wide level loader's), its
+   and by the luminous actors (every driver), the hardware branch's lighting and shadows (the wide level loader's), its
    ray-traced light (the Vulkan driver's) */
 static const tdstPageEntry gs_a_stLightingEntries[] =
 {
     { GAM_C_hLightingSceneryLights, NULL, NULL },
+    { GAM_C_hLightingMovingLights, NULL, NULL },
 #ifdef RAYMAN2_WIDE_LEVELS
     { GAM_C_hGraphicsPixelLighting, NULL, NULL },
     { GAM_C_hLightingShadows, NULL, NULL },
@@ -797,6 +821,13 @@ static const tdstPageEntry gs_a_stLightingEntries[] =
 };
 static tdstPage gs_stLighting = { gs_a_stLightingEntries, M_lNbOf(gs_a_stLightingEntries), GAM_C_hLightingTitle, TRUE };
 
+/* The Effects page: what is added to the finished picture */
+static const tdstPageEntry gs_a_stEffectsEntries[] =
+{
+    { GAM_C_hEffectsBloom, NULL, NULL }
+};
+static tdstPage gs_stEffects = { gs_a_stEffectsEntries, M_lNbOf(gs_a_stEffectsEntries), GAM_C_hEffectsTitle, TRUE };
+
 /* The Port Options page: the pages it opens, then its own settings; the Dreamcast levels last
    (inactive without DCDATA/) */
 static const tdstPageEntry gs_a_stEntries[] =
@@ -804,6 +835,7 @@ static const tdstPageEntry gs_a_stEntries[] =
     { GAM_C_hDisplayTitle, gs_szActionDisplay, &gs_stDisplay },
     { GAM_C_hGraphicsTitle, gs_szActionGraphics, &gs_stGraphics },
     { GAM_C_hLightingTitle, gs_szActionLighting, &gs_stLighting },
+    { GAM_C_hEffectsTitle, gs_szActionEffects, &gs_stEffects },
     { GAM_C_hAdvancedSettingsRumble, NULL, NULL },
     { GAM_C_hAdvancedSettingsDreamcast, NULL, NULL }
 };
@@ -862,6 +894,8 @@ char *GAM_fn_szGetAdvancedSettingsText(long hText)
         return gs_a_szGraphicsTitle[lLanguage];
     if (hText == GAM_C_hLightingTitle)
         return gs_a_szLightingTitle[lLanguage];
+    if (hText == GAM_C_hEffectsTitle)
+        return gs_a_szEffectsTitle[lLanguage];
     if (hText == GAM_C_hPadButtonsTitle)
         return gs_a_szPadButtonsTitle[lLanguage];
     if (hText >= GAM_C_hFirstPadButton && hText < GAM_C_hFirstPadButton + GAM_C_lNbPadButtonLines)

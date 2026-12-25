@@ -36,7 +36,10 @@
 #define GAM_C_hLightingAmbientOcclusion     19025   /* "Ambient occlusion" with its value (GLI/DevQual.c) */
 #define GAM_C_hLightingGlobalIllumination   19026   /* "Global illumination" with its value (GLI/DevQual.c) */
 #define GAM_C_hDisplayTitle                 19027   /* Port Options entry and page title: the frames and the view */
-#define GAM_C_lNbAdvancedSettingsTexts      28
+#define GAM_C_hLightingMovingLights         19028   /* "Moving lights" with its value (GLI/DevQual.c) */
+#define GAM_C_hEffectsTitle                 19029   /* Port Options entry and page title: effects on the picture */
+#define GAM_C_hEffectsBloom                 19030   /* "Bloom" with its value (GLI/DevQual.c) */
+#define GAM_C_lNbAdvancedSettingsTexts      31
 
 /* ubi.ini key beside the original's Language, in its section: 0 or 1 */
 #define GAM_C_szIniDreamcastLevels          "DreamcastLevels"
@@ -73,10 +76,10 @@
    RLI, 0 (default) the RLI (docs/PLAN.md "VKL" L1); the Lighting page's "Dynamic lighting" */
 #define GAM_C_szIniSceneryLights            "SceneryLights"
 /* ubi.ini key in the same section: 1 the luminous actors (lums, fires) light what is near them,
-   0 (default) not (docs/PLAN.md "Lights" L1); no menu entry yet */
+   0 (default) not (docs/PLAN.md "Lights" L1); the Lighting page's "Moving lights" */
 #define GAM_C_szIniMovingLights             "MovingLights"
 /* ubi.ini key in the same section: 1 what is drawn above white (lums, beams, magic) glows, with
-   the tone map; 0 (default) not (docs/PLAN.md "Lights" G1); no menu entry yet */
+   the tone map; 0 (default) not (docs/PLAN.md "Lights" G1); the Effects page's "Bloom" */
 #define GAM_C_szIniBloom                    "Bloom"
 
 /* The text of a fork handle in the current language (FON_fn_szGetTextPointerForHandle) */
