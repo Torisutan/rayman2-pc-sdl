@@ -87,10 +87,13 @@ void __cdecl GLI_vUnregisterLensFlare(void *p_vRef)
         lNb = g_stLensFlare.lNumberOfLensFlare;
         for (i = 0; i < lNb; i++) {
             if (g_stLensFlare.p_vReference[i] == p_vRef) {
-                if (i + 1 < lNb)
-                    memcpy(&g_stLensFlare.p_vReference[i],
-                           &g_stLensFlare.p_vReference[i + 1],
-                           (lNb - i) * sizeof(void *));
+                /* FIX(BUGS.md#49): the whole entry moves down, not only its reference */
+                for (; i + 1 < lNb; i++) {
+                    g_stLensFlare.p_vReference[i]     = g_stLensFlare.p_vReference[i + 1];
+                    g_stLensFlare.lApparitionTrame[i] = g_stLensFlare.lApparitionTrame[i + 1];
+                    g_stLensFlare.lCounter[i]         = g_stLensFlare.lCounter[i + 1];
+                    g_stLensFlare.bIntersect[i]       = g_stLensFlare.bIntersect[i + 1];
+                }
                 g_stLensFlare.lNumberOfLensFlare--;
                 return;
             }

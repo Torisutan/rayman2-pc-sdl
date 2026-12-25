@@ -6,6 +6,9 @@ not listed here.
 
 ## Unreleased
 
+- **Fix: lens flares keep their own fade**: when one of several lens flares ended, the others could go on
+  with the wrong fade.
+
 ## v0.7.2 (2026-12-25)
 
 A bugfix: opening the in-game menu could crash the game. Recommended for everyone.
