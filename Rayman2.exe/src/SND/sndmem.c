@@ -33,9 +33,9 @@ void SND_CALL SND_fn_vInitMallocSnd(void)
 
     SND_fn_vEnterCriticalSectionForErrorDisplay();
     if (Erm_fn_uwCheckError(g_ucSndModuleId,
-                            (unsigned long)SND_PC_M_ulGetCurrentThreadId()) != 0) {
-        Erm_fn_ClearLastError((unsigned long)SND_PC_M_ulGetCurrentThreadId());
-        Erm_M_UpdateLastError(Snd, (unsigned long)SND_PC_M_ulGetCurrentThreadId(), E_uwSndMemoryBlockError, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, "");
+                            (unsigned long)SND_fn_ulGetCurrentThreadIdSnd()) != 0) {
+        Erm_fn_ClearLastError((unsigned long)SND_fn_ulGetCurrentThreadIdSnd());
+        Erm_M_UpdateLastError(Snd, (unsigned long)SND_fn_ulGetCurrentThreadIdSnd(), E_uwSndMemoryBlockError, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, "");
     }
     SND_fn_vQuitCriticalSectionForErrorDisplay();
 }
@@ -53,15 +53,15 @@ void *SND_CALL SND_fn_pvMallocSnd(unsigned long nb_octets)
     void          *ptr_temp;
     unsigned char  ucChannel;
 
-    ucChannel = Mmg_fn_ucGiveChannelId(SND_PC_M_ulGetCurrentThreadId(), 0);
+    ucChannel = Mmg_fn_ucGiveChannelId(SND_fn_ulGetCurrentThreadIdSnd(), 0);
     Mmg_M_SetModeAlloc4Ch(Snd,E_ucDynamic,ucChannel);
     ptr_temp=Mmg_fn_p_vAlloc4Ch(nb_octets,ucChannel);
 
     SND_fn_vEnterCriticalSectionForErrorDisplay();
-    if (Erm_M_uwCheckError(Mmg,SND_PC_M_ulGetCurrentThreadId()))
+    if (Erm_M_uwCheckError(Mmg,SND_fn_ulGetCurrentThreadIdSnd()))
     {
         SND_PrintUsedStaticMemory();
-        Erm_M_ClearLastError(SND_PC_M_ulGetCurrentThreadId());
+        Erm_M_ClearLastError(SND_fn_ulGetCurrentThreadIdSnd());
         SND_fn_vDisplayError(E_uwSndMemoryAllocError,"");
         ptr_temp=NULL;
     }
@@ -77,15 +77,15 @@ void *SND_CALL SND_fn_pvMallocSndEx(unsigned char id_block, unsigned long ulNbBy
     unsigned char ucChannel;
 
     SND_fn_vCheckMemory();             /* 0x403290 */
-    ucChannel = Mmg_fn_ucGiveChannelId(SND_PC_M_ulGetCurrentThreadId(), 0);
+    ucChannel = Mmg_fn_ucGiveChannelId(SND_fn_ulGetCurrentThreadIdSnd(), 0);
     Mmg_M_SetModeAlloc4Ch(Snd,id_block,ucChannel );
     ptr_temp=Mmg_fn_p_vAlloc4Ch(ulNbBytes,ucChannel );
 
     SND_fn_vEnterCriticalSectionForErrorDisplay();
-    if (Erm_M_uwCheckError(Mmg,SND_PC_M_ulGetCurrentThreadId()))
+    if (Erm_M_uwCheckError(Mmg,SND_fn_ulGetCurrentThreadIdSnd()))
     {
         SND_fn_vCheckMemory();
-        Erm_M_ClearLastError(SND_PC_M_ulGetCurrentThreadId());
+        Erm_M_ClearLastError(SND_fn_ulGetCurrentThreadIdSnd());
         SND_fn_vDisplayError(E_uwSndMemoryAllocError,"");
         ptr_temp=NULL;
     }
@@ -101,15 +101,15 @@ void *SND_CALL SND_fn_pvReAllocSnd(void *pvPtr, unsigned long ulNbBytes)
     unsigned char  ucChannel;
     void          *pvNew;
 
-    ucChannel = Mmg_fn_ucGiveChannelId(SND_PC_M_ulGetCurrentThreadId(), 0);
+    ucChannel = Mmg_fn_ucGiveChannelId(SND_fn_ulGetCurrentThreadIdSnd(), 0);
     Mmg_M_SetModeAlloc4Ch(Snd,E_ucDynamic,ucChannel);
     pvNew = Mmg_fn_p_vRealloc4Ch(pvPtr,ulNbBytes,ucChannel);
 
     SND_fn_vEnterCriticalSectionForErrorDisplay();
-    if (Erm_M_uwCheckError(Mmg,SND_PC_M_ulGetCurrentThreadId()))
+    if (Erm_M_uwCheckError(Mmg,SND_fn_ulGetCurrentThreadIdSnd()))
     {
         SND_PrintUsedStaticMemory();
-        Erm_M_ClearLastError(SND_PC_M_ulGetCurrentThreadId());
+        Erm_M_ClearLastError(SND_fn_ulGetCurrentThreadIdSnd());
         SND_fn_vDisplayError(E_uwSndMemoryAllocError,"");
     }
     SND_fn_vQuitCriticalSectionForErrorDisplay();
@@ -125,15 +125,15 @@ void *SND_CALL SND_fn_pvReAllocSndEx(unsigned char id_block, void *pvPtr,
     unsigned char ucChannel;
 
     SND_fn_vCheckMemory();             /* 0x403290 */
-    ucChannel = Mmg_fn_ucGiveChannelId(SND_PC_M_ulGetCurrentThreadId(), 0);
+    ucChannel = Mmg_fn_ucGiveChannelId(SND_fn_ulGetCurrentThreadIdSnd(), 0);
     Mmg_M_SetModeAlloc4Ch(Snd,id_block,ucChannel);
     p_vPtr = Mmg_fn_p_vRealloc4Ch(pvPtr,ulNbBytes,ucChannel );
 
     SND_fn_vEnterCriticalSectionForErrorDisplay();
-    if (Erm_M_uwCheckError(Mmg,SND_PC_M_ulGetCurrentThreadId()))
+    if (Erm_M_uwCheckError(Mmg,SND_fn_ulGetCurrentThreadIdSnd()))
     {
         SND_fn_vCheckMemory();
-        Erm_M_ClearLastError(SND_PC_M_ulGetCurrentThreadId());
+        Erm_M_ClearLastError(SND_fn_ulGetCurrentThreadIdSnd());
         SND_fn_vDisplayError(E_uwSndMemoryAllocError,"");
     }
     SND_fn_vQuitCriticalSectionForErrorDisplay();
@@ -147,15 +147,15 @@ void SND_CALL SND_fn_vFreeSnd(void *pvPtr)
 {
     unsigned char ucChannel;
 
-    ucChannel = Mmg_fn_ucGiveChannelId(SND_PC_M_ulGetCurrentThreadId(), 0);
+    ucChannel = Mmg_fn_ucGiveChannelId(SND_fn_ulGetCurrentThreadIdSnd(), 0);
     Mmg_M_SetModeAlloc4Ch(Snd,E_ucDynamic,ucChannel);
     Mmg_fn_vTestMallocIntegrityAt(pvPtr);  /* 0x403290 */
     Mmg_fn_vFree4Ch(pvPtr,ucChannel);
 
     SND_fn_vEnterCriticalSectionForErrorDisplay();
-    if (Erm_M_uwCheckError(Mmg,SND_PC_M_ulGetCurrentThreadId()))
+    if (Erm_M_uwCheckError(Mmg,SND_fn_ulGetCurrentThreadIdSnd()))
     {
-        Erm_M_ClearLastError(SND_PC_M_ulGetCurrentThreadId());
+        Erm_M_ClearLastError(SND_fn_ulGetCurrentThreadIdSnd());
         SND_fn_vDisplayError(E_uwSndMemoryAllocError,"");
     }
     SND_fn_vQuitCriticalSectionForErrorDisplay();
@@ -167,17 +167,17 @@ void SND_CALL SND_fn_vFreeSndEx(unsigned char id_block, void *pvPtr)
 {
     unsigned char ucChannel;
 
-    SND_PC_M_ulGetCurrentThreadId();
+    SND_fn_ulGetCurrentThreadIdSnd();
     SND_fn_vCheckMemory();              /* 0x403290 */
-    ucChannel = Mmg_fn_ucGiveChannelId(SND_PC_M_ulGetCurrentThreadId(), 0);
+    ucChannel = Mmg_fn_ucGiveChannelId(SND_fn_ulGetCurrentThreadIdSnd(), 0);
     Mmg_M_SetModeAlloc4Ch(Snd,id_block,ucChannel );
     Mmg_fn_vTestMallocIntegrityAt(pvPtr);   /* 0x403290 */
     Mmg_fn_vFree4Ch(pvPtr,ucChannel);
 
     SND_fn_vEnterCriticalSectionForErrorDisplay();
-    if (Erm_M_uwCheckError(Mmg,SND_PC_M_ulGetCurrentThreadId()))
+    if (Erm_M_uwCheckError(Mmg,SND_fn_ulGetCurrentThreadIdSnd()))
     {
-        Erm_M_ClearLastError(SND_PC_M_ulGetCurrentThreadId());
+        Erm_M_ClearLastError(SND_fn_ulGetCurrentThreadIdSnd());
         SND_fn_vDisplayError(E_uwSndMemoryAllocError,"");
     }
     SND_fn_vQuitCriticalSectionForErrorDisplay();

@@ -52,30 +52,11 @@
 #define SND_C_RES_FANTOME_PTR NULL
 #define SND_C_RES_FANTOME_ID -1
 
-/* SDL backend (sdl_sndwave.c): locks, events and the output device are its objects; the PCM format
- * and the buffer header are its structs with the fields the shared code fills; the instance is only
- * passed on, and no message is posted (SND_pc_M_bPostMessage below), so a parameter is a pointer. */
-#include "sdl_sndwave.h"
-#define SND_PC_tdhLock					void *
-#define SND_PC_tdhEvent					void *
-#define SND_pc_tdhThread				void *
-#define SND_PC_tdhWaitable				void *
-#define SND_PC_tdstCriticalSection		void *
-#define SND_pc_tdstPerfCounter			SND_tdstPerfCounter
-#define SND_pc_tdhDevice				void *
-#define SND_PC_tdhWindow				HWND
-#define SND_PC_tdhInstance				void *
-#define SND_PC_tdstWaveFormat			SND_tdstWaveFormat
-#define SND_pc_tdstBufferHeader			SND_tdstBufferHeader
-#define SND_pc_tdulMessageParam			void *
-#define SND_pc_tdlMessageParam			void *
-#define SND_pc_tduiDeviceResult			unsigned int	/* 0 = done, else an SND_fn_ulGetDeviceErrorText number */
-
 typedef struct _SND_tdstInitStruct
 {
-        SND_PC_tdhInstance hProcessInstance;
-        SND_PC_tdhWindow hMainWindow;
-        SND_PC_tdhLock hMutexDX;
+        void *hProcessInstance;
+        HWND hMainWindow;
+        void *hMutexDX;
 
 } SND_tdstInitStruct;
 
@@ -85,54 +66,6 @@ typedef struct _SND_tdstInitStruct
 
 #define SND_CALL WINAPI
 #endif
-
-/* SDL backend (sdl_sndwave.c): output device, locks, events, the voice-end callback thread, timing and
- * the error box. The SDL output has no message thread: every caller counts as the driver's thread (one
- * thread id), so taking and releasing the device always goes the direct way, under the sample lock, and
- * nothing is posted (the waveOut thread's messages have no receiver here).
- * APM's critical section is an SDL mutex. */
-#define SND_PC_C_ulWaitForever			SND_C_ulWaitForever
-#define SND_pc_C_ulWaitTimedOut			SND_C_ulWaitTimedOut
-
-#define SND_pc_C_uwFormatPcm			1		/* the format tag: integer PCM, the only one the SDL output opens */
-#define SND_pc_C_ulBufferDone			0x1UL	/* buffer header flag; no device reads it here */
-
-#define SND_PC_M_hCreateLock(bOwned)			SND_fn_hCreateLock(bOwned)
-#define SND_PC_M_ulWaitLock(hLock,ulMs)			SND_fn_ulWaitLock((hLock),(ulMs))
-#define SND_PC_M_bReleaseLock(hLock)			SND_fn_bReleaseLock(hLock)
-#define SND_PC_M_bDeleteLock(hLock)				SND_fn_bDeleteLock(hLock)
-
-#define SND_PC_M_vInitCriticalSection(p_stCs)	SND_fn_vInitCriticalSection(p_stCs)
-#define SND_PC_M_vDeleteCriticalSection(p_stCs)	SND_fn_vDeleteCriticalSection(p_stCs)
-#define SND_PC_M_vEnterCriticalSection(p_stCs)	SND_fn_vEnterCriticalSection(p_stCs)
-#define SND_PC_M_vLeaveCriticalSection(p_stCs)	SND_fn_vLeaveCriticalSection(p_stCs)
-
-#define SND_pc_M_ulLockOrBreak(hLock)			SND_pc_fn_ulWaitObjectOrBreak((hLock),SND_C_ulWaitForever)
-#define SND_pc_M_ulWaitEventOrBreak(hEvent)		SND_fn_ulWaitEventOrBreak(hEvent)
-
-#define SND_pc_M_hCreateEvent()					SND_fn_hCreateEvent()
-#define SND_PC_M_bSetEvent(hEvent)				SND_fn_bSetEvent(hEvent)
-#define SND_PC_M_bDeleteEvent(hEvent)			SND_fn_bDeleteEvent(hEvent)
-
-#define SND_PC_M_ulGetCurrentThreadId()			SND_C_ulDriverThreadId
-#define SND_pc_M_bPostMessage(ulThreadId,uiMsg,wParam,lParam)	FALSE
-
-#define SND_pc_M_ulOpenDevice(p_hDevice,p_stFormat)	SND_fn_ulOpenDevice((p_hDevice),(p_stFormat)->nSamplesPerSec,(p_stFormat)->nChannels,(p_stFormat)->wBitsPerSample)
-#define SND_pc_M_ulPrepareBuffer(hDevice,p_stHdr)	0
-#define SND_pc_M_ulWriteBuffer(hDevice,p_stHdr)		SND_fn_ulWriteDevice((hDevice),(p_stHdr)->lpData,(p_stHdr)->dwBufferLength)
-#define SND_pc_M_ulResetDevice(hDevice)				SND_fn_ulResetDevice(hDevice)
-#define SND_pc_M_ulCloseDevice(hDevice)				SND_fn_ulCloseDevice(hDevice)
-#define SND_pc_M_ulGetDeviceErrorText(ulErr,szText,ulSize)	SND_fn_ulGetDeviceErrorText((ulErr),(szText),(ulSize))
-
-#define SND_pc_M_bGetPerfCounter(p_stCounter)	SND_fn_bGetPerfCounter(p_stCounter)
-#define SND_pc_M_bGetPerfFrequency(p_stFreq)	SND_fn_bGetPerfFrequency(p_stFreq)
-
-#define SND_pc_M_pvAllocCallback(ulSize)		malloc(ulSize)
-#define SND_pc_M_vFreeCallback(pvBlock)			free(pvBlock)
-#define SND_pc_M_vStartCallbackThread(pfnProc,pvParam)	SND_fn_vStartCallbackThread((pfnProc),(pvParam))
-
-#define SND_pc_M_vErrorBox(szText,szCaption)	SND_fn_vErrorBox((szText),(szCaption))
-#define SND_PC_M_vBreak()						SND_fn_vBreak()
 
 typedef unsigned long tdxId;
 

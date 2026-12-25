@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <string.h>
+#include <SDL3/SDL.h>
 
 #include "SND/SND.h"
 #include "SND/Specif/PC_Win32.h"
@@ -16,13 +17,11 @@ typedef struct SND_PC_tdstMouchard_ {
     unsigned long ulThreadId;
 } SND_PC_tdstMouchard;
 
-static SND_PC_tdstCriticalSection SND_PC_g_stErrDispCs;   /* 0x004B8508 */
-static SND_PC_tdhLock      SND_PC_g_hSoundMutex;          /* 0x004B8520 */
-static unsigned long       SND_PC_g_ulMutexLocked;        /* 0x004B8524 */
-static unsigned long       SND_PC_g_ulMutexWaitFlag;      /* 0x004B8528 */
+static SDL_Mutex          *SND_PC_g_p_stErrDispCs;        /* 0x004B8508 */
+static SDL_Mutex          *SND_PC_g_p_stSoundMutex;       /* 0x004B8520 */
 static SND_PC_tdstMouchard SND_PC_g_stMutexMouchard;      /* 0x004B8530 */
 static unsigned long       SND_PC_g_ulThreadInitDone;     /* 0x004B85B8 */
-static SND_PC_tdhEvent     SND_PC_g_hErrDispBusyEvent;    /* 0x004B85BC */
+static SDL_AtomicInt       SND_PC_g_stErrDispBusy;        /* 0x004B85BC: threads showing an error */
 static SND_PC_tdstMouchard SND_PC_g_stErrDispMouchard;    /* 0x004B85C0 */
 
 typedef const char * (*tdpfnResNameCallback)(unsigned long);
@@ -42,60 +41,44 @@ static tdpfnResNameCallback SND_PC_g_pfnResNameCallback;
 
 void __stdcall SND_fn_vInitThreadSnd(void)
 {
-    SND_PC_g_hSoundMutex      = SND_PC_M_hCreateLock(1);
-    SND_PC_g_ulMutexLocked    = 0;
+    SND_PC_g_p_stSoundMutex   = SDL_CreateMutex();
+    SDL_LockMutex(SND_PC_g_p_stSoundMutex);
     SND_PC_g_ulThreadInitDone = 1;
-    SND_PC_g_ulMutexWaitFlag  = 0;
     SND_PC_fn_vInitErrorDisplayCs();
 }
 
 void __stdcall SND_fn_vDesInitThreadSnd(void)
 {
-    SND_PC_tdhLock hMutex;
+    SDL_Mutex *p_stMutex;
 
     SND_PC_fn_vDesInitErrorDisplayCs();
-    hMutex = SND_PC_g_hSoundMutex;
-    SND_PC_g_hSoundMutex = NULL;
-    SND_PC_M_bReleaseLock(hMutex);
-    SND_PC_M_bDeleteLock(hMutex);
+    p_stMutex = SND_PC_g_p_stSoundMutex;
+    SND_PC_g_p_stSoundMutex = NULL;
+    SDL_UnlockMutex(p_stMutex);
+    SDL_DestroyMutex(p_stMutex);
 }
 
 void __stdcall SND_fn_vMouchardThreadsnd(char *szFile, long lLine)
 {
     strncpy(SND_PC_g_stMutexMouchard.szFile, szFile, sizeof(SND_PC_g_stMutexMouchard.szFile));
     SND_PC_g_stMutexMouchard.lLine      = lLine;
-    SND_PC_g_stMutexMouchard.ulThreadId = SND_PC_M_ulGetCurrentThreadId();
+    SND_PC_g_stMutexMouchard.ulThreadId = SND_fn_ulGetCurrentThreadIdSnd();
 }
 
 void __stdcall SND_PC_fn_vMouchardErrorDisplay(char *szFile, long lLine)
 {
     strncpy(SND_PC_g_stErrDispMouchard.szFile, szFile, sizeof(SND_PC_g_stErrDispMouchard.szFile));
     SND_PC_g_stErrDispMouchard.lLine      = lLine;
-    SND_PC_g_stErrDispMouchard.ulThreadId = SND_PC_M_ulGetCurrentThreadId();
+    SND_PC_g_stErrDispMouchard.ulThreadId = SND_fn_ulGetCurrentThreadIdSnd();
 }
 
 void __stdcall SND_fn_vEnterCriticalSectionThreadSnd_(void)
 {
-    char szBuffer[256];
-
     if (SND_PC_g_ulThreadInitDone == 0) {
         SND_fn_vDisplayError(E_uwSndInitNotDoneError, "");
     }
-    if (SND_PC_g_hSoundMutex != NULL) {
-        unsigned long ulResult;
-
-        ulResult = SND_PC_M_ulWaitLock(SND_PC_g_hSoundMutex, SND_PC_C_ulWaitForever);
-        SND_PC_g_ulMutexWaitFlag = 0;
-        if (ulResult == 0) {
-            SND_PC_g_ulMutexLocked = 1;
-        } else {
-            SND_PC_M_ulGetLastError();
-            sprintf(szBuffer, "Last call by thread %x (line %d of %s)",
-                    (unsigned int)SND_PC_g_stMutexMouchard.ulThreadId,
-                    (int)SND_PC_g_stMutexMouchard.lLine,
-                    SND_PC_g_stMutexMouchard.szFile);
-            SND_fn_vDisplayError(E_uwSndThreadDeadLockError, szBuffer);
-        }
+    if (SND_PC_g_p_stSoundMutex != NULL) {
+        SDL_LockMutex(SND_PC_g_p_stSoundMutex);
     } else {
         /* FIX(BUGS.md#30) */
         /* an empty text (retail passed the unset buffer) */
@@ -103,110 +86,53 @@ void __stdcall SND_fn_vEnterCriticalSectionThreadSnd_(void)
     }
 }
 
-int __stdcall SND_fn_bTryToEnterCriticalSectionThreadSnd(void)
-{
-    char szBuffer[256];
-
-    if (SND_PC_g_ulThreadInitDone == 0) {
-        SND_fn_vDisplayError(E_uwSndInitNotDoneError, "");
-    }
-    if (SND_PC_g_hSoundMutex != NULL) {
-        unsigned long ulResult;
-
-        sprintf(szBuffer, "Last call by thread %x (line %d of %s)",
-                (unsigned int)SND_PC_g_stMutexMouchard.ulThreadId,
-                (int)SND_PC_g_stMutexMouchard.lLine,
-                SND_PC_g_stMutexMouchard.szFile);
-        ulResult = SND_PC_M_ulWaitLock(SND_PC_g_hSoundMutex, 0x64);
-        SND_PC_g_ulMutexWaitFlag = 0;
-        if (ulResult == 0) {
-            SND_PC_g_ulMutexLocked = 1;
-            return 1;
-        }
-        SND_PC_M_ulGetLastError();
-        SND_fn_vDisplayError(E_uwSndSystemError, "DeadLock occured when waiting for Sound Mutex !\n"
-                                                 "Program will continue although");
-        return 0;
-    }
-    /* FIX(BUGS.md#30) */
-    SND_fn_vDisplayError(E_uwSndThreadMultiThreadDetectedError, "");
-    return 0;
-}
-
 void __stdcall SND_fn_vQuitCriticalSectionThreadSnd(void)
 {
-    SND_PC_g_ulMutexLocked = 0;
-    SND_PC_M_bReleaseLock(SND_PC_g_hSoundMutex);
-}
-
-void __stdcall SND_fn_vWaitForValueThreadSnd(unsigned long *p_ulValue,
-                                             unsigned long ulExpected)
-{
-    long lTries = 0;
-
-    while ((*p_ulValue != ulExpected) && (lTries < 10)) {
-        lTries++;
-        SND_PC_M_vSleep(0x64);
-    }
-    if (*p_ulValue != ulExpected) {
-        SND_fn_vDisplayError(E_uwSndThreadDeadLockError,
-                             "");
-    }
+    SDL_UnlockMutex(SND_PC_g_p_stSoundMutex);
 }
 
 void __cdecl SND_PC_fn_vInitErrorDisplayCs(void)
 {
-    SND_PC_M_vInitCriticalSection(&SND_PC_g_stErrDispCs);
-    SND_PC_g_hErrDispBusyEvent = SND_PC_M_hCreateManualEvent();
+    SND_PC_g_p_stErrDispCs = SDL_CreateMutex();
+    SDL_SetAtomicInt(&SND_PC_g_stErrDispBusy, 0);
 }
 
 void __cdecl SND_PC_fn_vDesInitErrorDisplayCs(void)
 {
-    SND_PC_tdhEvent hEvent = SND_PC_g_hErrDispBusyEvent;
+    SDL_Mutex *p_stMutex = SND_PC_g_p_stErrDispCs;
 
-    SND_PC_M_vLeaveCriticalSection(&SND_PC_g_stErrDispCs);
-    SND_PC_M_vDeleteCriticalSection(&SND_PC_g_stErrDispCs);
-    SND_PC_g_hErrDispBusyEvent = NULL;
-    SND_PC_M_bResetEvent(hEvent);
-    SND_PC_M_bDeleteEvent(hEvent);
+    SND_PC_g_p_stErrDispCs = NULL;
+    SDL_DestroyMutex(p_stMutex);
 }
 
 void __stdcall SND_fn_vEnterCriticalSectionForErrorDisplay(void)
 {
-    SND_PC_M_vEnterCriticalSection(&SND_PC_g_stErrDispCs);
-    SND_PC_M_bSetEvent(SND_PC_g_hErrDispBusyEvent);
+    SDL_LockMutex(SND_PC_g_p_stErrDispCs);
+    SDL_AddAtomicInt(&SND_PC_g_stErrDispBusy, 1);
     SND_PC_fn_vMouchardErrorDisplay("..\\..\\..\\src\\Win95\\sndthrd.c", 0x13A);
 }
 
 void __stdcall SND_fn_vQuitCriticalSectionForErrorDisplay(void)
 {
-    SND_PC_M_bResetEvent(SND_PC_g_hErrDispBusyEvent);
-    SND_PC_M_vLeaveCriticalSection(&SND_PC_g_stErrDispCs);
+    SDL_AddAtomicInt(&SND_PC_g_stErrDispBusy, -1);
+    SDL_UnlockMutex(SND_PC_g_p_stErrDispCs);
 }
 
+/* Takes the sound mutex, but gives up while a sound error is on the screen: its box runs the window's
+   messages, and the thread that shows it can hold the mutex */
 int __stdcall SND_fn_bEnterCriticalSectionForDriverThreadSnd(void)
 {
-    SND_PC_tdhWaitable aHandles[2];
-    char   szBuffer[256];
-
     if (SND_PC_g_ulThreadInitDone == 0) {
         SND_fn_vDisplayError(E_uwSndInitNotDoneError, "");
     }
-    if (SND_PC_g_hSoundMutex != NULL && SND_PC_g_hErrDispBusyEvent != NULL) {
-        sprintf(szBuffer, "Last call by thread %x (line %d of %s)",
-                (unsigned int)SND_PC_g_stMutexMouchard.ulThreadId,
-                (int)SND_PC_g_stMutexMouchard.lLine,
-                SND_PC_g_stMutexMouchard.szFile);
-        aHandles[0] = SND_PC_g_hSoundMutex;
-        aHandles[1] = SND_PC_g_hErrDispBusyEvent;
-        if (SND_PC_M_ulWaitAny(2, aHandles, SND_PC_C_ulWaitForever) == 0) {
-            if (SND_PC_M_ulWaitEvent(SND_PC_g_hErrDispBusyEvent, 0) != 0) {
-                SND_PC_g_ulMutexWaitFlag = 0;
-                SND_PC_g_ulMutexLocked   = 1;
+    while (SND_PC_g_p_stSoundMutex != NULL && SDL_GetAtomicInt(&SND_PC_g_stErrDispBusy) == 0) {
+        if (SDL_TryLockMutex(SND_PC_g_p_stSoundMutex)) {
+            if (SDL_GetAtomicInt(&SND_PC_g_stErrDispBusy) == 0)
                 return 1;
-            }
-            SND_PC_M_bReleaseLock(SND_PC_g_hSoundMutex);
+            SDL_UnlockMutex(SND_PC_g_p_stSoundMutex);
+            return 0;
         }
+        SDL_Delay(1);
     }
     return 0;
 }

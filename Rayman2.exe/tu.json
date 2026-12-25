@@ -791,13 +791,6 @@
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/SND/Specif/PC_CpuTest.c",
-   "flags": [
-    "MD"
-   ],
-   "toolchain": "vc5sp3"
-  },
-  {
    "src": "src/HIE/HieMtStk.c",
    "flags": [],
    "toolchain": "vc5sp3"

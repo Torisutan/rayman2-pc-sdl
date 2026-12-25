@@ -11,14 +11,9 @@ void __stdcall SND_PC_fn_vMouchardErrorDisplay(char *szFile, long lLine); /* 0x0
 
 void __stdcall SND_fn_vEnterCriticalSectionThreadSnd_(void);       /* 0x00454AD0 */
 
-int  __stdcall SND_fn_bTryToEnterCriticalSectionThreadSnd(void);   /* 0x00454B70 */
-
 int  __stdcall SND_fn_bEnterCriticalSectionForDriverThreadSnd(void); /* 0x00454D30 */
 
 void __stdcall SND_fn_vQuitCriticalSectionThreadSnd(void);         /* 0x00454C20 */
-
-void __stdcall SND_fn_vWaitForValueThreadSnd(unsigned long *p_ulValue,
-                                             unsigned long ulExpected); /* 0x00454C40 */
 
 void __cdecl   SND_PC_fn_vInitErrorDisplayCs(void);                /* 0x00454C80 */
 

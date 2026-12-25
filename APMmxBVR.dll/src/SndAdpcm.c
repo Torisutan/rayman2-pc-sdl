@@ -35,7 +35,7 @@
 #line 25 "SndAdpcm.c"
 
 
-static SND_PC_tdstCriticalSection	SND_pc_s_stCriticalSectionADPCM = {0};					/* 0x100163D0 */
+static SDL_Mutex					*SND_pc_s_stCriticalSectionADPCM = NULL;					/* 0x100163D0 */
 static char						SND_pc_s_a_cStreamBuffer[SND_pc_C_lStreamBufferSize] = {0};	/* 0x100163E8 */
 static SND_pc_tdstVoiceADPCM	*SND_pc_s_a_pstHandle[SND_pc_C_lNbVoicesADPCM] = {0};	/* 0x10024E48 */
 static unsigned long			SND_pc_s_ulNbThemeVoices = 0;							/* 0x10024EC0 */
@@ -64,24 +64,25 @@ static SndBool					SND_pc_s_bInCallbackMemory = FALSE;						/* 0x100E82AC */
 /* 0x10011030 */
 long SND_pc_g_lSizeOfVoicesADPCM = sizeof(SND_pc_s_a_stVoice);
 
-void SND_pc_fn_vInitializeCriticalSectionADPCM(SND_PC_tdstCriticalSection *p_stCriticalSection)
+void SND_pc_fn_vInitializeCriticalSectionADPCM(SDL_Mutex **p_stCriticalSection)
 {
-	SND_PC_M_vInitCriticalSection(p_stCriticalSection);
+	*p_stCriticalSection = SDL_CreateMutex();
 }
 
-void SND_pc_fn_vDeleteCriticalSectionADPCM(SND_PC_tdstCriticalSection *p_stCriticalSection)
+void SND_pc_fn_vDeleteCriticalSectionADPCM(SDL_Mutex **p_stCriticalSection)
 {
-	SND_PC_M_vDeleteCriticalSection(p_stCriticalSection);
+	SDL_DestroyMutex(*p_stCriticalSection);
+	*p_stCriticalSection = NULL;
 }
 
-void SND_pc_fn_vEnterCriticalSectionADPCM(SND_PC_tdstCriticalSection *p_stCriticalSection)
+void SND_pc_fn_vEnterCriticalSectionADPCM(SDL_Mutex **p_stCriticalSection)
 {
-	SND_PC_M_vEnterCriticalSection(p_stCriticalSection);
+	SDL_LockMutex(*p_stCriticalSection);
 }
 
-void SND_pc_fn_vLeaveCriticalSectionADPCM(SND_PC_tdstCriticalSection *p_stCriticalSection)
+void SND_pc_fn_vLeaveCriticalSectionADPCM(SDL_Mutex **p_stCriticalSection)
 {
-	SND_PC_M_vLeaveCriticalSection(p_stCriticalSection);
+	SDL_UnlockMutex(*p_stCriticalSection);
 }
 
 

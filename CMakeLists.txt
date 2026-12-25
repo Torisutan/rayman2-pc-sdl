@@ -400,6 +400,7 @@ if(R2_GLI_VK)
   target_link_libraries(Rayman2 PRIVATE GliVKvf)
 endif()
 target_link_libraries(WAVMWBVR PRIVATE SDL3::SDL3)
+target_link_libraries(APMmxBVR PRIVATE SDL3::SDL3)
 if(R2_PROFILER)
   # the output thread's feed step is a PRF chrono (Rayman2.exe/include/PRF.h); only that file
   # sees it, through a folder holding PRF.h alone: the exe's other headers share names with

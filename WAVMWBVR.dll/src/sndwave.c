@@ -3,9 +3,11 @@
 #include "sndthrd.h"
 #include "sndres.h"
 #include "sndwave.h"
+#include "sdl_sndwave.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
+#include <SDL3/SDL.h>
 #if defined(WIN32)
 #include <process.h>
 #endif
@@ -52,32 +54,13 @@ long			SND_pc_lEffectState;
 
 #define SND_pc_C_NbBuffers 100
 
-SND_pc_tdhDevice	SND_pc_hWaveOut = NULL;
-SND_pc_tdhThread	SND_pc_hThread = NULL;
-SND_PC_tdstWaveFormat	SND_pc_stWaveFormat = {0};
-long			SND_pc_lNbStats = 0;
-SND_PC_tdhLock	SND_pc_hMutexDX = NULL;
-double			SND_pc_dAvgInQueue = 0;
-unsigned int	SND_pc_uiMsgLibereDriver = 0;
-unsigned long	SND_pc_dwThreadId = 0;
-long			SND_pc_lNbUnderrun = 0;
-long			SND_pc_a_lBufferState[SND_pc_C_NbBuffers] = {0};
-long			SND_pc_lLastLockedOperation = 0;
-double			SND_pc_dAvgQueued = 0;
-double			SND_pc_dAvgDone = 0;
-char			SND_pc_szDebugStats[0x100] = {0};
-unsigned int	SND_pc_uiMsgInitSnd = 0;
+SDL_AudioStream	*SND_pc_hWaveOut = NULL;
+SND_tdstWaveFormat	SND_pc_stWaveFormat = {0};
 char			*SND_pc_a_pBuffers[SND_pc_C_NbBuffers] = {0};
-SndBool			SND_pc_b8BitsOutput = FALSE;
-SND_pc_tdstBufferHeader	SND_pc_a_stWaveHdr[SND_pc_C_NbBuffers] = {0};
 SND_pc_tdstBufferClientList	SND_pc_stBufferClients = {0};
-SND_PC_tdhLock	SND_pc_hSampleMutex = NULL;
-unsigned int	SND_pc_uiMsgDesInitSnd = 0;
-unsigned int	SND_pc_uiMsgPrendDriver = 0;
-SndBool			SND_pc_bDebugStats = FALSE;
+SDL_Mutex		*SND_pc_hSampleMutex = NULL;
 SndBool			SND_pc_bReverse = FALSE;
 SndBool			SND_pc_bDolby = FALSE;
-long			SND_pc_l27C74 = 0;
 long			SND_pc_lNextBuffer = 0;
 SndBool			SND_pc_bDriverTaken = FALSE;
 SndBool			SND_pc_bInitDone = FALSE;
@@ -87,12 +70,7 @@ SndBool			SND_pc_bForceReleased = FALSE;
 long			SND_pc_l27C8C = 0;
 long			SND_pc_a27C90[13] = {0};
 
-extern SND_PC_tdhWindow	SND_PC_hMainWindow;
-extern SND_PC_tdhInstance SND_pc_hProcessInstance;
-extern SND_PC_tdhInstance SND_pc_hFirstProcessInstance;
 
-SND_pc_tdstPerfCounter	SND_pc_stPerfFrequency_9785;
-SND_pc_tdstPerfCounter	SND_pc_stPerfCounter;
 SND_pc_tdstSampleVoice		SND_pc_a64_stVoice_9095[SND_pc_C_NbVoices];
 
 SndBool	SND_pc_bStereo = TRUE;
@@ -115,11 +93,6 @@ char	SND_pc_szTargetLabel[] = "mw";
 
 char			*SND_pc_pBufferData_73344;
 
-SND_pc_tdstPerfCounter	SND_pc_stMixStart;
-SND_pc_tdstPerfCounter	SND_pc_stMixEnd_2638;
-double			SND_pc_dMixTime_12;
-double			SND_pc_dMixTotal_5463;
-long			SND_pc_lNbMix_5999;
 
 /* 0x10007e60 */
 typedef struct _SND_pc_tdstReverbParam {
@@ -271,17 +244,17 @@ void FUN_10008300(void)
 void SND_pc_fn_vRunVoiceCallback(SND_pc_tdstCallbackThread *pThread)
 {
 	pThread->fn_callback(pThread->par_callback);
-	SND_pc_M_vFreeCallback(pThread);
+	free(pThread);
 }
 
 void __stdcall SND_pc_fn_vStartVoiceCallbackThread(SND_pc_tdstSampleVoice *pVoice)
 {
 	SND_pc_tdstCallbackThread *pThread;
 
-	pThread = (SND_pc_tdstCallbackThread *)SND_pc_M_pvAllocCallback(sizeof(SND_pc_tdstCallbackThread));
+	pThread = (SND_pc_tdstCallbackThread *)malloc(sizeof(SND_pc_tdstCallbackThread));
 	pThread->fn_callback = pVoice->fn_callback;
 	pThread->par_callback = pVoice->par_callback;
-	SND_pc_M_vStartCallbackThread((void (__cdecl *)(void *))SND_pc_fn_vRunVoiceCallback,pThread);
+	SND_fn_vStartCallbackThread((void (__cdecl *)(void *))SND_pc_fn_vRunVoiceCallback,pThread);
 }
 
 void FUN_10008360(SND_pc_tdstSampleVoice *pVoice,char *pBuffer,long lLength)
@@ -636,7 +609,7 @@ void FUN_100089a0(short *pBuffer,unsigned long ulLength,long lThreshold)
 	}
 }
 
-long	SND_pc_fn_lOpenMixerVolume(SND_pc_tdhDevice hWaveOut);
+long	SND_pc_fn_lOpenMixerVolume(SDL_AudioStream *hWaveOut);
 unsigned long SND_pc_fn_ulGetMixerVolume(void);
 void	SND_pc_fn_vSetMixerVolume(unsigned long ulVolume);
 long	SND_pc_fn_lCloseMixerVolume(void);
@@ -676,16 +649,6 @@ void FUN_10008b90(void)
 {
 }
 
-unsigned long SND_pc_fn_ulWaitObjectOrBreak(SND_PC_tdhWaitable hHandle,unsigned long dwMilliseconds)
-{
-	unsigned long dwResult;
-
-	dwResult = SND_PC_M_ulWaitLock(hHandle,50000);
-	if (dwResult == SND_pc_C_ulWaitTimedOut)
-		SND_PC_M_vBreak();
-	return dwResult;
-}
-
 void FUN_10008bd0(SND_pc_tdstBufferClient *pBuffer)
 {
 	unsigned long ulPos;
@@ -712,17 +675,12 @@ void FUN_10008c60(SND_pc_tdstBufferClient *pBuffer)
 void SND_pc_fn_vMixAndWriteBuffer(long lBuffer)
 {
 	char szError[256];
-	SND_pc_tdstPerfCounter stDelta;
 	SND_pc_tdstBufferClient *pBuffer;
 	SND_pc_tdstBufferClient *pNext;
-	SND_pc_tduiDeviceResult mmr;
+	unsigned long mmr;
 	long i;
 
-	SND_pc_M_ulLockOrBreak(SND_pc_hSampleMutex);
-	SND_pc_lLastLockedOperation = 3;
-	SND_pc_a_stWaveHdr[lBuffer].dwUser = lBuffer;
-	SND_pc_a_stWaveHdr[lBuffer].dwFlags |= SND_pc_C_ulBufferDone;
-	SND_pc_M_bGetPerfCounter(&SND_pc_stMixStart);
+	SDL_LockMutex(SND_pc_hSampleMutex);
 	if (SND_pc_bDolby)
 		FUN_100086f0(SND_pc_a_pBuffers[lBuffer],SND_pc_lBufferLength);
 	else
@@ -742,29 +700,13 @@ void SND_pc_fn_vMixAndWriteBuffer(long lBuffer)
 			}
 		}
 	}
-	SND_pc_M_bGetPerfCounter(&SND_pc_stMixEnd_2638);
-	stDelta.QuadPart = SND_pc_stMixEnd_2638.QuadPart - SND_pc_stMixStart.QuadPart;
-	SND_pc_dMixTime_12 = (double)stDelta.QuadPart / (double)SND_pc_stPerfFrequency_9785.QuadPart;
-	SND_pc_dMixTotal_5463 += SND_pc_dMixTime_12;
-	if (++SND_pc_lNbMix_5999 >= 100)
-	{
-		stDelta.QuadPart = SND_pc_stMixEnd_2638.QuadPart - SND_pc_stPerfCounter.QuadPart;
-		SND_pc_dMixTotal_5463 /= (double)stDelta.QuadPart / (double)SND_pc_stPerfFrequency_9785.QuadPart;
-		SND_pc_stPerfCounter = SND_pc_stMixEnd_2638;
-		SND_pc_lNbMix_5999 = 0;
-		SND_pc_dMixTotal_5463 = 0;
-	}
-	SND_PC_M_bReleaseLock(SND_pc_hSampleMutex);
-	if (SND_pc_hMutexDX)
-		SND_pc_M_ulLockOrBreak(SND_pc_hMutexDX);
-	mmr = SND_pc_M_ulWriteBuffer(SND_pc_hWaveOut,&SND_pc_a_stWaveHdr[lBuffer]);
+	SDL_UnlockMutex(SND_pc_hSampleMutex);
+	mmr = SND_fn_ulWriteDevice(SND_pc_hWaveOut,SND_pc_a_pBuffers[lBuffer],SND_pc_lBufferLength);
 	if (mmr)
 	{
-		SND_pc_M_ulGetDeviceErrorText(mmr,szError,256);
-		SND_pc_M_vErrorBox(szError,"erreur avec waveWrite");
+		SND_fn_ulGetDeviceErrorText(mmr,szError,256);
+		SND_fn_vErrorBox(szError,"erreur avec waveWrite");
 	}
-	if (SND_pc_hMutexDX)
-		SND_PC_M_bReleaseLock(SND_pc_hMutexDX);
 }
 
 void FUN_10008ed0(void)
@@ -791,12 +733,10 @@ void FUN_10008f40(void)
 void SND_pc_fn_vOpenWaveOut(void)
 {
 	char szError[256];
-	SND_pc_tduiDeviceResult mmr;
+	unsigned long mmr;
 	int i;
 
-	if (SND_pc_hMutexDX)
-		SND_pc_M_ulLockOrBreak(SND_pc_hMutexDX);
-	SND_pc_stWaveFormat.wFormatTag = SND_pc_C_uwFormatPcm;
+	SND_pc_stWaveFormat.wFormatTag = SND_C_uwFormatPcm;
 	SND_pc_stWaveFormat.nChannels = 2;
 	SND_pc_stWaveFormat.nSamplesPerSec = 22050;
 	SND_pc_stWaveFormat.wBitsPerSample = 16;
@@ -805,10 +745,10 @@ void SND_pc_fn_vOpenWaveOut(void)
 	SND_pc_stWaveFormat.cbSize = 0;
 	if (SND_pc_bRetryDriver)
 	{
-		mmr = SND_pc_M_ulOpenDevice(&SND_pc_hWaveOut,&SND_pc_stWaveFormat);
+		mmr = SND_fn_ulOpenDevice(&SND_pc_hWaveOut,SND_pc_stWaveFormat.nSamplesPerSec,SND_pc_stWaveFormat.nChannels,SND_pc_stWaveFormat.wBitsPerSample);
 		if (mmr)
 		{
-			SND_pc_M_ulGetDeviceErrorText(mmr,szError,256);
+			SND_fn_ulGetDeviceErrorText(mmr,szError,256);
 			SND_pc_bDriverTaken = FALSE;
 		}
 		else
@@ -816,34 +756,17 @@ void SND_pc_fn_vOpenWaveOut(void)
 			SND_pc_bDriverTaken = TRUE;
 			for (i = 0; i < SND_pc_lNbBuffers; i++)
 			{
-				memset(&SND_pc_a_stWaveHdr[i],0,sizeof(SND_pc_tdstBufferHeader));
-				SND_pc_a_stWaveHdr[i].lpData = SND_pc_a_pBuffers[i];
-				SND_pc_a_stWaveHdr[i].dwBufferLength = SND_pc_lBufferLength;
-				SND_pc_a_stWaveHdr[i].dwFlags = 0;
-				SND_pc_a_stWaveHdr[i].dwLoops = 0;
-				SND_pc_a_stWaveHdr[i].dwUser = i;
 				if (SND_pc_bDriverTaken)
 				{
-					mmr = SND_pc_M_ulPrepareBuffer(SND_pc_hWaveOut,&SND_pc_a_stWaveHdr[i]);
+					mmr = SND_fn_ulWriteDevice(SND_pc_hWaveOut,SND_pc_a_pBuffers[i],SND_pc_lBufferLength);
 					if (mmr)
 					{
-						SND_pc_M_ulGetDeviceErrorText(mmr,szError,256);
-						SND_pc_M_ulCloseDevice(SND_pc_hWaveOut);
+						SND_fn_ulGetDeviceErrorText(mmr,szError,256);
+						SND_fn_vErrorBox(szError,"erreur avec waveWrite");
+						SND_fn_ulCloseDevice(SND_pc_hWaveOut);
 						SND_pc_bDriverTaken = FALSE;
 					}
-					if (SND_pc_bDriverTaken)
-					{
-						mmr = SND_pc_M_ulWriteBuffer(SND_pc_hWaveOut,&SND_pc_a_stWaveHdr[i]);
-						if (mmr)
-						{
-							SND_pc_M_ulGetDeviceErrorText(mmr,szError,256);
-							SND_pc_M_vErrorBox(szError,"erreur avec waveWrite");
-							SND_pc_M_ulCloseDevice(SND_pc_hWaveOut);
-							SND_pc_bDriverTaken = FALSE;
-						}
-					}
 				}
-				SND_pc_a_lBufferState[i] = 0;
 				SND_pc_lNextBuffer = (i + 1) % SND_pc_lNbBuffers;
 			}
 		}
@@ -852,27 +775,16 @@ void SND_pc_fn_vOpenWaveOut(void)
 		SND_pc_fn_lOpenMixerVolume(SND_pc_hWaveOut);
 	else
 		SND_pc_fn_lOpenMixerVolume(NULL);
-	if (SND_pc_hMutexDX)
-		SND_PC_M_bReleaseLock(SND_pc_hMutexDX);
-}
-
-void FUN_10009140(void)
-{
-	SND_pc_fn_vOpenWaveOut();
 }
 
 void SND_pc_fn_vCloseWaveOut(void)
 {
 	if (SND_pc_bInitDone && SND_pc_bDriverTaken)
 	{
-		if (SND_pc_hMutexDX)
-			SND_pc_M_ulLockOrBreak(SND_pc_hMutexDX);
 		SND_pc_fn_lCloseMixerVolume();
 		SND_pc_bDriverTaken = FALSE;
-		SND_pc_M_ulResetDevice(SND_pc_hWaveOut);
-		SND_pc_M_ulCloseDevice(SND_pc_hWaveOut);
-		if (SND_pc_hMutexDX)
-			SND_PC_M_bReleaseLock(SND_pc_hMutexDX);
+		SND_fn_ulResetDevice(SND_pc_hWaveOut);
+		SND_fn_ulCloseDevice(SND_pc_hWaveOut);
 	}
 }
 
@@ -887,17 +799,16 @@ void SND_pc_fn_vDesInitWaveOut(void)
 		{
 			SND_pc_fn_lCloseMixerVolume();
 			SND_pc_bDriverTaken = FALSE;
-			SND_pc_M_ulResetDevice(SND_pc_hWaveOut);
-			SND_pc_M_ulCloseDevice(SND_pc_hWaveOut);
+			SND_fn_ulResetDevice(SND_pc_hWaveOut);
+			SND_fn_ulCloseDevice(SND_pc_hWaveOut);
 		}
 		SND_pc_bInitDone = FALSE;
-		SND_pc_M_ulLockOrBreak(SND_pc_hSampleMutex);
-		SND_pc_lLastLockedOperation = 9;
+		SDL_LockMutex(SND_pc_hSampleMutex);
 		for (i = 0; i < SND_pc_C_NbVoices; i++)
 			SND_fn_vStopSample(i);
 		FUN_10008f40();
-		SND_PC_M_bReleaseLock(SND_pc_hSampleMutex);
-		SND_PC_M_bDeleteLock(SND_pc_hSampleMutex);
+		SDL_UnlockMutex(SND_pc_hSampleMutex);
+		SDL_DestroyMutex(SND_pc_hSampleMutex);
 	}
 }
 
@@ -908,43 +819,26 @@ void FUN_10009250(void)
 
 int SND_pc_fn_iInitWaveOut(SND_pc_tdstInitMessage *pMsg)
 {
-	char szText[80];
-
-	SND_pc_stWaveFormat.wFormatTag = SND_pc_C_uwFormatPcm;
+	SND_pc_stWaveFormat.wFormatTag = SND_C_uwFormatPcm;
 	SND_pc_stWaveFormat.nChannels = 2;
 	SND_pc_stWaveFormat.nSamplesPerSec = 22050;
 	SND_pc_stWaveFormat.wBitsPerSample = 16;
 	SND_pc_stWaveFormat.nAvgBytesPerSec = 88200;
 	SND_pc_stWaveFormat.nBlockAlign = 4;
 	SND_pc_stWaveFormat.cbSize = 0;
-	if (!SND_fn_bTestSnd_WinMM(&SND_pc_stWaveFormat))
-	{
-
-		sprintf(szText,"%d bits,%d Hz,%s SoundDriver",SND_pc_stWaveFormat.wBitsPerSample,SND_pc_stWaveFormat.nSamplesPerSec,(SND_pc_stWaveFormat.wBitsPerSample == 2) ? "stereo" : "mono");
-		SND_M_DisplayError(5,szText);
-		SND_pc_bDriverTaken = FALSE;
-		SND_pc_bRetryDriver = FALSE;
-		return C_INIT_FAILED;
-	}
-	SND_PC_hMainWindow = pMsg->pInitStruct->hMainWindow;
-	SND_pc_hProcessInstance = pMsg->pInitStruct->hProcessInstance;
-	if (!SND_pc_hFirstProcessInstance)
-		SND_pc_hFirstProcessInstance = SND_pc_hProcessInstance;
-	SND_pc_hMutexDX = pMsg->pInitStruct->hMutexDX;
 	SND_pc_bDriverTaken = TRUE;
 	SND_pc_bRetryDriver = TRUE;
-	SND_pc_hSampleMutex = SND_PC_M_hCreateLock(TRUE);
+	SND_pc_hSampleMutex = SDL_CreateMutex();
+	SDL_LockMutex(SND_pc_hSampleMutex);
 	FUN_10008ed0();
-	FUN_10009140();
-	SND_pc_l27C74 = 0;
-	SND_pc_b8BitsOutput = (SND_pc_stWaveFormat.wBitsPerSample == 8);
+	SND_pc_fn_vOpenWaveOut();
 	SND_fn_vSetStereoSample(TRUE);
-	SND_PC_M_bReleaseLock(SND_pc_hSampleMutex);
+	SDL_UnlockMutex(SND_pc_hSampleMutex);
 	atexit(FUN_10009250);
 	return SND_pc_bDriverTaken ? C_INIT_OK : C_INIT_FAILED;
 }
 
-/* SDL: no message thread. The output thread of sdl_sndwave.c calls this every few milliseconds; it
+/* The output thread of sdl_sndwave.c calls this each time the device has taken data; it
  * keeps SND_pc_l21E04 buffers queued ahead, as the waveOut thread keeps them in waveOut's queue
  * (one voice selection, then one mix per missing buffer). */
 static void fn_vFeedSample(void)
@@ -953,7 +847,7 @@ static void fn_vFeedSample(void)
 
 	if (!SND_pc_bInitDone || !SND_pc_bDriverTaken)
 		return;
-	SND_pc_M_ulLockOrBreak(SND_pc_hSampleMutex);
+	SDL_LockMutex(SND_pc_hSampleMutex);
 	lQueued = SND_fn_lGetQueuedDevice();
 	if (lQueued >= 0 && lQueued < SND_pc_l21E04 * SND_pc_lBufferLength)
 	{
@@ -965,7 +859,7 @@ static void fn_vFeedSample(void)
 			lQueued += SND_pc_lBufferLength;
 		}
 	}
-	SND_PC_M_bReleaseLock(SND_pc_hSampleMutex);
+	SDL_UnlockMutex(SND_pc_hSampleMutex);
 }
 
 void SND_pc_fn_vSelectAudibleVoices(void)
@@ -1176,47 +1070,18 @@ long FUN_10009c10(void)
 
 void SND_pc_fn_vTakeWaveOut(void)
 {
-	SND_PC_tdhEvent hEvent;
-
-	if (SND_PC_M_ulGetCurrentThreadId() != SND_pc_dwThreadId)
-	{
-		hEvent = SND_pc_M_hCreateEvent();
-		if (!SND_pc_M_bPostMessage(SND_pc_dwThreadId,SND_pc_uiMsgPrendDriver,(SND_pc_tdulMessageParam)hEvent,0))
-			SND_M_DisplayError(0x1D,"Error on PostThreadMessage");
-		SND_pc_M_ulWaitEventOrBreak(hEvent);
-		SND_PC_M_bDeleteEvent(hEvent);
-	}
-	else
-	{
-		SND_pc_M_ulLockOrBreak(SND_pc_hSampleMutex);
-		SND_pc_lLastLockedOperation = 6;
-		SND_pc_fn_vOpenWaveOut();
-		SND_PC_M_bReleaseLock(SND_pc_hSampleMutex);
-	}
+	SDL_LockMutex(SND_pc_hSampleMutex);
+	SND_pc_fn_vOpenWaveOut();
+	SDL_UnlockMutex(SND_pc_hSampleMutex);
 }
 
 void SND_pc_fn_vReleaseWaveOut(void)
 {
-	SND_PC_tdhEvent hEvent;
-
 	if (SND_pc_bInitDone && SND_pc_bDriverTaken)
 	{
-		if (SND_PC_M_ulGetCurrentThreadId() != SND_pc_dwThreadId)
-		{
-			hEvent = SND_pc_M_hCreateEvent();
-			if (!SND_pc_M_bPostMessage(SND_pc_dwThreadId,SND_pc_uiMsgLibereDriver,(SND_pc_tdulMessageParam)hEvent,0))
-				SND_M_DisplayError(0x1D,"Error on PostThreadMessage");
-			SND_pc_M_ulWaitEventOrBreak(hEvent);
-			SND_PC_M_bDeleteEvent(hEvent);
-			SND_pc_bDriverTaken = FALSE;
-		}
-		else
-		{
-			SND_pc_M_ulLockOrBreak(SND_pc_hSampleMutex);
-			SND_pc_lLastLockedOperation = 4;
-			SND_pc_fn_vCloseWaveOut();
-			SND_PC_M_bReleaseLock(SND_pc_hSampleMutex);
-		}
+		SDL_LockMutex(SND_pc_hSampleMutex);
+		SND_pc_fn_vCloseWaveOut();
+		SDL_UnlockMutex(SND_pc_hSampleMutex);
 	}
 }
 
@@ -1224,15 +1089,14 @@ void SND_fn_vSetReverseSample(SndBool active)
 {
 	int i;
 
-	SND_pc_M_ulLockOrBreak(SND_pc_hSampleMutex);
-	SND_pc_lLastLockedOperation = 10;
+	SDL_LockMutex(SND_pc_hSampleMutex);
 	if ((active && !SND_pc_bReverse) || (!active && SND_pc_bReverse))
 	{
 		for (i = 0; i < SND_pc_C_NbVoices; i++)
 			SND_pc_a64_stVoice_9095[i].lPan = 0x7F - SND_pc_a64_stVoice_9095[i].lPan;
 	}
 	SND_pc_bReverse = active;
-	SND_PC_M_bReleaseLock(SND_pc_hSampleMutex);
+	SDL_UnlockMutex(SND_pc_hSampleMutex);
 }
 
 SndBool SND_fn_bGetReverseSample(void)
@@ -1272,10 +1136,9 @@ SndBool SND_fn_bTestIsPlayingSample(SND_tdxHandle voice)
 
 void SND_fn_vStopSample(SND_tdxHandle voice)
 {
-	SND_pc_M_ulLockOrBreak(SND_pc_hSampleMutex);
-	SND_pc_lLastLockedOperation = 1;
+	SDL_LockMutex(SND_pc_hSampleMutex);
 	FUN_100099f0(voice);
-	SND_PC_M_bReleaseLock(SND_pc_hSampleMutex);
+	SDL_UnlockMutex(SND_pc_hSampleMutex);
 }
 
 void SND_fn_vPauseSample(SND_tdxHandle voice)
@@ -1313,13 +1176,9 @@ int SND_fn_iInitSample(SND_tdstInitStruct *pInitStruct)
 		SND_M_DisplayError(0x1E,"");
 		return C_INIT_FAILED;
 	}
-	SND_pc_dwThreadId = SND_PC_M_ulGetCurrentThreadId();
 	stMsg.pInitStruct = pInitStruct;
 	SND_pc_fn_iInitWaveOut(&stMsg);
 	stMsg.iResult = C_INIT_OK;
-
-	SND_pc_M_bGetPerfFrequency(&SND_pc_stPerfFrequency_9785);
-	SND_pc_M_bGetPerfCounter(&SND_pc_stPerfCounter);
 
 	while (1)
 	{
@@ -1568,11 +1427,10 @@ SND_tdxHandle FUN_1000a4f0(SND_tdstFormat* pformat,SND_tdstCallback* pCallback,S
 	pBuffer->uCallback.stAsync.callback(user_id,0,pformat->uFormat.stPCM.ulNbSamples,pSample->uData.stMem.pvPtrFirst);
 	pBuffer->voice = FUN_10009a50(pBuffer->pRes,par,0,NULL,0,TRUE);
 
-	SND_PC_M_ulWaitLock(SND_pc_hSampleMutex,SND_PC_C_ulWaitForever);
-	SND_pc_lLastLockedOperation = 11;
+	SDL_LockMutex(SND_pc_hSampleMutex);
 	SNDLST2_M_DynamicIsolate(pBuffer);
 	SNDLST2_M_DynamicAddTail(&SND_pc_stBufferClients.pList,pBuffer);
-	SND_PC_M_bReleaseLock(SND_pc_hSampleMutex);
+	SDL_UnlockMutex(SND_pc_hSampleMutex);
 
 	return (SND_tdxHandle)pBuffer;
 }
@@ -1618,11 +1476,10 @@ SND_tdxHandle FUN_1000a720(SND_tdstFormat* pformat,SND_tdstCallback* pCallback,S
 	memset(pData,0,pBuffer->ulNbSamples << pBuffer->lShift);
 	pBuffer->voice = FUN_10009a50(pBuffer->pRes,par,0,NULL,0,TRUE);
 
-	SND_PC_M_ulWaitLock(SND_pc_hSampleMutex,SND_PC_C_ulWaitForever);
-	SND_pc_lLastLockedOperation = 12;
+	SDL_LockMutex(SND_pc_hSampleMutex);
 	SNDLST2_M_DynamicIsolate(pBuffer);
 	SNDLST2_M_DynamicAddTail(&SND_pc_stBufferClients.pList,pBuffer);
-	SND_PC_M_bReleaseLock(SND_pc_hSampleMutex);
+	SDL_UnlockMutex(SND_pc_hSampleMutex);
 
 	return (SND_tdxHandle)pBuffer;
 }
@@ -1659,9 +1516,8 @@ void SND_fn_vDeleteBufferSample(SND_tdxHandle id_buffer)
 {
 	SND_pc_tdstBufferClient *pBuffer;
 
-	SND_PC_M_ulWaitLock(SND_pc_hSampleMutex,SND_PC_C_ulWaitForever);
+	SDL_LockMutex(SND_pc_hSampleMutex);
 	pBuffer = (SND_pc_tdstBufferClient *)id_buffer;
-	SND_pc_lLastLockedOperation = 13;
 	if (id_buffer != -1)
 	{
 		FUN_100099f0(pBuffer->voice);
@@ -1670,7 +1526,7 @@ void SND_fn_vDeleteBufferSample(SND_tdxHandle id_buffer)
 		SNDLST2_M_DynamicIsolate(pBuffer);
 		SND_fn_vFreeSnd(pBuffer);
 	}
-	SND_PC_M_bReleaseLock(SND_pc_hSampleMutex);
+	SDL_UnlockMutex(SND_pc_hSampleMutex);
 }
 
 void SND_fn_vPauseBufferSample(SND_tdxHandle id_buffer)

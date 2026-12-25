@@ -298,7 +298,6 @@ void SND_CALL SND_fn_vNextElement(SND_tdxHandle voice)
         long temp_lParSoundCallback;
         SndBool sequence_is_finished;
 		int i;
-		SND_PC_tdstThreadSecurity stSecurity;
 
         stActiveSequence[voice].bManagingSequence=TRUE;
 
@@ -373,12 +372,10 @@ void SND_CALL SND_fn_vNextElement(SND_tdxHandle voice)
   												if (stActiveSequence[voice].pfnSoundCallback)
 													{
 
-														SND_PC_M_vInitThreadSecurity(stSecurity);
-
 														SND_PC_g_stSeqCallbackArg.pfnCallback = stActiveSequence[voice].pfnSoundCallback;
 														SND_PC_g_stSeqCallbackArg.lParCallback = stActiveSequence[voice].lParSoundCallback;
-														SND_PC_g_hSeqCallbackThread = SND_PC_M_hCreateThread(&stSecurity,
-															(SND_PC_tdpfnThreadProc)SND_PC_fn_ulSeqCallbackThread,
+														SND_PC_g_hSeqCallbackThread = SND_fn_hCreateThreadSnd(
+															(SND_tdpfnThreadProcSnd)SND_PC_fn_ulSeqCallbackThread,
 															&SND_PC_g_stSeqCallbackArg, &SND_PC_g_dwSeqCallbackThreadId);
 														if (SND_PC_g_hSeqCallbackThread == NULL)
 															SND_fn_vDisplayError(0x27, "");
@@ -400,7 +397,6 @@ void SND_CALL SND_fn_vNextElement(SND_tdxHandle voice)
 /* 0x0045B0B0 */
 void SND_CALL SND_fn_vStopSeq(SND_tdxHandle voice)
 {
-		SND_PC_tdstThreadSecurity stSecurity;
 
         if (stActiveSequence[voice].bActive)
         {
@@ -412,12 +408,10 @@ void SND_CALL SND_fn_vStopSeq(SND_tdxHandle voice)
   			if (stActiveSequence[voice].pfnSoundCallback)
 				{
 
-					SND_PC_M_vInitThreadSecurity(stSecurity);
-
 					SND_PC_g_stSeqCallbackArg.pfnCallback = stActiveSequence[voice].pfnSoundCallback;
 					SND_PC_g_stSeqCallbackArg.lParCallback = stActiveSequence[voice].lParSoundCallback;
-					SND_PC_g_hSeqCallbackThread = SND_PC_M_hCreateThread(&stSecurity,
-						(SND_PC_tdpfnThreadProc)SND_PC_fn_ulSeqCallbackThread,
+					SND_PC_g_hSeqCallbackThread = SND_fn_hCreateThreadSnd(
+						(SND_tdpfnThreadProcSnd)SND_PC_fn_ulSeqCallbackThread,
 						&SND_PC_g_stSeqCallbackArg, &SND_PC_g_dwSeqCallbackThreadId);
 					if (SND_PC_g_hSeqCallbackThread == NULL)
 						SND_fn_vDisplayError(0x27, "");

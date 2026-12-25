@@ -5,6 +5,7 @@
 #define DLLWAV_MODULE
 #include "sndxd.h"
 #include "snd_pc.h"
+#include <SDL3/SDL.h>
 
 typedef struct _SND_pc_tdstTransBlock *SND_pc_p_tdstTransBlock;
 
@@ -49,20 +50,19 @@ typedef struct _SND_pc_tdstTransitionList {
 
 SND_pc_tdstTransitionList	SND_pc_stTransitions = {0};
 long						SND_pc_l26B2C = 0;
-SND_PC_tdhLock				SND_pc_hTransMutex = NULL;
+SDL_Mutex					*SND_pc_hTransMutex = NULL;
 long						SND_pc_l26B34 = 0;
 
 void SND_pc_fn_vLockTransitions(void)
 {
 	if (SND_pc_hTransMutex)
-		if (SND_PC_M_ulWaitLock(SND_pc_hTransMutex,SND_PC_C_ulWaitForever) == SND_pc_C_ulWaitTimedOut)
-			SND_PC_M_vBreak();
+		SDL_LockMutex(SND_pc_hTransMutex);
 }
 
 void SND_pc_fn_vUnlockTransitions(void)
 {
 	if (SND_pc_hTransMutex)
-		SND_PC_M_bReleaseLock(SND_pc_hTransMutex);
+		SDL_UnlockMutex(SND_pc_hTransMutex);
 }
 
 void FUN_100068a0(SND_pc_tdstTransBlock *pBlock)
@@ -350,6 +350,6 @@ void FUN_10007010(SND_tdxHandle voice)
 
 int SND_pc_fn_iCreateTransitionLock(SND_tdstInitStruct *pInitStruct)
 {
-	SND_pc_hTransMutex = SND_PC_M_hCreateLock(FALSE);
+	SND_pc_hTransMutex = SDL_CreateMutex();
 	return SND_pc_hTransMutex ? C_INIT_OK : C_INIT_FAILED;
 }

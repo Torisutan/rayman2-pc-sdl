@@ -1,6 +1,7 @@
 #include <stddef.h>
 #include <string.h>
 #include <stdio.h>
+#include <SDL3/SDL.h>
 
 #define __DeclareGlobalVariableErrSnd_h__
 #include "SNX/errSnd.h"
@@ -21,7 +22,6 @@ typedef struct tdstSndErrorOccurElement_
 
 tdstSndErrorOccurElement SND_g_astErrorOccurArray[E_uwSndErrNumber];
 
-static SND_PC_tdhWindow SND_PC_hMainWindow = NULL;
 
 static unsigned long SNA_g_ulNbBlocksInLevel = 3;   /* 0x004A207C */
 
@@ -36,11 +36,11 @@ unsigned long __cdecl SNA_fn_ulGetMaxVignetteValueForLevel(void)
 void SND_CALL SND_fn_vDisplayError(unsigned short uwErrNum, char *message)
 {
     SND_fn_vEnterCriticalSectionForErrorDisplay();
-    SND_M_UpdateLastError((unsigned long)SND_PC_M_ulGetCurrentThreadId(), uwErrNum,
+    SND_M_UpdateLastError((unsigned long)SND_fn_ulGetCurrentThreadIdSnd(), uwErrNum,
                           C_lErmNoDebugData, C_ucErmOpenInfoWindow,
                           C_ucAllowStopForDebug, message);
-    SND_M_CheckError((unsigned long)SND_PC_M_ulGetCurrentThreadId());
-    SND_M_ClearLastError((unsigned long)SND_PC_M_ulGetCurrentThreadId());
+    SND_M_CheckError((unsigned long)SND_fn_ulGetCurrentThreadIdSnd());
+    SND_M_ClearLastError((unsigned long)SND_fn_ulGetCurrentThreadIdSnd());
     SND_fn_vQuitCriticalSectionForErrorDisplay();
 }
 
@@ -54,7 +54,6 @@ void SND_CALL SND_fn_vDisplayErrorEx(unsigned short uwErrNum, char *message,
 void SND_CALL SND_fn_vInitErrorSnd(SND_tdstInitStruct *pInitStruct)
 {
 
-    SND_PC_hMainWindow = pInitStruct->hMainWindow;
 
     if (g_ucSndModuleId == C_ucModuleNotInitialized)
     {
@@ -89,16 +88,16 @@ void SND_CALL _snd_assert(char *test, char *file, int line)
     char titre[256];
     char texte[256];
 
-    SND_PC_M_vBreak();
+    SDL_TriggerBreakpoint();
     strcpy(titre, "Sound-Assertion failed in ");
     strcat(titre, file);
     sprintf(texte, " (Line n\xb0 %d)", line);
     strcat(titre, texte);
 
     SND_fn_vEnterCriticalSectionForErrorDisplay();
-    SND_PC_M_vAssertBox(SND_PC_hMainWindow, test, titre);
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, titre, test, NULL);
     SND_fn_vQuitCriticalSectionForErrorDisplay();
-    SND_PC_M_vBreak();
+    SDL_TriggerBreakpoint();
 }
 
 int SND_CALL snd_erreur_init(int num_err)

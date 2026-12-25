@@ -4,7 +4,6 @@
 #include "SND/SND.h"
 #include "SND/Specif/PC_Snddll.h"
 #include "SND/Specif/PC_Drivers.h"
-#include "SND/Specif/PC_CpuTest.h"
 #include "SNX/errSnd.h"
 
 #include "SND/snderr.h"
@@ -66,11 +65,6 @@ void __cdecl SND_PC_fn_vLoadDriversFromIni(long *plAppInfo)
     strncpy(SND_PC_szCpaIniPath, SND_PC_szDllDir, sizeof(SND_PC_szCpaIniPath) - 1);
     strncat(SND_PC_szCpaIniPath, "\\", sizeof(SND_PC_szCpaIniPath) - 1 - strlen(SND_PC_szCpaIniPath));
     strncat(SND_PC_szCpaIniPath, "SND_CPA.INI", sizeof(SND_PC_szCpaIniPath) - 1 - strlen(SND_PC_szCpaIniPath));
-
-    if (SND_fn_bTestSnd_Win32() == 0)
-    {
-        SND_fn_vDisplayError(4, "Windows needed");
-    }
 
     FIL_PC_M_ulGetProfileString(NULL, NULL, "None", szValue, sizeof(szValue) - 1, SND_PC_szCpaIniPath);
     if (szValue[0] == '\0' || strcmp(szValue, "None") == 0)

@@ -193,39 +193,15 @@ unsigned long SND_CALL SND_fn_dwFileSndLength(tdhSndFile hSndFile)
 
 tdhSndFile SND_CALL SND_fn_hOpenFileReadSnd(char *czFileName)
 {
-    tdhSndFile hFile;
-    unsigned long dwError;
-    char   szCwd[0x50];
-    char   *pszMsg;
-    char   szMsg[0x100];
-
-    hFile = SND_PC_M_hOpenFile(czFileName, OPENFILESND_READ);
-
-    if (hFile == OPENFILESND_FAILED)
-    {
-        SND_PC_M_ulGetCurrentDirectory(szCwd, sizeof(szCwd));
-        dwError = SND_PC_M_ulGetLastError();
-        if ((dwError != 2) && (dwError != 3))
-        {
-            SND_PC_M_ulFormatErrorText(dwError, &pszMsg);
-            strcpy(szMsg, czFileName);
-            strcat(szMsg, " -> ");
-            strncat(szMsg, pszMsg, sizeof(szMsg) - 1 - strlen(szMsg));
-            SND_PC_M_vFreeErrorText(pszMsg);
-        }
-    }
-    return hFile;
+    return SND_PC_M_hOpenFile(czFileName, OPENFILESND_READ);
 }
 
 unsigned long SND_CALL SND_fn_dwReadFileSnd(tdhSndFile hSndFile, unsigned long dwNbBytes, void *ptr)
 {
-    int   bOk;
     unsigned long dwRead;
 
     dwRead = 0;
-    bOk = SND_PC_M_bReadFile(hSndFile, ptr, dwNbBytes, &dwRead);
-    if (bOk == 0)
-        SND_PC_M_ulGetLastError();
+    SND_PC_M_bReadFile(hSndFile, ptr, dwNbBytes, &dwRead);
     return dwRead;
 }
 

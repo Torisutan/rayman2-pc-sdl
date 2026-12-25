@@ -1,7 +1,9 @@
 #ifndef _SNDMIXVOL_PC_H_
 #define _SNDMIXVOL_PC_H_
 
-long			SND_pc_fn_lOpenMixerVolume(SND_pc_tdhDevice hWaveOut);
+#include <SDL3/SDL_audio.h>
+
+long			SND_pc_fn_lOpenMixerVolume(SDL_AudioStream *hWaveOut);
 unsigned long	SND_pc_fn_ulGetMixerVolumeMax(void);
 unsigned long	SND_pc_fn_ulGetMixerVolumeMin(void);
 unsigned long	SND_pc_fn_ulGetMixerVolume(void);
