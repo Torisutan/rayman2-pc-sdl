@@ -6,8 +6,25 @@ not listed here.
 
 ## Unreleased
 
+## v0.7.1 (2026-12-25)
+
+For RecompLauncher players: the new options of v0.7.0 as launcher settings. The game itself is unchanged.
+
 - **RecompLauncher settings**: the renderer (OpenGL or Vulkan) and all of v0.7.0's picture and lighting
   options can be set on the game's page in the launcher, in the new groups Graphics and Lighting.
+
+### Downloads
+
+| System | 64-bit | 32-bit |
+|---|---|---|
+| Windows | `rayman2-pc-sdl-v0.7.1-win64.zip` | `rayman2-pc-sdl-v0.7.1-win32.zip` |
+| Linux, any distribution | `rayman2-pc-sdl-0.7.1-x86_64.AppImage` | `rayman2-pc-sdl-0.7.1-i686.AppImage` |
+| Debian 13 / Ubuntu 26.04+ | `rayman2-pc-sdl_0.7.1_amd64.deb` | `rayman2-pc-sdl_0.7.1_i386.deb` |
+| Linux, plain folder (start `AppRun`) | `rayman2-pc-sdl-0.7.1-linux-x86_64.tar.xz` | `rayman2-pc-sdl-0.7.1-linux-i686.tar.xz` |
+
+On a 64-bit system take the 64-bit file (Windows: the Visual C++ 2015-2022 x64
+redistributable; Linux AppImage and folder: glibc 2.35 or newer, OpenGL 3.3). RecompLauncher
+picks the right file by itself.
 
 ## v0.7.0 (2026-12-25)
 
