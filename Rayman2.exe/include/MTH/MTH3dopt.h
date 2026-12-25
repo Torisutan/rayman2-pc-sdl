@@ -67,74 +67,43 @@
                 (VectDest)->xY = MTH_M_xMul( (VectA)->xY, (VectB)->xY); \
                 (VectDest)->xZ = MTH_M_xMul( (VectA)->xZ, (VectB)->xZ); }
 
-#define MTH3D_M_vMulAddVectorC			MTH3D_M_vMulAddVectorORG
+/* FIX(BUGS.md#41) The forms below keep every intermediate at 53 bits, sum in the order of the original's
+ * assembly and read their inputs before the first store: each component is rounded once, and the
+ * destination may be one of the inputs (docs/DEVIATIONS.md 109). */
+INLINE void MTH3D_M_vMulAddVectorC(MTH3D_tdstVector *VectDest, MTH_tdxReal x, MTH3D_tdstVector *VectA, MTH3D_tdstVector *VectB)
+{
+	double dX = (double)VectA->xX * x + VectB->xX;
+	double dY = (double)VectA->xY * x + VectB->xY;
+	double dZ = (double)VectA->xZ * x + VectB->xZ;
 
-#define MTH3D_M_vMulAddVectorORG( VectDest, x,  VectA, VectB)                           \
-      { (VectDest)->xX = MTH_M_xAdd(MTH_M_xMul((x),(VectA)->xX), (VectB)->xX);          \
-        (VectDest)->xY = MTH_M_xAdd(MTH_M_xMul((x),(VectA)->xY), (VectB)->xY);          \
-        (VectDest)->xZ = MTH_M_xAdd(MTH_M_xMul((x),(VectA)->xZ), (VectB)->xZ); }
+	VectDest->xX = (MTH_tdxReal)dX;
+	VectDest->xY = (MTH_tdxReal)dY;
+	VectDest->xZ = (MTH_tdxReal)dZ;
+}
 
-#define MTH3D_M_vMul3AddVectorC			MTH3D_M_vMul3AddVectorORG
+INLINE void MTH3D_M_vLinearInterpolVectorC(MTH3D_tdstVector *VectDest, MTH3D_tdstVector *VectA, MTH3D_tdstVector *VectB, MTH_tdxReal t)
+{
+	double dX = ((double)VectB->xX - VectA->xX) * t + VectA->xX;
+	double dY = ((double)VectB->xY - VectA->xY) * t + VectA->xY;
+	double dZ = ((double)VectB->xZ - VectA->xZ) * t + VectA->xZ;
 
-#define MTH3D_M_vMul3AddVectorORG( VectDest, x,  VectA, y, VectB, z, VectC)									\
-      { (VectDest)->xX = MTH_M_xMulAddMulAddMul((x),(VectA)->xX), (y),(VectB)->xX), (z),(VectC)->xX));      \
-        (VectDest)->xY = MTH_M_xMulAddMulAddMul((x),(VectA)->xY), (y),(VectB)->xY), (z),(VectC)->xY));      \
-        (VectDest)->xZ = MTH_M_xMulAddMulAddMul((x),(VectA)->xZ), (y),(VectB)->xZ), (z),(VectC)->xZ)); }
+	VectDest->xX = (MTH_tdxReal)dX;
+	VectDest->xY = (MTH_tdxReal)dY;
+	VectDest->xZ = (MTH_tdxReal)dZ;
+}
 
-#define MTH3D_M_vMul4AddVectorC			MTH3D_M_vMul4AddVectorORG
+INLINE void MTH3D_M_vCrossProductVectorWithoutBufferC(MTH3D_tdstVector *VectDest, MTH3D_tdstVector *VectA, MTH3D_tdstVector *VectB)
+{
+	double dX = (double)VectA->xY * VectB->xZ - (double)VectA->xZ * VectB->xY;
+	double dY = (double)VectA->xZ * VectB->xX - (double)VectA->xX * VectB->xZ;
+	double dZ = (double)VectA->xX * VectB->xY - (double)VectA->xY * VectB->xX;
 
-#define MTH3D_M_vMul4AddVectorORG( VectDest, x,  VectA, y, VectB, z, VectC, w, VectD)																\
-      { (VectDest)->xX = MTH_M_xAdd(MTH_M_xMulAddMulAddMul((x),(VectA)->xX), (y),(VectB)->xX), (z),(VectC)->xX)),MTH_M_xMul((w),(VectD)->xX));      \
-        (VectDest)->xY = MTH_M_xAdd(MTH_M_xMulAddMulAddMul((x),(VectA)->xY), (y),(VectB)->xY), (z),(VectC)->xY)),MTH_M_xMul((w),(VectD)->xY));      \
-        (VectDest)->xZ = MTH_M_xAdd(MTH_M_xMulAddMulAddMul((x),(VectA)->xZ), (y),(VectB)->xZ), (z),(VectC)->xZ)),MTH_M_xMul((w),(VectD)->xZ)); }
-
-#define MTH3D_M_vLinearInterpolVectorC			MTH3D_M_vLinearInterpolVectorORG
-
-#define MTH3D_M_vLinearInterpolVectorORG( VectDest, VectA, VectB, t )				    \
-	{	(VectDest)->xX =	MTH_M_xLinearInterpol( (VectA)->xX, (VectB)->xX, (t) );		\
-		(VectDest)->xY =	MTH_M_xLinearInterpol( (VectA)->xY, (VectB)->xY, (t) );		\
-		(VectDest)->xZ =	MTH_M_xLinearInterpol( (VectA)->xZ, (VectB)->xZ, (t) );		\
-	}
-
-#define MTH3D_M_vLinearScaleVectorC			MTH3D_M_vLinearScaleVectorORG
-
-#define MTH3D_M_vLinearScaleVectorORG( VectDest, VectA, VectB, VectC )				    \
-	{	(VectDest)->xX =	MTH_M_xLinearInterpol( (VectA)->xX, (VectB)->xX, (VectC)->xX );		\
-		(VectDest)->xY =	MTH_M_xLinearInterpol( (VectA)->xY, (VectB)->xY, (VectC)->xY );		\
-		(VectDest)->xZ =	MTH_M_xLinearInterpol( (VectA)->xZ, (VectB)->xZ, (VectC)->xZ );		\
-	}
-
-#define MTH3D_M_xDotProductVectorC	MTH3D_M_xDotProductVectorORG
-
-#define MTH3D_M_xDotProductVectorORG( VectA, VectB)                             \
-	      MTH_M_xAdd(                                                     \
-                 MTH_M_xAdd(                                                    \
-                MTH_M_xMul((VectA)->xX, (VectB)->xX),                           \
-            MTH_M_xMul((VectA)->xY, (VectB)->xY)                                \
-                           ),                                                   \
-			MTH_M_xMul((VectA)->xZ, (VectB)->xZ) )
-
-#define MTH3D_M_vCrossProductVectorWithoutBufferC MTH3D_M_vCrossProductVectorWithoutBufferORG
-
-#define MTH3D_M_vCrossProductVectorWithoutBufferORG(VectDest, VectA, VectB)               \
-    { (VectDest)->xX=MTH_M_xMulSubMul((VectA)->xY,(VectB)->xZ,(VectA)->xZ,(VectB)->xY);   \
-      (VectDest)->xY=MTH_M_xMulSubMul((VectA)->xZ,(VectB)->xX,(VectA)->xX,(VectB)->xZ);   \
-      (VectDest)->xZ=MTH_M_xMulSubMul((VectA)->xX,(VectB)->xY,(VectA)->xY,(VectB)->xX); }
+	VectDest->xX = (MTH_tdxReal)dX;
+	VectDest->xY = (MTH_tdxReal)dY;
+	VectDest->xZ = (MTH_tdxReal)dZ;
+}
 
 #define MTH3D_M_vCrossProductVectorC	  MTH3D_M_vCrossProductVectorWithoutBufferC
-
-#define MTH3D_M_vCrossProductVectorORG(VectDest, VectA, VectB)                      \
-	{	if( (VectDest==VectA) || (VectDest==VectB) )                                \
-            {                                                                       \
-             MTH3D_tdstVector VectTmp;                                              \
-             MTH3D_M_vCrossProductVectorWithoutBuffer(&VectTmp, VectA, VectB);      \
-             MTH3D_M_vCopyVector(VectDest, &VectTmp);                               \
-            }                                                                       \
-        else                                                                        \
-            {                                                                       \
-              MTH3D_M_vCrossProductVectorWithoutBuffer(VectDest, VectA, VectB);     \
-            }																		\
-	}
 
 #define MTH3D_M_vMulMatrixMatrixWithoutBufferC      MTH3D_M_vMulMatrixMatrixWithoutBufferORG
 
@@ -142,48 +111,6 @@ extern void MTH3D_M_fn_vMulMatrixMatrixWithoutBufferORG(MTH3D_tdstMatrix *MatDes
 
 #define MTH3D_M_vMulMatrixMatrixWithoutBufferORG(MatDest, MatA, MatB)                   \
 	MTH3D_M_fn_vMulMatrixMatrixWithoutBufferORG(MatDest, MatA, MatB);
-#if 0
-    {                                                                                   \
-                        (MatDest)->stCol_0.xX =  MTH_M_xMulAddMulAddMul(                \
-                (MatA)->stCol_0.xX, (MatB)->stCol_0.xX,                                 \
-                (MatA)->stCol_1.xX, (MatB)->stCol_0.xY,                                 \
-                (MatA)->stCol_2.xX, (MatB)->stCol_0.xZ );                               \
-            (MatDest)->stCol_0.xY =  MTH_M_xMulAddMulAddMul(                            \
-                (MatA)->stCol_0.xY, (MatB)->stCol_0.xX,                                 \
-                (MatA)->stCol_1.xY, (MatB)->stCol_0.xY,                                 \
-                (MatA)->stCol_2.xY, (MatB)->stCol_0.xZ );                               \
-            (MatDest)->stCol_0.xZ =  MTH_M_xMulAddMulAddMul(                            \
-                (MatA)->stCol_0.xZ, (MatB)->stCol_0.xX,                                 \
-                (MatA)->stCol_1.xZ, (MatB)->stCol_0.xY,                                 \
-                (MatA)->stCol_2.xZ, (MatB)->stCol_0.xZ );                               \
-                                                                                        \
-                        (MatDest)->stCol_1.xX =  MTH_M_xMulAddMulAddMul(                \
-                (MatA)->stCol_0.xX, (MatB)->stCol_1.xX,                                 \
-                (MatA)->stCol_1.xX, (MatB)->stCol_1.xY,                                 \
-                (MatA)->stCol_2.xX, (MatB)->stCol_1.xZ );                               \
-            (MatDest)->stCol_1.xY =  MTH_M_xMulAddMulAddMul(                            \
-                (MatA)->stCol_0.xY, (MatB)->stCol_1.xX,                                 \
-                (MatA)->stCol_1.xY, (MatB)->stCol_1.xY,                                 \
-                (MatA)->stCol_2.xY, (MatB)->stCol_1.xZ );                               \
-            (MatDest)->stCol_1.xZ =  MTH_M_xMulAddMulAddMul(                            \
-                (MatA)->stCol_0.xZ, (MatB)->stCol_1.xX,                                 \
-                (MatA)->stCol_1.xZ, (MatB)->stCol_1.xY,                                 \
-                (MatA)->stCol_2.xZ, (MatB)->stCol_1.xZ );                               \
-                                                                                        \
-                        (MatDest)->stCol_2.xX =  MTH_M_xMulAddMulAddMul(                \
-                (MatA)->stCol_0.xX, (MatB)->stCol_2.xX,                                 \
-                (MatA)->stCol_1.xX, (MatB)->stCol_2.xY,                                 \
-                (MatA)->stCol_2.xX, (MatB)->stCol_2.xZ );                               \
-            (MatDest)->stCol_2.xY =  MTH_M_xMulAddMulAddMul(                            \
-                (MatA)->stCol_0.xY, (MatB)->stCol_2.xX,                                 \
-                (MatA)->stCol_1.xY, (MatB)->stCol_2.xY,                                 \
-                (MatA)->stCol_2.xY, (MatB)->stCol_2.xZ );                               \
-            (MatDest)->stCol_2.xZ =  MTH_M_xMulAddMulAddMul(                            \
-                (MatA)->stCol_0.xZ, (MatB)->stCol_2.xX,                                 \
-                (MatA)->stCol_1.xZ, (MatB)->stCol_2.xY,                                 \
-                (MatA)->stCol_2.xZ, (MatB)->stCol_2.xZ );                               \
-      }
-#endif
 
 #define MTH3D_M_vMulMatrixMatrixC MTH3D_M_vMulMatrixMatrixORG
 
@@ -203,98 +130,55 @@ extern void MTH3D_M_fn_vMulMatrixMatrixWithoutBufferORG(MTH3D_tdstMatrix *MatDes
              }															\
 	}
 
-#define MTH3D_M_xDetMatrixC( MatA )																					    \
-		MTH_M_xAdd3(																									\
-			MTH_M_xMul(	(MatA)->stCol_0.xX,																				\
-				MTH_M_xMulSubMul(   (MatA)->stCol_1.xY, (MatA)->stCol_2.xZ,	(MatA)->stCol_1.xZ, (MatA)->stCol_2.xY )	\
-					  ),																								\
-			MTH_M_xMul(	(MatA)->stCol_0.xY,																				\
-				MTH_M_xMulSubMul(	(MatA)->stCol_1.xZ, (MatA)->stCol_2.xX,	(MatA)->stCol_1.xX, (MatA)->stCol_2.xZ )	\
-					  ),																								\
-			MTH_M_xMul(	(MatA)->stCol_0.xZ,																				\
-				MTH_M_xMulSubMul(	(MatA)->stCol_1.xX, (MatA)->stCol_2.xY,	(MatA)->stCol_1.xY, (MatA)->stCol_2.xX )	\
-					  )																									\
-				   )
+INLINE void MTH3D_M_vMulMatrixVectorWithoutBufferC(MTH3D_tdstVector *VectDest, MTH3D_tdstMatrix *MatA, MTH3D_tdstVector *VectA)
+{
+	double dX = (double)MatA->stCol_0.xX * VectA->xX + (double)MatA->stCol_1.xX * VectA->xY + (double)MatA->stCol_2.xX * VectA->xZ;
+	double dY = (double)MatA->stCol_0.xY * VectA->xX + (double)MatA->stCol_1.xY * VectA->xY + (double)MatA->stCol_2.xY * VectA->xZ;
+	double dZ = (double)MatA->stCol_0.xZ * VectA->xX + (double)MatA->stCol_1.xZ * VectA->xY + (double)MatA->stCol_2.xZ * VectA->xZ;
 
-#define MTH3D_M_xDetMatrixORG(MatA)                                                                            \
-                    MTH_M_xSub(                                                                             \
-                            MTH_M_xAdd3(                                                                    \
-                             MTH_M_xMul3( (MatA)->stCol_0.xX, (MatA)->stCol_1.xY, (MatA)->stCol_2.xZ ),     \
-                             MTH_M_xMul3( (MatA)->stCol_0.xY, (MatA)->stCol_1.xZ, (MatA)->stCol_2.xX ),     \
-                             MTH_M_xMul3( (MatA)->stCol_0.xZ, (MatA)->stCol_1.xX, (MatA)->stCol_2.xY )),    \
-                            MTH_M_xAdd3(                                                                    \
-                             MTH_M_xMul3( (MatA)->stCol_0.xZ, (MatA)->stCol_1.xY, (MatA)->stCol_2.xX ),     \
-                             MTH_M_xMul3( (MatA)->stCol_1.xZ, (MatA)->stCol_2.xY, (MatA)->stCol_0.xX ),     \
-                             MTH_M_xMul3( (MatA)->stCol_2.xZ, (MatA)->stCol_0.xY, (MatA)->stCol_1.xX )))
+	VectDest->xX = (MTH_tdxReal)dX;
+	VectDest->xY = (MTH_tdxReal)dY;
+	VectDest->xZ = (MTH_tdxReal)dZ;
+}
 
-#define MTH3D_M_vMulMatrixVectorWithoutBufferC        MTH3D_M_vMulMatrixVectorWithoutBufferORG
+#define MTH3D_M_vMulMatrixVectorC                          MTH3D_M_vMulMatrixVectorWithoutBufferC
 
-#define MTH3D_M_vMulMatrixVectorWithoutBufferORG( VectDest, MatA, VectA)        \
-    {         (VectDest)->xX = MTH_M_xAdd3(                                     \
-                                MTH_M_xMul( (MatA)->stCol_0.xX, (VectA)->xX),   \
-                        MTH_M_xMul( (MatA)->stCol_1.xX, (VectA)->xY),           \
-                        MTH_M_xMul( (MatA)->stCol_2.xX, (VectA)->xZ));          \
-             (VectDest)->xY = MTH_M_xAdd3(                                      \
-                                MTH_M_xMul( (MatA)->stCol_0.xY, (VectA)->xX),   \
-                        MTH_M_xMul( (MatA)->stCol_1.xY, (VectA)->xY),           \
-                        MTH_M_xMul( (MatA)->stCol_2.xY, (VectA)->xZ));          \
-             (VectDest)->xZ = MTH_M_xAdd3(                                      \
-                                MTH_M_xMul( (MatA)->stCol_0.xZ, (VectA)->xX),   \
-                        MTH_M_xMul( (MatA)->stCol_1.xZ, (VectA)->xY),           \
-                        MTH_M_xMul( (MatA)->stCol_2.xZ, (VectA)->xZ)); }
-
-#define MTH3D_M_vMulMatrixVectorC                          MTH3D_M_vMulMatrixVectorORG
-
-#define MTH3D_M_vMulMatrixVectorORG( VectDest, MatA, VectA)                     \
-	{   if( VectA==VectDest )                                                   \
-        {                                                                       \
-          MTH3D_tdstVector Vtmp;                                                \
-                                                                                \
-          MTH3D_M_vCopyVector( &Vtmp, VectA);                                   \
-          MTH3D_M_vMulMatrixVectorWithoutBuffer( VectDest, MatA, &Vtmp);        \
-        }                                                                       \
-        else                                                                    \
-        {                                                                       \
-          MTH3D_M_vMulMatrixVectorWithoutBuffer( VectDest, MatA, VectA);        \
-        }																		\
-	}
-
+/* The cofactors of the first row and the determinant first, the others in between the stores, as the
+ * original interleaves them: MatDest is not MatA */
 INLINE void MTH3D_M_vInverMatrixC(MTH3D_tdstMatrix *MatDest, MTH3D_tdstMatrix *MatA)
 {
-      register MTH_tdxReal det;
-      (MatDest)->stCol_0.xX= MTH_M_xMulSubMul((MatA)->stCol_1.xY,(MatA)->stCol_2.xZ,(MatA)->stCol_1.xZ,(MatA)->stCol_2.xY);
-	  det = MTH_M_xMul( (MatA)->stCol_0.xX ,(MatDest)->stCol_0.xX );
-      (MatDest)->stCol_1.xX= MTH_M_xMulSubMul((MatA)->stCol_1.xZ,(MatA)->stCol_2.xX,(MatA)->stCol_1.xX,(MatA)->stCol_2.xZ);
-	  det = MTH_M_xAdd(MTH_M_xMul( (MatA)->stCol_0.xY ,(MatDest)->stCol_1.xX ), det);
-      (MatDest)->stCol_2.xX= MTH_M_xMulSubMul((MatA)->stCol_1.xX,(MatA)->stCol_2.xY,(MatA)->stCol_1.xY,(MatA)->stCol_2.xX);
-  	  det = MTH_M_xAdd(MTH_M_xMul( (MatA)->stCol_0.xZ ,(MatDest)->stCol_2.xX ), det);
-	  (MatDest)->stCol_0.xY= MTH_M_xMulSubMul((MatA)->stCol_0.xZ,(MatA)->stCol_2.xY,(MatA)->stCol_0.xY,(MatA)->stCol_2.xZ);
-	  det =	MTH_M_xDiv(	MTH_C_ONE, det );
-	  (MatDest)->stCol_0.xZ= MTH_M_xMulSubMul((MatA)->stCol_0.xY,(MatA)->stCol_1.xZ,(MatA)->stCol_0.xZ,(MatA)->stCol_1.xY);
-      (MatDest)->stCol_1.xY= MTH_M_xMulSubMul((MatA)->stCol_0.xX,(MatA)->stCol_2.xZ,(MatA)->stCol_0.xZ,(MatA)->stCol_2.xX);
-      (MatDest)->stCol_1.xZ= MTH_M_xMulSubMul((MatA)->stCol_0.xZ,(MatA)->stCol_1.xX,(MatA)->stCol_0.xX,(MatA)->stCol_1.xZ);
-	  (MatDest)->stCol_2.xY= MTH_M_xMulSubMul((MatA)->stCol_0.xY,(MatA)->stCol_2.xX,(MatA)->stCol_0.xX,(MatA)->stCol_2.xY);
-      (MatDest)->stCol_2.xZ= MTH_M_xMulSubMul((MatA)->stCol_0.xX,(MatA)->stCol_1.xY,(MatA)->stCol_0.xY,(MatA)->stCol_1.xX);
-	  MTH3D_M_vMulScalarMatrix( MatDest, det, MatDest );
+	double dXX = (double)MatA->stCol_1.xY * MatA->stCol_2.xZ - (double)MatA->stCol_1.xZ * MatA->stCol_2.xY;
+	double dYX = (double)MatA->stCol_1.xZ * MatA->stCol_2.xX - (double)MatA->stCol_1.xX * MatA->stCol_2.xZ;
+	double dZX = (double)MatA->stCol_1.xX * MatA->stCol_2.xY - (double)MatA->stCol_1.xY * MatA->stCol_2.xX;
+	double dXY = (double)MatA->stCol_0.xZ * MatA->stCol_2.xY - (double)MatA->stCol_0.xY * MatA->stCol_2.xZ;
+	double dYY = (double)MatA->stCol_0.xX * MatA->stCol_2.xZ - (double)MatA->stCol_0.xZ * MatA->stCol_2.xX;
+	double dZY = (double)MatA->stCol_0.xY * MatA->stCol_2.xX - (double)MatA->stCol_0.xX * MatA->stCol_2.xY;
+	double dXZ, dYZ, dZZ;
+	double dInvDet = 1.0 / (dXX * MatA->stCol_0.xX + dYX * MatA->stCol_0.xY + dZX * MatA->stCol_0.xZ);
+
+	MatDest->stCol_0.xX = (MTH_tdxReal)(dXX * dInvDet);
+	dXZ = (double)MatA->stCol_0.xY * MatA->stCol_1.xZ - (double)MatA->stCol_0.xZ * MatA->stCol_1.xY;
+	MatDest->stCol_1.xX = (MTH_tdxReal)(dYX * dInvDet);
+	dYZ = (double)MatA->stCol_0.xZ * MatA->stCol_1.xX - (double)MatA->stCol_0.xX * MatA->stCol_1.xZ;
+	MatDest->stCol_2.xX = (MTH_tdxReal)(dZX * dInvDet);
+	dZZ = (double)MatA->stCol_0.xX * MatA->stCol_1.xY - (double)MatA->stCol_0.xY * MatA->stCol_1.xX;
+	MatDest->stCol_0.xY = (MTH_tdxReal)(dXY * dInvDet);
+	MatDest->stCol_1.xY = (MTH_tdxReal)(dYY * dInvDet);
+	MatDest->stCol_2.xY = (MTH_tdxReal)(dZY * dInvDet);
+	MatDest->stCol_1.xZ = (MTH_tdxReal)(dYZ * dInvDet);
+	MatDest->stCol_0.xZ = (MTH_tdxReal)(dXZ * dInvDet);
+	MatDest->stCol_2.xZ = (MTH_tdxReal)(dZZ * dInvDet);
 }
 
-#define MTH3D_M_vInverMatrixORG(MatDest, MatA)                       \
-{																	 \
-	  MTH3D_tdstMatrix Mat_Tmp={0};                                   \
-      MTH3D_tdstMatrix Mat_Com;                                      \
-      MTH_tdxReal det;                                               \
-                                                                     \
-      MTH3D_M_vComMatrixWithoutBuffer(&Mat_Com, MatA);               \
-      MTH3D_M_vTranspMatrix(&Mat_Tmp, &Mat_Com );                    \
-      det=MTH3D_M_xDetMatrix( MatA );                                \
-      MTH3D_M_vDivScalarMatrix(MatDest, &Mat_Tmp, det );             \
+INLINE void MTH3D_M_vTransformVectorWithoutBufferC(MTH3D_tdstVector *VectDest, MTH3D_tdstMatrix *MatA, MTH3D_tdstVector *VectA, MTH3D_tdstVector *VectB)
+{
+	double dX = VectB->xX + (double)MatA->stCol_0.xX * VectA->xX + (double)MatA->stCol_1.xX * VectA->xY + (double)MatA->stCol_2.xX * VectA->xZ;
+	double dY = VectB->xY + (double)MatA->stCol_0.xY * VectA->xX + (double)MatA->stCol_1.xY * VectA->xY + (double)MatA->stCol_2.xY * VectA->xZ;
+	double dZ = VectB->xZ + (double)MatA->stCol_0.xZ * VectA->xX + (double)MatA->stCol_1.xZ * VectA->xY + (double)MatA->stCol_2.xZ * VectA->xZ;
+
+	VectDest->xX = (MTH_tdxReal)dX;
+	VectDest->xY = (MTH_tdxReal)dY;
+	VectDest->xZ = (MTH_tdxReal)dZ;
 }
-
-	#define MTH3D_M_vTransformVectorWithoutBufferC	MTH3D_M_vTransformVectorWithoutBufferORG
-
-#define MTH3D_M_vTransformVectorWithoutBufferORG( VectDest, MatA, VectA, VectB)	\
-	{	MTH3D_M_vMulMatrixVectorWithoutBuffer(VectDest, MatA, VectA);			\
-		MTH3D_M_vAddVector(VectDest,VectDest,VectB);							\
-	}
 
 #endif

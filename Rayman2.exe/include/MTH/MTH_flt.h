@@ -246,7 +246,7 @@ long MTH_M_bDifferentZeroOpt( MTH_tdxReal xA )
 		/* 4-byte integers (long has 8 bytes on x86_64 Linux) */
 		register int* pA=(int*)&xA;
 
-		return ((*pA)&0x7FFFFFFF);
+		return (((*pA)&0x7FFFFFFF)!=0);
 	}
 	#define MTH_M_bDifferentZero(a) (MTH_M_bDifferentZeroOpt(a))
 

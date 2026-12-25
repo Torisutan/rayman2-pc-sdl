@@ -162,8 +162,6 @@ extern MTH_tdxReal MTH3D_M_xAngleBetweenUnitVectors(MTH3D_tdstVector *pVec1, MTH
 
 		#define MTH3D_M_vLinearInterpolVector( VectDest, VectA, VectB, t)		MTH3D_M_vLinearInterpolVectorC( VectDest, VectA, VectB, t)
 
-		#define MTH3D_M_vLinearScaleVector( VectDest, VectA, VectB, VectC)		MTH3D_M_vLinearScaleVectorC( VectDest, VectA, VectB, VectC)
-
 #define MTH3D_M_vMaxVector( VectDest, VectA, VectB)                     \
         {   (VectDest)->xX= MTH_M_xMax( (VectA)->xX, (VectB)->xX );     \
             (VectDest)->xY= MTH_M_xMax( (VectA)->xY, (VectB)->xY );     \
@@ -185,10 +183,6 @@ extern MTH_tdxReal MTH3D_M_xAngleBetweenUnitVectors(MTH3D_tdstVector *pVec1, MTH
 		#define MTH3D_M_vMulAddVector( VectDest, x,VectA, VectB)		MTH3D_M_vMulAddVectorC( VectDest, x,VectA, VectB)
 
 #define MTH3D_M_vMullAddVector MTH3D_M_vMulAddVector
-
-		#define MTH3D_M_vMul3AddVector( VectDest, x,VectA, y,VectB, z,VectC)		MTH3D_M_vMul3AddVectorC( VectDest, x,VectA, y,VectB, z,VectC)
-
-		#define MTH3D_M_vMul4AddVector( VectDest, x,VectA, y,VectB, z,VectC, w,VectD)		MTH3D_M_vMul4AddVectorC( VectDest, x,VectA, y,VectB, z,VectC, w,VectD)
 
 #define MTH3D_M_vSetBaseIVector( VectDest )     { (VectDest)->xX = MTH_C_ONE; (VectDest)->xZ = (VectDest)->xY = MTH_C_ZERO; }
 
@@ -379,8 +373,6 @@ extern MTH_tdxReal MTH3D_M_xAngleBetweenUnitVectors(MTH3D_tdstVector *pVec1, MTH
             (MatDest)->stCol_1.xX = (a); (MatDest)->stCol_1.xY = (a); (MatDest)->stCol_1.xZ = (a);   \
             (MatDest)->stCol_2.xX = (a); (MatDest)->stCol_2.xY = (a); (MatDest)->stCol_2.xZ = (a);   \
     }
-
-		#define MTH3D_M_xDetMatrix(MatA)				MTH3D_M_xDetMatrixC(MatA)
 
 #define MTH3D_M_vComMatrixWithoutBuffer(MatDest, MatA)                                                                                         \
     {       (MatDest)->stCol_0.xX= MTH_M_xMulSubMul((MatA)->stCol_1.xY,(MatA)->stCol_2.xZ,(MatA)->stCol_1.xZ,(MatA)->stCol_2.xY);              \
