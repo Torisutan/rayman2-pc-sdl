@@ -114,11 +114,10 @@ GLI_GL3_DRV_xInitDriver(void *hwnd, unsigned long fullscreen, unsigned long widt
     {
         fn_vEndOnInitError();
     }
-    /* a fullscreen start shows the window in its mode at once: the startup window is never
-       on screen at its 320x200, and the device reads the final size */
+    /* the hidden window asks for its mode before it is shown: the device reads the final size */
     if ( fullscreen )
     {
-        GLI_GL3_fn_vPrepareFullscreenShow(width, height);
+        GLI_fn_bSetFullscreenMode((SDL_Window *)GLI_GL3_g_p_stSDLWindow, width, height);
     }
     SDL_ShowWindow((SDL_Window *)GLI_GL3_g_p_stSDLWindow);
     SDL_SyncWindow((SDL_Window *)GLI_GL3_g_p_stSDLWindow);

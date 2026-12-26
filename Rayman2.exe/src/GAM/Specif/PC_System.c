@@ -137,15 +137,6 @@ SDL_Window *GAM_fn_p_stGetWindowOfHandle(HWND hWnd)
     return p_stFound;
 }
 
-/* A fullscreen driver may have made the window a popup (GOG's OpenGL driver does). SDL is told:
-   it puts its own style back when the window leaves the minimized state, and the game would
-   return in a captioned window. */
-void GAM_fn_vKeepWindowStyle(SDL_Window *p_stWindow)
-{
-    SDL_SetWindowBordered(p_stWindow,
-                          (GetWindowLongA((HWND)GAM_fn_hGetHandleOfWindow(p_stWindow), GWL_STYLE) & WS_CAPTION) != 0);
-}
-
 int GAM_fn_bIsSecondGame(void)
 {
     CreateMutexA(NULL, TRUE, "RAYMAN2EXE");

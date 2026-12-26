@@ -129,12 +129,6 @@ SDL_Window *GAM_fn_p_stGetWindowOfHandle(HWND hWnd)
     return (SDL_Window *)hWnd;
 }
 
-/* the window's style is SDL's */
-void GAM_fn_vKeepWindowStyle(SDL_Window *p_stWindow)
-{
-    (void)p_stWindow;
-}
-
 /* a second game is not refused */
 int GAM_fn_bIsSecondGame(void)
 {

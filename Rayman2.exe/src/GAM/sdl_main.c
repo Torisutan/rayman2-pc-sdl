@@ -212,8 +212,6 @@ unsigned long GAM_PC_fn_ulDispatchWmActivate(void)
         if ( gs_p_stSDLWindow != NULL )
         {
             fn_vSetTitle(C_szPauseTitle);
-            GAM_fn_vKeepWindowStyle(gs_p_stSDLWindow);
-
             SDL_MinimizeWindow(gs_p_stSDLWindow);
         }
     }
@@ -693,18 +691,30 @@ static void fn_vErmExit(void)
 
 /*
  ----------------------------------------------------------------------------------------
-  Description   : The window (320x200 client, resizable) and the display device on it.
-                  The window is shown once the device exists: on PC the small window
-                  stays on screen while the driver starts. ERM gets no window: its
-                  message boxes come from the main thread.
+  Description   : The window, without a border and as large as its display, hidden until the
+                  renderer driver shows it in the display mode (GLI_DRV_g_xInitDriver).
+                  Resizable: some window managers give no fullscreen to a fixed size.
  ----------------------------------------------------------------------------------------
  */
 static SDL_Window *fn_p_stCreateWindow(void)
 {
-    return SDL_CreateWindow(C_szWndTitle, 0x140, 200,
-                            SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN | fn_ulDriverWindowFlags());
+    SDL_Rect stDisplay;
+
+    if ( !SDL_GetDisplayBounds(SDL_GetPrimaryDisplay(), &stDisplay) )
+    {
+        return NULL;
+    }
+    return SDL_CreateWindow(C_szWndTitle, stDisplay.w, stDisplay.h,
+                            SDL_WINDOW_BORDERLESS | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN
+                            | fn_ulDriverWindowFlags());
 }
 
+/*
+ ----------------------------------------------------------------------------------------
+  Description   : The window and the display device on it; the driver shows the window.
+                  ERM gets no window: its message boxes come from the main thread.
+ ----------------------------------------------------------------------------------------
+ */
 int GAM_fn_bCreateMainWindow(HINSTANCE hInstance, int iShowCmd)
 {
     (void)hInstance; (void)iShowCmd;
@@ -730,7 +740,6 @@ int GAM_fn_bCreateMainWindow(HINSTANCE hInstance, int iShowCmd)
         fn_iStartupError("Cannot start the renderer (GLI_DllFile in ubi.ini)", GAM_C_lExitDisplayDevice);
         return 0;
     }
-    SDL_ShowWindow(gs_p_stSDLWindow);
     return 1;
 }
 

@@ -22,6 +22,7 @@
 #include "GLI/Memory.h"
 
 #include <string.h>
+#include <SDL3/SDL.h>
 
 #include "SND/SND.h"
 
@@ -317,21 +318,21 @@ long __cdecl GLI_fn_lChooseDisplayMode(void)
                                        GLI_PC_g_ulRequestedHeight,
                                        GLI_PC_g_ulRequestedBpp);
     /* The renderers list 16-bit modes only: a request at another depth (ubi.ini "x 32") takes
-       its size at 16 bits before the 640 x 480 fallback (docs/DEVIATIONS.md). */
-    if (GLI_gs_lCurrentDisplayMode == -1) {
-        GLI_gs_lCurrentDisplayMode = pfnFindMode(GLI_PC_g_ulRequestedWidth,
-                                           GLI_PC_g_ulRequestedHeight, 0x10);
-    }
-    /* The renderers list 16-bit modes only: a request at another depth (ubi.ini "x 32") takes
-       its size at 16 bits before the 640 x 480 fallback (docs/DEVIATIONS.md). */
+       its size at 16 bits. A size the display does not have gives the desktop's own, without
+       that the largest one (docs/DEVIATIONS.md). */
     if (GLI_gs_lCurrentDisplayMode == -1) {
         GLI_gs_lCurrentDisplayMode = pfnFindMode(GLI_PC_g_ulRequestedWidth,
                                            GLI_PC_g_ulRequestedHeight, 0x10);
     }
     if (GLI_gs_lCurrentDisplayMode == -1) {
-        GLI_gs_lCurrentDisplayMode = pfnFindMode(0x280, 0x1E0, 0x10);
+        const SDL_DisplayMode *p_stDesktop = SDL_GetDesktopDisplayMode(SDL_GetPrimaryDisplay());
+
+        if (p_stDesktop != NULL) {
+            GLI_gs_lCurrentDisplayMode = pfnFindMode((unsigned long)p_stDesktop->w,
+                                               (unsigned long)p_stDesktop->h, 0x10);
+        }
         if (GLI_gs_lCurrentDisplayMode == -1) {
-            GLI_gs_lCurrentDisplayMode = 0;
+            GLI_gs_lCurrentDisplayMode = (long)GLI_gs_lNumberOfDisplayModes - 1;
         }
     }
     return 1;

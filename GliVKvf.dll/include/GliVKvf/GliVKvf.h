@@ -196,8 +196,6 @@ extern char             GLI_g_szVKDeviceName[256]; /* ubi.ini GLI_Device (GLI_VK
 long __cdecl GLI_fn_bLoadVKInstance(void);
 long __cdecl GLI_fn_bHasUsableVKDevice(void);
 long __cdecl GLI_fn_bCreateVKDevice(HWND hWnd);
-long __cdecl GLI_VK_fn_bSetFullscreenMode(long lWidth, long lHeight);
-void __cdecl GLI_VK_fn_vPrepareFullscreenShow(long lWidth, long lHeight);
 void __cdecl GLI_fn_vDestroyVKDevice(void);
 long __cdecl GLI_fn_lFindVKMemoryType(unsigned long ulTypeBits, VkMemoryPropertyFlags ulFlags);
 long __cdecl GLI_fn_bCreateVKBuffer(VkDeviceSize ulSize, VkBufferUsageFlags ulUsage, VkBuffer *p_hBuffer,

@@ -27,6 +27,9 @@ void __cdecl GLI_DRV_vNonOptimizedWindowedMode(void);
 void __cdecl GLI_DRV_vComputeFogEffect(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobaleMT);
 void __cdecl GLI_DRV_vDoOpaqueTextureSelection(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobaleMT);
 
+/* the game's window (SDL's) fullscreen in the display mode closest to lWidth x lHeight */
+struct SDL_Window;
+long __cdecl GLI_fn_bSetFullscreenMode(struct SDL_Window *p_stWindow, long lWidth, long lHeight);
 void __cdecl GLI_DRV_vActivateGli(void *hwnd, int active);
 void __cdecl GLI_DRV_vGetStats(unsigned long *out0, unsigned long *out1);
 void __cdecl GLI_DRV_vCloseDriver(void);

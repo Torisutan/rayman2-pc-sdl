@@ -33,8 +33,6 @@ void GAM_fn_vCopyFolderTime(const char *szFrom, const char *szTo);
 /* the window as the engine's handle: its HWND on Windows, SDL's window itself elsewhere */
 HANDLE GAM_fn_hGetHandleOfWindow(SDL_Window *p_stWindow);
 SDL_Window *GAM_fn_p_stGetWindowOfHandle(HWND hWnd);
-/* before the window is minimized: SDL keeps the style it has now */
-void GAM_fn_vKeepWindowStyle(SDL_Window *p_stWindow);
 int GAM_fn_bIsSecondGame(void);
 void GAM_fn_vInitSystem(void);
 /* opens szFile as the desktop would */

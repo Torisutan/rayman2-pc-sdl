@@ -37,6 +37,7 @@ You need your own copy of the game. This repository contains no game data and no
 - Music no longer stops the picture on slow disks
 - Saving no longer stops the picture as long
 - Levels load faster from slow disks
+- Unknown resolution
 
 **In progress:**
 
