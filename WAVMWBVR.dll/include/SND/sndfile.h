@@ -27,7 +27,8 @@ void      SND_CALL SND_fn_vAddDataDirectory(const char* czDir);
 int       SND_CALL SND_fn_iGetIdDataDirectory(const char* szDir);
 SndBool   SND_CALL SND_fn_bIsDataDirectory(const char* szDir);
 void      SND_CALL SND_fn_vResolveFileName(char* RelativeName,char* AbsoluteName);
-SndBool   SND_CALL SND_fn_bFindFileName(char* RelativeName,char* AbsoluteName);
+tdhSndFile SND_CALL SND_fn_hFindAndOpenFile(char* RelativeName,char* AbsoluteName);
+tdhSndFile SND_CALL SND_fn_hResolveAndOpenFile(char* RelativeName,char* AbsoluteName);
 
 void      SND_CALL SND_fn_vSetSoftDirectory(char* czDir);
 char*		SND_CALL SND_fn_szGetSoftDirectory(void);

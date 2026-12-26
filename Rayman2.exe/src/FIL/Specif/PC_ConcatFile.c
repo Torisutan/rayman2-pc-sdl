@@ -7,6 +7,7 @@
 #include <fcntl.h>
 #include <limits.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
 
@@ -409,10 +410,109 @@ FIL_tdxHandleToConcatFile __cdecl FIL_fn_vOpenConcatFile(char *p_szFilename)
     return hConcatFile;
 }
 
+/* The blocks of a container read last (docs/DEVIATIONS.md 112): a level takes about 360 textures of a few KB
+   from Textures.cnt, most of them near each other but not in order; one seek each took most of the
+   level change on a slow disk. FIL_C_lNbBlocks * FIL_C_ulBlockSize bytes while a level loads; a target
+   with little memory does with 4 blocks (measured: 1.7 s instead of 1.5 s, without blocks 4.4 s). */
+#define FIL_C_ulBlockSize   0x10000UL
+#define FIL_C_lNbBlocks     16
+
+typedef struct
+{
+    unsigned long ulNumber;     /* place in the file / FIL_C_ulBlockSize */
+    unsigned long ulSize;       /* bytes there; 0: none */
+    unsigned long ulLastUse;
+} FIL_tdstBlock;
+
+static FIL_tdstBlock    gs_a_stBlock[FIL_C_lNbBlocks];
+static unsigned char   *gs_d_ucBlocks = NULL;
+static FILE            *gs_p_stBlockFile = NULL;    /* the file they come from */
+static unsigned long    gs_ulBlockUse = 0;
+static unsigned long    gs_ulBlockPos = 0;          /* where that file stands */
+
+static void fn_vFreeBlocks(void)
+{
+    free(gs_d_ucBlocks);
+    gs_d_ucBlocks = NULL;
+    gs_p_stBlockFile = NULL;
+    memset(gs_a_stBlock, 0, sizeof(gs_a_stBlock));
+}
+
+/* the block ulNumber of gs_p_stBlockFile; NULL: not readable */
+static unsigned char *fn_p_ucGetBlock(unsigned long ulNumber, unsigned long *p_ulSize)
+{
+    FIL_tdstBlock *p_stBlock = &gs_a_stBlock[0];
+    unsigned char *p_ucData;
+    long           i;
+
+    for (i = 0; i < FIL_C_lNbBlocks; i++) {
+        if (gs_a_stBlock[i].ulSize != 0 && gs_a_stBlock[i].ulNumber == ulNumber) {
+            p_stBlock = &gs_a_stBlock[i];
+            break;
+        }
+        if (gs_a_stBlock[i].ulLastUse < p_stBlock->ulLastUse)
+            p_stBlock = &gs_a_stBlock[i];
+    }
+    p_ucData = gs_d_ucBlocks + (p_stBlock - gs_a_stBlock) * (long)FIL_C_ulBlockSize;
+    if (i == FIL_C_lNbBlocks) {
+        p_stBlock->ulSize = 0;
+        if (gs_ulBlockPos != ulNumber * FIL_C_ulBlockSize
+            && fseek(gs_p_stBlockFile, (long)(ulNumber * FIL_C_ulBlockSize), SEEK_SET) != 0) {
+            gs_ulBlockPos = ULONG_MAX;
+            return NULL;
+        }
+        p_stBlock->ulSize   = (unsigned long)fread(p_ucData, 1, FIL_C_ulBlockSize, gs_p_stBlockFile);
+        p_stBlock->ulNumber = ulNumber;
+        gs_ulBlockPos = ulNumber * FIL_C_ulBlockSize + p_stBlock->ulSize;
+        if (p_stBlock->ulSize != FIL_C_ulBlockSize)
+            gs_ulBlockPos = ULONG_MAX;      /* the end of the file, or an error: seek next time */
+    }
+    p_stBlock->ulLastUse = ++gs_ulBlockUse;
+    *p_ulSize = p_stBlock->ulSize;
+    return p_ucData;
+}
+
+/* fseek to ulPos and fread of ulSize bytes, through the blocks */
+static unsigned long fn_ulReadThroughBlocks(FILE *p_stFile, unsigned long ulPos, unsigned long ulSize, unsigned char *p_ucDest)
+{
+    unsigned char *p_ucBlock;
+    unsigned long  ulInBlock;
+    unsigned long  ulPart;
+    unsigned long  ulDone = 0;
+
+    if (gs_p_stBlockFile != p_stFile) {
+        fn_vFreeBlocks();
+        if (ulSize < FIL_C_ulBlockSize)
+            gs_d_ucBlocks = (unsigned char *)malloc(FIL_C_lNbBlocks * FIL_C_ulBlockSize);
+        if (gs_d_ucBlocks != NULL)
+            gs_p_stBlockFile = p_stFile;
+        gs_ulBlockPos = ULONG_MAX;
+    }
+    if (gs_d_ucBlocks == NULL || ulSize >= FIL_C_ulBlockSize) {     /* a picture of its own, or no memory */
+        gs_ulBlockPos = ULONG_MAX;
+        fseek(p_stFile, (long)ulPos, SEEK_SET);
+        return (unsigned long)fread(p_ucDest, 1, ulSize, p_stFile);
+    }
+    while (ulDone < ulSize) {
+        p_ucBlock = fn_p_ucGetBlock((ulPos + ulDone) / FIL_C_ulBlockSize, &ulInBlock);
+        ulPart = (ulPos + ulDone) % FIL_C_ulBlockSize;
+        if (p_ucBlock == NULL || ulPart >= ulInBlock)
+            break;
+        ulInBlock -= ulPart;
+        if (ulInBlock > ulSize - ulDone)
+            ulInBlock = ulSize - ulDone;
+        memcpy(p_ucDest + ulDone, p_ucBlock + ulPart, ulInBlock);
+        ulDone += ulInBlock;
+    }
+    return ulDone;
+}
+
 /* 0x00493590 */
 void __cdecl FIL_fn_vCloseConcatFile(FIL_tdxHandleToConcatFile *hConcatFile)
 {
     if (*hConcatFile != NULL) {
+        if (((FIL_tdstConcatFile *)*hConcatFile)->p_stFile == gs_p_stBlockFile)
+            fn_vFreeBlocks();
         fclose(((FIL_tdstConcatFile *)*hConcatFile)->p_stFile);
         fn_vDestroyConcatFileHandle(*hConcatFile);
         *hConcatFile = NULL;
@@ -525,12 +625,15 @@ unsigned long __cdecl FIL_fn_ulReadFromFileToCacheinConcatFile(FIL_tdstFileInCon
     unsigned long ulBytesRead;
     unsigned long ulIdx;
 
-    fseek(hHandleToFile->p_stFile, hHandleToFile->ulFileActualSeek, SEEK_SET);
-
+    ulBytesRead = hHandleToFile->ulCacheSize;
     if (hHandleToFile->ulCacheSize + hHandleToFile->ulFileActualSeek > hHandleToFile->ulFileEndSeek)
-        ulBytesRead = fread(hHandleToFile->p_ucCache, 1, hHandleToFile->ulFileEndSeek - hHandleToFile->ulFileActualSeek, hHandleToFile->p_stFile);
-    else
-        ulBytesRead = fread(hHandleToFile->p_ucCache, 1, hHandleToFile->ulCacheSize, hHandleToFile->p_stFile);
+        ulBytesRead = hHandleToFile->ulFileEndSeek - hHandleToFile->ulFileActualSeek;
+    if (hHandleToFile->bUseConcatFile)
+        ulBytesRead = fn_ulReadThroughBlocks(hHandleToFile->p_stFile, hHandleToFile->ulFileActualSeek, ulBytesRead, hHandleToFile->p_ucCache);
+    else {
+        fseek(hHandleToFile->p_stFile, hHandleToFile->ulFileActualSeek, SEEK_SET);
+        ulBytesRead = fread(hHandleToFile->p_ucCache, 1, ulBytesRead, hHandleToFile->p_stFile);
+    }
     hHandleToFile->ulFileActualSeek += ulBytesRead;
     hHandleToFile->ulCacheSeek = 0;
     hHandleToFile->ulCacheSize = ulBytesRead;
@@ -773,6 +876,7 @@ void __cdecl FIL_fn_vInitGlobalHandleToFileInConcatFile(void)
 /* 0x00493c80 */
 void __cdecl FIL_fn_vFreeGlobalHandleToFileInConcatFile(void)
 {
+    fn_vFreeBlocks();       /* the level's textures are loaded */
     if (FIL_g_hHandleToFileInConcatFile != NULL) {
 
         FIL_g_hHandleToFileInConcatFile->ulCacheCheckSum =

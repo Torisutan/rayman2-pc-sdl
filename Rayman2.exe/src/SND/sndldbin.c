@@ -154,8 +154,7 @@ int __cdecl fn_bLoadDataBankWithoutResolve(SND_PC_tdstBankDescElt *pElt)
     unsigned long ulAcc;
 
     pElt->eState = BANK_LOADING;
-    SND_fn_vResolveFileName((char *)pElt->szFileName, szPath);
-    hFile = SND_fn_hOpenFileReadSnd(szPath);
+    hFile = SND_fn_hResolveAndOpenFile((char *)pElt->szFileName, szPath);
     if (hFile == OPENFILESND_FAILED)
     {
         SND_fn_vDisplayError(10, szPath);

@@ -5,8 +5,8 @@
 
   GetPrivateProfileStringA and WritePrivateProfileStringA on the C runtime, behind
   FIL_fn_ulGetProfileString and FIL_fn_bWriteProfileString (FIL/FIL_pc.h). The file is
-  read whole for every call, as the engine reads a few keys at start and writes one now
-  and then. Lines are "[section]" or "key=value";
+  kept in memory while its size and time stay the same: a level change asks for 20 keys
+  (docs/DEVIATIONS.md 112). Lines are "[section]" or "key=value";
   names compare without case, blanks around names and values do not count, and a value
   enclosed in quotes loses them. Only the first section of a name counts. Other lines
   are kept as they are.
@@ -21,6 +21,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#include <sys/stat.h>
 #include "SND/snddef.h"
 
 
@@ -45,7 +46,7 @@ typedef struct FIL_tdstIniText_
                   cannot be read
  ----------------------------------------------------------------------------------------
  */
-static char *fn_p_cLoadIni(const char *szFileName, long *p_lSize)
+static char *fn_p_cReadIni(const char *szFileName, long *p_lSize)
 {
     FILE *p_stFile = fopen(szFileName, "rb");
     char *d_cText;
@@ -65,6 +66,46 @@ static char *fn_p_cLoadIni(const char *szFileName, long *p_lSize)
     fclose(p_stFile);
     d_cText[lSize] = '\0';
     *p_lSize = lSize;
+    return d_cText;
+}
+
+/* The ini file read last. The engine reads and writes ini files from its main thread only. */
+static char        *gs_d_cIniText = NULL;
+static long         gs_lIniSize;
+static char         gs_szIniName[260];
+static struct stat  gs_stIniStat;
+
+static void fn_vForgetIni(void)
+{
+    free(gs_d_cIniText);
+    gs_d_cIniText = NULL;
+}
+
+/* as fn_p_cReadIni, from memory if the file is still the same */
+static char *fn_p_cLoadIni(const char *szFileName, long *p_lSize)
+{
+    char        szSystem[LDR_C_lMaxPath];
+    struct stat stStat;
+    char       *d_cText;
+
+    if ( strlen(szFileName) >= sizeof(gs_szIniName) || stat(LDR_fn_szSystemPath(szFileName, szSystem), &stStat) != 0 )
+        return fn_p_cReadIni(szFileName, p_lSize);
+    if ( gs_d_cIniText == NULL || strcmp(gs_szIniName, szFileName) != 0
+      || stStat.st_size != gs_stIniStat.st_size || stStat.st_mtime != gs_stIniStat.st_mtime
+      || stStat.st_ino != gs_stIniStat.st_ino || stStat.st_dev != gs_stIniStat.st_dev )
+    {
+        fn_vForgetIni();
+        gs_d_cIniText = fn_p_cReadIni(szFileName, &gs_lIniSize);
+        if ( gs_d_cIniText == NULL )
+            return NULL;
+        strcpy(gs_szIniName, szFileName);
+        gs_stIniStat = stStat;
+    }
+    d_cText = (char *)malloc((size_t)gs_lIniSize + 1);
+    if ( d_cText == NULL )
+        return NULL;
+    memcpy(d_cText, gs_d_cIniText, (size_t)gs_lIniSize + 1);
+    *p_lSize = gs_lIniSize;
     return d_cText;
 }
 
@@ -425,6 +466,7 @@ int __cdecl FIL_fn_bWriteProfileString(const char *szSection, const char *szKey,
 
     if ( bOk )
     {
+        fn_vForgetIni();
         p_stFile = fopen(szFileName, "wb");
         bOk = (p_stFile != NULL);
         if ( bOk )

@@ -86,9 +86,7 @@ static char *fn_d_cReadFile(char *szFileName,unsigned long *p_ulSize)
 	unsigned long	ulSize = 0;
 	unsigned long	ulRead;
 
-	if (!SND_fn_bFindFileName(szFileName,szPath))
-		return NULL;
-	hFile = SND_fn_hOpenFileReadSnd(szPath);
+	hFile = SND_fn_hFindAndOpenFile(szFileName,szPath);
 	if (hFile == OPENFILESND_FAILED)
 		return NULL;
 	do
@@ -263,8 +261,7 @@ tdhSndFile SND_pc_fn_hOpenStreamAhead(char *szFileName,char *szPath)
 	d_stStream->hFile = OPENFILESND_FAILED;
 	if (!fn_bTakeAhead(d_stStream))
 	{
-		SND_fn_vResolveFileName(szFileName,szPath);
-		d_stStream->hFile = SND_fn_hOpenFileReadSnd(szPath);
+		d_stStream->hFile = SND_fn_hResolveAndOpenFile(szFileName,szPath);
 		if (d_stStream->hFile == OPENFILESND_FAILED)
 		{
 			SDL_free(d_stStream);
