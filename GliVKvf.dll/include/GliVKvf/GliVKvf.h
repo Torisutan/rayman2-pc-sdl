@@ -304,12 +304,11 @@ VkAccelerationStructureKHR __cdecl GLI_fn_hPrepareHwScene(long lFrame, long *p_b
 #endif /* WIDE_POINTERS */
 
 /* ---- Entry points (GLI_g_stDriverVK, vk_drv.c) and what the shared files call ---- */
-void __cdecl GLI_VK_DRV_xInitDriver(void *hWnd, unsigned long ulFullScreen, unsigned long ulWidth, unsigned long ulHeight, unsigned long ulBpp);
+void __cdecl GLI_VK_DRV_xInitDriver(void *hWnd, unsigned long ulWidth, unsigned long ulHeight, unsigned long ulBpp);
 long __cdecl GLI_VK_DRV_fnl_EnumModes(char *szDriverName, char *szDeviceName);
 int __cdecl GLI_VK_DRV_bLockDevice(void **pp_vVirtualScreen, long *p_lPitch);
 int __cdecl GLI_VK_DRV_bUnlockDevice(void);
 void __cdecl GLI_VK_DRV_vPrepareForGliFullScreen(void *hWnd);
-void __cdecl GLI_VK_DRV_vReadaptDisplay(void);
 int __cdecl GLI_VK_DRV_bBeginScene(void);
 int __cdecl GLI_VK_DRV_bEndScene(void);
 void __cdecl GLI_VK_DRV_vFlipDevice(void);
@@ -329,9 +328,8 @@ void __cdecl GLI_VK_DRV_vSetObjectLights(long lNbLights, const GLI_tdstHwObjectL
 long __cdecl GLI_VK_DRV_xSendElementIndexedTriangles(GLI_tdxHandleToHwElement hElement, long lMaterial, const GLI_tdstHwDraw *p_stDraw);
 long __cdecl GLI_VK_DRV_xSendElementMorphTriangles(GLI_tdxHandleToHwElement hStart, GLI_tdxHandleToHwElement hEnd,
                                                     float xRatio, long lMaterial, const GLI_tdstHwDraw *p_stDraw);
-int __cdecl GLI_VK_CreateOrResetDevice(HWND hwnd, BOOL fullscreen, LONG width, LONG height, LONG bpp);
+int __cdecl GLI_VK_CreateOrResetDevice(HWND hwnd, LONG width, LONG height, LONG bpp);
 int __cdecl GLI_VK_ReleaseDeviceObjects(int releaseDirectDraw);
-int __cdecl GLI_VK_DestroyOrCleanupDevice(void);
 void __cdecl GLI_VK_fn_vSetRenderState(DWORD ulState, DWORD ulValue);
 void __cdecl GLI_VK_fn_vSetTextureStageState(DWORD ulStage, DWORD ulType, DWORD ulValue);
 void __cdecl GLI_VK_fn_vSetTexture(DWORD ulStage, void *p_vTexture);

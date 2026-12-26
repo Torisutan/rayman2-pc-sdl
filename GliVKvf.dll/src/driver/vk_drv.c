@@ -94,7 +94,7 @@ static void fn_vEndOnInitError(void)
 static void fn_vForgetStretchedBitmap(void);
 
 void __cdecl
-GLI_VK_DRV_xInitDriver(void *hwnd, unsigned long fullscreen, unsigned long width, unsigned long height, unsigned long bpp)
+GLI_VK_DRV_xInitDriver(void *hwnd, unsigned long width, unsigned long height, unsigned long bpp)
 {
     /* the engine's viewing list, allocated by the driver as the Direct3D 6 driver does */
     GLI_BIG_GLOBALS->p_TheZListe = malloc(sizeof(GLI_tdstZListe));
@@ -111,20 +111,17 @@ GLI_VK_DRV_xInitDriver(void *hwnd, unsigned long fullscreen, unsigned long width
         fn_vEndOnInitError();
     }
     /* the hidden window asks for its mode before it is shown: the device reads the final size */
-    if ( fullscreen )
-    {
-        GLI_fn_bSetFullscreenMode((SDL_Window *)GLI_VK_g_p_stSDLWindow, width, height);
-    }
+    GLI_fn_bSetFullscreenMode((SDL_Window *)GLI_VK_g_p_stSDLWindow, width, height);
     SDL_ShowWindow((SDL_Window *)GLI_VK_g_p_stSDLWindow);
     SDL_SyncWindow((SDL_Window *)GLI_VK_g_p_stSDLWindow);
     SDL_RaiseWindow((SDL_Window *)GLI_VK_g_p_stSDLWindow);
 
-    if ( GLI_VK_CreateOrResetDevice(hwnd, fullscreen, width, height, bpp) == 0 )
+    if ( GLI_VK_CreateOrResetDevice(hwnd, width, height, bpp) == 0 )
     {
         GLI_g_ActivateGliFlag = 1;
     }
     memset(&GLI_g_stCaps, 0, sizeof(tdstGliCaps));
-    fn_vReadCaps(&GLI_g_stCaps, fullscreen ? bpp : 32, &GLI_g_stVKDeviceProperties);
+    fn_vReadCaps(&GLI_g_stCaps, bpp, &GLI_g_stVKDeviceProperties);
     GLI_fn_vInitTextureFormats();
 }
 
@@ -370,9 +367,7 @@ GLI_VK_DRV_vWrite16bBitmapToBackBuffer(void *pSrc, long lW, long lH,
 /* what the shared files call */
 static const GLI_tdstDriverDevice GLI_gs_stDevice =
 {
-    .CreateOrResetDevice = GLI_VK_CreateOrResetDevice,
     .ReleaseDeviceObjects = GLI_VK_ReleaseDeviceObjects,
-    .DestroyOrCleanupDevice = GLI_VK_DestroyOrCleanupDevice,
     .vClearDevice = GLI_VK_DRV_vClearDevice,
     .vPrepareForGliFullScreen = GLI_VK_DRV_vPrepareForGliFullScreen,
     .vSetRenderState = GLI_VK_fn_vSetRenderState,
@@ -393,8 +388,6 @@ const GLI_tdstDriver GLI_g_stDriverVK =
     .fnl_EnumModes = GLI_VK_DRV_fnl_EnumModes,
     .bLockDevice = GLI_VK_DRV_bLockDevice,
     .bUnlockDevice = GLI_VK_DRV_bUnlockDevice,
-    .vPrepareForGliFullScreen = GLI_VK_DRV_vPrepareForGliFullScreen,
-    .vReadaptDisplay = GLI_VK_DRV_vReadaptDisplay,
     .bBeginScene = GLI_VK_DRV_bBeginScene,
     .bEndScene = GLI_VK_DRV_bEndScene,
     .vFlipDevice = GLI_VK_DRV_vFlipDevice,

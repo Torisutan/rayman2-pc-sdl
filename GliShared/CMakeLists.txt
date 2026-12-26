@@ -17,13 +17,8 @@ add_library(GliShared STATIC
   src/clip/clip_send_triangles.c
   src/clip/clip_staging.c
   src/clip/GLI_ResetClipPipeline.c
-  src/device/GLI_DRV_bPrepareForGliWindowed.c
-  src/device/GLI_DRV_bWindowedModeIsOptimized.c
   src/device/GLI_DRV_vClearZBufferRegion.c
-  src/device/GLI_DRV_vNonOptimizedWindowedMode.c
-  src/device/GLI_DRV_vOptimizedWindowedMode.c
   src/device/GLI_fn_bSetFullscreenMode.c
-  src/driver/GLI_DRV_hChangeMode.c
   src/driver/GLI_DRV_lGetSizeOfTexture.c
   src/driver/GLI_DRV_vActivateGli.c
   src/driver/GLI_DRV_vCloseDriver.c

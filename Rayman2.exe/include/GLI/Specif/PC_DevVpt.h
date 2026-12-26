@@ -11,7 +11,6 @@ void          __cdecl GLI_PC_fn_vEndScene(unsigned short hDevice);   /* 0x420b10
 
 /* 0x004211C0 */
 struct GLD_stDevice;
-long __cdecl GLD_PC_bRecreateDevice(GLD_tdhDevice hDev, struct GLD_stDevice *p_stDev);
 
 /* 0x00420630 */
 long __cdecl GLD_PC_lFindFreeDeviceHandle(short *p_hDev);

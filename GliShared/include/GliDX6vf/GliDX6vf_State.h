@@ -22,7 +22,6 @@ typedef struct GLI_tdstTLVertex_
     float tu, tv;
 } GLI_tdstTLVertex;
 
-extern BOOL GLI_g_IsFullscreen;
 extern BOOL GLI_g_ActivateGliFlag;
 extern LONG GLI_g_SavedWidth;
 extern LONG GLI_g_SavedHeight;
@@ -101,9 +100,7 @@ extern float GLI_g_UVScrollV;
    the bound driver in GLI_g_p_stDevice (GLI_DRV_vSetDevice, from the driver's table). */
 typedef struct GLI_tdstDriverDevice_
 {
-    int  (__cdecl *CreateOrResetDevice)(HWND hwnd, BOOL fullscreen, LONG width, LONG height, LONG bpp);
     int  (__cdecl *ReleaseDeviceObjects)(int releaseDirectDraw);
-    int  (__cdecl *DestroyOrCleanupDevice)(void);
     void (__cdecl *vClearDevice)(int clearZBuffer, int clearColor, unsigned long color);
     void (__cdecl *vPrepareForGliFullScreen)(void *hwnd);
     void (__cdecl *vSetRenderState)(DWORD ulState, DWORD ulValue);

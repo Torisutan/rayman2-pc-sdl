@@ -12,9 +12,6 @@ struct GLD_tdstViewportAttributes_;
 
 long __cdecl GLI_DRV_lGetSizeOfTexture(struct GLI_tdstTexture_ *p_stTexture);
 
-long __cdecl GLI_DRV_hChangeMode(int fullscreen, long width, long height, long bpp);
-int __cdecl GLI_DRV_bPrepareForGliWindowed(void *hwnd);
-int __cdecl GLI_DRV_bWindowedModeIsOptimized(void);
 void __cdecl GLI_DRV_vClearZBufferRegion(long x0, long x1, long y0, long y1);
 
 struct GLI_tdstInternalGlobalValuesFor3dEngine_;
@@ -22,8 +19,6 @@ void __cdecl GLI_DRV_vSetZClip(float zClip, struct GLI_tdstInternalGlobalValuesF
 void __cdecl GLI_DRV_vSetClipWindow(float x0, float x1, float y0, float y1, struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobaleMT);
 void __cdecl GLI_DRV_vAddBlackPolygon(long left, long top, long right, long bottom);
 void __cdecl GLI_DRV_vNoBlackPolygon(void);
-void __cdecl GLI_DRV_vOptimizedWindowedMode(void);
-void __cdecl GLI_DRV_vNonOptimizedWindowedMode(void);
 void __cdecl GLI_DRV_vComputeFogEffect(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobaleMT);
 void __cdecl GLI_DRV_vDoOpaqueTextureSelection(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobaleMT);
 

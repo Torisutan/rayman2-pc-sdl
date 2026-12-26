@@ -105,9 +105,6 @@ extern int (*GLI_DRV_g_bEndScene)(void);
 extern void (*GLI_DRV_g_xSendListToViewport)(
     struct GLD_tdstViewportAttributes_ *p_stVpt);
 
-/* 0x00504878 */
-extern void (*GLI_DRV_g_vReadaptDisplay)(void);
-
 extern void (*GLI_DRV_g_vWrite16bBitmapToBackBuffer)(void *p_vSourceBuffer, long lWidth, long lHeight,
     long lDestLeft, long lDestTop, long lDestRight, long lDestBottom);        /* 0x00504540 */
 
@@ -131,23 +128,11 @@ extern void (*GLI_DRV_g_vClearZBufferRegion)(long lXStart, long lXEnd, long lYSt
 
 extern long (*GLI_DRV_g_fnl_EnumModes)(char *szDriverName, char *szDeviceName); /* 0x00504850 */
 
-extern long (*GLI_DRV_g_hChangeMode)(int bFullscreen, long lWidth, long lHeight, long lBpp); /* 0x00504820 */
-
 extern int  (*GLI_DRV_g_bLockDevice)(void **pp_vVirtualScreen, long *p_lPitch); /* 0x00504860 */
 
 extern int  (*GLI_DRV_g_bUnlockDevice)(void);                                 /* 0x0050453C */
 
-extern int  (*GLI_DRV_g_bPrepareForGliWindowed)(void *hWnd);                  /* 0x00504874 */
-
-extern void (*GLI_DRV_g_vPrepareForGliFullScreen)(void *hWnd);               /* 0x0050484C */
-
 extern void (*GLI_DRV_g_vActivateGli)(void *hWnd, int bActivate);             /* 0x00504814 */
-
-extern int  (*GLI_DRV_g_bWindowedModeIsOptimized)(void);                      /* 0x00504810 */
-
-extern void (*GLI_DRV_g_vOptimizedWindowedMode)(void);                        /* 0x0050487C */
-
-extern void (*GLI_DRV_g_vNonOptimizedWindowedMode)(void);                     /* 0x00504864 */
 
 extern void (*GLI_DRV_g_xClearViewingList)(void);                             /* 0x00504848 */
 

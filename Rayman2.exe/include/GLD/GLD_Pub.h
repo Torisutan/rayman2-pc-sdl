@@ -102,13 +102,11 @@ extern BOOL GLD_bEndWriteToDevice( GLD_tdhDevice hNotUsed );
 extern BOOL GLD_bFlipDeviceWithSynchro(GLD_tdhDevice hDev,enum Synchro eSynchro);
 
 extern    BOOL GLD_bDeleteDevice( GLD_tdhDevice );
-extern    BOOL GLD_bSwapDeviceMode( GLD_tdhDevice, BOOL );
-extern    BOOL GLD_bSwapToWindowedMode( GLD_tdhDevice, BOOL );
+extern    BOOL GLD_bActivateDevice( GLD_tdhDevice, BOOL );
 extern    BOOL GLD_bSwapToFullScreen( GLD_tdhDevice, BOOL );
 extern    BOOL GLD_bSetNewWindowForDevice( GLD_tdhDevice, HWND );
 extern    BOOL GLD_bClearDevice( GLD_tdhDevice );
 extern    BOOL GLD_bClearDeviceWithChoice( GLD_tdhDevice, short );
-extern    BOOL GLD_bSetFullScreenModeForDevice( GLD_tdhDevice, DWORD, DWORD, DWORD, HWND );
 void GLD_vSetWindowOfDevice(GLD_tdhDevice hDev, HWND hWnd);     /* the game's window was replaced */
 extern    BOOL GLD_bSetBackgroundColorForDevice( GLD_tdhDevice, COLORREF );
 extern    BOOL GLD_bHandleResolutionChange();

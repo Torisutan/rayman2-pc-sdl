@@ -30,7 +30,7 @@
 #include "GLI/Specif/PC_DllInterface.h"
 #include "GLI/Specif/GLI_Drivers.h"
 /* 0x00504840 */
-void (*GLI_DRV_g_xInitDriver)(void *hWnd, unsigned long ulFullScreen, unsigned long ulWidth,
+void (*GLI_DRV_g_xInitDriver)(void *hWnd, unsigned long ulWidth,
     unsigned long ulHeight, unsigned long ulBpp);   /* 0x00504840 */
 
 struct GLI_tdstInternalGlobalValuesFor3dEngine_ *GLI_BIG_GLOBALS;   /* 0x005036AC */
@@ -110,7 +110,7 @@ void __cdecl GLI_xInitGli(void)
     GLI_BIG_GLOBALS->p_TheZListe = 0;
     GLI_g_stCaps.xRefreshRate = 0.0f;
 
-    GLI_DRV_g_xInitDriver((HWND)GAM_fn_hGetWindowHandle(), GLI_fn_lIsFullScreenMode(),
+    GLI_DRV_g_xInitDriver((HWND)GAM_fn_hGetWindowHandle(),
                           GLI_fn_lDisplayModeWidth(), GLI_fn_lDisplayModeHeight(), GLI_fn_lDisplayModeBPP());
 
     if ((GLI_g_stCaps.xRefreshRate < GLI_K_xRefreshRateMin) ||

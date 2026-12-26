@@ -1,7 +1,5 @@
 #include "GliDX6vf/GliDX6vf_State.h"
 
-/* 0x1000DF44 */
-BOOL GLI_g_IsFullscreen = TRUE;
 BOOL GLI_g_ActivateGliFlag = TRUE;
 LONG GLI_g_SavedWidth = 0;
 LONG GLI_g_SavedHeight = 0;

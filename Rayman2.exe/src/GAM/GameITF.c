@@ -122,14 +122,12 @@ void __cdecl GLI_FatalExitOrSleep(void)
 void fn_uiEngineMainLoop(void)
 {
 
-    GLI_fn_vNonOptimizedWindowedMode();        /* 0x422040 */
     GAM_PC_fn_vOpenEngineEventsForwarder();    /* 0x401080 */
     if (GAM_PC_fn_bExitEventOrEndOfGame() == 0)
     {
         do
         {
             GAM_PC_fn_vChooseTheGoodInit();    /* 0x4010b0 */
-            GLI_fn_vOptimizedWindowedMode();   /* 0x422030 */
             if (GAM_PC_fn_bExitEventOrEndOfOneStep() == 0)
             {
                 do
@@ -137,7 +135,6 @@ void fn_uiEngineMainLoop(void)
                     GAM_PC_fn_vOneTrameWithPauseHandshake();
                 } while (GAM_PC_fn_bExitEventOrEndOfOneStep() == 0);
             }
-            GLI_fn_vNonOptimizedWindowedMode(); /* 0x422040 */
             GAM_PC_fn_vChooseTheGoodDesInit();
         } while (GAM_PC_fn_bExitEventOrEndOfGame() == 0);
     }

@@ -11,12 +11,7 @@
 
 #define GLI_M_SHAREDENTRYPOINTS \
     .vCloseDriver = GLI_DRV_vCloseDriver, \
-    .hChangeMode = GLI_DRV_hChangeMode, \
-    .bPrepareForGliWindowed = GLI_DRV_bPrepareForGliWindowed, \
     .vActivateGli = GLI_DRV_vActivateGli, \
-    .bWindowedModeIsOptimized = GLI_DRV_bWindowedModeIsOptimized, \
-    .vOptimizedWindowedMode = GLI_DRV_vOptimizedWindowedMode, \
-    .vNonOptimizedWindowedMode = GLI_DRV_vNonOptimizedWindowedMode, \
     .vClearZBufferRegion = GLI_DRV_vClearZBufferRegion, \
     .vAddBlackPolygon = GLI_DRV_vAddBlackPolygon, \
     .vNoBlackPolygon = GLI_DRV_vNoBlackPolygon, \

@@ -11,9 +11,6 @@ void __cdecl GLI_vSignalCurrentMemoryChannel(unsigned char CurrentChannel);
 void __cdecl GLI_vKillMemoryChannel(unsigned char CurrentChannel);
 
 /* 0x00422020 */
-extern int GLI_fn_cWindowedModeIsOptimized(void);
-extern void GLI_fn_vOptimizedWindowedMode(void);
-extern void GLI_fn_vNonOptimizedWindowedMode(void);
 
 /* 0x00421670 */
 void __cdecl GLI_xInitGli(void);

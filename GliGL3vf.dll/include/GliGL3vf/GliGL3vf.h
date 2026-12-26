@@ -280,12 +280,11 @@ long __cdecl GLI_GL3_fn_bDrawBitmapRows(const unsigned int *p_ulRows, long lWidt
 void __cdecl GLI_fn_vFlushDraws(long bInvalidate);
 
 /* ---- Entry points (GLI_g_stDriverGL3, ogl_drv.c) and what the shared files call ---- */
-void __cdecl GLI_GL3_DRV_xInitDriver(void *hWnd, unsigned long ulFullScreen, unsigned long ulWidth, unsigned long ulHeight, unsigned long ulBpp);
+void __cdecl GLI_GL3_DRV_xInitDriver(void *hWnd, unsigned long ulWidth, unsigned long ulHeight, unsigned long ulBpp);
 long __cdecl GLI_GL3_DRV_fnl_EnumModes(char *szDriverName, char *szDeviceName);
 int __cdecl GLI_GL3_DRV_bLockDevice(void **pp_vVirtualScreen, long *p_lPitch);
 int __cdecl GLI_GL3_DRV_bUnlockDevice(void);
 void __cdecl GLI_GL3_DRV_vPrepareForGliFullScreen(void *hWnd);
-void __cdecl GLI_GL3_DRV_vReadaptDisplay(void);
 int __cdecl GLI_GL3_DRV_bBeginScene(void);
 int __cdecl GLI_GL3_DRV_bEndScene(void);
 void __cdecl GLI_GL3_DRV_vFlipDevice(void);
@@ -305,9 +304,8 @@ void __cdecl GLI_GL3_DRV_vSetObjectLights(long lNbLights, const GLI_tdstHwObject
 long __cdecl GLI_GL3_DRV_xSendElementIndexedTriangles(GLI_tdxHandleToHwElement hElement, long lMaterial, const GLI_tdstHwDraw *p_stDraw);
 long __cdecl GLI_GL3_DRV_xSendElementMorphTriangles(GLI_tdxHandleToHwElement hStart, GLI_tdxHandleToHwElement hEnd,
                                                     float xRatio, long lMaterial, const GLI_tdstHwDraw *p_stDraw);
-int __cdecl GLI_GL3_CreateOrResetDevice(HWND hwnd, BOOL fullscreen, LONG width, LONG height, LONG bpp);
+int __cdecl GLI_GL3_CreateOrResetDevice(HWND hwnd, LONG width, LONG height, LONG bpp);
 int __cdecl GLI_GL3_ReleaseDeviceObjects(int releaseDirectDraw);
-int __cdecl GLI_GL3_DestroyOrCleanupDevice(void);
 void __cdecl GLI_GL3_fn_vSetRenderState(DWORD ulState, DWORD ulValue);
 void __cdecl GLI_GL3_fn_vSetTextureStageState(DWORD ulStage, DWORD ulType, DWORD ulValue);
 void __cdecl GLI_GL3_fn_vSetTexture(DWORD ulStage, void *p_vTexture);

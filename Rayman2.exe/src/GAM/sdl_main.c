@@ -117,85 +117,50 @@ static void fn_vSetTitle(const char *szTitle)
 
 /*
  ----------------------------------------------------------------------------------------
-  Description   : Fullscreen again on activation: the device back to its display mode
+  Description   : The game goes to the background: the renderer driver stops drawing
  ----------------------------------------------------------------------------------------
  */
-unsigned long __cdecl GAM_PC_fn_vHandleActivateEnterFullScreen(int iFlag)
+static void fn_vDeactivateDisplay(void)
 {
-    short hDevice = (short)fn_hGetGLDDevice(0);
-
-    if ( (char)GLI_fn_cWindowedModeIsOptimized() )
+    if ( GLD_bActivateDevice((short)fn_hGetGLDDevice(0), 0) == 0 )
     {
-        MAIN_fn_vSetDeviceWidth(0x140, 200);
+        return;
+    }
+    gs_ulPauseFlag = 0;
+    if ( (unsigned char)fn_eGetEngineMode() != EM_ModeStoppingProgram )
+    {
+        GAM_fn_vActualizeAllGameViewportSize();
     }
 
-    if ( GLD_bSetFullScreenModeForDevice(hDevice,
-                                         GAM_PC_fn_ulGetDisplayWidth(),
-                                         GAM_PC_fn_ulGetDisplayHeight(),
-                                         0x10,
-                                         (HWND)(*g_hWnd)) != 0 )
+    switch ( (unsigned char)fn_eGetEngineMode() )
     {
-        if ( GLD_bSwapDeviceMode(hDevice, iFlag) != 0 )
-        {
-            gs_ulPauseFlag = 0;
-            if ( (unsigned char)fn_eGetEngineMode() != EM_ModeStoppingProgram )
-            {
-                GAM_fn_vActualizeAllGameViewportSize();
-            }
-
-            switch ( (unsigned char)fn_eGetEngineMode() )
-            {
-                case 1: case 3: case 5:
-                    VIG_fn_vRefreshActualVignette();
-                    break;
-            }
-            return 1;
-        }
+        case 1: case 3: case 5:
+            VIG_fn_vRefreshActualVignette();
+            break;
     }
-
-    MAIN_fn_vSetDeviceWidth(GLI_fn_lDisplayModeWidth(), GLI_fn_lDisplayModeHeight());
-    return 0;
 }
 
 /*
  ----------------------------------------------------------------------------------------
-  Description   : Windowed on deactivation: the device to the windowed mode
+  Description   : The game is back: the driver takes its display mode again and draws
  ----------------------------------------------------------------------------------------
  */
-unsigned long __cdecl GAM_PC_fn_vHandleActivateExitToWindowed(int iFlag)
+static void fn_vActivateDisplay(void)
 {
-    short hDevice = (short)fn_hGetGLDDevice(0);
-
-    MAIN_fn_vSetDeviceWidth(GLI_fn_lDisplayModeWidth(), GLI_fn_lDisplayModeHeight());
-
-    if ( GLD_bSetFullScreenModeForDevice(hDevice,
-                                         GAM_PC_fn_ulGetDisplayWidth(),
-                                         GAM_PC_fn_ulGetDisplayHeight(),
-                                         0x10,
-                                         (HWND)(*g_hWnd)) != 0 )
+    if ( GLD_bActivateDevice((short)fn_hGetGLDDevice(0), 1) == 0 )
     {
-        if ( GLD_bSwapToWindowedMode(hDevice, iFlag) != 0 )
-        {
-            if ( (unsigned char)fn_eGetEngineMode() != EM_ModeStoppingProgram )
-            {
-                GAM_fn_vActualizeAllGameViewportSize();
-            }
-            if ( (unsigned char)fn_eGetEngineMode() != EM_ModePlaying )
-            {
-                VIG_fn_vRefreshActualVignette();
-            }
-            gs_ulPauseFlag = 1;
-            return 1;
-        }
+        return;
     }
-
-    return 0;
+    if ( (unsigned char)fn_eGetEngineMode() != EM_ModeStoppingProgram )
+    {
+        GAM_fn_vActualizeAllGameViewportSize();
+    }
+    gs_ulPauseFlag = 1;
 }
 
 /*
  ----------------------------------------------------------------------------------------
-  Description   : Activation change of the device mode; minimizes the window on the way
-                  out
+  Description   : To the background and back; minimizes the window on the way out
  ----------------------------------------------------------------------------------------
  */
 unsigned long GAM_PC_fn_ulDispatchWmActivate(void)
@@ -207,7 +172,7 @@ unsigned long GAM_PC_fn_ulDispatchWmActivate(void)
 
     if ( gs_ulPauseFlag != 0 )
     {
-        GAM_PC_fn_vHandleActivateEnterFullScreen(0);
+        fn_vDeactivateDisplay();
         g_stEngineStructure.eInputMode = 1;
         if ( gs_p_stSDLWindow != NULL )
         {
@@ -222,7 +187,7 @@ unsigned long GAM_PC_fn_ulDispatchWmActivate(void)
         {
             SDL_RestoreWindow(gs_p_stSDLWindow);
         }
-        GAM_PC_fn_vHandleActivateExitToWindowed(0);
+        fn_vActivateDisplay();
     }
     return 0;
 }

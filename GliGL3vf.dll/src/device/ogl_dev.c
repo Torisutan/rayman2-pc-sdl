@@ -3,12 +3,10 @@
   ogl_dev.c : device of the OpenGL 3.3 driver.
 
   The device layer the shared Direct3D 6 driver files call (GLI_GL3_CreateOrResetDevice,
-  GLI_GL3_ReleaseDeviceObjects, GLI_GL3_DestroyOrCleanupDevice: used by GLI_DRV_hChangeMode,
-  GLI_DRV_bPrepareForGliWindowed, GLI_DRV_vActivateGli, GLI_DRV_vCloseDriver) and the
+  GLI_GL3_ReleaseDeviceObjects: used by GLI_DRV_vActivateGli, GLI_DRV_vCloseDriver) and the
   device entry points of that driver, each with the Direct3D 6 driver's behaviour:
     - fullscreen: a real mode switch (Direct3D 6: SetDisplayMode with an exclusive
       cooperative level), here SDL's fullscreen mode of the window;
-    - windowed: the client area of the window;
     - flips: swap of the GL context's buffers; synchronised flips wait for the vertical
       blank (swap interval 1) and for the extra frames the engine asks for;
     - surfaces are never lost: the restore path only reloads the textures.
@@ -236,51 +234,34 @@ static void fn_vReadWindowRects(void)
 
 /*
  ----------------------------------------------------------------------------------------
-  Description : (re)creates the device for fullscreen (the mode width x height) or for the
-                window's client area, as the Direct3D 6 driver's function of that name.
+  Description : (re)creates the device in the display mode width x height, fullscreen.
                 Returns 0 on success, an error code otherwise.
  ----------------------------------------------------------------------------------------
  */
-int __cdecl GLI_GL3_CreateOrResetDevice(HWND hwnd, BOOL fullscreen, LONG width, LONG height, LONG bpp)
+int __cdecl GLI_GL3_CreateOrResetDevice(HWND hwnd, LONG width, LONG height, LONG bpp)
 {
     SDL_Window *p_stWindow;
 
-    GLI_g_IsFullscreen = fullscreen;
-    if ( fullscreen )
-    {
-        GLI_g_SavedWidth = width;
-        GLI_g_SavedHeight = height;
-        GLI_g_SavedBpp = bpp;
-    }
+    GLI_g_SavedWidth = width;
+    GLI_g_SavedHeight = height;
+    GLI_g_SavedBpp = bpp;
     if ( !GLI_fn_bCreateGLContext(hwnd) )
     {
         return C_hrFail;
     }
     p_stWindow = (SDL_Window *)GLI_GL3_g_p_stSDLWindow;
 
-    if ( fullscreen )
+    if ( !GLI_fn_bSetFullscreenMode(p_stWindow, width, height) )
     {
-        if ( !GLI_fn_bSetFullscreenMode(p_stWindow, width, height) )
-        {
-            SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliGL3: fullscreen %ldx%ld: %s", (long)width,
-                         (long)height, SDL_GetError());
-            return C_hrFail;
-        }
-        SDL_SyncWindow(p_stWindow);
-        fn_vReadWindowRects();
-        GLI_g_ClientRect.right = width;
-        GLI_g_ClientRect.bottom = height;
-        GLI_g_ScreenRect = GLI_g_ClientRect;
+        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliGL3: fullscreen %ldx%ld: %s", (long)width,
+                     (long)height, SDL_GetError());
+        return C_hrFail;
     }
-    else
-    {
-        if ( SDL_GetWindowFlags(p_stWindow) & SDL_WINDOW_FULLSCREEN )
-        {
-            SDL_SetWindowFullscreen(p_stWindow, false);
-            SDL_SyncWindow(p_stWindow);
-        }
-        fn_vReadWindowRects();
-    }
+    SDL_SyncWindow(p_stWindow);
+    fn_vReadWindowRects();
+    GLI_g_ClientRect.right = width;
+    GLI_g_ClientRect.bottom = height;
+    GLI_g_ScreenRect = GLI_g_ClientRect;
 
     GLI_GL3_fn_vResetRenderStates();
     GLI_GL3_fn_vSetViewport(GLI_g_ClientRect.right - GLI_g_ClientRect.left,
@@ -308,14 +289,6 @@ int __cdecl GLI_GL3_ReleaseDeviceObjects(int releaseDirectDraw)
         }
         GLI_fn_vDestroyGLContext();
     }
-    return 0;
-}
-
-/* Restore after a lost device: a GL context loses nothing; the textures are reloaded as the
-   Direct3D 6 driver does after restoring its surfaces */
-int __cdecl GLI_GL3_DestroyOrCleanupDevice(void)
-{
-    GLI_vReloadTextures();
     return 0;
 }
 
@@ -349,8 +322,7 @@ void __cdecl GLI_GL3_DRV_vFlipDevice(void)
     }
     GLI_BIG_GLOBALS->lAMirrorIsDetected = 0;
     GLI_BIG_GLOBALS->lDisplayMenuIsDetected = 0;
-    /* Direct3D 6: Flip (waits for the vertical blank) in fullscreen, Blt in a window */
-    GLI_GL3_fn_vSwapBuffers(GLI_g_IsFullscreen);
+    GLI_GL3_fn_vSwapBuffers(1);
 }
 
 #define C_ulGliCapsSoftwareSync     0x40u
@@ -407,34 +379,10 @@ void __cdecl GLI_GL3_DRV_vPrepareForGliFullScreen(void *hwnd)
     }
     GLI_GL3_ReleaseDeviceObjects(0);
     GLI_g_WindowHandle = hwnd;
-    GLI_GL3_CreateOrResetDevice(hwnd, TRUE, GLI_g_SavedWidth, GLI_g_SavedHeight, GLI_g_SavedBpp);
+    GLI_GL3_CreateOrResetDevice(hwnd, GLI_g_SavedWidth, GLI_g_SavedHeight, GLI_g_SavedBpp);
     GLI_GL3_DRV_vClearDevice(0, 1, 0);
     GLI_GL3_fn_vSwapBuffers(1);
     GLI_vReloadTextures();
-}
-
-/* The window was moved or resized: same size, only the position is taken; else a new
-   windowed device, as the Direct3D 6 driver */
-void __cdecl GLI_GL3_DRV_vReadaptDisplay(void)
-{
-    int iW = 0, iH = 0;
-
-    if ( GLI_GL3_g_p_stSDLWindow == NULL )
-    {
-        return;
-    }
-    SDL_GetWindowSizeInPixels((SDL_Window *)GLI_GL3_g_p_stSDLWindow, &iW, &iH);
-    if ( (GLI_g_ScreenRect.right - GLI_g_ScreenRect.left) == iW
-         && (GLI_g_ScreenRect.bottom - GLI_g_ScreenRect.top) == iH )
-    {
-        fn_vReadWindowRects();
-        return;
-    }
-    GLI_GL3_ReleaseDeviceObjects(0);
-    if ( GLI_GL3_CreateOrResetDevice(GLI_g_WindowHandle, FALSE, 0, 0, 0) != 0 )
-    {
-        GLI_GL3_DestroyOrCleanupDevice();
-    }
 }
 
 /* The drawable follows the window: a fullscreen switch that lands after the device read the

@@ -2,7 +2,7 @@
 #define __GLI_SPECIF_PC_DLLINTERFACE_H__
 
 /* 0x00504840 */
-extern void (*GLI_DRV_g_xInitDriver)(void *hWnd, unsigned long ulFullScreen, unsigned long ulWidth,
+extern void (*GLI_DRV_g_xInitDriver)(void *hWnd, unsigned long ulWidth,
     unsigned long ulHeight, unsigned long ulBpp);
 
 void          __cdecl GLI_fn_vDrawMirror(int bDetected); /* 0x00422000 */

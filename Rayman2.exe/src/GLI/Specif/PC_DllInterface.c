@@ -58,7 +58,6 @@ void (*GLI_DRV_g_vSendSingleLineToClip)(struct GLD_tdstViewportAttributes_ *,
     struct GLI_tdstInternalGlobalValuesFor3dEngine_ *, long, struct GEO_tdstColor *);   /* 0x00504834 */
 int  (*GLI_DRV_g_bEndScene)(void);                                /* 0x00504844 */
 void (*GLI_DRV_g_xSendListToViewport)(struct GLD_tdstViewportAttributes_ *);   /* 0x00504870 */
-void (*GLI_DRV_g_vReadaptDisplay)(void);                          /* 0x00504878 */
 void (*GLI_DRV_g_vWrite16bBitmapToBackBuffer)(void *, long, long, long, long, long, long); /* 0x00504540 */
 void (*GLI_DRV_g_vAddBlackPolygon)(long, long, long, long);       /* 0x0050483C */
 void (*GLI_DRV_g_vNoBlackPolygon)(void);                          /* 0x00504880 */
@@ -70,15 +69,9 @@ void (*GLI_DRV_g_vClearDevice)(int, int, unsigned long);          /* 0x00504520 
 void (*GLI_DRV_g_vCloseDriver)(void);                             /* 0x00504868 */
 void (*GLI_DRV_g_vClearZBufferRegion)(long, long, long, long);    /* 0x0050485C */
 long (*GLI_DRV_g_fnl_EnumModes)(char *, char *);                  /* 0x00504850 */
-long (*GLI_DRV_g_hChangeMode)(int, long, long, long);             /* 0x00504820 */
 int  (*GLI_DRV_g_bLockDevice)(void **, long *);                   /* 0x00504860 */
 int  (*GLI_DRV_g_bUnlockDevice)(void);                            /* 0x0050453C */
-int  (*GLI_DRV_g_bPrepareForGliWindowed)(void *);                 /* 0x00504874 */
-void (*GLI_DRV_g_vPrepareForGliFullScreen)(void *);               /* 0x0050484C */
 void (*GLI_DRV_g_vActivateGli)(void *, int);                      /* 0x00504814 */
-int  (*GLI_DRV_g_bWindowedModeIsOptimized)(void);                 /* 0x00504810 */
-void (*GLI_DRV_g_vOptimizedWindowedMode)(void);                   /* 0x0050487C */
-void (*GLI_DRV_g_vNonOptimizedWindowedMode)(void);                /* 0x00504864 */
 void (*GLI_DRV_g_xClearViewingList)(void);                        /* 0x00504848 */
 void (*GLI_DRV_g_xSendElementTIToClip_TRIANGLES)(void *, struct GLI_tdstInternalGlobalValuesFor3dEngine_ *); /* 0x00504854 */
 void (*GLI_DRV_g_vDoOpaqueTextureSelection)(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *); /* 0x00504528 */
@@ -141,16 +134,9 @@ void GLI_fn_vBindDriver(const GLI_tdstDriver *p_stDriver)
     GLI_DRV_g_xInitDriver = p_stDriver->xInitDriver;
     GLI_DRV_g_vCloseDriver = p_stDriver->vCloseDriver;
     GLI_DRV_g_fnl_EnumModes = p_stDriver->fnl_EnumModes;
-    GLI_DRV_g_hChangeMode = p_stDriver->hChangeMode;
     GLI_DRV_g_bLockDevice = p_stDriver->bLockDevice;
     GLI_DRV_g_bUnlockDevice = p_stDriver->bUnlockDevice;
-    GLI_DRV_g_bPrepareForGliWindowed = p_stDriver->bPrepareForGliWindowed;
-    GLI_DRV_g_vPrepareForGliFullScreen = p_stDriver->vPrepareForGliFullScreen;
     GLI_DRV_g_vActivateGli = p_stDriver->vActivateGli;
-    GLI_DRV_g_vReadaptDisplay = p_stDriver->vReadaptDisplay;
-    GLI_DRV_g_bWindowedModeIsOptimized = p_stDriver->bWindowedModeIsOptimized;
-    GLI_DRV_g_vOptimizedWindowedMode = p_stDriver->vOptimizedWindowedMode;
-    GLI_DRV_g_vNonOptimizedWindowedMode = p_stDriver->vNonOptimizedWindowedMode;
     GLI_DRV_g_bBeginScene = p_stDriver->bBeginScene;
     GLI_DRV_g_bEndScene = p_stDriver->bEndScene;
     GLI_DRV_g_vFlipDevice = p_stDriver->vFlipDevice;
@@ -258,25 +244,6 @@ void __cdecl GLI_vWrite16bBitmapToBackBuffer(void *p_vBuffer, long lPitch, long 
 void __cdecl GLI_fn_vDrawMirror(int bDetected)
 {
     GLI_BIG_GLOBALS->lAMirrorIsDetected = (bDetected != 0) ? 3 : 0;
-}
-
-/* 0x00422020 */
-int __cdecl GLI_fn_cWindowedModeIsOptimized(void)
-{
-
-    return GLI_DRV_g_bWindowedModeIsOptimized() != 0;
-}
-
-/* 0x00422030 */
-void __cdecl GLI_fn_vOptimizedWindowedMode(void)
-{
-    GLI_DRV_g_vOptimizedWindowedMode();
-}
-
-/* 0x00422040 */
-void __cdecl GLI_fn_vNonOptimizedWindowedMode(void)
-{
-    GLI_DRV_g_vNonOptimizedWindowedMode();
 }
 
 #define GLI_PC_M_ulPack4444Texel(x) \

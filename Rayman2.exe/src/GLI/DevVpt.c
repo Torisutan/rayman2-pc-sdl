@@ -136,23 +136,6 @@ BOOL GLD_bClearViewportWithChoice(GLD_tdhDevice hDev_unused,
     return TRUE;
 }
 
-BOOL GLD_bSetFullScreenModeForDevice(GLD_tdhDevice hDev,
-                                          DWORD ulWidth,
-                                          DWORD ulHeight,
-                                          DWORD ulBpp,
-                                          HWND hWnd)
-{
-    GLD_tdpstDevice p_stDevice = GLD_pGetDevice((short)hDev);
-    if (!p_stDevice) {
-        return FALSE;
-    }
-    p_stDevice->stDevAttrib.dwFullScreenModeX = ulWidth;
-    p_stDevice->stDevAttrib.dwFullScreenModeY = ulHeight;
-    p_stDevice->stDevAttrib.dwFullScreenModeBpp = ulBpp;
-    p_stDevice->stDevAttrib.hFullScreenModeWnd = hWnd;
-    return TRUE;
-}
-
 /* the game's window was replaced (GAM/sdl_main.c) */
 void GLD_vSetWindowOfDevice(GLD_tdhDevice hDev, HWND hWnd)
 {
@@ -772,102 +755,16 @@ BOOL GLD_bDeleteDevice(short hDev)
     return TRUE;
 }
 
-long __cdecl GLD_PC_bRecreateDevice(GLD_tdhDevice hDev, GLD_tdpstDevice p_stDev)
+/* the driver stops drawing (the game goes to the background) or draws again */
+BOOL GLD_bActivateDevice(GLD_tdhDevice hDev, BOOL bActive)
 {
-    GLD_tdstDeviceAttributes stDevAttrib;
-    GLD_tdpstViewport        a_pstViewports[ C_NB_MAX_VPT_IN_DEV ];
-    DWORD                    dwSavedReserved;
-    GLD_tdpstDevice          p_stNewDev;
-    GLD_tdhViewport          hVP;
+    GLD_tdpstDevice p_stDev = GLD_pGetDevice(hDev);
 
-    stDevAttrib = p_stDev->stDevAttrib;
-    memcpy(a_pstViewports, p_stDev->pstViewports, sizeof(a_pstViewports));
-    dwSavedReserved = p_stDev->a7_dwPCReserved[6];
-
-    if (GLD_bDeleteDevice(hDev) == 0) {
-        g_bGLDSwapInProgress = 0;
-        Erm_M_UpdateLastError(GLD, C_ucErmDefaultChannel, E_uwGLD_SDM_DeleteDeviceFailed, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, _szPersonalMsg_);
-        GLD_PC_fn_vDebugReport("GLD - DevVpt", " GLD_bSwapDeviceMode",
-                               "GLD_bDeleteDevice failed");
-        return 0;
+    if (!p_stDev) {
+        return FALSE;
     }
-    if (GLD_bCreateDevice(&stDevAttrib, &hDev) == 0) {
-        g_bGLDSwapInProgress = 0;
-        GLD_PC_fn_vDebugReport("GLD - DevVpt", " GLD_bSwapDeviceMode",
-                               "GLD_bCreateDevice failed");
-        return 0;
-    }
-
-    p_stNewDev = GLD_pGetDevice(hDev);
-    memcpy(p_stNewDev->pstViewports, a_pstViewports, sizeof(a_pstViewports));
-    for (hVP = C_NB_MAX_VPT_IN_DEV - 1; hVP >= 0; hVP--) {
-        if (p_stNewDev->pstViewports[hVP]) {
-            fn_vUpdateViewportSizesInPixels(p_stNewDev, p_stNewDev->pstViewports[hVP]);
-        }
-    }
-    p_stNewDev->a7_dwPCReserved[6] = dwSavedReserved;
-    GLI_DRV_g_hChangeMode(0, 0, 0, 0);
-    return 1;
-}
-
-BOOL GLD_bSwapDeviceMode(short hDev, BOOL bRebuildMode)
-{
-    if (g_bGLDBlockSwaping != 0) {
-        for (;;) {   }
-    }
-    g_bGLDSwapInProgress = 1;
-
-    {
-        long lResult;
-        GLD_tdpstDevice p_stDev = GLD_pGetDevice((short)hDev);
-        if (!p_stDev) {
-            g_bGLDSwapInProgress = 0;
-            return FALSE;
-        }
-        p_stDev->stDevAttrib.bFullScreen = 0;
-
-        if (bRebuildMode == 0) {
-            GLI_DRV_g_vActivateGli(p_stDev->stDevAttrib.hNormalModeWnd, 0);
-            lResult = 1;
-        } else {
-            if (!GLI_DRV_g_bPrepareForGliWindowed(p_stDev->stDevAttrib.hNormalModeWnd)) {
-                g_bGLDSwapInProgress = 0;
-                return FALSE;
-            }
-            lResult = GLD_PC_bRecreateDevice(hDev, p_stDev);
-        }
-        g_bGLDSwapInProgress = 0;
-        return lResult;
-    }
-}
-
-BOOL GLD_bSwapToWindowedMode(short hDev, BOOL bRebuildMode)
-{
-
-    if (g_bGLDBlockSwaping != 0) {
-        for (;;) {   }
-    }
-    g_bGLDSwapInProgress = 1;
-
-    {
-        long lResult;
-        GLD_tdpstDevice p_stDev = GLD_pGetDevice((short)hDev);
-        if (!p_stDev) {
-            g_bGLDSwapInProgress = 0;
-            return FALSE;
-        }
-        p_stDev->stDevAttrib.bFullScreen = 1;
-
-        if (bRebuildMode == 0) {
-            GLI_DRV_g_vActivateGli(p_stDev->stDevAttrib.hNormalModeWnd, 1);
-            lResult = 1;
-        } else {
-            GLI_DRV_g_vPrepareForGliFullScreen(p_stDev->stDevAttrib.hFullScreenModeWnd);
-            lResult = GLD_PC_bRecreateDevice(hDev, p_stDev);
-        }
-        g_bGLDSwapInProgress = 0;
-        return lResult;
-    }
+    GLI_DRV_g_vActivateGli(p_stDev->stDevAttrib.hNormalModeWnd, bActive);
+    return TRUE;
 }
 
 unsigned long __cdecl GLI_fn_lIsFullScreenMode(void);
