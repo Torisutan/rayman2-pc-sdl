@@ -6,6 +6,9 @@ not listed here.
 
 ## Unreleased
 
+- **Music no longer stops the picture on slow disks**: many tunes are chains of short files, a new one every second or
+  two, and the game waited while each was opened and read. The next one is now read in advance, in the background.
+
 ## v0.8.0 (2026-12-25)
 
 The new options menu: Port Options is sorted into pages, and the renderer, moving lights and bloom can now be set

@@ -58,12 +58,12 @@ SndBool SND_CALL SND_fn_bIsDataDirectory(const char *szDir)
     return iId != -1;
 }
 
-void SND_CALL SND_fn_vResolveFileName(char *czRelativeName, char *czAbsoluteName)
+/* The search of SND_fn_vResolveFileName; FALSE and no message if the file is in no directory */
+SndBool SND_CALL SND_fn_bFindFileName(char *czRelativeName, char *czAbsoluteName)
 {
     int    iDir;
     tdhSndFile hFile;
     char   szPath[SND_PC_C_iMaxPathLength];
-    char   szMsg[0x100];
 
     for (iDir = 0; iDir < SND_PC_iDataDirectoryCount; iDir = iDir + 1)
     {
@@ -74,7 +74,7 @@ void SND_CALL SND_fn_vResolveFileName(char *czRelativeName, char *czAbsoluteName
         {
             SND_fn_vCloseFileSnd(hFile);
             strncpy(czAbsoluteName, szPath, SND_PC_C_iMaxPathLength);
-            return;
+            return TRUE;
         }
     }
     for (iDir = 0; iDir < SND_PC_iDataDirectoryCount; iDir = iDir + 1)
@@ -87,9 +87,18 @@ void SND_CALL SND_fn_vResolveFileName(char *czRelativeName, char *czAbsoluteName
         {
             SND_fn_vCloseFileSnd(hFile);
             strncpy(czAbsoluteName, szPath, SND_PC_C_iMaxPathLength);
-            return;
+            return TRUE;
         }
     }
+    return FALSE;
+}
+
+void SND_CALL SND_fn_vResolveFileName(char *czRelativeName, char *czAbsoluteName)
+{
+    char   szMsg[0x100];
+
+    if (SND_fn_bFindFileName(czRelativeName, czAbsoluteName))
+        return;
     sprintf(szMsg, "File %s cannot be found in any DataDirectory", czRelativeName);
     SND_fn_vDisplayError(10, szMsg);
     strncpy(czAbsoluteName, czRelativeName, SND_PC_C_iMaxPathLength);

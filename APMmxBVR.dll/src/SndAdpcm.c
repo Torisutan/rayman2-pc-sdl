@@ -25,6 +25,7 @@
 #include "sndwave.h"
 #include "sndxdwav.h"
 #include "sndadpcm_pc.h"
+#include "sdl_sndahead.h"
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
@@ -86,8 +87,8 @@ long SND_pc_fn_lOpenStreamADPCM(char *szFileName,SND_pc_tdstVoiceADPCM *p_stVoic
 	char	szPath[256];
 	long	lErr;
 
-	SND_fn_vResolveFileName(szFileName,szPath);
-	p_stVoice->hFile = SND_fn_hOpenFileReadSnd(szPath);
+	/* the streams are read ahead of time: DEVIATIONS.md 110 */
+	p_stVoice->hFile = SND_pc_fn_hOpenStreamAhead(szFileName,szPath);
 	if (p_stVoice->hFile == OPENFILESND_FAILED)
 	{
 		SND_fn_vDisplayError(E_uwSndCannotOpenFile,szPath);
@@ -95,14 +96,14 @@ long SND_pc_fn_lOpenStreamADPCM(char *szFileName,SND_pc_tdstVoiceADPCM *p_stVoic
 	}
 	else
 	{
-		SND_fn_dwSeekFileSnd(p_stVoice->hFile,p_stVoice->p_stRes ? p_stVoice->p_stRes->uRes.stSample.uData.stStream.ulOffsetFirst : 0,0);
-		SND_fn_dwReadFileSnd(p_stVoice->hFile,sizeof(SND_pc_tdstHeaderADPCM),&SND_pc_s_stStreamHeader);
+		SND_pc_fn_vSeekStreamAhead(p_stVoice->hFile,p_stVoice->p_stRes ? p_stVoice->p_stRes->uRes.stSample.uData.stStream.ulOffsetFirst : 0,0);
+		SND_pc_fn_ulReadStreamAhead(p_stVoice->hFile,sizeof(SND_pc_tdstHeaderADPCM),&SND_pc_s_stStreamHeader);
 		p_stVoice->stLoopState = SND_pc_s_stStreamHeader.stLoopState;
 		lErr = FUN_10001bb0(SND_pc_s_stStreamHeader.ulSignature);
 		if (lErr == 0)
 		{
-			SND_fn_dwReadFileSnd(p_stVoice->hFile,8,SND_pc_s_a_cStreamBuffer);
-			SND_fn_dwSeekFileSnd(p_stVoice->hFile,(unsigned long)-8,1);
+			SND_pc_fn_ulReadStreamAhead(p_stVoice->hFile,8,SND_pc_s_a_cStreamBuffer);
+			SND_pc_fn_vSeekStreamAhead(p_stVoice->hFile,(unsigned long)-8,1);
 			p_stVoice->p_cData = SND_pc_s_a_cStreamBuffer;
 			p_stVoice->p_cCurrent = SND_pc_s_a_cStreamBuffer;
 			lErr = 0;
@@ -117,7 +118,7 @@ long SND_pc_fn_lCloseStreamADPCM(SND_pc_tdstVoiceADPCM *p_stVoice)
 {
 	if (p_stVoice->hFile != OPENFILESND_FAILED)
 	{
-		SND_fn_vCloseFileSnd(p_stVoice->hFile);
+		SND_pc_fn_vCloseStreamAhead(p_stVoice->hFile);
 		p_stVoice->hFile = OPENFILESND_FAILED;
 		return 0;
 	}
@@ -145,14 +146,14 @@ long FUN_10001150(unsigned long ulNbSamples,SND_pc_tdstVoiceADPCM *p_stVoice)
 		ulLoop += p_stVoice->p_stRes->uRes.stSample.uData.stStream.ulOffsetFirst;
 	if ((unsigned long)(p_stVoice->p_cCurrent - p_stVoice->p_cData) == ulLoop)
 	{
-		SND_fn_dwSeekFileSnd(p_stVoice->hFile,ulLoop + sizeof(SND_pc_tdstHeaderADPCM),0);
+		SND_pc_fn_vSeekStreamAhead(p_stVoice->hFile,ulLoop + sizeof(SND_pc_tdstHeaderADPCM),0);
 		p_stVoice->p_cData = SND_pc_s_a_cStreamBuffer + (p_stVoice->p_cData - p_stVoice->p_cCurrent);
 		p_stVoice->p_cCurrent = SND_pc_s_a_cStreamBuffer;
 		p_stVoice->p_cEnd = p_stVoice->p_cData + (p_stVoice->ulNbSamples >> (2 - p_stVoice->wNbChannels));
 	}
 	if (ulNbSamples)
 	{
-		SND_fn_dwReadFileSnd(p_stVoice->hFile,ulNbBytes,SND_pc_s_a_cStreamBuffer);
+		SND_pc_fn_ulReadStreamAhead(p_stVoice->hFile,ulNbBytes,SND_pc_s_a_cStreamBuffer);
 		p_stVoice->p_cData = SND_pc_s_a_cStreamBuffer + (p_stVoice->p_cData - p_stVoice->p_cCurrent);
 		p_stVoice->p_cEnd = SND_pc_s_a_cStreamBuffer + (p_stVoice->p_cEnd - p_stVoice->p_cCurrent);
 		p_stVoice->p_cCurrent = SND_pc_s_a_cStreamBuffer;
@@ -268,6 +269,7 @@ long FUN_100013a0(tdstBlockResourceMem *p_stRes,SampleParam *par,SND_td_pfn_vSou
 					goto fail;
 				p_stVoice->p_stNext = p_stNextVoice;
 				p_stCurRes = p_stNextRes;
+				SND_pc_fn_vAskStreamAhead(p_stNextRes);
 				p_stVoice = p_stNextVoice;
 				p_stHeader = (SND_pc_tdstHeaderADPCM *)p_stCurRes->uRes.stSample.uData.stMem.pvPtrFirst;
 			}
@@ -814,6 +816,7 @@ long FUN_10002180(SND_pc_tdstVoiceADPCM **pp_stHandle,tdstBlockResourceMem *p_st
 			p_stVoice->p_stNext = p_stNext;
 		}
 		memset(p_stNext,0,sizeof(SND_pc_tdstVoiceADPCM));
+		SND_pc_fn_vAskStreamAhead(p_stRes);
 		FUN_10001fc0(p_stNext,p_stVoice->pp_stHandle,p_stRes,p_stVoice->fn_callback,p_stVoice->par_callback);
 		return 0;
 	}
@@ -838,6 +841,7 @@ SndBool FUN_10002210(SND_pc_tdstVoiceADPCM **pp_stHandle,tdstBlockResourceMem *p
 			p_stVoice->p_stNext = &SND_pc_s_stFadeVoice;
 		memset(&SND_pc_s_stFadeVoice,0,sizeof(SND_pc_s_stFadeVoice));
 		SND_pc_s_stFadeVoice.bTheme = TRUE;
+		SND_pc_fn_vAskStreamAhead(p_stRes);
 		FUN_10001fc0(&SND_pc_s_stFadeVoice,p_stVoice->pp_stHandle,p_stRes,p_stVoice->fn_callback,p_stVoice->par_callback);
 		return TRUE;
 	}
@@ -1249,6 +1253,7 @@ int SND_pc_fn_iInitADPCM(SND_tdstInitStruct *pInitStruct)
 			if (SND_pc_s_lBufferStream != -1)
 			{
 				SND_pc_fn_vInitializeCriticalSectionADPCM(&SND_pc_s_stCriticalSectionADPCM);
+				SND_pc_fn_vInitStreamAhead();
 				iRet = 3;
 				SND_pc_s_bPausedADPCM = FALSE;
 				SND_pc_s_bInitADPCM = TRUE;
@@ -1266,6 +1271,7 @@ void SND_pc_fn_vDesInitADPCM(void)
 	{
 		SND_fn_vDeleteBufferSxd(SND_pc_s_lBufferMemory);
 		SND_fn_vDeleteBufferSxd(SND_pc_s_lBufferStream);
+		SND_pc_fn_vDesInitStreamAhead();
 		SND_pc_fn_vDeleteCriticalSectionADPCM(&SND_pc_s_stCriticalSectionADPCM);
 	}
 }

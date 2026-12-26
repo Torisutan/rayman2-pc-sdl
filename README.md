@@ -32,6 +32,10 @@ You need your own copy of the game. This repository contains no game data and no
 - Gamepad hotplug, released in v0.6.0
 - Gamepad rumble, released in v0.6.0
 
+**New since v0.8.0** (in the next release):
+
+- Music no longer stops the picture on slow disks
+
 **In progress:**
 
 - Windows (32- and 64-bit) and Linux: builds released; all play identically (2026-12-25)

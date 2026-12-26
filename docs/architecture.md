@@ -259,7 +259,8 @@ built in (`USE_GLI_VK`). `ubi.ini` names the one to start with; it can be change
 
 **Sound.** SND asks two drivers for its samples and streams: the mixer in `WAVMWBVR.dll/` and the
 music and voice decoder in `APMmxBVR.dll/`. The folders are named after the original's DLLs; here
-both are linked into the program and play through SDL.
+both are linked into the program and play through SDL. A thread of the decoder's reads the next piece of
+the music in advance (`sdl_sndahead.c`), so that the engine does not wait for the disk when the music goes on.
 
 **Build.** `CMakeLists.txt` describes the targets, `Rayman2.exe/sources.cmake` lists the sources by
 module, `CMakePresets.json` holds the usual configurations; [BUILDING.md](../BUILDING.md) says how to
