@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "cpa_std.h"
 #include <time.h>
@@ -98,6 +99,10 @@ unsigned char __cdecl GAM_PC_fn_bDeleteSaveSlot(unsigned int uiSlot)
     return FIL_fn_bDestroyFileOrDirectory(szPath);
 }
 
+/* The first copy of save files in this run of the game; 0: none yet. A file older than that has not been written since. */
+static time_t gs_tFirstCopy = 0;
+#define C_tCopyMargin   10      /* seconds: file systems keep times as coarse as 2 s */
+
 /* 0x410510 */
 int __cdecl GAM_PC_fn_bCopyDirectoryTree(char *pszSrc, char *pszDst)
 {
@@ -108,6 +113,8 @@ int __cdecl GAM_PC_fn_bCopyDirectoryTree(char *pszSrc, char *pszDst)
     char            *pSrcEnd;
     char            *pDstEnd;
 
+    if (gs_tFirstCopy == 0)
+        gs_tFirstCopy = time(NULL);
     strcpy(szSrc, pszSrc);
     strcpy(szDst, pszDst);
     pSrcEnd = &szSrc[strlen(szSrc)];
@@ -172,6 +179,107 @@ int __cdecl GAM_PC_fn_bDeleteDirectoryTree(char *pszDir)
     return 1;
 }
 
+/* The files of a folder; NULL: no folder, a folder in it or no memory. *p_lNb = 0: none */
+static FIL_PC_tdstFindData *fn_d_stListFiles(const char *pszDir, long *p_lNb)
+{
+    char                 szPattern[256];
+    FIL_PC_tdstFindData  stFind;
+    FIL_PC_tdstFindData *d_stFile = NULL;
+    FIL_PC_tdstFindData *d_stGrown;
+    FIL_PC_tdhFind       hFind;
+    long                 lNb = 0;
+    long                 lCapacity = 0;
+    int                  bOk = 1;
+
+    sprintf(szPattern, "%s\\*.*", pszDir);
+    hFind = _findfirst(szPattern, &stFind);
+    if (hFind == FIL_PC_C_hInvalidFind)
+        return NULL;
+    do {
+        if (lNb == lCapacity) {
+            lCapacity += 128;
+            d_stGrown = (FIL_PC_tdstFindData *)realloc(d_stFile, (size_t)lCapacity * sizeof(*d_stFile));
+            if (d_stGrown == NULL) {
+                bOk = 0;
+                break;
+            }
+            d_stFile = d_stGrown;
+        }
+        if (!FIL_PC_M_bFindIsDirectory(&stFind))
+            d_stFile[lNb++] = stFind;
+        else if (strcmp(FIL_PC_M_szFindName(&stFind), ".") != 0 && strcmp(FIL_PC_M_szFindName(&stFind), "..") != 0)
+            bOk = 0;
+    } while (bOk && FIL_PC_M_bFindNextFile(hFind, &stFind));
+    (void)FIL_PC_M_bFindClose(hFind);
+    if (!bOk) {
+        free(d_stFile);
+        return NULL;
+    }
+    *p_lNb = lNb;
+    return d_stFile;
+}
+
+static FIL_PC_tdstFindData *fn_p_stFindFile(FIL_PC_tdstFindData *p_stFile, long lNb, const char *szName)
+{
+    long i;
+
+    for (i = 0; i < lNb; i++) {
+        if (_stricmp(FIL_PC_M_szFindName(&p_stFile[i]), szName) == 0)
+            return &p_stFile[i];
+    }
+    return NULL;
+}
+
+/* The files of pszDst become those of pszSrc, as after GAM_PC_fn_bDeleteDirectoryTree and
+   GAM_PC_fn_bCopyDirectoryTree, but a file pszDst already has is left alone (docs/DEVIATIONS.md 111): the
+   copies keep their times, so the same size and time is the same file, unless it was written since
+   the game started (twice in one second): such a file is always copied. */
+static int fn_bUpdateDirectory(char *pszSrc, char *pszDst)
+{
+    char                 szSrc[512];
+    char                 szDst[512];
+    FIL_PC_tdstFindData *d_stSrc;
+    FIL_PC_tdstFindData *d_stDst;
+    FIL_PC_tdstFindData *p_stOld;
+    long                 lNbSrc = 0;
+    long                 lNbDst = 0;
+    long                 i;
+    int                  bOk = 1;
+
+    d_stSrc = fn_d_stListFiles(pszSrc, &lNbSrc);
+    d_stDst = fn_d_stListFiles(pszDst, &lNbDst);
+    if (d_stSrc == NULL || d_stDst == NULL) {
+        free(d_stSrc);
+        free(d_stDst);
+        if (!GAM_PC_fn_bDeleteDirectoryTree(pszDst))
+            return 0;
+        if (!FIL_fn_bValidatePath(pszDst, GAM_SS_pszEmptyPrefix))
+            return 0;
+        return GAM_PC_fn_bCopyDirectoryTree(pszSrc, pszDst);
+    }
+    if (gs_tFirstCopy == 0)
+        gs_tFirstCopy = time(NULL);
+    for (i = 0; bOk && i < lNbDst; i++) {
+        if (fn_p_stFindFile(d_stSrc, lNbSrc, FIL_PC_M_szFindName(&d_stDst[i])) == NULL) {
+            snprintf(szDst, sizeof(szDst), "%s\\%s", pszDst, FIL_PC_M_szFindName(&d_stDst[i]));
+            bOk = FIL_PC_M_bDeleteFile(szDst);
+        }
+    }
+    for (i = 0; bOk && i < lNbSrc; i++) {
+        p_stOld = fn_p_stFindFile(d_stDst, lNbDst, FIL_PC_M_szFindName(&d_stSrc[i]));
+        if (p_stOld != NULL && p_stOld->size == d_stSrc[i].size && p_stOld->time_write == d_stSrc[i].time_write
+            && d_stSrc[i].time_write + C_tCopyMargin < gs_tFirstCopy)
+            continue;
+        snprintf(szSrc, sizeof(szSrc), "%s\\%s", pszSrc, FIL_PC_M_szFindName(&d_stSrc[i]));
+        snprintf(szDst, sizeof(szDst), "%s\\%s", pszDst, FIL_PC_M_szFindName(&d_stSrc[i]));
+        /* deleted first, as the original: a write-protected file does not open for writing */
+        bOk = (p_stOld == NULL || FIL_PC_M_bDeleteFile(szDst)) && FIL_fn_bCopyFile(szSrc, szDst, FALSE);
+    }
+    free(d_stSrc);
+    free(d_stDst);
+    return bOk;
+}
+
 unsigned char __cdecl GAM_PC_fn_ucUpdateSaveSlotList(void *unused, unsigned long lSlotId);
 
 ACP_tdxBool __cdecl fn_bSaveGameInSlot(unsigned long ulSlotId)
@@ -202,11 +310,7 @@ ACP_tdxBool __cdecl fn_bSaveGameInSlot(unsigned long ulSlotId)
 
         if (!GAM_PC_fn_bBuildSaveSlotPath(szSlotPath, lSlotId))
             return FALSE;
-        if (!GAM_PC_fn_bDeleteDirectoryTree(szSlotPath))
-            return FALSE;
-        if (!FIL_fn_bValidatePath(szSlotPath, GAM_SS_pszEmptyPrefix))
-            return FALSE;
-        if (!GAM_PC_fn_bCopyDirectoryTree(szHiddenPath, szSlotPath))
+        if (!fn_bUpdateDirectory(szHiddenPath, szSlotPath))
             return FALSE;
         if (!GAM_PC_fn_ucUpdateSaveSlotList(szSlotPath, lSlotId))
             return FALSE;
