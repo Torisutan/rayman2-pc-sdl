@@ -160,27 +160,6 @@ unsigned char __cdecl FIL_fn_bDestroyFileOrDirectory(char *_szFileName)
     return FIL_PC_fn_bDestroyFileOrDirectory(_szFileName);
 }
 
-/* 0x00492900 */
-FIL_tdxHandleToFileNameList __cdecl FIL_fn_hSearchFile(char *_szFileName, unsigned long ulAttrib)
-{
-    FIL_tdxHandleToFileNameList hFileNameList;
-
-    hFileNameList = (FIL_tdxHandleToFileNameList)TMP_fnp_vMalloc(sizeof(struct FIL_tdstFileNameList_));
-    LST2_M_DynamicInitAnchor(&hFileNameList->hFileNameListAnchor);
-
-    FIL_fn_vSearchInFile(hFileNameList, _szFileName, ulAttrib);
-    return hFileNameList;
-}
-
-/* 0x00492930 */
-void __cdecl FIL_fn_vDestroyOnElementInFileNameList(FIL_tdxHandleToFileNameListElement hFileNameListElement)
-{
-    LST2_M_DynamicIsolate(hFileNameListElement);
-
-    TMP_fn_vFree((void **)&hFileNameListElement->szFileName);
-    TMP_fn_vFree((void **)&hFileNameListElement);
-}
-
 /* 0x004929c0 */
 unsigned char __cdecl FIL_fn_bIsFileExist(char *_szFileName)
 {

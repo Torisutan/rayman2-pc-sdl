@@ -112,9 +112,7 @@ void FIL_fn_vFirstInit(void);
 /* 0x00492BF0 */
 unsigned long FIL_fn_ulGetFileSize(char *_szFileName);
 unsigned char FIL_fn_bDestroyFileOrDirectory(char *_szFileName);
-FIL_tdxHandleToFileNameList FIL_fn_hSearchFile(char *_szFileName,unsigned long ulAttrib);
 /* 0x00492930 */
-void FIL_fn_vDestroyOnElementInFileNameList(FIL_tdxHandleToFileNameListElement hFileNameListElement);
 /* 0x004929C0 */
 unsigned char FIL_fn_bIsFileExist(char *_szFileName);
 unsigned char FIL_fn_bValidatePath(char *_p_szStartPath, char *_p_szFileName);

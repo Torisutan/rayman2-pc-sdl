@@ -51,42 +51,9 @@ long GAM_PC_g_lComplete = 0;
 
 void GAM_fn_vCreateListOfLevel(void)
 {
-    char  szPath[260];
-    FIL_tdxHandleToFileNameList hFileNameList;
-    FIL_tdxHandleToFileNameListElement hFileNameListElement, hNextFileNameListElement;
-    long i;
-
-    sprintf(szPath, "%s/*", fn_szGetLevelsDataPath());
-    hFileNameList = FIL_fn_hSearchFile(szPath, FILE_ATTRIBUTE_DIRECTORY);
-    g_stEngineStructure.hLevelNameList = hFileNameList;
-
-    if (LST2_M_DynamicGetNumberOfElements(&hFileNameList->hFileNameListAnchor) != 0)
-    {
-        LST2_M_DynamicForEachMovingElementOf(&hFileNameList->hFileNameListAnchor, hFileNameListElement, hNextFileNameListElement, i)
-        {
-            sprintf(szPath, "%s/%s/%s.%s",
-                    fn_szGetLevelsDataPath(), hFileNameListElement->szFileName, hFileNameListElement->szFileName, "dsc");
-            if (FIL_fn_bIsFileExist(szPath) == 0)
-                FIL_fn_vDestroyOnElementInFileNameList(hFileNameListElement);
-        }
-    }
-    else
-    {
-
-        sprintf(szPath, "%c\\\\%s/*",
-                g_cCDROM, fn_szGetLevelsDataPath());
-        hFileNameList = FIL_fn_hSearchFile(szPath, FILE_ATTRIBUTE_DIRECTORY);
-        g_stEngineStructure.hLevelNameList = hFileNameList;
-        LST2_M_DynamicForEachMovingElementOf(&hFileNameList->hFileNameListAnchor, hFileNameListElement, hNextFileNameListElement, i)
-        {
-            sprintf(szPath, "%c\\\\%s/%s/%s.%s",
-                    g_cCDROM, fn_szGetLevelsDataPath(), hFileNameListElement->szFileName, hFileNameListElement->szFileName,
-                    "dsc");
-            if (FIL_fn_bIsFileExist(szPath) == 0)
-                FIL_fn_vDestroyOnElementInFileNameList(hFileNameListElement);
-        }
-    }
-
+    /* no list: the original opens LEVEL.dsc of every level folder (a text file of the development version,
+       none in a release) for a list that nothing reads (docs/DEVIATIONS.md 113) */
+    g_stEngineStructure.hLevelNameList = NULL;
     g_stEngineStructure.lSubMapNumber = GAM_M_MakeSubMapNumber(0xFF,0xFF);
 }
 #include "MMG/Specif/PC_SNAReloc.h"

@@ -11,7 +11,7 @@ not listed here.
 - **Saving no longer stops the picture as long**: every save copied all files of the slot, about 70; now only those that
   changed. A crash or power cut during a save no longer leaves an emptied slot.
 - **Levels load faster from slow disks**: a level change went to the disk several hundred times for small pieces. With an
-  old hard disk's access times it now waits for the disk 2.6 s instead of 6.5 s on average.
+  old hard disk's access times it now waits for the disk 2.6 s instead of 6.5 s on average. The start of the game gains too.
 
 ## v0.8.0 (2026-12-25)
 
