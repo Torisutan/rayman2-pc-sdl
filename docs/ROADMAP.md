@@ -18,7 +18,7 @@ change when measurements say so. Latest release: v0.8.0 (2026-12-25).
 | later | macOS | in scope, postponed | |
 | later | Advanced settings menu (now "Port Options"; replaces the website entry) | **done** (2026-11-29; its Dreamcast switch waits for the reading below) | v0.3.0 |
 | later | Port Options in pages: display, graphics, lighting, effects; with the renderer, Moving lights and Bloom | **done** (2026-12-25) | v0.8.0 |
-| later | Loading without stutter | open, next | |
+| later | Loading without stutter | music, saving, level changes and the start done (2026-12-26); a test on a slow machine open | |
 | later | Language screen only at the first start | **done** (2026-11-29) | v0.3.0 |
 | later | Gamepad hotplug | **done** (2026-12-09) | v0.6.0 |
 | later | Gamepad rumble | **done** (2026-12-09) | v0.6.0 |
@@ -32,11 +32,12 @@ How the finished milestones were reached: [history/PLAN_full.md](history/PLAN_fu
 Windows (32- and 64-bit) and Linux from one source. The regression run of the 32-bit Windows build is the
 one reference for all of them. macOS is in scope but comes after v1.0.
 
-## Next: loading without stutter
-On slow machines the picture stops while something loads. Goal: loading never holds up the picture, either
-in the background or decoupled from showing it. Fast machines hide the problem, so it starts with a
-test that slows down file reads and logs every late frame with what was loading; what moves to the
-background follows from that. The game logic waits exactly where it waits today, so it plays the same.
+## Loading without stutter
+On slow machines the picture stops while something loads. A test that slows down file reads (12 ms for each
+open or seek, 20 ms per MB) showed where. With it, the next piece of music no longer holds up the picture,
+the save question takes 0.09 s instead of 1.3 s, a level change waits 2.6 s instead of 6.5 s for the disk and
+the start 2.7 s instead of 8.1 s (2026-12-26). The game plays the same, and the buffers stay small for
+systems with little memory. Open: a test on a slow machine; loading a save, which copies all of its files.
 
 ## Later: Vulkan renderer
 A second renderer beside the existing ones: transform and lighting on the GPU, then higher

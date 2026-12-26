@@ -41,10 +41,11 @@ You need your own copy of the game. This repository contains no game data and no
 **In progress:**
 
 - Windows (32- and 64-bit) and Linux: builds released; all play identically (2026-12-25)
+- Loading without stutter: music, saving, level changes and the start done (2026-12-26); a test on a slow machine open
 - Vulkan renderer: GPU transform and lighting, physics for particles and debris, ray and path tracing: renderer, transform and lighting on the GPU, and ray-traced shadows, ambient occlusion and global illumination done (2026-12-25); physics and path tracing open
 - Reading the Dreamcast level files: inventory done (2026-11-29), loading open
 
-**Planned:** macOS; Loading without stutter; Homebrew ports (PSP, Wii U, the first Xbox).
+**Planned:** macOS; Homebrew ports (PSP, Wii U, the first Xbox).
 
 Every change is measured with a regression harness (fixed input, engine state hashed every frame,
 compared against a baseline).
