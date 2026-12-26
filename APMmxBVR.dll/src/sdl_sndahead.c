@@ -26,6 +26,9 @@
 #define C_lNbAhead			8
 #define C_lMaxNameAhead		256
 #define C_ulBlockAhead		0x40000UL		/* most files need one */
+/* longer files (the title music, 4 MB) are read from the disk as they play: C_lNbAhead times this is the most
+   memory taken; a target with little memory lowers both */
+#define C_ulMaxAhead		0x80000UL
 
 typedef enum tdeAheadState_
 {
@@ -76,7 +79,7 @@ static tdstAhead *fn_p_stFindAhead(const char *szFileName)
 	return NULL;
 }
 
-/* the whole file szFileName in memory; NULL if it cannot be read (the stream's own open reports it) */
+/* the whole file szFileName in memory; NULL if it is too long or cannot be read (the stream's own open reports it) */
 static char *fn_d_cReadFile(char *szFileName,unsigned long *p_ulSize)
 {
 	char			szPath[C_lMaxNameAhead];
@@ -91,7 +94,7 @@ static char *fn_d_cReadFile(char *szFileName,unsigned long *p_ulSize)
 		return NULL;
 	do
 	{
-		d_cNew = (char *)SDL_realloc(d_cData,ulSize + C_ulBlockAhead);
+		d_cNew = ulSize < C_ulMaxAhead ? (char *)SDL_realloc(d_cData,ulSize + C_ulBlockAhead) : NULL;
 		if (d_cNew == NULL)
 		{
 			SDL_free(d_cData);
