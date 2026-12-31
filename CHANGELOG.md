@@ -6,6 +6,9 @@ not listed here.
 
 ## Unreleased
 
+- **Fixed**: a see-through character could vanish in plain view when the one drawn before it was far away. Found in the
+  code; no such place is known in the game.
+
 ## v0.8.1 (2026-12-28)
 
 Bugfixes: flickering and shaking things in the 64-bit versions, and shorter pauses while the game loads or saves.
