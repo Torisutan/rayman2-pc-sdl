@@ -42,6 +42,7 @@ You need your own copy of the game. This repository contains no game data and no
 - Fixed (64-bit)
 - Fixed (64-bit)
 - Fixed
+- Vulkan
 
 **In progress:**
 

@@ -17,6 +17,7 @@ not listed here.
 - **Fixed (64-bit)**: some objects showed the wrong half of their texture, such as some wooden planks.
 - **Fixed (64-bit)**: a light that is switched off no longer goes on lighting objects.
 - **Fixed**: a short stutter whenever something new appeared during play. Every line of the log file waited for the disk.
+- **Vulkan**: a lost graphics device (black picture, the game goes on) is now said in the log file.
 
 ## v0.8.1 (2026-12-28)
 
