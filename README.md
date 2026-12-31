@@ -36,6 +36,7 @@ You need your own copy of the game. This repository contains no game data and no
 
 - Fixed
 - Fixed
+- Fixed (Linux)
 
 **In progress:**
 
