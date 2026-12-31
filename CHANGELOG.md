@@ -18,6 +18,9 @@ not listed here.
 - **Fixed (64-bit)**: a light that is switched off no longer goes on lighting objects.
 - **Fixed**: a short stutter whenever something new appeared during play. Every line of the log file waited for the disk.
 - **Vulkan**: a lost graphics device (black picture, the game goes on) is now said in the log file.
+- **Fixed a crash on Linux when a screen is switched off**: the game could crash when it lost the focus while the
+  screen it was on was gone (e.g. "PC screen only" to "second screen only"). It now leaves minimizing its window
+  out while the system no longer knows that screen. Issue #15.
 
 ## v0.8.1 (2026-12-28)
 

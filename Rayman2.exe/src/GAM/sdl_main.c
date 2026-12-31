@@ -160,6 +160,20 @@ static void fn_vActivateDisplay(void)
 
 /*
  ----------------------------------------------------------------------------------------
+  Description   : Whether SDL still knows the window's display. After the screen the window
+                  is on is switched off, SDL may still name that display (a fullscreen window
+                  keeps its mode's display); the display's driver data is then NULL, and the
+                  X11 calls that take it crash (FIX(BUGS.md#62))
+ ----------------------------------------------------------------------------------------
+ */
+static int fn_bWindowDisplayKnown(void)
+{
+    return gs_p_stSDLWindow != NULL
+           && SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(gs_p_stSDLWindow)) != NULL;
+}
+
+/*
+ ----------------------------------------------------------------------------------------
   Description   : To the background and back; minimizes the window on the way out
  ----------------------------------------------------------------------------------------
  */
@@ -177,7 +191,12 @@ unsigned long GAM_PC_fn_ulDispatchWmActivate(void)
         if ( gs_p_stSDLWindow != NULL )
         {
             fn_vSetTitle(C_szPauseTitle);
-            SDL_MinimizeWindow(gs_p_stSDLWindow);
+            /* FIX(BUGS.md#62) SDL's X11 minimize takes the display's driver data, which is NULL
+               once that display is gone: the minimize is left out then */
+            if ( fn_bWindowDisplayKnown() )
+            {
+                SDL_MinimizeWindow(gs_p_stSDLWindow);
+            }
         }
     }
     else
@@ -185,7 +204,11 @@ unsigned long GAM_PC_fn_ulDispatchWmActivate(void)
         if ( gs_p_stSDLWindow != NULL
              && (SDL_GetWindowFlags(gs_p_stSDLWindow) & SDL_WINDOW_MINIMIZED) )
         {
-            SDL_RestoreWindow(gs_p_stSDLWindow);
+            /* FIX(BUGS.md#62) the same call: the window manager restores it then */
+            if ( fn_bWindowDisplayKnown() )
+            {
+                SDL_RestoreWindow(gs_p_stSDLWindow);
+            }
         }
         fn_vActivateDisplay();
     }
