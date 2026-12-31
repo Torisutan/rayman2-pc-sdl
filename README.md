@@ -38,6 +38,7 @@ You need your own copy of the game. This repository contains no game data and no
 - Fixed
 - Fixed (Linux)
 - Fixed
+- Fixed (Vulkan)
 
 **In progress:**
 
