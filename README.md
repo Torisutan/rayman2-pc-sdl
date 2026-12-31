@@ -44,6 +44,7 @@ You need your own copy of the game. This repository contains no game data and no
 - Fixed
 - Vulkan
 - Fixed a crash on Linux when a screen is switched off
+- Fixed: Rayman lost his shots
 
 **In progress:**
 

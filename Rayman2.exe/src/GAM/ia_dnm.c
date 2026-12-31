@@ -338,7 +338,16 @@ void __cdecl fn_vMakeCharacterReact(HIE_tdxHandleToSuperObject p_stSuperObj)
 	if ( (ulCurrentBits & (GAM_C_CustBitUnseenFrozen | GAM_C_CustBitOutOfVisibility)) != (GAM_C_CustBitUnseenFrozen | GAM_C_CustBitOutOfVisibility) )
 	{
 
-		if
+		/* FIX(BUGS.md#63) a generated protection actor ends its script by killing itself. It does not
+		   think here, so it is killed for it: otherwise it keeps its place among the always objects,
+		   and once all are taken nothing can be generated any more, Rayman's shots included. */
+		if ( (ulCurrentBits & GAM_C_CustBitProtection)
+		     && M_ObjectGetPersonalType(M_GetEngineObject(p_stSuperObj)) >= C_AlwaysObjectType )
+		{
+			fn_vKillEngineObjectOrAlwaysByPointer(M_GetEngineObject(p_stSuperObj));
+			hStdGame = NULL;
+		}
+		else if
 		(
 			!(
 				(ulCurrentBits & GAM_C_CustBitNoAI)

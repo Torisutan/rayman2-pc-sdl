@@ -21,6 +21,8 @@ not listed here.
 - **Fixed a crash on Linux when a screen is switched off**: the game could crash when it lost the focus while the
   screen it was on was gone (e.g. "PC screen only" to "second screen only"). It now leaves minimizing its window
   out while the system no longer knows that screen. Issue #15.
+- **Fixed: Rayman lost his shots** after some minutes in a level: he made the move, but no shot appeared until he died or the
+  level was loaded again. Leftovers of the removed copy protection took up the places for new objects. Issue #15.
 
 ## v0.8.1 (2026-12-28)
 
