@@ -8,6 +8,8 @@ not listed here.
 
 - **Fixed**: a see-through character could vanish in plain view when the one drawn before it was far away. Found in the
   code; no such place is known in the game.
+- **Fixed**: a moving light could go missing on the scenery, depending on which character was drawn last. Found in the
+  code as well.
 
 ## v0.8.1 (2026-12-28)
 

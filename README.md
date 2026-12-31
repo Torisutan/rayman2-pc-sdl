@@ -35,6 +35,7 @@ You need your own copy of the game. This repository contains no game data and no
 **New since v0.8.1** (in the next release):
 
 - Fixed
+- Fixed
 
 **In progress:**
 
