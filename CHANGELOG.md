@@ -6,23 +6,39 @@ not listed here.
 
 ## Unreleased
 
-- **Fixed**: a see-through character could vanish in plain view when the one drawn before it was far away. Found in the
-  code; no such place is known in the game.
-- **Fixed**: a moving light could go missing on the scenery, depending on which character was drawn last. Found in the
-  code as well.
-- **Fixed (Linux)**: sprites on objects, such as the glow of a lamp, took their fog from the wrong place.
-- **Fixed**: a particle or sprite just below full opacity vanished for a moment. Found in the code.
-- **Fixed (Vulkan)**: a missing wait between two parts of a frame, which could show wrong pixels on some graphics cards.
-  None were reported.
-- **Fixed (64-bit)**: some objects showed the wrong half of their texture, such as some wooden planks.
-- **Fixed (64-bit)**: a light that is switched off no longer goes on lighting objects.
-- **Fixed**: a short stutter whenever something new appeared during play. Every line of the log file waited for the disk.
+## v0.8.2 (2026-12-31)
+
+Bugfixes: Rayman no longer loses his shots, and a crash on Linux when a screen is switched off.
+Settings and saves carry over.
+
+- **Fix: Rayman lost his shots** (issue #15): after some minutes in a level he made the move, but no shot appeared until he
+  died or the level was loaded again. Leftovers of the removed copy protection took up the places for new objects.
+- **Fix: crash on Linux when a screen is switched off** (issue #15): the game could crash when it lost the focus while the
+  screen it was on was gone (e.g. "PC screen only" to "second screen only"). It now leaves minimizing its window out
+  while the system no longer knows that screen.
+- **Fix: a short stutter whenever something new appeared during play**: every line of the log file waited for the disk.
+- **Fix: wrong half of a texture** (64-bit) on some objects, such as some wooden planks.
+- **Fix: lights that are switched off lit characters** (64-bit): Globox, for example, was half black in one scene.
+- **Fix: fog on sprites** (Linux): sprites on objects, such as the glow of a lamp, took their fog from the wrong place.
+- **Fix: a missing wait in the Vulkan renderer** between two parts of a frame, which could show wrong pixels on some
+  graphics cards. None were reported.
 - **Vulkan**: a lost graphics device (black picture, the game goes on) is now said in the log file.
-- **Fixed a crash on Linux when a screen is switched off**: the game could crash when it lost the focus while the
-  screen it was on was gone (e.g. "PC screen only" to "second screen only"). It now leaves minimizing its window
-  out while the system no longer knows that screen. Issue #15.
-- **Fixed: Rayman lost his shots** after some minutes in a level: he made the move, but no shot appeared until he died or the
-  level was loaded again. Leftovers of the removed copy protection took up the places for new objects. Issue #15.
+- **Three fixes found in the code**, no place in the game is known: a see-through character could vanish when the one
+  drawn before it was far away, a moving light could go missing on the scenery, and a particle or sprite just below full
+  opacity vanished for a moment.
+
+### Downloads
+
+| System | 64-bit | 32-bit |
+|---|---|---|
+| Windows | `rayman2-pc-sdl-v0.8.2-win64.zip` | `rayman2-pc-sdl-v0.8.2-win32.zip` |
+| Linux, any distribution | `rayman2-pc-sdl-0.8.2-x86_64.AppImage` | `rayman2-pc-sdl-0.8.2-i686.AppImage` |
+| Debian 13 / Ubuntu 26.04+ | `rayman2-pc-sdl_0.8.2_amd64.deb` | `rayman2-pc-sdl_0.8.2_i386.deb` |
+| Linux, plain folder (start `AppRun`) | `rayman2-pc-sdl-0.8.2-linux-x86_64.tar.xz` | `rayman2-pc-sdl-0.8.2-linux-i686.tar.xz` |
+
+On a 64-bit system take the 64-bit file (Windows: the Visual C++ 2015-2022 x64
+redistributable; Linux AppImage and folder: glibc 2.35 or newer, OpenGL 3.3). RecompLauncher
+picks the right file by itself.
 
 ## v0.8.1 (2026-12-28)
 

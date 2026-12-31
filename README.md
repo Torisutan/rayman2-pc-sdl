@@ -32,20 +32,6 @@ You need your own copy of the game. This repository contains no game data and no
 - Gamepad hotplug, released in v0.6.0
 - Gamepad rumble, released in v0.6.0
 
-**New since v0.8.1** (in the next release):
-
-- Fixed
-- Fixed
-- Fixed (Linux)
-- Fixed
-- Fixed (Vulkan)
-- Fixed (64-bit)
-- Fixed (64-bit)
-- Fixed
-- Vulkan
-- Fixed a crash on Linux when a screen is switched off
-- Fixed: Rayman lost his shots
-
 **In progress:**
 
 - Windows (32- and 64-bit) and Linux: builds released; all play identically (2026-12-25)
@@ -62,15 +48,15 @@ Details: [CHANGELOG.md](CHANGELOG.md). Next: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Install
 
-Latest release: **[v0.8.1](https://github.com/Torisutan/rayman2-pc-sdl/releases/tag/v0.8.1)**
-(2026-12-28): Bugfixes: flickering and shaking things in the 64-bit versions, and shorter pauses while the game loads or saves. Settings and saves carry over. Older ones: [Releases](https://github.com/Torisutan/rayman2-pc-sdl/releases).
+Latest release: **[v0.8.2](https://github.com/Torisutan/rayman2-pc-sdl/releases/tag/v0.8.2)**
+(2026-12-31): Bugfixes: Rayman no longer loses his shots, and a crash on Linux when a screen is switched off. Settings and saves carry over. Older ones: [Releases](https://github.com/Torisutan/rayman2-pc-sdl/releases).
 
 | System | 64-bit | 32-bit |
 |---|---|---|
-| Windows | [`rayman2-pc-sdl-v0.8.1-win64.zip`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.8.1/rayman2-pc-sdl-v0.8.1-win64.zip) | [`rayman2-pc-sdl-v0.8.1-win32.zip`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.8.1/rayman2-pc-sdl-v0.8.1-win32.zip) |
-| Linux, any distribution | [`rayman2-pc-sdl-0.8.1-x86_64.AppImage`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.8.1/rayman2-pc-sdl-0.8.1-x86_64.AppImage) | [`rayman2-pc-sdl-0.8.1-i686.AppImage`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.8.1/rayman2-pc-sdl-0.8.1-i686.AppImage) |
-| Debian 13 / Ubuntu 26.04+ | [`rayman2-pc-sdl_0.8.1_amd64.deb`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.8.1/rayman2-pc-sdl_0.8.1_amd64.deb) | [`rayman2-pc-sdl_0.8.1_i386.deb`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.8.1/rayman2-pc-sdl_0.8.1_i386.deb) |
-| Linux, plain folder (start `AppRun`) | [`rayman2-pc-sdl-0.8.1-linux-x86_64.tar.xz`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.8.1/rayman2-pc-sdl-0.8.1-linux-x86_64.tar.xz) | [`rayman2-pc-sdl-0.8.1-linux-i686.tar.xz`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.8.1/rayman2-pc-sdl-0.8.1-linux-i686.tar.xz) |
+| Windows | [`rayman2-pc-sdl-v0.8.2-win64.zip`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.8.2/rayman2-pc-sdl-v0.8.2-win64.zip) | [`rayman2-pc-sdl-v0.8.2-win32.zip`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.8.2/rayman2-pc-sdl-v0.8.2-win32.zip) |
+| Linux, any distribution | [`rayman2-pc-sdl-0.8.2-x86_64.AppImage`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.8.2/rayman2-pc-sdl-0.8.2-x86_64.AppImage) | [`rayman2-pc-sdl-0.8.2-i686.AppImage`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.8.2/rayman2-pc-sdl-0.8.2-i686.AppImage) |
+| Debian 13 / Ubuntu 26.04+ | [`rayman2-pc-sdl_0.8.2_amd64.deb`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.8.2/rayman2-pc-sdl_0.8.2_amd64.deb) | [`rayman2-pc-sdl_0.8.2_i386.deb`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.8.2/rayman2-pc-sdl_0.8.2_i386.deb) |
+| Linux, plain folder (start `AppRun`) | [`rayman2-pc-sdl-0.8.2-linux-x86_64.tar.xz`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.8.2/rayman2-pc-sdl-0.8.2-linux-x86_64.tar.xz) | [`rayman2-pc-sdl-0.8.2-linux-i686.tar.xz`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.8.2/rayman2-pc-sdl-0.8.2-linux-i686.tar.xz) |
 
 On a 64-bit system take the 64-bit file: it needs no 32-bit libraries.
 
