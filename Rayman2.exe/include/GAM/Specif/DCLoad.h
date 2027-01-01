@@ -51,6 +51,8 @@ extern unsigned char fn_ucDCRead8(unsigned long ulAddress);
 
 /* Pointer slots. A slot is a dword of an image (4-byte aligned); 0 when it is not. */
 extern unsigned char fn_bDCMarkSlot(unsigned long ulSlot);
+/* the dword becomes 0 and no slot */
+extern void fn_vDCClearSlot(unsigned long ulSlot);
 extern unsigned char fn_bDCIsSlot(unsigned long ulSlot);
 
 /* Rewrites every marked slot from its console address to the address of its byte in the

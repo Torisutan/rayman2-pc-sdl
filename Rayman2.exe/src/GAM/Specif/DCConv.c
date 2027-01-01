@@ -32,7 +32,9 @@ typedef enum tdeMove_
     eMoveCopy,      /* uwSize bytes from uwOld to uwNew */
     eMoveNext,      /* at uwNew: the next element of the same array, 0 for the last one */
     eMoveLast,      /* at uwNew: the last element of the anchor at uwOld (first, count), whose
-                       elements are uwSize bytes on the Dreamcast; 0 when empty */
+                       elements are uwSize bytes on the Dreamcast; 0 when empty, and then
+                       the first, the 4 bytes before it, too: the PC goes by the links, the
+                       console by the count */
     eMoveConst,     /* uwSize bytes of value uwOld at uwNew: a field the Dreamcast lacks */
     eMoveSelf,      /* at uwNew: the address of byte uwOld of the copy itself (an array the
                        PC keeps apart, placed in the copy's tail) */
@@ -601,6 +603,8 @@ static void fn_vConvertElement(const tdstConvKind *p_stKind, unsigned long ulOld
             ulNumber = fn_ulDCRead32(ulOld + p_stMove->uwOld + 4);
             if (ulFirst && ulNumber && fn_bDCIsSlot(ulOld + p_stMove->uwOld))
                 fn_vPutLink(ulNew + p_stMove->uwNew, ulFirst + (ulNumber - 1) * p_stMove->uwSize);
+            if (ulNumber == 0)
+                fn_vDCClearSlot(ulNew + p_stMove->uwNew - 4);   /* the first, copied before: the console's empty lists may have one */
             continue;
         }
         p_ucFrom = fn_p_ucDCAddress(ulOld + p_stMove->uwOld);

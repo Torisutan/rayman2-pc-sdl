@@ -322,6 +322,19 @@ unsigned char fn_bDCMarkSlot(unsigned long ulSlot)
     return 1;
 }
 
+void fn_vDCClearSlot(unsigned long ulSlot)
+{
+    GAM_tdstDCImage *p_stImage;
+    unsigned long ulDword;
+
+    if (!fn_bDCMarkSlot(ulSlot))
+        return;
+    p_stImage = fn_p_stImageOf(ulSlot);
+    ulDword = (ulSlot - p_stImage->ulBase) >> 2;
+    p_stImage->p_ucSlot[ulDword >> 3] &= (unsigned char)~(1 << (ulDword & 7));
+    memset(p_stImage->p_ucData + 4 * ulDword, 0, 4);
+}
+
 unsigned char fn_bDCIsSlot(unsigned long ulSlot)
 {
     GAM_tdstDCImage *p_stImage = fn_p_stImageOf(ulSlot);
