@@ -580,7 +580,7 @@ static void fn_vCheckKept(tdstShape *_p_stShape, GLI_tdstTexture *_p_stTexture)
 }
 
 /* a part that is morphed into another: the copy between them gets a skin between theirs */
-static void fn_vCheckMorph(GLI_tdstTexture *_p_stTexture, GLI_tdstMaterial *_p_stMaterial)
+static void fn_vCheckMorph(GLI_tdstTexture *_p_stTexture, GMT_tdstGameMaterial *_p_stMaterial)
 {
     static tdstShape s_a_stShape[2], s_a_stCopy[2], s_stThird;
     GEO_tdstGeometricObject *p_stStart = &s_a_stShape[0].stObject, *p_stEnd = &s_a_stShape[1].stObject, *p_stCopy = &s_a_stCopy[0].stObject;
@@ -591,7 +591,7 @@ static void fn_vCheckMorph(GLI_tdstTexture *_p_stTexture, GLI_tdstMaterial *_p_s
     {
         fn_vBall(&s_a_stShape[i], 10, 6, 1, 1);
         fn_vBall(&s_a_stCopy[i], 10, 6, 1, 1);
-        s_a_stShape[i].a_stElement[0].hMaterial = (void *)_p_stMaterial;
+        s_a_stShape[i].a_stElement[0].hMaterial = _p_stMaterial;
     }
     for (i = 0; i < p_stEnd->xNbPoints; i++)
         s_a_stShape[1].a_stPoint[i].xX += 1.0f;             /* the end is the start one place further */
@@ -680,18 +680,18 @@ static void fn_vCheckSkins(tdstShape *p_stShape)
     M_CHECK(fn_iIsPart(p_stShape, &s_stTexture, "Textures_Personnages\\Divers\\ray_pirapetitete3.tga"));
     M_CHECK(!fn_iIsPart(p_stShape, &s_stTexture, "textures_objets\\divers\\ray_ico_vie.tga"));
     fn_vCheckKept(p_stShape, &s_stTexture);
-    fn_vCheckMorph(&s_stTexture, &s_stMaterial);
+    fn_vCheckMorph(&s_stTexture, &s_stGameMaterial);
     /* the walking and the flying shell are turned round; what has their texture and another shape is made as the others */
     M_CHECK(fn_iIsPart(p_stShape, &s_stTexture, "textures_metaux\\obus4.tga"));
     fn_vShell(p_stShape, 0.0f);
-    p_stShape->a_stElement[0].hMaterial = (void *)&s_stMaterial;
+    p_stShape->a_stElement[0].hMaterial = &s_stGameMaterial;
     M_CHECK(fn_iIsPart(p_stShape, &s_stTexture, "textures_metaux\\obus4.tga"));
     M_CHECK(fn_iIsPart(p_stShape, &s_stTexture, "Textures_Metaux\\obus_fly.tga"));
     GLI_fn_vSetSmoothNPCs(0);
     M_CHECK(!fn_iIsPart(p_stShape, &s_stTexture, "textures_metaux\\obus4.tga"));
     GLI_fn_vSetSmoothNPCs(1);
     fn_vBall(p_stShape, 10, 6, 1, 1);
-    p_stShape->a_stElement[0].hMaterial = (void *)&s_stMaterial;
+    p_stShape->a_stElement[0].hMaterial = &s_stGameMaterial;
     M_CHECK(fn_iIsPart(p_stShape, &s_stTexture, "textures_personnages\\divers\\pira_peau05.tga"));
     M_CHECK(!fn_iIsPart(p_stShape, &s_stTexture, "textures_foret\\arbre.tga"));
     /* switched while a part is there, as the menu does */
@@ -1212,6 +1212,7 @@ static void fn_vCheckTextures(tdstShape *p_stShape)
 {
     static GLI_tdstTexture s_stBody, s_stEye, s_stOther;
     static GLI_tdstMaterial s_stMaterial;
+    static GMT_tdstGameMaterial s_stGameMaterial = { &s_stMaterial };
     GEO_tdstGeometricObject *p_stObject = &p_stShape->stObject;
     GLI_tdstTexture *p_stDark, *p_stEye;
     unsigned char a_ucTexel[8 * 8 * 4];
@@ -1265,7 +1266,7 @@ static void fn_vCheckTextures(tdstShape *p_stShape)
 
     /* the shape of each entry */
     fn_vBall(p_stShape, 10, 6, 1, 1);
-    p_stShape->a_stElement[0].hMaterial = (void *)&s_stMaterial;
+    p_stShape->a_stElement[0].hMaterial = &s_stGameMaterial;
     s_stBody.ulTextureCaps = 0;         /* not see-through */
     s_stMaterial.p_stTexture = &s_stBody;
     GLI_fn_vLoadSkinObject(p_stObject, 0x1000);
