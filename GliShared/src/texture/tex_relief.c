@@ -139,6 +139,14 @@ static const tdstReliefKind gs_a_stKind[] =
     { "tmpl_part2",             0.12f, 0.05f, 0.00f, 0.06f, 0, NULL, 1 },
     { "bambou1.",               0.06f, 0.09f, 0.01f, 0.10f, 1, NULL, 1 },
     { "bambou1_plat",           0.06f, 0.09f, 0.01f, 0.10f, 1, NULL, 1 },
+    { "pirates_fer01",          0.06f, 0.09f, 0.01f, 0.10f, 1, NULL, 1 },    /* the pirates' metal: plates and rivets; the smooth pipes' painted shine would be holes */
+    { "pirates_plaqtxy",        0.06f, 0.09f, 0.01f, 0.10f, 1, NULL, 1 },
+    { "ray_plaq01",             0.06f, 0.09f, 0.01f, 0.10f, 1, NULL, 1 },
+    { "bat_haut",               0.08f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "bat_amiral_cok",         0.08f, 0.09f, 0.01f, 0.10f, 1, NULL, 1 },
+    { "foret_porte",            0.04f, 0.09f, 0.01f, 0.10f, 1, NULL, 1 },    /* the forest's houses */
+    { "foret_toit_",            0.10f, 0.09f, 0.01f, 0.10f, 1, NULL, 1 },
+    { "varabones",              0.15f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },    /* bones in the caves' walls */
     { "petittonneau_boum",     0.06f, 0.05f, 0.005f, 0.05f, 0, NULL, 1, 1 },    /* the powder keg, with its skull */
     { "tnt_tonneaux2",         0.15f, 0.49f, 0.02f, 0.25f, 0, NULL, 1 },    /* kegs in a crate */
     { "temple_terre_motif",    0.20f, 0.09f, 0.03f, 0.20f, 1, NULL, 1 },    /* the temples: of leaves, */

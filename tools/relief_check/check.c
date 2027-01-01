@@ -60,7 +60,8 @@ int main(int argc, char **argv)
     static unsigned int s_a_ulOut[C_lSize * C_lSize];
     static const char *const s_a_szTemple[] = { "temple_terre_motif01_txy.tga", "temple_terre_passerelle_txy.tga", "templ_feu_mur03txy.tga", "eau_sol_txy.tga", "temple_del_mur01.tga" };
     static const char *const s_a_szGrain[] = { "textures_beach\\roc01_txy.tga", "textures_grotte\\grott_sol01txy.tga", "textures_beach\\sable2_txy.tga", "textures_marais\\marais_tree1_txy.tga",
-        "textures_piratebastion\\pirates_mas01txy.tga", "textures_bato_amiral\\poutretxy.tga", "textures_marais\\arb_champ_trc1.tga", "textures_morbide\\morbide_mur01txy.tga", "textures_pierre\\idole_tete01txy.tga" };
+        "textures_piratebastion\\pirates_mas01txy.tga", "textures_bato_amiral\\poutretxy.tga", "textures_marais\\arb_champ_trc1.tga", "textures_morbide\\morbide_mur01txy.tga", "textures_pierre\\idole_tete01txy.tga",
+        "textures_volcan\\varabones_txy.tga", "textures_piratebastion\\pirates_fer01txy.tga" };
     static const unsigned char s_a_ucKey[3] = { 20, 20, 20 };
     float *d_xRelief;
     long i, lLow = 0, lBad = 0;
