@@ -18,6 +18,7 @@
 
 #include <stddef.h>
 #include <stdio.h>
+#include <SDL3/SDL_log.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -532,9 +533,9 @@ void fn_vDCInputMapButtons(void)
             }
         }
     }
-    fprintf(stderr, "DCInput: models %ld of %ld paired (%ld PC), trees with a button %ld of %ld voted; entry actions "
+    SDL_Log("DCInput: models %ld of %ld paired (%ld PC), trees with a button %ld of %ld voted; entry actions "
             "%lu: %ld voted (%ld dropped, %ld conflicts), %ld inferred; buttons %lu voted, %lu inferred, %lu never "
-            "pressed\n", lPairedModels, gs_lNbDCModels, gs_lNbPCModels, lVotedTrees, lTrees, ulNbDCEntries, lVoted,
+            "pressed", lPairedModels, gs_lNbDCModels, gs_lNbPCModels, lVotedTrees, lTrees, ulNbDCEntries, lVoted,
             lDropped, lConflicts, lInferred, a_ulButtons[1], a_ulButtons[2], a_ulButtons[0]);
     for (lEntry = 0; lEntry < (long)ulNbDCEntries; lEntry++)
     {
@@ -547,7 +548,7 @@ void fn_vDCInputMapButtons(void)
             if (strcmp(szName, gs_a_szDCAxisEntry[lAxis]) == 0)
                 gs_a_hDCAxisEntry[lAxis] = (IPT_tdstEntryElement *)gs_a_hDCEntryMap[lEntry];
         }
-        fprintf(stderr, "DCInput: %3ld %-28s -> %3ld %s\n", lEntry, szName != NULL ? szName : "-",
+        SDL_Log("DCInput: %3ld %-28s -> %3ld %s", lEntry, szName != NULL ? szName : "-",
                 gs_a_hDCEntryMap[lEntry] != NULL
                     ? (long)((IPT_tdstEntryElement *)gs_a_hDCEntryMap[lEntry] - IPT_g_hInputStructure.d_stEntryElementArray)
                     : -1L,

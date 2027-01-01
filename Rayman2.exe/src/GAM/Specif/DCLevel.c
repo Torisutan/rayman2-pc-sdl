@@ -18,6 +18,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <SDL3/SDL_log.h>
+
 #include "AI.h"
 #include "AI/DsgMem.h"
 #include "GAM/Always.h"
@@ -341,7 +343,7 @@ static void fn_vDCTextures(const char *szLevel)
     bOk = fn_bDCLoadTextures(szPath, (GLI_tdstTexture **)fn_p_vDCHeader(GAM_C_lDCLevel, 36),
                              fn_ulDCHeaderValue(GAM_C_lDCLevel, 35), C_ulDCLevelChannel, &gs_a_p_ucDCTextures[1],
                              &lSlot) && bOk;
-    fprintf(stderr, "DCLoad: %s: %ld textures%s\n", szLevel, lSlot, bOk ? "" : " (not all)");
+    SDL_Log("DCLoad: %s: %ld textures%s", szLevel, lSlot, bOk ? "" : " (not all)");
     GLI_gs_lNumberOfTextureToCreate = lSlot;
     GLI_vComputeTextures();
 }
@@ -437,7 +439,7 @@ static void fn_vDCTexts(void)
         || FON_g_stGeneral.uwNumberOfLanguages > C_lDCMaxLanguages
         || FON_g_stGeneral.uwNumberOfLanguages > g_stEngineStructure.ucNbLanguages)
     {
-        fprintf(stderr, "DCLoad: texts not loaded\n");
+        SDL_Log("DCLoad: texts not loaded");
         return;
     }
     memcpy(&p_stCommon, p_ucLocalisation + 0xC, sizeof(p_stCommon));
@@ -451,11 +453,11 @@ static void fn_vDCTexts(void)
         if (fn_bDCLoadLanguage(lLanguage, szLanguage, GAM_g_a_stDCImage[GAM_C_lDCTexts].ulBase, ulCount))
             lLoaded++;
         else
-            fprintf(stderr, "DCLoad: no texts for %s\n", szLanguage);
+            SDL_Log("DCLoad: no texts for %s", szLanguage);
     }
     FON_g_stGeneral.d_sLanguageArray = gs_a_stDCLanguage;
     FON_g_stGeneral.p_stCommonLanguage = p_stCommon;
-    fprintf(stderr, "DCLoad: texts %lu in %ld of %u languages, common %u\n", ulCount, lLoaded,
+    SDL_Log("DCLoad: texts %lu in %ld of %u languages, common %u", ulCount, lLoaded,
             FON_g_stGeneral.uwNumberOfLanguages, p_stCommon ? p_stCommon->uwNumberOfTexts : 0);
 }
 
@@ -500,17 +502,17 @@ void fn_vDCLoadLevel(void)
     fn_vDCConvFree();
     if (!fn_bDCLoadImages(C_szDCFolder, szLevel, szLanguage))
     {
-        fprintf(stderr, "DCLoad: %s: no Dreamcast data (%s)\n", szLevel, szLanguage);
+        SDL_Log("DCLoad: %s: no Dreamcast data (%s)", szLevel, szLanguage);
         return;
     }
     if (!fn_bDCWalk(&stWalk) || !fn_bDCConvert(&stConv) || !fn_bDCCopyAnimArrays())
     {
-        fprintf(stderr, "DCLoad: %s: out of memory\n", szLevel);
+        SDL_Log("DCLoad: %s: out of memory", szLevel);
         fn_vDCFreeImages();
         return;
     }
     lWrong = fn_lDCRelocateSlots();
-    fprintf(stderr, "DCLoad: %s: %lu slots, %lu anomalies, %lu unaligned; %lu rebuilt, %lu unmapped; relocation %ld\n",
+    SDL_Log("DCLoad: %s: %lu slots, %lu anomalies, %lu unaligned; %lu rebuilt, %lu unmapped; relocation %ld",
             szLevel, stWalk.ulSlots, stWalk.ulAnomalies, stWalk.ulUnaligned, stConv.ulElements,
             stConv.ulUnmapped, lWrong);
     if (lWrong != 0)
