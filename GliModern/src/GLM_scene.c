@@ -1236,8 +1236,7 @@ static long GLM_fn_lCollect(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_st
             stDraw.ulFlags = ulObjectFlags | GLM_fn_ulMaterialFlags(_p_stData, p_stMaterial, &stDraw.ulTexture);
             if ( lPainted >= 0 && (stDraw.ulFlags & C_ulTexture) && GLM_fn_bShine() )
             {
-                /* never bright: with that flag C_lPaintedShift's bits say something else (C_ulLuminous) */
-                stDraw.ulFlags = (stDraw.ulFlags & ~(uint32_t)C_ulBright) | C_ulGloss | (uint32_t)lPainted << C_lPaintedShift;
+                stDraw.ulFlags |= C_ulGloss | (uint32_t)lPainted << C_lPaintedShift;
             }
             if ( (stDraw.ulFlags & C_ulTexture) && (p_stMaterial->a2_xAddUV[0] != floorf(p_stMaterial->a2_xAddUV[0])
                                                      || p_stMaterial->a2_xAddUV[1] != floorf(p_stMaterial->a2_xAddUV[1])) )      /* a whole one: only turned over */
@@ -1255,7 +1254,8 @@ static long GLM_fn_lCollect(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_st
                 stDraw.ulFlags |= (uint32_t)SDL_min(xSteps + 0.5f, 255.0f) << C_lReliefShift;
             }
             /* without the bloom it would only be paler */
-            if ( !bBlended && (stDraw.ulFlags & C_ulTexture) && M_p_stLookOfTexture(p_stMaterial->p_stTexture)->bBright
+            /* no ball: with that flag C_lPaintedShift's bits say something else (C_ulLuminous) */
+            if ( lPainted < 0 && !bBlended && (stDraw.ulFlags & C_ulTexture) && M_p_stLookOfTexture(p_stMaterial->p_stTexture)->bBright
                  && GLM_fn_bBright() && GLM_fn_bBlooms() )
             {
                 stDraw.ulFlags |= C_ulBright;
