@@ -17,7 +17,7 @@ You need your own copy of the game. This repository contains no game data and no
 ## Built on this engine
 
 - **[Rayman 2 Online](https://github.com/GianniGr/rayman2-online)**: co-op for up to four players on Windows, by GianniGr
-- **[Rayman 2 PS4](https://github.com/SoftwareRat/rayman2-ps4)**: native PlayStation 4 port, by SoftwareRat
+- **[Rayman 2 PS4](https://github.com/SoftwareRat/rayman2-ps4)**: native PlayStation 4 port, by SoftwareRat; part of this repository, too: [docs/PS4.md](docs/PS4.md)
 
 ## Status
 
@@ -32,7 +32,7 @@ Details: [CHANGELOG.md](CHANGELOG.md). Next: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 The original look is the default. Modern, a second renderer for 64-bit with Vulkan or Metal (Port Options,
 Modern graphics), adds light from what glows, soft shadows and shining metal; grass, surface depth and a smoother
-Rayman can be switched on beside it. Left Original, right Modern with all of them:
+or dark Rayman can be switched on beside it. Left Original, right Modern with them:
 
 | | |
 |---|---|
@@ -40,6 +40,7 @@ Rayman can be switched on beside it. Left Original, right Modern with all of the
 | ![Rayman with a round nose, head and hands](docs/images/modern_skin.jpg) | ![Red beams light the wall and the floor](docs/images/modern_beams.jpg) |
 | ![The planks of a bridge stand out](docs/images/modern_planks.jpg) | ![A lamp shines back from the robot's metal](docs/images/modern_metal.jpg) |
 | ![A portal's light falls on the stones](docs/images/modern_portal.jpg) | ![Shadows in the grass](docs/images/modern_shadows.jpg) |
+| ![Dark Rayman's eyes glow](docs/images/modern_dark.jpg) | ![Ly with a rounder head, in the grass](docs/images/modern_friends.jpg) |
 
 ## Install
 

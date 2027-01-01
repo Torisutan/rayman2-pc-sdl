@@ -6,35 +6,58 @@ not listed here.
 
 ## Unreleased
 
-- **New: 3D objects** (Port Options, Display; 64-bit version, every renderer; off by default): the plum Rayman carries, throws and
-  rides, the cannon balls, the bombs and the metal joints of the machines are round instead of flat pictures that turn with the
-  camera. They are made from the game's own pictures as the game runs, so a texture pack changes them, too. The plum's
-  leaves and Rayman's upper hand lie before it as before its picture, his lower hand is behind it. How they move and what they touch stays the same. It can be switched during play.
-  With Modern graphics, also with this off: torches that show the cannon ball's picture shine as metal, and with Surface depth the
-  veins of the plum's leaves have depth (unbelievableflavour).
+## v0.11.0 (2027-01-01)
+
+The Dreamcast version's levels, from your own disc, in the PC game. And from unbelievableflavour: a dark Rayman, rounder friends and
+animals, round plums and cannon balls, footprints and more surfaces with depth. All of it is off at first and can be
+switched in Port Options. Settings and saves carry over.
+
 - **New: Dreamcast levels** (Port Options; needs your own Dreamcast disc, its `DCDATA` folder beside the game; takes effect at the next
   start): the game plays the Dreamcast version's levels, with their textures, scripts and sound. The levels only the console has
   are there, too. Its saves and options are kept apart from the PC version's. Without the folder the entry is greyed out.
-- **Lanterns, lava and gold glow** (Modern graphics with Bloom): the glass of the pirates' lanterns and the yellow of lava are brighter
-  than white, gold shines a little in the light (unbelievableflavour, #28).
-- **Surface depth on more surfaces** (Port Options, Graphics; needs Modern graphics): the temples' walls and floors, powder kegs,
-  rocks, caves and the sand of the beaches, trees, masts, beams, stone walls, the pirates' metal plates, the forest's houses and the
-  bones in the cave walls have depth, too. The red diamonds stand out of the wooden hatches
-  (unbelievableflavour).
-- **New: Footprints** (Port Options; needs Modern graphics; off by default): Rayman's feet leave prints in sand and in the mud of the
-  marshes, a shallow dent for each step. They fade within 30 seconds in sand and 20 in mud. It can be switched during play.
+- **New: dark Rayman** (Skin select; 64-bit version, every renderer): grey, pink and blue, with angry yellow eyes without pupils. His
+  textures are drawn for this port; with Modern graphics and bloom the eyes glow. As "Dark smooth" he has the rounder parts of smooth
+  Rayman, too (unbelievableflavour, #24).
 - **New: Smooth NPCs** (Port Options, Display; 64-bit version, every renderer; off by default): Ly, Globox and the other friends, people and
   animals get rounder parts, made from the original's as the game runs. The robots keep their plates, the guardian Axel his crystal arms, Murfy and the bonus fairy their faces;
   the walking shell and the rocket Rayman rides get a round body. It is apart from Rayman's skin and can be switched during
-  play (unbelievableflavour).
-- **New: dark Rayman** (Skin select; 64-bit version, every renderer): grey, pink and blue, with angry yellow eyes without pupils. His
-  textures are drawn for this port; with Modern graphics and bloom the eyes glow. As "Dark smooth" he has the rounder parts of smooth
-  Rayman, too.
+  play (unbelievableflavour, #26).
+- **New: 3D objects** (Port Options, Display; 64-bit version, every renderer; off by default): the plum Rayman carries, throws and
+  rides, the cannon balls, the bombs and the metal joints of the machines are round instead of flat pictures that turn with the
+  camera. They are made from the game's own pictures as the game runs, so a texture pack changes them, too. The plum's
+  leaves and Rayman's upper hand lie before it as before its picture, his lower hand is behind it. How they move and what
+  they touch stays the same. It can be switched during play.
+  With Modern graphics, also with this off: torches that show the cannon ball's picture shine as metal, and with Surface depth the
+  veins of the plum's leaves have depth (unbelievableflavour, #30).
+- **New: Footprints** (Port Options; needs Modern graphics; off by default): Rayman's feet leave prints in sand and in the mud of the
+  marshes, a shallow dent for each step. They fade within 30 seconds in sand and 20 in mud. It can be switched during play
+  (unbelievableflavour, #25).
+- **Surface depth on more surfaces** (Port Options, Graphics; needs Modern graphics): the temples' walls and floors, powder kegs,
+  rocks, caves and the sand of the beaches, trees, masts, beams, stone walls, the pirates' metal plates, the forest's houses and the
+  bones in the cave walls have depth, too. The red diamonds stand out of the wooden hatches
+  (unbelievableflavour, #27).
+- **Lanterns, lava and gold glow** (Modern graphics with Bloom): the glass of the pirates' lanterns and the yellow of lava are brighter
+  than white, gold shines a little in the light (unbelievableflavour, #28).
 - **New: skin files** (64-bit version): a skin is a file with textures of its own, in the folder `Skins` beside the program or beside
-  ubi.ini. `tools/skin_pack.py` makes one from PNG pictures.
-- **New: PlayStation 4** (by SoftwareRat; build it yourself, for consoles that run homebrew: `docs/PS4.md`): the original picture in
+  ubi.ini. `tools/skin_pack.py` makes one from PNG pictures
+  (unbelievableflavour, #24).
+- **New: PlayStation 4** (by SoftwareRat, #14; build it yourself, for consoles that run homebrew: `docs/PS4.md`): the original picture in
   1080p, sound, DualShock 4 with rumble, light bar and its own button signs, saves in the console's own save data.
-- **Fixed:** the end of a sound could overwrite memory that is not the sound's, which could crash the game.
+- **Fixed:** the end of a sound could overwrite memory that is not the sound's, which could crash the game (BUGS 67).
+
+### Downloads
+
+| System | 64-bit | 32-bit |
+|---|---|---|
+| Windows | `rayman2-pc-sdl-v0.11.0-win64.zip` | `rayman2-pc-sdl-v0.11.0-win32.zip` |
+| Linux, any distribution | `rayman2-pc-sdl-0.11.0-x86_64.AppImage` | `rayman2-pc-sdl-0.11.0-i686.AppImage` |
+| Debian 13 / Ubuntu 26.04+ | `rayman2-pc-sdl_0.11.0_amd64.deb` | `rayman2-pc-sdl_0.11.0_i386.deb` |
+| Linux, plain folder (start `AppRun`) | `rayman2-pc-sdl-0.11.0-linux-x86_64.tar.xz` | `rayman2-pc-sdl-0.11.0-linux-i686.tar.xz` |
+| macOS 11 or newer (Intel and Apple silicon) | `rayman2-pc-sdl-0.11.0-macos.dmg` | |
+
+On a 64-bit system take the 64-bit file (Windows: the Visual C++ 2015-2022 x64
+redistributable; Linux AppImage and folder: glibc 2.35 or newer, OpenGL 3.3). RecompLauncher
+picks the right file by itself.
 
 ## v0.10.0 (2027-01-01)
 
