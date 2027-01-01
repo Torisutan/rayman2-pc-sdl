@@ -632,6 +632,28 @@ static void fn_vConvertElement(const tdstConvKind *p_stKind, unsigned long ulOld
     }
 }
 
+unsigned long fn_ulDCCopyOf(unsigned long ulAddress)
+{
+    const GAM_tdstDCConvRange *p_stRange = fn_p_stRangeBelow(ulAddress);
+    const tdstConvKind *p_stKind = p_stRange != NULL ? fn_p_stKindOf(p_stRange->ulKind) : NULL;
+    const tdstMove *p_stMove;
+    unsigned long ulElement;
+    unsigned long ulOffset;
+    long lMove;
+
+    if (p_stKind == NULL || (ulAddress - p_stRange->ulOld) / p_stKind->ulOldSize >= p_stRange->ulCount)
+        return 0;
+    ulElement = (ulAddress - p_stRange->ulOld) / p_stKind->ulOldSize;
+    ulOffset = (ulAddress - p_stRange->ulOld) % p_stKind->ulOldSize;
+    for (lMove = 0; lMove < p_stKind->lNbMoves; lMove++)
+    {
+        p_stMove = &p_stKind->d_stMove[lMove];
+        if (p_stMove->uwType == eMoveCopy && ulOffset >= p_stMove->uwOld && ulOffset + 4 <= (unsigned long)p_stMove->uwOld + p_stMove->uwSize)
+            return p_stRange->ulNew + ulElement * p_stKind->ulNewSize + p_stMove->uwNew + (ulOffset - p_stMove->uwOld);
+    }
+    return 0;
+}
+
 /* a slot's value in a rebuilt array: the copy's start for a structure's start, else the same
    field of the copy */
 static void fn_vRedirect(unsigned char *p_ucSlot, GAM_tdstDCConvResult *p_stResult)

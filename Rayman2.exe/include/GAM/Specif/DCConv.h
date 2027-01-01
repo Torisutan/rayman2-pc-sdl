@@ -53,6 +53,8 @@ extern unsigned char fn_bDCConvert(GAM_tdstDCConvResult *p_stResult);
 /* The rebuilt arrays, sorted by their Dreamcast address; returns their count. Valid until
    fn_vDCConvFree or the next conversion. */
 extern unsigned long fn_ulDCConvRanges(GAM_tdstDCConvRange **pp_stFirst);
+/* Where a dword of a rebuilt structure is in its copy; 0: it is in none, or the copy has no such field */
+extern unsigned long fn_ulDCCopyOf(unsigned long ulAddress);
 extern void fn_vDCConvFree(void);
 /* A Dreamcast matrix (0x68 bytes, the 4x4 form) in the PC's layout (0x58 bytes) */
 extern void fn_vDCConvertMatrix(const unsigned char *p_ucOld, unsigned char *p_ucNew);
