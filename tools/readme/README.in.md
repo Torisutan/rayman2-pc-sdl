@@ -158,8 +158,7 @@ Ly is not among them: she comes from the levels of the original game and needs n
   launcher, which keep `ubi.ini` elsewhere, add that folder after the other one.
 - **Switching it on**: start the game again, then Port Options, Skin select: first the character, then its skin.
 - **If it is missing**: the character is not in the list.
-- **What does not work yet**: cutscenes show Rayman. Arena has no move for riding; the nearest one
-  is used.
+- **What does not work yet**: cutscenes show Rayman.
 - **Good to know**: the skins hold Ubisoft's models, textures and sounds. Keep them to yourself.
 
 ### Skins from Rayman 3

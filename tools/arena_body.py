@@ -138,8 +138,8 @@ MOVES = (
 )
 
 # What Rayman does in each of the 312 states of Rayman 2, as a move of the above and how much higher it is
-# to be. Riding has none of its own in Arena: the nearest one stands for it. Nor have the climb between two walls,
-# carrying a keg, going under a net and swimming: in those the game has a body do as Rayman does (tools/body_bones.py)
+# to be. Arena has none for riding, the climb between two walls, carrying a keg, going under a net and
+# swimming: in those the game has a body do as Rayman does (tools/body_bones.py)
 CEILING = 0.55      # Rayman's hands under a net against Arena's on a ledge
 STATES = (
     ("idle", 0, "0 5 13 31 64 70-71 77-79 118 128-129 145 170 180-182 184-185 187"),
