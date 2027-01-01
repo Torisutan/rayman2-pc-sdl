@@ -248,24 +248,27 @@ static void fn_vDCSectorLists(void)
     }
 }
 
-/* Copies the initial design variable buffer of every mind into its current one (the
-   Dreamcast's current buffers hold only the fill byte) */
+/* Copies the initial design variable buffer of every mind, the model's default one when it has
+   none, into its current one (the Dreamcast's current buffers hold only the fill byte) */
 static void fn_vDCDesignVariables(void)
 {
     GAM_tdstDCVisit *d_stDsgMem;
     unsigned long ulNbDsgMem;
     unsigned long ulDsgMem;
     tdstDsgMem *p_stDsgMem;
+    const char *p_cInitial;
 
     ulNbDsgMem = fn_ulDCWalkVisits(eVisitDsgMem, &d_stDsgMem);
     for (ulDsgMem = 0; ulDsgMem < ulNbDsgMem; ulDsgMem++)
     {
         p_stDsgMem = (tdstDsgMem *)fn_p_ucDCAddress(d_stDsgMem[ulDsgMem].ulAddress);
         if (p_stDsgMem->p_p_stDsgVar == NULL || *p_stDsgMem->p_p_stDsgVar == NULL
-            || p_stDsgMem->p_cDsgMemBufferInit == NULL || p_stDsgMem->p_cDsgMemBuffer == NULL)
+            || p_stDsgMem->p_cDsgMemBuffer == NULL)
             continue;
-        memcpy(p_stDsgMem->p_cDsgMemBuffer, p_stDsgMem->p_cDsgMemBufferInit,
-               (*p_stDsgMem->p_p_stDsgVar)->ulSize);
+        p_cInitial = p_stDsgMem->p_cDsgMemBufferInit != NULL ? p_stDsgMem->p_cDsgMemBufferInit
+                                                             : (*p_stDsgMem->p_p_stDsgVar)->p_cDsgMemDefaultInit;
+        if (p_cInitial != NULL)
+            memcpy(p_stDsgMem->p_cDsgMemBuffer, p_cInitial, (*p_stDsgMem->p_p_stDsgVar)->ulSize);
     }
 }
 
