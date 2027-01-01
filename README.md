@@ -48,6 +48,7 @@ You need your own copy of the game. This repository contains no game data and no
 **New since v0.10.0** (in the next release):
 
 - New: Dreamcast levels
+- Fixed: the end of a sound could overwrite memory that is not the sound's, which could crash the game
 
 **In progress:**
 
