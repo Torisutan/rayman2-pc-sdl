@@ -11,6 +11,9 @@
 #include <dirent.h>
 #include <sys/stat.h>
 #include "LDR/Specif/u_files.h"
+#if defined(PS4)
+#include "PS4/ps4_platform.h"
+#endif /* PS4 */
 
 /* the C library's own calls (u_files.h puts the target's in their place) */
 #undef fopen
@@ -50,12 +53,51 @@ char *LDR_fn_szSystemPath( const char *szPath, char *szSystem )
     char szDir[LDR_C_lMaxPath];
     char *pcName;
     char *pcEnd;
-    size_t ulLen;
+    size_t ulLen = 0;
     struct stat stStat;
 
-    for ( ulLen = 0; szPath[ulLen] != '\0' && ulLen < LDR_C_lMaxPath - 1; ulLen++ )
-        szSystem[ulLen] = (char)( szPath[ulLen] == '\\' ? '/' : szPath[ulLen] );
-    szSystem[ulLen] = '\0';
+#if defined(PS4)
+    /* On PS4, if chdir(gameRoot) succeeded then relative paths resolve naturally against
+       the current working directory (preserving _chdir + _findfirst in save/options code).
+       Only prepend PS4_fn_szGetGameRoot() if chdir failed in the sandbox. */
+    if ( !PS4_fn_bHasWorkingChdir() && szPath[0] != '/' && szPath[0] != '\\' )
+    {
+        const char *szRoot = PS4_fn_szGetGameRoot();
+        const char *szRel = szPath;
+
+        if ( szRel[0] == '.' && (szRel[1] == '/' || szRel[1] == '\\') )
+            szRel += 2;
+        else if ( szRel[0] == '.' && szRel[1] == '\0' )
+            szRel += 1;
+
+        if ( szRoot != NULL && szRoot[0] != '\0' )
+        {
+            size_t ulRootLen = strlen( szRoot );
+            if ( ulRootLen < LDR_C_lMaxPath - 2 )
+            {
+                memcpy( szSystem, szRoot, ulRootLen );
+                ulLen = ulRootLen;
+                if ( szRel[0] != '\0' && szSystem[ulLen - 1] != '/' )
+                    szSystem[ulLen++] = '/';
+            }
+            for ( ; *szRel != '\0' && ulLen < LDR_C_lMaxPath - 1; szRel++ )
+                szSystem[ulLen++] = (char)( *szRel == '\\' ? '/' : *szRel );
+            szSystem[ulLen] = '\0';
+        }
+        else
+        {
+            for ( ulLen = 0; szPath[ulLen] != '\0' && ulLen < LDR_C_lMaxPath - 1; ulLen++ )
+                szSystem[ulLen] = (char)( szPath[ulLen] == '\\' ? '/' : szPath[ulLen] );
+            szSystem[ulLen] = '\0';
+        }
+    }
+    else
+#endif /* PS4 */
+    {
+        for ( ulLen = 0; szPath[ulLen] != '\0' && ulLen < LDR_C_lMaxPath - 1; ulLen++ )
+            szSystem[ulLen] = (char)( szPath[ulLen] == '\\' ? '/' : szPath[ulLen] );
+        szSystem[ulLen] = '\0';
+    }
 
     /* each name in turn: as written when it exists, else the folder's name of that case */
     pcName = szSystem;
@@ -71,7 +113,12 @@ char *LDR_fn_szSystemPath( const char *szPath, char *szSystem )
         cEnd = *pcEnd;
         *pcEnd = '\0';
         if ( strcmp( pcName, "." ) != 0 && strcmp( pcName, ".." ) != 0
-          && lstat( szSystem, &stStat ) != 0 )
+#if defined(PS4)
+          && stat( szSystem, &stStat ) != 0
+#else
+          && lstat( szSystem, &stStat ) != 0
+#endif /* PS4 */
+           )
         {
             int bFound;
 

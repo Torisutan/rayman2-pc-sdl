@@ -56,6 +56,7 @@ You need your own copy of the game. This repository contains no game data and no
 - New: Smooth NPCs
 - New: dark Rayman
 - New: skin files
+- New: PlayStation 4
 - Fixed: the end of a sound could overwrite memory that is not the sound's, which could crash the game
 
 **In progress:**
@@ -202,6 +203,7 @@ CMake options (default in brackets):
 
 | Option | Default | Effect |
 |---|---|---|
+| `R2_PS4` | off | Build native PlayStation 4 (OpenOrbis) ELF and PKG |
 | `R2_GLI_VK` | off | Vulkan renderer beside the OpenGL one (ubi.ini GLI_DllFile=GliVK) |
 | `R2_GLI_MTL` | off | macOS: Metal renderer beside the OpenGL one (ubi.ini GLI_DllFile=GliMTL; needs glslc and spirv-cross) |
 | `R2_REGRESS` | on | The regression harness (inactive unless R2_REGRESS_OUT is set) |

@@ -8,6 +8,9 @@
 #include <stdio.h>
 #include <string.h>
 #include <sys/stat.h>
+#if defined(PS4)
+#include "PS4/ps4_platform.h"
+#endif /* PS4 */
 
 #define s_fseek       fseek
 #define s_fread       fread
@@ -210,7 +213,18 @@ unsigned char __cdecl FIL_fn_bValidatePath(char *_p_szStartPath, char *_p_szFile
     }
 
     pcPath = strrchr(szFullPath, '\\');
+    if (pcPath == NULL)
+        return 1;
     *pcPath = '\0';
+
+#if defined(PS4)
+    {
+        char szSystemDir[LDR_C_lMaxPath];
+        LDR_fn_szSystemPath(szFullPath, szSystemDir);
+        bResult = (unsigned char)(PS4_fn_bEnsureDirectoryRecursive(szSystemDir) ? 1 : 0);
+    }
+    return bResult;
+#endif /* PS4 */
 
     if (_access(szFullPath, 0) == -1) {
 

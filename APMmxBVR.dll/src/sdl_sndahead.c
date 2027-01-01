@@ -57,6 +57,12 @@ typedef struct tdstStreamAhead_
 } tdstStreamAhead;
 
 static tdstAhead		gs_a_stAhead[C_lNbAhead];
+#if defined(PS4)
+/* Static buffer pool eliminates all malloc/realloc/free calls from the PS4
+   read-ahead thread, avoiding OpenOrbis musl heap corruption during loading. */
+#define C_ulAheadSlotSize	(C_ulMaxAhead + C_ulBlockAhead)
+static char				gs_a_cAheadPool[C_lNbAhead][C_ulAheadSlotSize];
+#endif
 static unsigned long	gs_ulUseCount = 0;
 static SDL_Mutex		*gs_p_stAheadLock = NULL;
 static SDL_Condition	*gs_p_stAheadAsked = NULL;
@@ -80,6 +86,36 @@ static tdstAhead *fn_p_stFindAhead(const char *szFileName)
 }
 
 /* the whole file szFileName in memory; NULL if it is too long or cannot be read (the stream's own open reports it) */
+#if defined(PS4)
+static char *fn_d_cReadFile(char *szFileName,long lSlot,unsigned long *p_ulSize)
+{
+	char			szPath[C_lMaxNameAhead];
+	char			*d_cData;
+	tdhSndFile		hFile;
+	unsigned long	ulSize = 0;
+	unsigned long	ulRead;
+
+	if (lSlot < 0 || lSlot >= C_lNbAhead)
+		return NULL;
+	hFile = SND_fn_hFindAndOpenFile(szFileName,szPath);
+	if (hFile == OPENFILESND_FAILED)
+		return NULL;
+	d_cData = gs_a_cAheadPool[lSlot];
+	do
+	{
+		if (ulSize >= C_ulMaxAhead || ulSize + C_ulBlockAhead > C_ulAheadSlotSize)
+		{
+			d_cData = NULL;
+			break;
+		}
+		ulRead = SND_fn_dwReadFileSnd(hFile,C_ulBlockAhead,d_cData + ulSize);
+		ulSize += ulRead;
+	} while (ulRead == C_ulBlockAhead);
+	SND_fn_vCloseFileSnd(hFile);
+	*p_ulSize = ulSize;
+	return d_cData;
+}
+#else
 static char *fn_d_cReadFile(char *szFileName,unsigned long *p_ulSize)
 {
 	char			szPath[C_lMaxNameAhead];
@@ -111,6 +147,7 @@ static char *fn_d_cReadFile(char *szFileName,unsigned long *p_ulSize)
 	*p_ulSize = ulSize;
 	return d_cData;
 }
+#endif
 
 static int SDLCALL fn_iReadAheadThread(void *p_vData)
 {
@@ -140,7 +177,11 @@ static int SDLCALL fn_iReadAheadThread(void *p_vData)
 		SDL_strlcpy(szFileName,p_stAhead->szFileName,sizeof(szFileName));
 		SDL_UnlockMutex(gs_p_stAheadLock);
 		ulSize = 0;
+#if defined(PS4)
+		d_cData = fn_d_cReadFile(szFileName,(long)(p_stAhead - gs_a_stAhead),&ulSize);
+#else
 		d_cData = fn_d_cReadFile(szFileName,&ulSize);
+#endif
 		SDL_LockMutex(gs_p_stAheadLock);
 		p_stAhead->d_cData = d_cData;
 		p_stAhead->ulSize = ulSize;
@@ -181,7 +222,9 @@ void SND_pc_fn_vDesInitStreamAhead(void)
 	{
 		if (gs_a_stAhead[i].lNbUsers == 0)
 		{
+#if !defined(PS4)
 			SDL_free(gs_a_stAhead[i].d_cData);
+#endif
 			SDL_memset(&gs_a_stAhead[i],0,sizeof(gs_a_stAhead[i]));
 		}
 	}
@@ -223,7 +266,11 @@ static void fn_vAskFile(const char *szFileName)
 	if (p_stAhead != NULL)
 		p_stAhead->ulLastUse = ++gs_ulUseCount;
 	SDL_UnlockMutex(gs_p_stAheadLock);
+#if !defined(PS4)
 	SDL_free(d_cOld);
+#else
+	(void)d_cOld;
+#endif
 }
 
 /* p_stRes plays next */

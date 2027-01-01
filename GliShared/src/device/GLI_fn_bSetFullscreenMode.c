@@ -9,6 +9,12 @@
    lWidth x lHeight, the viewport scales it to the screen */
 long __cdecl GLI_fn_bSetFullscreenMode(SDL_Window *p_stWindow, long lWidth, long lHeight)
 {
+#if defined(PS4)
+    (void)p_stWindow;
+    (void)lWidth;
+    (void)lHeight;
+    return 1;
+#else
     SDL_DisplayMode stMode;
 
     if ( GLI_g_bModeInWindow )
@@ -24,4 +30,5 @@ long __cdecl GLI_fn_bSetFullscreenMode(SDL_Window *p_stWindow, long lWidth, long
     }
     SDL_Log("GLI: fullscreen %ldx%ld: %s; the desktop's mode instead", lWidth, lHeight, SDL_GetError());
     return SDL_SetWindowFullscreenMode(p_stWindow, NULL) && SDL_SetWindowFullscreen(p_stWindow, true);
+#endif /* PS4 */
 }

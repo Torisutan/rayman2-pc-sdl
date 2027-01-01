@@ -1242,6 +1242,7 @@ int SND_pc_fn_iInitADPCM(SND_tdstInitStruct *pInitStruct)
 		memset(&stCallback,0,sizeof(stCallback));
 		stCallback.eType = BUFFER_SYNCHRONE;
 		stCallback.uCallback.CallbackSynchrone = SND_pc_fn_vRefreshBufferMemoryADPCM;
+		SND_pc_fn_vInitializeCriticalSectionADPCM(&SND_pc_s_stCriticalSectionADPCM);
 		SND_pc_s_lBufferMemory = SND_fn_lCreateNewBufferExSxd(&stFormat,&stCallback,NULL,0);
 		if (SND_pc_s_lBufferMemory != -1)
 		{
@@ -1259,8 +1260,13 @@ int SND_pc_fn_iInitADPCM(SND_tdstInitStruct *pInitStruct)
 				SND_pc_s_bInitADPCM = TRUE;
 			}
 			else
+			{
 				SND_fn_vDeleteBufferSxd(SND_pc_s_lBufferMemory);
+				SND_pc_fn_vDeleteCriticalSectionADPCM(&SND_pc_s_stCriticalSectionADPCM);
+			}
 		}
+		else
+			SND_pc_fn_vDeleteCriticalSectionADPCM(&SND_pc_s_stCriticalSectionADPCM);
 	}
 	return iRet;
 }

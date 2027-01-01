@@ -8,6 +8,15 @@
    GLI_Mode) names one of them */
 long __cdecl GLI_fn_lListDisplayModes(void)
 {
+#if defined(PS4)
+    GLI_fn_lAddDisplayMode(1, 640, 480, 16);
+    GLI_fn_lAddDisplayMode(1, 800, 600, 16);
+    GLI_fn_lAddDisplayMode(1, 1024, 768, 16);
+    GLI_fn_lAddDisplayMode(1, 1280, 720, 16);
+    GLI_fn_lAddDisplayMode(1, 1600, 900, 16);
+    GLI_fn_lAddDisplayMode(1, 1920, 1080, 16);
+    return 1;
+#else
     SDL_DisplayMode **d_p_stModes;
     int iNbModes = 0;
     int i, j;
@@ -33,4 +42,5 @@ long __cdecl GLI_fn_lListDisplayModes(void)
     }
     SDL_free(d_p_stModes);
     return iNbModes > 0;
+#endif /* PS4 */
 }

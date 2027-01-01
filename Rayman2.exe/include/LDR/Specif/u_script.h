@@ -112,7 +112,14 @@ extern int _snprintf( char *szBuffer, size_t ulCount, const char *szFormat, ... 
 #define _O_TEXT                     0x4000
 #define _O_BINARY                   0x8000
 
+#if defined(PS4)
+/* OpenOrbis libc.a's open64() calls libkernel.so's _open(); rename the CRT wrapper to avoid
+   linker hijacking and infinite recursion on every fopen()/open() call. */
+extern int LDR_fn_iOpen( const char *szPath, int iFlags, ... );
+#define _open                       LDR_fn_iOpen
+#else
 extern int _open( const char *szPath, int iFlags, ... );
+#endif
 extern long _filelength( int iHandle );
 
 /* io.h: file search and the read-only attribute */

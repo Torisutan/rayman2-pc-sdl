@@ -32,6 +32,8 @@ not listed here.
   Rayman, too.
 - **New: skin files** (64-bit version): a skin is a file with textures of its own, in the folder `Skins` beside the program or beside
   ubi.ini. `tools/skin_pack.py` makes one from PNG pictures.
+- **New: PlayStation 4** (by SoftwareRat; build it yourself, for consoles that run homebrew: `docs/PS4.md`): the original picture in
+  1080p, sound, DualShock 4 with rumble, light bar and its own button signs, saves in the console's own save data.
 - **Fixed:** the end of a sound could overwrite memory that is not the sound's, which could crash the game.
 
 ## v0.10.0 (2027-01-01)

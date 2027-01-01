@@ -18,7 +18,11 @@
 #if defined(RAYMAN2_REGRESS)
 #include "app/regress.h"
 #endif /* RAYMAN2_REGRESS */
+#if defined(PS4)
+#include "PS4/ps4_platform.h"
+#else
 #include <SDL3/SDL_timer.h>
+#endif /* PS4 */
 
 static long GLD_PC_s_lFrameLimit;               /* frames per second, 0: none */
 static short GLD_PC_s_wLimitTimer;
@@ -72,8 +76,13 @@ void __cdecl GLD_PC_vWaitFrameLimit(void)
         ulElapsed = stCount.m_ulLowPart + GLD_PC_s_ulLimitCarry;
         if (ulElapsed >= ulPeriod)
             break;
+#if defined(PS4)
+        if (ulPeriod - ulElapsed > GLD_PC_s_ulLimitFrequency / 500)
+            PS4_fn_vDelayMs(1);
+#else
         if (ulPeriod - ulElapsed > GLD_PC_s_ulLimitFrequency / 500)
             SDL_Delay(1);
+#endif /* PS4 */
     }
     GLD_PC_s_ulLimitCarry = ulElapsed - ulPeriod;
     if (GLD_PC_s_ulLimitCarry >= ulPeriod)

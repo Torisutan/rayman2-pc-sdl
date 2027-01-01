@@ -103,6 +103,13 @@ unsigned char __cdecl fn_bSaveCurrentGameOptions(void)
         bResult = FALSE;
     }
     remove(szTmpPath);
+#if defined(PS4)
+    if (bResult)
+    {
+        extern void PS4_fn_vSyncSaveDataToPS4(void);
+        PS4_fn_vSyncSaveDataToPS4();
+    }
+#endif /* PS4 */
     return bResult;
 }
 
@@ -253,6 +260,13 @@ unsigned char __cdecl fn_bLoadGameOptions(char *pszFileName)
         }
     }
     remove(szTmpPath);
+#if defined(PS4)
+    if (bResult)
+    {
+        extern void PS4_fn_vSyncSaveDataToPS4(void);
+        PS4_fn_vSyncSaveDataToPS4();
+    }
+#endif /* PS4 */
     return bResult;
 }
 
@@ -277,11 +291,19 @@ long __cdecl GAM_PC_fn_lCountSaveSlotDirs(char *pszPath)
     struct _finddata_t stFind;
     long               lCount = 0;
     intptr_t           hFind;
+#if defined(PS4)
+    char               szPattern[260];
 
+    if (pszPath == NULL || pszPath[0] == '\0')
+        return 0;
+    snprintf(szPattern, sizeof(szPattern), "%s\\*.*", pszPath);
+    hFind = _findfirst(szPattern, &stFind);
+#else
     if (_chdir(pszPath) != 0)
         return 0;
 
     hFind = _findfirst("*.*", &stFind);
+#endif /* PS4 */
     if (hFind != -1) {
         do {
             if (stFind.attrib & _A_SUBDIR) {

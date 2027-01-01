@@ -1,4 +1,6 @@
 build/
+build-ps4/
+.DS_Store
 *.obj
 *.exe
 *.dll

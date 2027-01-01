@@ -710,7 +710,8 @@ void __cdecl SNA_fn_vReadSectionFromDscFile(unsigned short nCount)
 {
     while (nCount--)
     {
-        switch (SNA_fn_ulTellWitchSectionInDscFile())
+        unsigned long ulSec = SNA_fn_ulTellWitchSectionInDscFile();
+        switch (ulSec)
         {
         case 0x00:   SNA_fn_vReadMemoryDescFromFile(); break;
         case 0x1e:   SNA_fn_vReadLevelNameFromFile(); break;

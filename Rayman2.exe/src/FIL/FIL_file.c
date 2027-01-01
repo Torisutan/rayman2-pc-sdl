@@ -81,8 +81,10 @@ int __cdecl FIL_fn_bCopyFile(const char *szSrc, const char *szDst, int bFailIfEx
     stTimes.actime = stStat.st_atime;
     stTimes.modtime = stStat.st_mtime;
     (void)utime(szDst, &stTimes);   /* the copy stands without its times */
+#if !defined(PS4)
     if ( (stStat.st_mode & _S_IWRITE) == 0 )
         _chmod(szDst, _S_IREAD);
+#endif
     return 1;
 }
 
@@ -98,8 +100,13 @@ unsigned long __cdecl FIL_fn_ulGetCurrentDirectory(unsigned long ulSize, char *s
     char szFolder[1024];
     unsigned long ulLen;
 
+#if defined(PS4)
+    extern const char *PS4_fn_szGetGameRoot(void);
+    snprintf(szFolder, sizeof(szFolder), "%s", PS4_fn_szGetGameRoot());
+#else
     if ( _getcwd(szFolder, (int)sizeof(szFolder)) == NULL )
         return 0;
+#endif
     ulLen = (unsigned long)strlen(szFolder);
     if ( ulLen + 1 > ulSize )
         return ulLen + 1;

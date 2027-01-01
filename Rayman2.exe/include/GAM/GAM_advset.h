@@ -45,8 +45,11 @@
 #define GAM_C_hSkinTitle                    19034   /* "Skin select", Port Options entry and page title */
 #define GAM_C_hModernPrints                 19035   /* "Footprints" with its value */
 #define GAM_C_hSmoothNPCs                   19036   /* "Smooth NPCs" with its value */
-#define GAM_C_hRoundObjects                    19037   /* "3D objects" with its value */
-#define GAM_C_lNbAdvancedSettingsTexts      38
+#define GAM_C_hRoundObjects                 19037   /* "3D objects" with its value */
+#define GAM_C_hControllerTitle              19038   /* Port Options entry and page title: controller / DualShock 4 */
+#define GAM_C_hControllerRumbleStrength     19039   /* "Rumble strength" with its value (PS4) */
+#define GAM_C_hControllerLightbar           19040   /* "Lightbar" with its value (PS4) */
+#define GAM_C_lNbAdvancedSettingsTexts      41
 
 /* ubi.ini key beside the original's Language, in its section: 0 or 1 */
 #define GAM_C_szIniDreamcastLevels          "DreamcastLevels"
@@ -54,6 +57,10 @@
 #define GAM_C_szIniWidescreen               "Widescreen"
 /* ubi.ini key in the same section: 1 (default) gamepad rumble, 0 none */
 #define GAM_C_szIniRumble                   "Rumble"
+/* ubi.ini key in the same section: 25, 50, 75 or 100 (default) rumble strength percent (PS4) */
+#define GAM_C_szIniRumbleStrength           "RumbleStrength"
+/* ubi.ini key in the same section: 1 (default) DualShock 4 lightbar on, 0 off (PS4) */
+#define GAM_C_szIniPS4Lightbar              "PS4Lightbar"
 /* ubi.ini key in the same section: 1 (default) the flip waits for the vertical blank, 0 not */
 #define GAM_C_szIniVSync                    "VSync"
 /* ubi.ini key in the same section: frames per second, 0 (default) no limit */

@@ -899,9 +899,6 @@ void AGO_vDisplayPart(unsigned long ulPartNumber, GLD_tdstViewportAttributes *_p
         if ((p->ulType & AGO_TYPEMASK) == AGO_FRAME)
         {
             GLI_vDisplayFrame(&p->vPosition, &p->vDirection, p->Transparency,_p_stViewport);
-#ifdef RAYMAN2_MODERN
-            SCT_fn_vAddSceneTint(&p->vPosition, &p->vDirection, p->Transparency, GLI_BIG_GLOBALS);
-#endif /* RAYMAN2_MODERN */
             p->ulType |= AGO_MUSTDIE;
         }
         else if ((p->ulType & AGO_GEOMETRY_TYPE_MASK) == AGO_ORIENTEDXYPLAN)
@@ -3143,11 +3140,211 @@ unsigned int __cdecl JFFTXT_toupper(unsigned int c)
     return c;
 }
 
+#if defined(PS4)
+static int fn_bIsPromptWordChar(unsigned char uc)
+{
+    return (uc >= 'A' && uc <= 'Z') || (uc >= 'a' && uc <= 'z')
+           || (uc >= '0' && uc <= '9') || uc >= 0xC0;
+}
+
+static int fn_bMatchPromptToken(const unsigned char *p_ucSrc, const char *szToken)
+{
+    size_t i = 0;
+    while (szToken[i] != '\0')
+    {
+        unsigned char a = p_ucSrc[i];
+        unsigned char b = (unsigned char)szToken[i];
+        if (a == '\0')
+            return 0;
+        if (a >= 'a' && a <= 'z') a = (unsigned char)(a - 32);
+        if (b >= 'a' && b <= 'z') b = (unsigned char)(b - 32);
+        if (a != b)
+            return 0;
+        i++;
+    }
+    return !fn_bIsPromptWordChar(p_ucSrc[i]);
+}
+
+/* Rewrites unmistakable PC keyboard key names inside tutorial/menu strings
+   into inline PlayStation DualShock 4 icon codes (/PX:, /PS:, /PT:, /P1:..).
+   Leaves existing /...: escape sequences untouched. */
+static unsigned char *fn_p_ucRewritePS4Prompts(unsigned char *p_ucSrc,
+                                              unsigned char *p_ucDst, size_t ulDstSize,
+                                              unsigned int ulInitColorOffset)
+{
+    typedef struct { const char *szPcKey; const char *szPs4Icon; } tdstPromptMap;
+    static const tdstPromptMap c_a_stMap[] =
+    {
+        /* Longer multi-word phrases first */
+        { "BARRE D'ESPACE", "/PS:" },
+        { "EINGABETASTE",   "/PX:" },
+        { "LEERTASTE",      "/PS:" },
+        { "SPACEBAR",       "/PS:" },
+        { "NUMPAD 0",       "/PT:" },
+        { "NUMPAD 1",       "/PS:" },
+        { "TOUCHE A",       "/PX:" },
+        { "TASTE A",        "/PX:" },
+        { "A-TASTE",        "/PX:" },
+        { "TECLA A",        "/PX:" },
+        { "TASTO A",        "/PX:" },
+        { "KEY A",          "/PX:" },
+        { "TOUCHE Q",       "/P1:" },
+        { "TASTE Q",        "/P1:" },
+        { "Q-TASTE",        "/P1:" },
+        { "KEY Q",          "/P1:" },
+        { "TOUCHE W",       "/P2:" },
+        { "TASTE W",        "/P2:" },
+        { "W-TASTE",        "/P2:" },
+        { "KEY W",          "/P2:" },
+        { "UMSCHALT",       "/P4:" },
+        { "MAJUSCULE",      "/P4:" },
+        { "NUM 0",          "/PT:" },
+        { "PAD 0",          "/PT:" },
+        { "NUM 1",          "/PS:" },
+        { "PAD 1",          "/PS:" },
+        { "EINGABE",        "/PX:" },
+        { "RETURN",         "/PX:" },
+        { "ENTR\xC9" "E",   "/PX:" },
+        { "ENTR\xE9" "E",   "/PX:" },
+        { "ENTRAR",         "/PX:" },
+        { "INTRO",          "/PX:" },
+        { "ESCAPE",         "/PP:" },
+        { "ESPACE",         "/PS:" },
+        { "ESPACIO",        "/PS:" },
+        { "SPAZIO",         "/PS:" },
+        { "SPACE",          "/PS:" },
+        { "ENTER",          "/PX:" },
+        { "INVIO",          "/PX:" },
+        { "SHIFT",          "/P4:" },
+        { "STRG",           "/P4:" },
+        { "CTRL",           "/P4:" },
+        { "KP0",            "/PT:" },
+        { "KP1",            "/PS:" },
+        { "ESC",            "/PP:" },
+    };
+    size_t i = 0, o = 0;
+    int bChanged = 0;
+    unsigned int ulColorOffset = ulInitColorOffset;
+
+    if (p_ucSrc == NULL)
+        return NULL;
+
+    while (p_ucSrc[i] != '\0')
+    {
+        if (o + 8 >= ulDstSize)
+            return p_ucSrc;
+
+        /* Copy existing escape sequences (/C:, /L:, /O200:, /PX:) verbatim,
+           and track /O<offset>: so red button highlights (/O200:) can safely
+           match single-letter keys like A (Jump), Q (L1), W (R1), F1 (Murfy). */
+        if (p_ucSrc[i] == '/')
+        {
+            size_t startO = o;
+            p_ucDst[o++] = p_ucSrc[i++];
+            if (p_ucSrc[i] == 'O' || p_ucSrc[i] == 'o')
+            {
+                unsigned int ulVal = 0;
+                p_ucDst[o++] = p_ucSrc[i++];
+                while (p_ucSrc[i] >= '0' && p_ucSrc[i] <= '9' && o + 2 < ulDstSize)
+                {
+                    ulVal = ulVal * 10U + (unsigned int)(p_ucSrc[i] - '0');
+                    p_ucDst[o++] = p_ucSrc[i++];
+                }
+                while (p_ucSrc[i] != '\0' && o + 2 < ulDstSize)
+                {
+                    unsigned char uc = p_ucSrc[i++];
+                    p_ucDst[o++] = uc;
+                    if (uc == ':')
+                        break;
+                }
+                ulColorOffset = ulVal;
+                (void)startO;
+                continue;
+            }
+            while (p_ucSrc[i] != '\0' && o + 2 < ulDstSize)
+            {
+                unsigned char uc = p_ucSrc[i++];
+                p_ucDst[o++] = uc;
+                if (uc == ':')
+                    break;
+            }
+            continue;
+        }
+
+        if (i == 0 || !fn_bIsPromptWordChar(p_ucSrc[i - 1]))
+        {
+            /* Inside red button highlight (/O200:), match single-letter/short PC keys safely */
+            if (ulColorOffset == 200)
+            {
+                static const tdstPromptMap c_a_stRedMap[] =
+                {
+                    { "F1",    "/PD:" }, /* Call Murfy -> Touchpad */
+                    { "A",     "/PX:" }, /* Jump       -> Cross */
+                    { "Q",     "/P1:" }, /* Cam Left   -> L1 */
+                    { "W",     "/P2:" }, /* Cam Right  -> R1 */
+                    { "0",     "/PT:" }, /* Look       -> Triangle */
+                    { "1",     "/PS:" }, /* Shoot      -> Square */
+                };
+                size_t k;
+                int bMatched = 0;
+                for (k = 0; k < sizeof(c_a_stRedMap) / sizeof(c_a_stRedMap[0]); k++)
+                {
+                    if (fn_bMatchPromptToken(&p_ucSrc[i], c_a_stRedMap[k].szPcKey))
+                    {
+                        size_t n = strlen(c_a_stRedMap[k].szPs4Icon);
+                        if (o + n + 1 >= ulDstSize)
+                            return p_ucSrc;
+                        memcpy(&p_ucDst[o], c_a_stRedMap[k].szPs4Icon, n);
+                        o += n;
+                        i += strlen(c_a_stRedMap[k].szPcKey);
+                        bChanged = 1;
+                        bMatched = 1;
+                        break;
+                    }
+                }
+                if (bMatched)
+                    continue;
+            }
+
+            {
+                size_t k;
+                int bMatched = 0;
+                for (k = 0; k < sizeof(c_a_stMap) / sizeof(c_a_stMap[0]); k++)
+                {
+                    if (fn_bMatchPromptToken(&p_ucSrc[i], c_a_stMap[k].szPcKey))
+                    {
+                        size_t n = strlen(c_a_stMap[k].szPs4Icon);
+                        if (o + n + 1 >= ulDstSize)
+                            return p_ucSrc;
+                        memcpy(&p_ucDst[o], c_a_stMap[k].szPs4Icon, n);
+                        o += n;
+                        i += strlen(c_a_stMap[k].szPcKey);
+                        bChanged = 1;
+                        bMatched = 1;
+                        break;
+                    }
+                }
+                if (bMatched)
+                    continue;
+            }
+        }
+
+        p_ucDst[o++] = p_ucSrc[i++];
+    }
+    p_ucDst[o] = '\0';
+    return bChanged ? p_ucDst : p_ucSrc;
+}
+#endif /* PS4 */
+
 int __cdecl JFFTXT_iGetStringLength(unsigned char *pt, int dx)
 {
     int i = 0;
     int Length = 0;
     unsigned char c;
+#if defined(PS4)
+    unsigned char a_ucPS4Buf[512];
+    pt = fn_p_ucRewritePS4Prompts(pt, a_ucPS4Buf, sizeof(a_ucPS4Buf), 0);
+#endif
 
     c = pt[i];
 
@@ -3158,6 +3355,25 @@ int __cdecl JFFTXT_iGetStringLength(unsigned char *pt, int dx)
             c = JFFTXT_toupper(pt[++i]);
             if (c == 'L')
                 return Length;
+#if defined(PS4)
+            if (c == 'P')
+            {
+                unsigned char ucIcon = JFFTXT_toupper(pt[++i]);
+                if (ucIcon == '\0')
+                    return Length;
+                while (pt[i] != ':' && pt[i] != '\0')
+                    i++;
+                if (ucIcon == '1' || ucIcon == '2' || ucIcon == '3' || ucIcon == '4'
+                    || ucIcon == 'P' || ucIcon == 'D')
+                    Length += (int)((float)dx * 1.55f);
+                else
+                    Length += (int)((float)dx * 1.15f);
+                if (pt[i] == '\0')
+                    return Length;
+                c = pt[++i];
+                continue;
+            }
+#endif
 
             while (c != ':')
             {
@@ -3203,6 +3419,13 @@ void __cdecl JFFTXT_vGetStringExtents(tdst_JFFTXT *p, MTH3D_tdstVector *x1, MTH3
     int bCentering = 0;
 
     pt = p->pString;
+#if defined(PS4)
+    {
+        unsigned char a_ucPS4Buf[512];
+        unsigned int ulInitOff = ((p->bOther & JFFTXT_FORCED_COLOR) && p->ucForcedColor == 2) ? 200U : 0U;
+        pt = fn_p_ucRewritePS4Prompts(pt, a_ucPS4Buf, sizeof(a_ucPS4Buf), ulInitOff);
+    }
+#endif
 
     x = p->vPos.xX;
     y = p->vPos.xY;
@@ -3277,6 +3500,23 @@ void __cdecl JFFTXT_vGetStringExtents(tdst_JFFTXT *p, MTH3D_tdstVector *x1, MTH3
                 else
                     return;
             }
+#if defined(PS4)
+            else if (c == 'P')
+            {
+                unsigned char ucIcon = JFFTXT_toupper(pt[++i]);
+                int iIconStep;
+                if (ucIcon == '\0')
+                    return;
+                while (pt[i] != ':' && pt[i] != '\0')
+                    i++;
+                iIconStep = (ucIcon == '1' || ucIcon == '2' || ucIcon == '3' || ucIcon == '4'
+                             || ucIcon == 'P' || ucIcon == 'D')
+                            ? (int)((float)dx * 1.55f) : (int)((float)dx * 1.15f);
+                x = MTH_M_xAdd(x, MTH_M_xLongToReal(iIconStep));
+                if (pt[i] == '\0')
+                    return;
+            }
+#endif
         }
         else if (c == 32)
         {
@@ -3330,6 +3570,13 @@ void __cdecl JFFTXT_vDrawString(GLD_tdstViewportAttributes *p_stVpt, tdst_JFFTXT
     g_GLI_bForceAAAColor = 1;
 
     pt = p->pString;
+#if defined(PS4)
+    {
+        static unsigned char s_a_ucPS4DrawBuf[512];
+        unsigned int ulInitOff = ((p->bOther & JFFTXT_FORCED_COLOR) && p->ucForcedColor == 2) ? 200U : 0U;
+        pt = fn_p_ucRewritePS4Prompts(pt, s_a_ucPS4DrawBuf, sizeof(s_a_ucPS4DrawBuf), ulInitOff);
+    }
+#endif
 
     if (p->bOther & JFFTXT_FORCED_COLOR)
     {
@@ -3447,6 +3694,47 @@ void __cdecl JFFTXT_vDrawString(GLD_tdstViewportAttributes *p_stVpt, tdst_JFFTXT
                 else
                     return;
             }
+#if defined(PS4)
+            else if (c == 'P')
+            {
+                extern void PS4_fn_vDrawPadIconPx(float fLeft, float fTop, float fRight, float fBottom,
+                                                  int iIconCode, unsigned char ucAlpha);
+                unsigned char ucIcon = JFFTXT_toupper(pt[++i]);
+                float fXMinPct, fXMaxPct, fYMinPct, fYMaxPct;
+                float fLeft, fRight, fTop, fBottom, fIconW, fIconH, fYMid;
+                float fStep;
+                if (ucIcon == '\0')
+                    return;
+                while (pt[i] != ':' && pt[i] != '\0')
+                    i++;
+                fStep = (ucIcon == '1' || ucIcon == '2' || ucIcon == '3' || ucIcon == '4'
+                         || ucIcon == 'P' || ucIcon == 'D')
+                        ? ((float)dx * 1.55f) : ((float)dx * 1.15f);
+                fIconH = (float)cy * 1.18f;
+                fIconW = (ucIcon == '1' || ucIcon == '2' || ucIcon == '3' || ucIcon == '4'
+                          || ucIcon == 'P' || ucIcon == 'D')
+                         ? (fIconH * 1.38f) : fIconH;
+                fYMid = (float)(y - Waveeffect) + (float)cy * 0.5f;
+                fXMinPct = (float)x * 0.1f;
+                fXMaxPct = ((float)x + fIconW) * 0.1f;
+                fYMinPct = (fYMid - fIconH * 0.5f) * 0.1f;
+                fYMaxPct = (fYMid + fIconH * 0.5f) * 0.1f;
+                fLeft   = fXMinPct * 0.01f * (float)p_stVpt->dwWidth;
+                fRight  = fXMaxPct * 0.01f * (float)p_stVpt->dwWidth;
+                fTop    = fYMinPct * 0.01f * (float)p_stVpt->dwHeight;
+                fBottom = fYMaxPct * 0.01f * (float)p_stVpt->dwHeight;
+                if (GLI_g_xSafeAreaRatio < MTH_C_ONE)
+                {
+                    fLeft  = GLI_fn_xToSafeArea(fLeft,  (MTH_tdxReal)p_stVpt->dwWidth);
+                    fRight = GLI_fn_xToSafeArea(fRight, (MTH_tdxReal)p_stVpt->dwWidth);
+                }
+                PS4_fn_vDrawPadIconPx(fLeft, fTop, fRight, fBottom, (int)ucIcon, p->ucTransparency);
+                x = MTH_M_xAdd(x, (MTH_tdxReal)fStep);
+                RealChar++;
+                if (pt[i] == '\0')
+                    return;
+            }
+#endif
         }
         else if (c == 32)
         {

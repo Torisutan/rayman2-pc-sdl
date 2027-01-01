@@ -569,6 +569,12 @@ void HIE_fn_vSendSPOToFixViewport
 
             if ( HIE_M_MustBeDisplayed(_DrawMask) && !HIE_fn_SO_bIsHidden( _hSprObj ) && (_lCullingResult != GEO_C_lCullingOut))
             {
+#if defined(PS4)
+                {
+                    extern void PS4_fn_vMarkTfmtOwnerDrawn(HIE_tdxHandleToSuperObject hOwner);
+                    PS4_fn_vMarkTfmtOwnerDrawn(_hSprObj);
+                }
+#endif
                 ulCustomBit &= ~GAM_C_CustBitOutOfVisibility;
                 bDisplayed = TRUE;
 
@@ -627,7 +633,13 @@ void HIE_fn_vSendSPOToFixViewport
 
         _DrawMask &= HIE_fn_lGetSuperObjectDrawMask(_hSprObj);
         if ( HIE_M_MustBeDisplayed(_DrawMask) && !HIE_fn_SO_bIsHidden( _hSprObj ) )
+        {
+#if defined(PS4)
+            extern void PS4_fn_vMarkTfmtOwnerDrawn(HIE_tdxHandleToSuperObject hOwner);
+            PS4_fn_vMarkTfmtOwnerDrawn(_hSprObj);
+#endif
             fn_vSendOneModuleToViewPort(_hVpt ,_hSprObj , _DrawMask);
+        }
 
         HIE_M_ForEachChildOf(_hSprObj, hChild, i)
         if ( HIE_fn_ulGetSuperObjectType(hChild) != HIE_C_ulActor )

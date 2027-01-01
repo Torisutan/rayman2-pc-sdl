@@ -63,6 +63,9 @@
 #include "GAM/GAM_characters.h"
 #include "GAM/Basic.h"
 #include "GAM/Specif/Rumble.h"
+#ifdef PS4
+#include "PS4/ps4_platform.h"
+#endif /* PS4 */
 #include "IPT/Specif/sdl_ipt.h"
 #ifdef RAYMAN2_REGRESS
 #include "app/regress.h"
@@ -75,6 +78,9 @@
 /* strings of procedure 0x171 in the pages' confirm rules that open a page (the settings' own:
    gs_a_stSettings) */
 #define C_szActionDisplay       "R2:AdvancedSettings:Display"
+#ifdef PS4
+#define C_szActionController    "R2:AdvancedSettings:Controller"
+#endif /* PS4 */
 #ifdef GRAPHICS_PAGE
 #define C_szActionGraphics      "R2:AdvancedSettings:Graphics"
 /* the Graphics page's rule without condition (each frame): drawn again once the renderer has changed */
@@ -117,7 +123,11 @@
 /* no more than these seven: the pause menu's arrays hold the title and seven, an eighth crashes it */
 #define C_lMaxEntries           (1 + (C_lEntryLastLine - C_lEntryFirstLine) / C_lEntryLineStepDense)
 
+#ifdef PS4
+#define C_lNbPages              7       /* the pages with a behaviour of their own */
+#else
 #define C_lNbPages              6       /* the pages with a behaviour of their own */
+#endif /* PS4 */
 #define C_lMaxPatchedTrees      8
 #define C_lMaxPageRules         8
 #define C_lMaxCameraRules       16      /* the camera target's behaviour, the page's rule included */
@@ -782,6 +792,27 @@ static void fn_vSetPreset(long lPreset)
 }
 #endif /* RAYMAN2_MODERN */
 
+#ifdef PS4
+static const long gs_a_lRumbleStrength[] = { 25, 50, 75, 100 };
+static void fn_vPercentText(char *szValue, long lValue, long lLanguage)
+{
+    (void)lLanguage;
+    sprintf(szValue, "%ld%%", lValue);
+}
+static const tdstSettingKind gs_stKindRumbleStrength =
+    { gs_a_lRumbleStrength, M_lNbOf(gs_a_lRumbleStrength), 3, FALSE, fn_lReadListed, NULL, fn_vPercentText };
+
+static char gs_szActionController[] = C_szActionController;
+static char *const gs_a_szControllerTitle[] =
+{
+    "/C:DUALSHOCK 4",
+    "/C:DUALSHOCK 4",
+    "/C:DUALSHOCK 4",
+    "/C:DUALSHOCK 4",
+    "/C:DUALSHOCK 4"
+};
+#endif /* PS4 */
+
 /*----------------------------------------------------------------------------------------*/
 /* The settings, in the order they are read */
 static tdstSetting gs_a_stSettings[] =
@@ -797,6 +828,14 @@ static tdstSetting gs_a_stSettings[] =
     { GAM_C_hAdvancedSettingsRumble, "R2:AdvancedSettings:Rumble", GAM_C_szIniRumble,
       &gs_stKindOn, NULL, C_lNoQuality, GAM_fn_lGetRumble, GAM_fn_vSetRumble,
       { "/C:RUMBLE - %s", "/C:VIBRATIONS - %s", "/C:VIBRACI\xF3N - %s", "/C:VIBRAZIONE - %s", "/C:VIBRATION - %s" } },
+#ifdef PS4
+    { GAM_C_hControllerRumbleStrength, "R2:AdvancedSettings:RumbleStrength", GAM_C_szIniRumbleStrength,
+      &gs_stKindRumbleStrength, NULL, C_lNoQuality, PS4_fn_lGetRumbleStrength, PS4_fn_vSetRumbleStrength,
+      { "/C:STRENGTH - %s", "/C:INTENSITE - %s", "/C:INTENSIDAD - %s", "/C:INTENSITA - %s", "/C:STAERKE - %s" } },
+    { GAM_C_hControllerLightbar, "R2:AdvancedSettings:Lightbar", GAM_C_szIniPS4Lightbar,
+      &gs_stKindOn, NULL, C_lNoQuality, PS4_fn_lGetLightbarEnabled, PS4_fn_vSetLightbarEnabled,
+      { "/C:LIGHTBAR - %s", "/C:BARRE LUM. - %s", "/C:BARRA DE LUZ - %s", "/C:BARRA LUMINOSA - %s", "/C:LEUCHTLEISTE - %s" } },
+#endif /* PS4 */
     /* the frame length changes at once (GLI/Init_Gli.c) */
     { GAM_C_hAdvancedSettingsHighFps, "R2:AdvancedSettings:HighFps", GAM_C_szIniHighFrameRate,
       &gs_stKindOn, NULL, C_lNoQuality, GLI_PC_fn_lGetHighFrameRate, GLI_PC_fn_vSetHighFrameRate,
@@ -1017,6 +1056,13 @@ static void fn_vChangeSetting(const tdstSetting *p_stSetting, long lValue)
     char szValue[16];
 
     fn_vSetSetting(p_stSetting, lValue);
+#ifdef PS4
+    if ((p_stSetting->hText == GAM_C_hControllerRumbleStrength || p_stSetting->hText == GAM_C_hAdvancedSettingsRumble)
+        && GAM_fn_lGetRumble() != 0)
+    {
+        PS4_fn_vTestRumble();
+    }
+#endif /* PS4 */
     if (p_stSetting->szIniKey == NULL)
         return;
     sprintf(szValue, "%ld", fn_lGetSetting(p_stSetting));
@@ -1119,6 +1165,16 @@ _Static_assert(GAM_C_hSkinTitle < GAM_C_hFirstAdvancedSettingsText + GAM_C_lNbAd
 static tdstPage gs_stSkin = { gs_a_stSkinEntries, M_lNbOf(gs_a_stSkinEntries), GAM_C_hSkinTitle, TRUE };
 #endif /* RAYMAN2_WIDE_LEVELS */
 
+#ifdef PS4
+static const tdstPageEntry gs_a_stControllerEntries[] =
+{
+    { GAM_C_hAdvancedSettingsRumble, NULL, NULL },
+    { GAM_C_hControllerRumbleStrength, NULL, NULL },
+    { GAM_C_hControllerLightbar, NULL, NULL }
+};
+static tdstPage gs_stController = { gs_a_stControllerEntries, M_lNbOf(gs_a_stControllerEntries), GAM_C_hControllerTitle, TRUE };
+#endif /* PS4 */
+
 /* The Port Options page: the pages it opens, then its own settings; the Dreamcast levels last
    (inactive without DCDATA/) */
 static const tdstPageEntry gs_a_stEntries[] =
@@ -1139,7 +1195,11 @@ static const tdstPageEntry gs_a_stEntries[] =
 #ifdef RAYMAN2_MODERN
     { GAM_C_hModernPrints, NULL, NULL },   /* here: the pages for the picture are full, and this one now too */
 #endif /* RAYMAN2_MODERN */
+#ifdef PS4
+    { GAM_C_hControllerTitle, gs_szActionController, &gs_stController },
+#else
     { GAM_C_hAdvancedSettingsRumble, NULL, NULL },
+#endif /* PS4 */
     { GAM_C_hAdvancedSettingsDreamcast, NULL, NULL }
 };
 /* with more the menu, the pause menu's too, would not get the page at all (fn_vMakePortOptionsPage) */
@@ -1207,6 +1267,10 @@ char *GAM_fn_szGetAdvancedSettingsText(long hText)
     if (hText == GAM_C_hSkinTitle)
         return gs_a_szSkinTitle[lLanguage];
 #endif /* RAYMAN2_WIDE_LEVELS */
+#ifdef PS4
+    if (hText == GAM_C_hControllerTitle)
+        return gs_a_szControllerTitle[lLanguage];
+#endif /* PS4 */
     if (hText == GAM_C_hPadButtonsTitle)
         return gs_a_szPadButtonsTitle[lLanguage];
     if (hText >= GAM_C_hFirstPadButton && hText < GAM_C_hFirstPadButton + GAM_C_lNbPadButtonLines)
@@ -1224,7 +1288,11 @@ char *GAM_fn_szGetAdvancedSettingsText(long hText)
 /* Whether the text is the title of one of the pages */
 ACP_tdxBool GAM_fn_bIsAdvancedSettingsTitle(const char *szText)
 {
-    static const long s_a_hTitle[] = { GAM_C_hAdvancedSettingsTitle, GAM_C_hDisplayTitle, GAM_C_hGraphicsTitle, GAM_C_hModernTitle, GAM_C_hSkinTitle, GAM_C_hPadButtonsTitle };
+    static const long s_a_hTitle[] = { GAM_C_hAdvancedSettingsTitle, GAM_C_hDisplayTitle, GAM_C_hGraphicsTitle, GAM_C_hModernTitle, GAM_C_hSkinTitle,
+#ifdef PS4
+                                       GAM_C_hControllerTitle,
+#endif /* PS4 */
+                                       GAM_C_hPadButtonsTitle };
     long l;
 
     for (l = 0; szText != NULL && l < M_lNbOf(s_a_hTitle); l++)

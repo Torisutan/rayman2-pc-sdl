@@ -20,7 +20,11 @@
 #include "GliGL3vf/GliGL3vf.h"
 #include "GliDX6vf/GLI_HwShared.h"
 
+#if defined(PS4)
+#include "PS4/ps4_platform.h"
+#else
 #include <SDL3/SDL.h>
+#endif /* PS4 */
 #include <stdlib.h>
 #include <string.h>
 
@@ -149,10 +153,17 @@ void __cdecl GLI_GL3_fn_vReportHwElements(void)
     {
         ulBytes += gs_a_stChunk[lChunk].ulSize;
     }
+#if defined(PS4)
+    PS4_fn_vLog("GliGL3: %ld elements resident (%ld vertices, %ld triangles, %ld chunks, %lu MB); "
+                "%ld new, %ld of them without the object's normals, %ld refused",
+                gs_lNbElements, gs_lNbVertices, gs_lNbTriangles, gs_lNbChunks, (unsigned long)(ulBytes >> 20),
+                gs_lNewElements, gs_lNewWithoutNormals, gs_lNewRefused);
+#else
     SDL_Log("GliGL3: %ld elements resident (%ld vertices, %ld triangles, %ld chunks, %lu MB); "
             "%ld new, %ld of them without the object's normals, %ld refused",
             gs_lNbElements, gs_lNbVertices, gs_lNbTriangles, gs_lNbChunks, (unsigned long)(ulBytes >> 20),
             gs_lNewElements, gs_lNewWithoutNormals, gs_lNewRefused);
+#endif /* PS4 */
     gs_lNewElements = 0;
     gs_lNewWithoutNormals = 0;
     gs_lNewRefused = 0;
@@ -181,6 +192,9 @@ GLI_tdxHandleToHwElement __cdecl GLI_GL3_DRV_xLoadElementIndexedTriangles(const 
     long lIndex;
 
     if ( GLI_g_hGLContext == NULL || p_stElement == NULL || p_stElement->lNbVertices <= 0
+#if defined(PS4)
+         || GLI_g_bPS4ES2Mode
+#endif /* PS4 */
          || p_stElement->lNbTriangles <= 0 || p_stElement->d_xPosition == NULL || p_stElement->d_xUV == NULL
          || p_stElement->d_uwIndex == NULL )
     {

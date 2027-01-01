@@ -1,5 +1,6 @@
 #pragma once
 
+#include <stdint.h>
 #include "acp_base.h"
 #include "HDL/HDL.h"
 
@@ -7,21 +8,21 @@ typedef struct GLD_stPixelFormat
 {
     ACP_tdxIndex  xFormatNumber;
     ACP_tdxBool   bAlpha;
-    long          lPixelNbBits;
-    unsigned long ulPixelMask;
-    long          lPixelNbBytes;
-    long          lRedNbBits;
-    long          lRedShift;
-    unsigned long ulRedMask;
-    long          lGreenNbBits;
-    long          lGreenShift;
-    unsigned long ulGreenMask;
-    long          lBlueNbBits;
-    long          lBlueShift;
-    unsigned long ulBlueMask;
-    long          lAlphaNbBits;
-    long          lAlphaShift;
-    unsigned long ulAlphaMask;
+    int32_t       lPixelNbBits;
+    uint32_t      ulPixelMask;
+    int32_t       lPixelNbBytes;
+    int32_t       lRedNbBits;
+    int32_t       lRedShift;
+    uint32_t      ulRedMask;
+    int32_t       lGreenNbBits;
+    int32_t       lGreenShift;
+    uint32_t      ulGreenMask;
+    int32_t       lBlueNbBits;
+    int32_t       lBlueShift;
+    uint32_t      ulBlueMask;
+    int32_t       lAlphaNbBits;
+    int32_t       lAlphaShift;
+    uint32_t      ulAlphaMask;
 } GLD_tdstPixelFormat, *GLD_tdpstPixelFormat;
 
 /* 0x0042b6b0 */

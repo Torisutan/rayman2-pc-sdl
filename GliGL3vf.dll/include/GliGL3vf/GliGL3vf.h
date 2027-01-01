@@ -27,7 +27,74 @@
 #include "GLI/Specif/PC_DisplayMode.h"
 #include "GLD/Specif/DevVpt.h"
 
-/* ---- GL types and constants used by the driver (OpenGL 3.3 core) ------------------- */
+/* ---- GL types and constants used by the driver (OpenGL 3.3 core / PS4 Piglet GLES 2.0+3.0) */
+#if defined(PS4)
+#include <stdbool.h>
+#include <orbis/Pigletv2VSH.h>
+typedef double GLdouble;
+
+/* 1 when running on an OpenGL ES 2.0 Piglet context (or ES 2.0 shader fallback),
+   0 when full OpenGL ES 3.0 is active. Set by ogl_dev.c / ogl_draw.c. */
+extern int GLI_g_bPS4ES2Mode;
+
+#ifndef GL_RGBA8
+#define GL_RGBA8                    0x8058
+#endif
+#ifndef GL_TEXTURE_MAX_LEVEL
+#define GL_TEXTURE_MAX_LEVEL        0x813D
+#endif
+#ifndef GL_COPY_WRITE_BUFFER
+#define GL_COPY_WRITE_BUFFER        0x8F37
+#endif
+#ifndef GL_CLIP_DISTANCE0
+#define GL_CLIP_DISTANCE0           0x3000
+#endif
+#ifndef GL_UNIFORM_BUFFER
+#define GL_UNIFORM_BUFFER           0x8A11
+#endif
+#ifndef GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT
+#define GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT 0x8A34
+#endif
+#ifndef GL_TEXTURE_BUFFER
+#define GL_TEXTURE_BUFFER           0x8C2A
+#endif
+#ifndef GL_MAX_TEXTURE_BUFFER_SIZE
+#define GL_MAX_TEXTURE_BUFFER_SIZE  0x8C2B
+#endif
+#ifndef GL_R32UI
+#define GL_R32UI                    0x8236
+#endif
+#ifndef GL_RGBA32UI
+#define GL_RGBA32UI                 0x8D70
+#endif
+#ifndef GL_RGBA_INTEGER
+#define GL_RGBA_INTEGER             0x8D99
+#endif
+#ifndef GL_DEPTH_COMPONENT24
+#define GL_DEPTH_COMPONENT24        0x81A6
+#endif
+#ifndef GL_RGBA16F
+#define GL_RGBA16F                  0x881A
+#endif
+#ifndef GL_HALF_FLOAT
+#define GL_HALF_FLOAT               0x140B
+#endif
+#ifndef GL_TEXTURE_BASE_LEVEL
+#define GL_TEXTURE_BASE_LEVEL       0x813C
+#endif
+#ifndef GL_TEXTURE_WRAP_R
+#define GL_TEXTURE_WRAP_R           0x8072
+#endif
+#ifndef GL_TEXTURE_COMPARE_MODE
+#define GL_TEXTURE_COMPARE_MODE     0x884C
+#endif
+#ifndef GL_TEXTURE_COMPARE_FUNC
+#define GL_TEXTURE_COMPARE_FUNC     0x884D
+#endif
+#ifndef GL_COMPARE_REF_TO_TEXTURE
+#define GL_COMPARE_REF_TO_TEXTURE   0x884E
+#endif
+#else
 typedef unsigned int    GLenum;
 typedef unsigned char   GLboolean;
 typedef unsigned int    GLbitfield;
@@ -112,6 +179,7 @@ typedef ptrdiff_t       GLintptr;
 #define GL_MAX_TEXTURE_BUFFER_SIZE  0x8C2B
 #define GL_R32UI                    0x8236
 #define GL_RGBA32UI                 0x8D70
+#endif /* PS4 */
 
 #define GLI_GL_CALL __stdcall   /* empty off Windows (cpa_std.h) */
 
@@ -177,7 +245,8 @@ typedef ptrdiff_t       GLintptr;
     GLI_M_GLF(void,   TexBuffer,               (GLenum target, GLenum ifmt, GLuint buffer))     \
     GLI_M_GLF(void,   BindBufferRange,         (GLenum target, GLuint index, GLuint buffer, GLintptr offset, GLsizeiptr size)) \
     GLI_M_GLF(GLuint, GetUniformBlockIndex,    (GLuint p, const GLchar *name))                  \
-    GLI_M_GLF(void,   UniformBlockBinding,     (GLuint p, GLuint block, GLuint binding))
+    GLI_M_GLF(void,   UniformBlockBinding,     (GLuint p, GLuint block, GLuint binding))       \
+    GLI_M_GLF(void,   GenerateMipmap,          (GLenum target))
 
 #define GLI_M_GLF(Ret, Name, Args) Ret (GLI_GL_CALL *p_fn_##Name) Args;
 typedef struct GLI_tdstGLFunctions_
@@ -196,6 +265,7 @@ typedef struct GLI_tdstGLTexture_
     long    bAlphaFormat;       /* the pixel format the engine chose has alpha bits */
     long    bColorKey;          /* key pixels carry alpha 0 (colour key, format without alpha) */
     long    bMipMaps;           /* mip levels uploaded */
+    long    bNPOT;              /* non-power-of-two dimensions (ES 2.0 clamp guard) */
     long    lAddressMode;       /* wrap mode last set on it (-1: none yet) */
 } GLI_tdstGLTexture;
 

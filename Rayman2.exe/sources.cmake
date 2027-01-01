@@ -71,6 +71,21 @@ r2_sources(R2_SOURCES VIG/Specif PC_Vignette.c)
 # What the game needs from the system itself, with the entry point: one file per system (GAM/GAM_system.h)
 if(WIN32)
   r2_sources(R2_SOURCES GAM/Specif PC_System.c)
+elseif(R2_PS4)
+  # PlayStation 4 replaces SDL platform shims with native Orbis implementations
+  list(REMOVE_ITEM R2_SOURCES
+    ${CMAKE_CURRENT_LIST_DIR}/src/ERM/sdl_erm.c
+    ${CMAKE_CURRENT_LIST_DIR}/src/GAM/GAM_errlog.c
+    ${CMAKE_CURRENT_LIST_DIR}/src/GAM/GAM_gamedir.c
+    ${CMAKE_CURRENT_LIST_DIR}/src/GAM/GAM_userdir.c
+    ${CMAKE_CURRENT_LIST_DIR}/src/GAM/sdl_main.c
+    ${CMAKE_CURRENT_LIST_DIR}/src/INO/sdl_ino.c
+    ${CMAKE_CURRENT_LIST_DIR}/src/MMG/sdl_mmg.c
+    ${CMAKE_CURRENT_LIST_DIR}/src/SND/sdl_snd.c
+    ${CMAKE_CURRENT_LIST_DIR}/src/TMR/sdl_timer.c)
+  r2_sources(R2_SOURCES PS4 ps4_erm.c ps4_errlog.c ps4_gamedir.c ps4_ino.c ps4_main.c ps4_mmg.c
+    ps4_snd.c ps4_timer.c ps4_userdir.c)
+  r2_sources(R2_SOURCES LDR/Specif U_files.c U_script.c)
 else()
   # LDR: the C runtime names and Windows paths the original's file functions expect
   r2_sources(R2_SOURCES GAM/Specif LNX_System.c)

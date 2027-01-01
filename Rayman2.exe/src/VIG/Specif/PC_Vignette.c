@@ -180,6 +180,20 @@ void __cdecl VIG_fn_vDisplayBarToVignette(GLI_PC_tdstProgressUi *p_stUi)
     if (ulCurPos <= ulLastPos) {
         return;
     }
+#if defined(PS4)
+    /* Throttle full-frame 1920x1080 loading bar uploads to ~16 Hz (always drawing the
+       first and final updates) so level loading is not bottlenecked by hundreds of 8 MB
+       CPU->GPU vignette uploads. */
+    {
+        extern uint64_t PS4_fn_ullGetTicksMs(void);
+        static uint64_t s_ullLastBarMs = 0;
+        uint64_t ullNow = PS4_fn_ullGetTicksMs();
+        if (ulLastPos != 0 && ulCurPos < (unsigned long)p_stUi->lBarXEnd && (ullNow - s_ullLastBarMs) < 60ULL) {
+            return;
+        }
+        s_ullLastBarMs = ullNow;
+    }
+#endif
     GAM_PC_M_ulWaitDrawSemaphore(GLI_PC_g_hOverlaySemaphore);
     GLD_bGetViewportAttributes(VIG_g_hGLDDevice, VIG_g_hGLDViewport, &stViewAttr);
     GLI_vWrite16bBitmapToBackBuffer(p_stUi->p_vBuffer, p_stUi->lBufferDimC, p_stUi->lBufferDim8,

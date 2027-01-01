@@ -1091,6 +1091,134 @@ tdstNodeInterpret *__cdecl fn_p_stCode4TextAffiche(
         p_szString = szCopy ;
     }
 
+#if defined(PS4)
+    {
+        /* Rewrite PC keyboard names in 3D TFMT dialogs (Murfy / signs / tutorials) */
+        {
+            typedef struct { const char *szPc; const char *szPs4; } tdstTfmtMap;
+            static const tdstTfmtMap c_a_stMap[] = {
+                { "LEERTASTE", "/PS:  " }, { "SPACEBAR", "/PS:  " }, { "SPACE", "/PS:  " },
+                { "ESPACE", "/PS:  " }, { "ESPACIO", "/PS:  " }, { "SPAZIO", "/PS:  " },
+                { "EINGABETASTE", "/PX:  " }, { "EINGABE", "/PX:  " },
+                { "UMSCHALT", "/P4:   " }, { "SHIFT", "/P4:   " },
+                { "STRG", "/P4:   " }, { "CTRL", "/P4:   " }, { "ESCAPE", "/PP:   " }, { "ESC", "/PP:   " },
+                { "NUMPAD 0", "/PT:  " }, { "NUM 0", "/PT:  " }, { "KP0", "/PT:  " },
+                { "NUMPAD 1", "/PS:  " }, { "NUM 1", "/PS:  " }, { "KP1", "/PS:  " },
+            };
+            static const tdstTfmtMap c_a_stRedMap[] = {
+                { "F1", "/PD:   " }, { "ENTER", "/PX:  " }, { "RETURN", "/PX:  " },
+                { "INTRO", "/PX:  " }, { "ENTRAR", "/PX:  " },
+                { "A", "/PX:  " }, { "Q", "/P1:   " }, { "W", "/P2:   " },
+                { "0", "/PT:  " }, { "1", "/PS:  " },
+            };
+            static const tdstTfmtMap c_a_stRedMapFR[] = {
+                { "F1", "/PD:   " }, { "ENTER", "/PX:  " }, { "RETURN", "/PX:  " },
+                { "INTRO", "/PX:  " }, { "ENTRAR", "/PX:  " },
+                { "Q", "/PX:  " }, { "A", "/P1:   " }, { "Z", "/P2:   " },
+                { "0", "/PT:  " }, { "1", "/PS:  " },
+            };
+            int bIsFrench = ((g_stEngineStructure.ucCurrentLanguage & 0xFF) == 1);
+            char szPS4[512];
+            size_t si = 0, so = 0;
+            unsigned int ulOff = 0;
+            int bChanged = 0;
+            while (p_szString[si] != '\0' && so + 16 < sizeof(szPS4))
+            {
+                if (p_szString[si] == '/')
+                {
+                    szPS4[so++] = p_szString[si++];
+                    if (p_szString[si] == 'o' || p_szString[si] == 'O')
+                    {
+                        unsigned int ulVal = 0;
+                        szPS4[so++] = p_szString[si++];
+                        while (p_szString[si] >= '0' && p_szString[si] <= '9' && so + 2 < sizeof(szPS4))
+                        {
+                            ulVal = ulVal * 10U + (unsigned int)(p_szString[si] - '0');
+                            szPS4[so++] = p_szString[si++];
+                        }
+                        while (p_szString[si] != '\0' && so + 2 < sizeof(szPS4))
+                        {
+                            char ch = p_szString[si++];
+                            szPS4[so++] = ch;
+                            if (ch == ':') break;
+                        }
+                        ulOff = ulVal;
+                        continue;
+                    }
+                    while (p_szString[si] != '\0' && so + 2 < sizeof(szPS4))
+                    {
+                        char ch = p_szString[si++];
+                        szPS4[so++] = ch;
+                        if (ch == ':') break;
+                    }
+                    continue;
+                }
+                {
+                    unsigned char prev = (si > 0) ? (unsigned char)p_szString[si - 1] : 0;
+                    int bPrevWord = (prev >= 'A' && prev <= 'Z') || (prev >= 'a' && prev <= 'z') || (prev >= '0' && prev <= '9');
+                    int bMatched = 0;
+                    if (!bPrevWord)
+                    {
+                        size_t pass, k;
+                        for (pass = 0; pass < 2 && !bMatched; pass++)
+                        {
+                            const tdstTfmtMap *pMap = (pass == 0)
+                                                      ? (bIsFrench ? c_a_stRedMapFR : c_a_stRedMap)
+                                                      : c_a_stMap;
+                            size_t nMap = (pass == 0)
+                                          ? (bIsFrench ? (sizeof(c_a_stRedMapFR) / sizeof(c_a_stRedMapFR[0]))
+                                                       : (sizeof(c_a_stRedMap) / sizeof(c_a_stRedMap[0])))
+                                          : (sizeof(c_a_stMap) / sizeof(c_a_stMap[0]));
+                            if (pass == 0 && ulOff != 200U) continue;
+                            for (k = 0; k < nMap; k++)
+                            {
+                                const char *tok = pMap[k].szPc;
+                                size_t t = 0;
+                                int ok = 1;
+                                while (tok[t] != '\0')
+                                {
+                                    unsigned char a = (unsigned char)p_szString[si + t];
+                                    unsigned char b = (unsigned char)tok[t];
+                                    if (a >= 'a' && a <= 'z') a = (unsigned char)(a - 32);
+                                    if (b >= 'a' && b <= 'z') b = (unsigned char)(b - 32);
+                                    if (a != b) { ok = 0; break; }
+                                    t++;
+                                }
+                                if (ok)
+                                {
+                                    unsigned char nxt = (unsigned char)p_szString[si + t];
+                                    int bNextWord = (nxt >= 'A' && nxt <= 'Z') || (nxt >= 'a' && nxt <= 'z') || (nxt >= '0' && nxt <= '9');
+                                    if (!bNextWord)
+                                    {
+                                        size_t rn = strlen(pMap[k].szPs4);
+                                        if (so + rn + 1 < sizeof(szPS4))
+                                        {
+                                            memcpy(&szPS4[so], pMap[k].szPs4, rn);
+                                            so += rn;
+                                            si += t;
+                                            bChanged = 1;
+                                            bMatched = 1;
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if (bMatched) continue;
+                }
+                szPS4[so++] = p_szString[si++];
+            }
+            if (bChanged && p_szString[si] == '\0' && so < sizeof(szCopy))
+            {
+                szPS4[so] = '\0';
+                strcpy(szCopy, szPS4);
+                p_szString = szCopy;
+            }
+        }
+    }
+#endif /* PS4 */
+
     ucDelayId = (unsigned char) M_ucVarIdInterpret(p_stTree);
     M_EvalNextParameter(&stParam);
     ulDelay = M_GetSetParam_ulValue(&stParam);

@@ -297,13 +297,49 @@ int _open( const char *szPath, int iFlags, ... )
  * Name: _filelength
  * Goal: the size of an open file in bytes, -1 on error
  ********************************************************************************************/
+#if defined(PS4)
+/* OpenOrbis <bits/alltypes.h> defines mode_t as 4 bytes instead of FreeBSD 9 / Orbis's
+   2 bytes, shifting struct stat's st_atim/st_mtim/st_ctim/st_size by +8 bytes so
+   stStat.st_size actually reads st_blocks (1/512th of the file size!).
+   Match the exact FreeBSD 9 / PS4 Orbis kernel struct stat ABI here. */
+typedef struct PS4_tdstOrbisStat_
+{
+    uint32_t        st_dev;       /* 0x00 */
+    uint32_t        st_ino;       /* 0x04 */
+    uint16_t        st_mode;      /* 0x08 */
+    uint16_t        st_nlink;     /* 0x0A */
+    uint32_t        st_uid;       /* 0x0C */
+    uint32_t        st_gid;       /* 0x10 */
+    uint32_t        st_rdev;      /* 0x14 */
+    struct timespec st_atim;      /* 0x18 */
+    struct timespec st_mtim;      /* 0x28 */
+    struct timespec st_ctim;      /* 0x38 */
+    int64_t         st_size;      /* 0x48 */
+    int64_t         st_blocks;    /* 0x50 */
+    uint32_t        st_blksize;   /* 0x58 */
+    uint32_t        st_flags;     /* 0x5C */
+    uint32_t        st_gen;       /* 0x60 */
+    int32_t         st_lspare;    /* 0x64 */
+    struct timespec st_birthtim;  /* 0x68 */
+    uint8_t         a_ucPad[16];  /* 0x78..0x88 */
+} PS4_tdstOrbisStat;
+#endif
+
 long _filelength( int iHandle )
 {
+#if defined(PS4)
+    PS4_tdstOrbisStat stStat;
+
+    if ( fstat( iHandle, (struct stat *)&stStat ) != 0 )
+        return -1L;
+    return (long)stStat.st_size;
+#else
     struct stat stStat;
 
     if ( fstat( iHandle, &stStat ) != 0 )
         return -1L;
     return (long)stStat.st_size;
+#endif
 }
 
 /********************************************************************************************
@@ -313,6 +349,22 @@ long _filelength( int iHandle )
 static int fn_bFillFindData( tdstFind *p_stFind, const char *szName, struct _finddata_t *p_stData )
 {
     char szPath[C_lMaxPath * 2];
+#if defined(PS4)
+    PS4_tdstOrbisStat stStat;
+
+    snprintf( szPath, sizeof(szPath), "%s/%s", p_stFind->szDir, szName );
+    if ( stat( szPath, (struct stat *)&stStat ) != 0 )
+        return 0;
+    p_stData->attrib = _A_NORMAL;
+    if ( S_ISDIR( stStat.st_mode ) )
+        p_stData->attrib |= _A_SUBDIR;
+    if ( ( stStat.st_mode & S_IWUSR ) == 0 )
+        p_stData->attrib |= _A_RDONLY;
+    p_stData->time_create = stStat.st_ctim.tv_sec;
+    p_stData->time_access = stStat.st_atim.tv_sec;
+    p_stData->time_write = stStat.st_mtim.tv_sec;
+    p_stData->size = (unsigned long)stStat.st_size;
+#else
     struct stat stStat;
 
     snprintf( szPath, sizeof(szPath), "%s/%s", p_stFind->szDir, szName );
@@ -327,6 +379,7 @@ static int fn_bFillFindData( tdstFind *p_stFind, const char *szName, struct _fin
     p_stData->time_access = stStat.st_atime;
     p_stData->time_write = stStat.st_mtime;
     p_stData->size = (unsigned long)stStat.st_size;
+#endif
     strncpy( p_stData->name, szName, sizeof(p_stData->name) - 1 );
     p_stData->name[sizeof(p_stData->name) - 1] = '\0';
     return 1;
@@ -487,8 +540,19 @@ int _chmod( const char *szPath, int iMode )
 int _access( const char *szPath, int iMode )
 {
     char szSystem[LDR_C_lMaxPath];
+#if defined(PS4)
+    struct stat stStat;
 
+    if ( stat( LDR_fn_szSystemPath( szPath, szSystem ), &stStat ) != 0 )
+        return -1;
+    if ( (iMode & 2) && !(stStat.st_mode & (S_IWUSR | S_IWGRP | S_IWOTH)) )
+        return -1;
+    if ( (iMode & 4) && !(stStat.st_mode & (S_IRUSR | S_IRGRP | S_IROTH)) )
+        return -1;
+    return 0;
+#else
     return access( LDR_fn_szSystemPath( szPath, szSystem ), iMode );
+#endif /* PS4 */
 }
 
 int _chdir( const char *szPath )
@@ -519,10 +583,17 @@ int _unlink( const char *szPath )
 int _stat( const char *szPath, struct _stat *p_stStat )
 {
     char szSystem[LDR_C_lMaxPath];
+#if defined(PS4)
+    PS4_tdstOrbisStat stStat;
+
+    if ( stat( LDR_fn_szSystemPath( szPath, szSystem ), (struct stat *)&stStat ) != 0 )
+        return -1;
+#else
     struct stat stStat;
 
     if ( stat( LDR_fn_szSystemPath( szPath, szSystem ), &stStat ) != 0 )
         return -1;
+#endif
     p_stStat->st_dev = (unsigned int)stStat.st_dev;
     p_stStat->st_ino = (unsigned short)stStat.st_ino;
     p_stStat->st_mode = (unsigned short)stStat.st_mode;

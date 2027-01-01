@@ -22,6 +22,9 @@
 #include "GAM/Actions/StdGame.h"
 #include "GAM/effect.h"
 #include "GAM/TextFrmt.h"
+#if defined(PS4)
+#include "PS4/ps4_platform.h"
+#endif /* PS4 */
 #include "acp_base.h"
 #include "HDL/HDL.h"
 #include "HDL/GmtHandl.h"
@@ -512,6 +515,9 @@ void fn_vFirstInitEngine(void)
     SND_fn_vSetSoftDirectory(fn_szGetEngineDLLPath());
     fn_vInitSoundStruct((void*)&SndInit);
     SND_fn_iInitSound(&SndInit);
+#if defined(PS4)
+    PS4_fn_vLog("Init: sound ready, reading remaining Game.dsb sections...");
+#endif
     SND_fn_vSetDopplerFactorSound(0);   /* 0x452a90 */
     SND_fn_bInitDataLoadSnd("Rayman2");
     if (SNA_fn_ucGetLoadDscType() == 1)
@@ -520,6 +526,9 @@ void fn_vFirstInitEngine(void)
         SNA_fn_vCloseDscFile();
         SNA_g_eFileCurrentlyOpened = 0;
     }
+#if defined(PS4)
+    PS4_fn_vLog("Init: Game.dsb complete, loading Fix...");
+#endif
     fn_lInitSoundForAnim();          /* 0x0040a3e0 */
     fn_vInitMicrosFunction();        /* 0x00411c20 */
     GAM_PC_fn_bDeleteSaveSlot(0);
@@ -528,6 +537,9 @@ void fn_vFirstInitEngine(void)
     fn_vFirstInitObjectTypeStructure();
     fn_v_UnclearPreviousLoadedAnims();
     fn_vLoadFix();   /* 0x00402960 */
+#if defined(PS4)
+    PS4_fn_vLog("Init: Fix loaded, loading game options...");
+#endif
     fn_bLoadCurrentGameOptions();
     PLA_fn_vCreateAndInitHeaps();   /* 0x0040f110 */
     fn_vFirstTimeInitCollisionGeometricObject();   /* 0x0040dd40 */
@@ -540,6 +552,9 @@ void fn_vFirstInitEngine(void)
     GEO_fn_vInitBoundingVolumeMaterial();
     SNA_fn_vSetSaveLoadLevel();
     TFMT_vSetDefaultValuesCharacter(1.0f, 2.0f, 0.0f);   /* 0x00408590 */
+#if defined(PS4)
+    PS4_fn_vLog("Init: fn_vFirstInitEngine complete!");
+#endif
 }
 #include "CMP/Specif/PC_Codec.h"
 

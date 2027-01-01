@@ -13,6 +13,9 @@
 #include "FIL/FIL_Pub.h"
 #include "FIL/Specif/PC_File.h"
 #include "FIL/Specif/PC_Ini.h"
+#if defined(PS4)
+#include "PS4/ps4_platform.h"
+#endif /* PS4 */
 
 /* 0x4A7068 */
 long              GAM_PC_g_lNbSaveSlots = 0;
@@ -317,6 +320,9 @@ ACP_tdxBool __cdecl fn_bSaveGameInSlot(unsigned long ulSlotId)
             return FALSE;
         if (!fn_bSaveCurrentGameOptions())
             return FALSE;
+#if defined(PS4)
+        PS4_fn_vLog("PS4 Save: saved slot %lu -> %s", ulSlotId, szSlotPath);
+#endif /* PS4 */
     }
     return TRUE;
 }
