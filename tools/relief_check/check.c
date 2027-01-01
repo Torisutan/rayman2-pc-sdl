@@ -162,6 +162,14 @@ int main(int argc, char **argv)
     fn_vCheck(d_xRelief != NULL && d_xRelief[16 * C_lSize + C_lSeam] < 0.5f && d_xRelief[16 * C_lSize + 20] > 0.95f, "a seam in the walkways' edge is deep, its stones are not");
     fn_vCheck(d_xRelief != NULL && d_xRelief[50 * C_lSize + 20] < 0.1f, "so is all that is dark between them");
     free(d_xRelief);
+    /* dark wood with a grain that is hardly darker */
+    for ( i = 0 ; i < C_lSize * C_lSize ; i++ )
+    {
+        memset(gs_a_ucTexels + 4 * i, SDL_abs((int)(i % C_lSize) - C_lSeam) <= 2 ? 50 : 70, 4);
+    }
+    d_xRelief = fn_d_xMake("textures_piratebastion\\pirates_trappetxynz.tga", NULL);
+    fn_vCheck(d_xRelief != NULL && d_xRelief[C_lSeam] < 0.4f && d_xRelief[20] > 0.95f, "the faint grain of a hatch is deep, its wood is not");
+    free(d_xRelief);
     for ( i = 0 ; i < (long)SDL_arraysize(s_a_szTemple) ; i++ )
     {
         d_xRelief = fn_d_xMake(s_a_szTemple[i], NULL);

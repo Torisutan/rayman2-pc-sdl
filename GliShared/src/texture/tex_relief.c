@@ -59,7 +59,7 @@ static const tdstReliefKind gs_a_stKind[] =
     { "pirates_hublot02",      0.35f, 0.09f, 0.02f, 0.12f, 1, NULL, 2 },    /* a hole, */
     { "pirates_hublot04",      0.35f, 0.09f, 0.02f, 0.12f, 1, NULL, 2 },    /* a porthole */
     { "pirates_porte01",       0.35f, 0.09f, 0.02f, 0.12f, 1, NULL, 2 },    /* and a door */
-    { "pirates_trappe",        0.08f, 0.09f, 0.03f, 0.20f, 0, NULL },
+    { "pirates_trappe",        0.11f, 0.04f, 0.00f, 0.05f, 0, NULL },    /* dark wood, with a faint grain */
     { "amiral_brul_planch",    0.10f, 0.09f, 0.03f, 0.20f, 0, NULL },
     { "pirates_plafondt01",    0.20f, 0.12f, 0.03f, 0.20f, 0, NULL },    /* the ceiling and the cells of the prison ship */
     { "rhop_barreaux",         0.10f, 0.12f, 0.03f, 0.20f, 0, NULL },
