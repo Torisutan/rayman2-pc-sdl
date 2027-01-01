@@ -38,8 +38,6 @@ extern unsigned char g_ucGameModuleId;
 #define C_lLevelBaseOffset  0x94    /* level header dword 37 */
 #define C_lTextsBaseOffset  0x00    /* fix header dword 0 */
 
-#define C_ulSectorSoundEventSize    12  /* sector, event, next: as rebuilt */
-
 GAM_tdstDCImage GAM_g_a_stDCImage[GAM_C_lDCNbImages];
 
 /* the .TMP files of the fix and the level: their sound pairs (slot, identifier) */
@@ -234,30 +232,23 @@ static void fn_vResolveSound(unsigned char *p_ucSlot)
         fn_vPut32(p_ucSlot, (unsigned long)(size_t)SND_fn_pGetBinEvent(ulBinId));
 }
 
+/* The slots, and what was copied of them into rebuilt structures (a script's node, a sector's sound event) */
 void fn_vDCResolveSounds(void)
 {
-    GAM_tdstDCConvRange *p_stRange;
-    unsigned char *p_ucSlot;
-    unsigned long ulNbRanges;
-    unsigned long ulElement;
+    unsigned char *p_ucCopy;
+    unsigned long ulSlot;
     unsigned long ulPair;
     long lImage;
 
     for (lImage = GAM_C_lDCFix; lImage <= GAM_C_lDCLevel; lImage++)
     {
         for (ulPair = 0; ulPair < gs_a_ulNbPairs[lImage]; ulPair++)
-            fn_vResolveSound(fn_p_ucDCAddress(fn_ulGet32(gs_a_d_ucSoundPairs[lImage] + gs_a_ulFirstPair[lImage] + 8 * ulPair)));
-    }
-    /* the sectors' sound events are rebuilt (sector, event, next): the copies' */
-    for (ulNbRanges = fn_ulDCConvRanges(&p_stRange); ulNbRanges > 0; ulNbRanges--, p_stRange++)
-    {
-        if (p_stRange->ulKind != eVisitSoundEvent)
-            continue;
-        for (ulElement = 0; ulElement < p_stRange->ulCount; ulElement++)
         {
-            p_ucSlot = fn_p_ucDCAddress(p_stRange->ulNew + C_ulSectorSoundEventSize * ulElement + 4);
-            if (p_ucSlot != NULL)
-                fn_vResolveSound(p_ucSlot);
+            ulSlot = fn_ulGet32(gs_a_d_ucSoundPairs[lImage] + gs_a_ulFirstPair[lImage] + 8 * ulPair);
+            p_ucCopy = fn_p_ucDCAddress(fn_ulDCCopyOf(ulSlot));
+            if (p_ucCopy != NULL)
+                fn_vResolveSound(p_ucCopy);
+            fn_vResolveSound(fn_p_ucDCAddress(ulSlot));
         }
     }
 }
