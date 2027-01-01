@@ -6,10 +6,6 @@ not listed here.
 
 ## Unreleased
 
-- **Surface depth in the main menu**: its rocks, path and flagpole have depth, and the rock at the left is rock all the way down; the
-  game draws its texture out into stripes there
-  (unbelievableflavour, #31).
-
 ## v0.11.0 (2027-01-01)
 
 The Dreamcast version's levels, from your own disc, in the PC game. And from unbelievableflavour: a dark Rayman, rounder friends and
@@ -40,6 +36,9 @@ switched in Port Options. Settings and saves carry over.
   rocks, caves and the sand of the beaches, trees, masts, beams, stone walls, the pirates' metal plates, the forest's houses and the
   bones in the cave walls have depth, too. The red diamonds stand out of the wooden hatches
   (unbelievableflavour, #27).
+- **Surface depth in the main menu**: its rocks, path and flagpole have depth, and the rock at the left is rock all the way down; the
+  game draws its texture out into stripes there
+  (unbelievableflavour, #31).
 - **Lanterns, lava and gold glow** (Modern graphics with Bloom): the glass of the pirates' lanterns and the yellow of lava are brighter
   than white, gold shines a little in the light (unbelievableflavour, #28).
 - **New: skin files** (64-bit version): a skin is a file with textures of its own, in the folder `Skins` beside the program or beside
