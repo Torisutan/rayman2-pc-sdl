@@ -12,7 +12,6 @@ static int gs_iFailed = 0, gs_iChecks = 0;
     do { gs_iChecks++; if (!(bCond)) { gs_iFailed++; printf("FAILED line %d: %s\n", __LINE__, #bCond); } } while (0)
 
 tdstEngineStructure g_stEngineStructure;
-tdstObjectType g_stObjectTypes;
 long HIE_gs_lCurrentFrame = 0;
 
 static GLI_tdstSkinFile gs_stFile;
@@ -40,6 +39,8 @@ long SND_fn_lSendRequestSound(SND_tdxHandle indice, long type, SND_tduRefEvt evt
 }
 long RetObjetSonoreSwitchAnim(SND_tdxHandle indice, long toto) { (void)indice; (void)toto; return gs_lGround; }
 
+/* the skin has the states of one mount, after its own */
+long GLI_fn_lFirstMountState(long _lNbStates) { return _lNbStates == GLI_C_lNbShellStates ? gs_stFile.lNbStates : -1; }
 long GLI_fn_lGetRaymanSkin(void) { return GLI_C_lSkinFirstFile; }
 const GLI_tdstSkinFile *GLI_fn_p_stGetWornBody(void) { return gs_p_stBody; }
 GEO_tdstGeometricObject *GLI_fn_p_stPoseSkin(long _lSkin, const GLI_tdstBodyPose *_p_stPose) { return &gs_stBodyObject; }
@@ -65,7 +66,7 @@ unsigned char fn_ucGetNumberOfRLIFromCharacter(HIE_tdxHandleToSuperObject _hObje
 
 /* an actor of a family of so many states, in one of them */
 typedef struct { HIE_tdstSuperObject stObject; struct tdstEngineObject_ stEngine; tdst3dData st3dData; struct tdstStandardGame_ stStdGame;
-                 struct tdstFamilyList_ stFamily; tdstState a_stState[C_lRideState + 1]; POS_tdstCompletePosition stMatrix; } tdstActor;
+                 struct tdstFamilyList_ stFamily; tdstState a_stState[GLI_C_lWaterState + 1]; POS_tdstCompletePosition stMatrix; } tdstActor;
 
 static void fn_vMakeActor(tdstActor *_p_stActor, long _lNbStates, long _lState, long _lFamily)
 {
@@ -91,27 +92,24 @@ static void fn_vMakeActor(tdstActor *_p_stActor, long _lNbStates, long _lState, 
 /* whose body it is where the main actor is not Rayman */
 static void fn_vCheckMounts(void)
 {
-    static tdstActor stRayman, stShell, stSkier;
-    static tdstObjectTypeElement a_stType[2];
+    static tdstActor stRayman, stShell, stOther;
     static HIE_tdstSuperObject a_stPart[2];
     static POS_tdstCompletePosition a_stMatrix[2];
     static GEO_tdstVisualSet a_stSet[2];
     static GEO_tdstGeometricObject *a_p_stLod[2];
-    static GLI_tdstSkinState a_stMove[C_lRideState + 1];
+    static GLI_tdstSkinState a_stMove[GLI_C_lWaterState + 1 + GLI_C_lNbShellStates];
+    const long lNbStates = GLI_C_lWaterState + 1;
     long i;
 
-    for (i = 0; i <= C_lRideState; i++)
+    for (i = 0; i < lNbStates + GLI_C_lNbShellStates; i++)
         a_stMove[i].ulMove = (unsigned long)i;
-    gs_stFile.lNbStates = C_lRideState + 1;
+    a_stMove[lNbStates + 8].ulMove = GLI_C_lWaterState;     /* one in which he is not on it */
+    gs_stFile.lNbStates = lNbStates;
+    gs_stFile.lNbMountStates = GLI_C_lNbShellStates;
     gs_stFile.d_stState = a_stMove;
-    LST2_M_DynamicInitAnchor(&g_stObjectTypes.hFamilyType);
-    a_stType[0].szName = "obus";
-    a_stType[1].szName = C_szSkierFamily;
-    for (i = 0; i < 2; i++)
-        LST2_M_DynamicAddTail(&g_stObjectTypes.hFamilyType, &a_stType[i]);
-    fn_vMakeActor(&stRayman, C_lRideState + 1, 24, 0);
-    fn_vMakeActor(&stShell, 31, 24, 0);
-    fn_vMakeActor(&stSkier, 31, 24, 1);
+    fn_vMakeActor(&stRayman, lNbStates, 24, 0);
+    fn_vMakeActor(&stShell, GLI_C_lNbShellStates, 24, 0);
+    fn_vMakeActor(&stOther, GLI_C_lNbShellStates + 1, 24, 0);
 
     g_stEngineStructure.g_hMainActor = &stRayman.stObject;
     HIE_fn_vStepSkin();
@@ -119,8 +117,8 @@ static void fn_vCheckMounts(void)
 
     g_stEngineStructure.g_hMainActor = &stShell.stObject;
     HIE_fn_vStepSkin();
-    M_CHECK(gs_stWorn.p_stFile == &gs_stFile && gs_stWorn.hActor == &stShell.stObject && gs_lMove == C_lRideState && gs_stWorn.bOnMount);
-    /* without him on it the shell is alone; with him the body sits where his torso is, a part of a part */
+    M_CHECK(gs_stWorn.p_stFile == &gs_stFile && gs_stWorn.hActor == &stShell.stObject && gs_lMove == lNbStates + 24 && gs_stWorn.bOnMount);
+    /* without him on it, a part of a part, the shell is alone */
     LST2_M_DynamicInitAnchor(&stShell.stObject);
     LST2_M_DynamicAddTail(&stShell.stObject, &a_stPart[0]);
     LST2_M_DynamicInitAnchor(&a_stPart[0]);
@@ -139,13 +137,29 @@ static void fn_vCheckMounts(void)
     a_p_stLod[1] = &gs_stTorso;
     M_CHECK(HIE_fn_hBeginSkin(&stShell.stObject) != NULL && gs_bHidden);
     HIE_fn_vEndSkin();
+    /* the pose has his places on the shell */
+    M_CHECK(gs_stLocal.stTranslationVectorPriv.xZ == 0.0f);
+    /* from state to state */
+    stShell.st3dData.h_CurrentState = &stShell.a_stState[30];
+    HIE_fn_vStepSkin();
+    M_CHECK(gs_lMove == lNbStates + 30);
+    /* one with no pose of its own: that of the water, below his torso */
+    stShell.st3dData.h_CurrentState = &stShell.a_stState[8];
+    HIE_fn_vStepSkin();
+    M_CHECK(gs_lMove == GLI_C_lWaterState && gs_stWorn.bOnMount && HIE_fn_hBeginSkin(&stShell.stObject) != NULL);
+    HIE_fn_vEndSkin();
     M_CHECK(fabsf(gs_stLocal.stTranslationVectorPriv.xZ - (3.0f - C_xSeatedTorso)) < 0.001f);
     HIE_fn_SO_vSetFlags(&a_stPart[1], HIE_C_Flag_ulHidden);
     M_CHECK(HIE_fn_hBeginSkin(&stShell.stObject) == NULL);
-
-    g_stEngineStructure.g_hMainActor = &stSkier.stObject;
+    /* as on every mount when its animations were not read, and on one that is not known */
+    stShell.st3dData.h_CurrentState = &stShell.a_stState[24];
+    gs_stFile.lNbMountStates = 0;
     HIE_fn_vStepSkin();
-    M_CHECK(gs_stWorn.p_stFile == &gs_stFile && gs_stWorn.hActor == &stSkier.stObject && gs_lMove == C_lRideState && !gs_stWorn.bOnMount);
+    M_CHECK(gs_lMove == GLI_C_lWaterState && gs_stWorn.bByTorso);
+    gs_stFile.lNbMountStates = GLI_C_lNbShellStates;
+    g_stEngineStructure.g_hMainActor = &stOther.stObject;
+    HIE_fn_vStepSkin();
+    M_CHECK(gs_stWorn.hActor == &stOther.stObject && gs_lMove == GLI_C_lWaterState && gs_stWorn.bOnMount && gs_stWorn.bByTorso);
     g_stEngineStructure.g_hMainActor = NULL;
     HIE_fn_vStepSkin();
     M_CHECK(gs_stWorn.p_stFile == NULL);

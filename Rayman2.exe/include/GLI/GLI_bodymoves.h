@@ -40,6 +40,15 @@ void GLI_fn_vCarryAsRayman(GLI_tdstBones *_p_stTo, const GLI_tdstSkinSkeleton *_
                            const GLI_tdstRaymanPose *_p_stRayman);
 
 /**********************************************************************************************/
+/* Name: GLI_fn_vSitAsRayman */
+/* Goal: He rides. The body sits where he does, turned as his torso is, with its hands and feet */
+/*       where his are, as far as its arms and legs get */
+/**********************************************************************************************/
+void GLI_fn_vSitAsRayman(GLI_tdstBones *_p_stTo, const GLI_tdstSkinFile *_p_stFile, const GLI_tdstBones *_p_stRest, const GLI_tdstRaymanPose *_p_stRayman);
+/* for the skin's xSeat: the lowest point of the body straight under its waist, between its legs */
+MTH_tdxReal GLI_fn_xFindSeat(const GLI_tdstSkinFile *_p_stFile, const GLI_tdstBones *_p_stRest);
+
+/**********************************************************************************************/
 /* Name: GLI_fn_vBraceAsRayman */
 /* Goal: His hands and feet are pressed on two walls. A body's have another size: they go as far */
 /*       to the side as the walls are, no further, and its hands are upright on them. */

@@ -5,9 +5,8 @@
 
   The skin's table (GLI/GLI_skinfile.h) says which of its moves stands for each state of
   Rayman's family. Only what is seen changes: position, collision and logic stay his.
-  In two places the main actor is not Rayman: on the flying shell it is the shell, whose
-  animation has parts of him while he himself is not seen, and behind the snake it is a
-  skier of a family of his own.
+  On a mount the main actor is not Rayman but the shell, or the skier behind the snake, whose
+  animations have parts of him while he himself is not seen. The body does there as those do.
   A cutscene shows Rayman without a test here: its director hides the main actor, whose
   place another actor of another family takes.
  =======================================================================================
@@ -30,12 +29,11 @@
 #include "GAM/Actions/3dData.h"
 #include "GAM/Actions/MSlight.h"
 #include "GAM/Actions/StdGame.h"
+#include "GLI/GLI_raymoves.h"
 #include "GLI/GLI_skins.h"
 #include "GLI/GLI_skinbody.h"
 
-#define C_szSkierFamily     "Rayman_ski"
-#define C_lRideState        155     /* Rayman's own state on the water, for all of the skier's and a shell's */
-#define C_xSeatedTorso      0.8f    /* how high his torso is above the ground he sits on */
+#define C_xSeatedTorso      0.8f    /* how high his torso is above what he sits on, on a mount that is not known */
 
 static struct
 {
@@ -46,6 +44,7 @@ static struct
     unsigned short                uwFrame;
     MTH3D_tdstVector              stPlace;
     long                          bOnMount;     /* hActor is no Rayman: the body is there while parts of him are */
+    long                          bByTorso;     /* and its pose says nothing of where on the mount that is */
 } gs_stWorn;
 
 static MTH_tdxReal gs_xBlend = 1.0f;
@@ -53,14 +52,17 @@ static MTH_tdxReal gs_xBlend = 1.0f;
 static HIE_tdstSuperObject gs_stModule;
 static POS_tdstCompletePosition gs_stLocal, gs_stGlobal;
 
-/* the state's place in the family; -1: the skin was made for another family than this one */
-static long fn_lIndexOfState(const GLI_tdstSkinFile *_p_stFile, tdxHandleToFamilyList _hFamily, tdxHandleToState _hState)
+static long fn_lNbStatesOf(tdxHandleToFamilyList _hFamily)
+{
+    return _hFamily != NULL ? (long)LST2_M_StaticGetNumberOfElements(&_hFamily->hForStateArray) : 0;
+}
+
+/* the state's place in the family; -1: it is not there */
+static long fn_lIndexOfState(tdxHandleToFamilyList _hFamily, tdxHandleToState _hState)
 {
     tdxHandleToState hState;
     long i;
 
-    if (_hFamily == NULL || (long)LST2_M_StaticGetNumberOfElements(&_hFamily->hForStateArray) != _p_stFile->lNbStates)
-        return -1;
     LST2_M_StaticForEachElementOf(&_hFamily->hForStateArray, hState, i)
     {
         if (hState == _hState)
@@ -69,39 +71,27 @@ static long fn_lIndexOfState(const GLI_tdstSkinFile *_p_stFile, tdxHandleToFamil
     return -1;
 }
 
-static long fn_bIsSkier(HIE_tdstSuperObject *_hActor)
-{
-    MS_tdxHandleToStandardGame hStdGame = M_GetMSHandle(_hActor, StandardGame);
-    tdhHandleToObjectTypeElement hType;
-    long i;
-
-    if (hStdGame == NULL)
-        return 0;
-    LST2_M_DynamicForEachElementOf(&g_stObjectTypes.hFamilyType, hType, i)
-    {
-        if (i == (long)hStdGame->otObjectFamilyType)
-            return hType->szName != NULL && strcmp(hType->szName, C_szSkierFamily) == 0;
-    }
-    return 0;
-}
-
-static long fn_lStateOfActor(const GLI_tdstSkinFile *_p_stFile, HIE_tdstSuperObject *_hActor)
+/* the state of the skin the main actor's body is in; -1: it has none */
+static long fn_lFindState(const GLI_tdstSkinFile *_p_stFile, HIE_tdstSuperObject *_hActor, long *_p_bOnMount, long *_p_bByTorso)
 {
     MS_tdxHandleTo3dData h3dData = _hActor->hLocalMatrix != NULL ? M_GetMSHandle(_hActor, 3dData) : NULL;
+    long lNbStates, lState, lFirst;
 
-    return h3dData != NULL ? fn_lIndexOfState(_p_stFile, fn_h3dDataGetFamily(h3dData), h3dData->h_CurrentState) : -1;
-}
-
-/* the state of Rayman's family the main actor's body is in; -1: it has none */
-static long fn_lFindState(const GLI_tdstSkinFile *_p_stFile, HIE_tdstSuperObject *_hActor, long *_p_bOnMount)
-{
-    long lState = fn_lStateOfActor(_p_stFile, _hActor);
-
-    *_p_bOnMount = 0;
-    if (lState >= 0 || _hActor->hLocalMatrix == NULL || M_GetMSHandle(_hActor, 3dData) == NULL || _p_stFile->lNbStates <= C_lRideState)
+    *_p_bOnMount = *_p_bByTorso = 0;
+    if (h3dData == NULL)
+        return -1;
+    lNbStates = fn_lNbStatesOf(fn_h3dDataGetFamily(h3dData));
+    lState = lNbStates > 0 ? fn_lIndexOfState(fn_h3dDataGetFamily(h3dData), h3dData->h_CurrentState) : -1;
+    if (lNbStates == _p_stFile->lNbStates && lState >= 0)
         return lState;
-    *_p_bOnMount = !fn_bIsSkier(_hActor);
-    return C_lRideState;
+    if (_p_stFile->lNbStates <= GLI_C_lWaterState)
+        return -1;
+    *_p_bOnMount = 1;
+    lFirst = _p_stFile->lNbMountStates > 0 && lState >= 0 ? GLI_fn_lFirstMountState(lNbStates) : -1;
+    if (lFirst >= 0 && _p_stFile->d_stState[lFirst + lState].ulMove != _p_stFile->d_stState[GLI_C_lWaterState].ulMove)
+        return lFirst + lState;
+    *_p_bByTorso = 1;
+    return GLI_C_lWaterState;
 }
 
 void HIE_fn_vStepSkin(void)
@@ -112,10 +102,10 @@ void HIE_fn_vStepSkin(void)
     const tdstAnim3d *p_stAnim;
     MTH3D_tdstVector stPlace;
     MTH_tdxReal xSeconds, xLength = 0.0f, xSpeed = 0.0f;
-    long lState = -1, bOnMount = 0, bNew;
+    long lState = -1, bOnMount = 0, bByTorso = 0, bNew;
 
     if (p_stFile != NULL && hActor != NULL)
-        lState = fn_lFindState(p_stFile, hActor, &bOnMount);
+        lState = fn_lFindState(p_stFile, hActor, &bOnMount, &bByTorso);
     if (lState < 0)
     {
         if (gs_stWorn.p_stFile != NULL && hActor != NULL)
@@ -133,6 +123,7 @@ void HIE_fn_vStepSkin(void)
         gs_stWorn.stPlace = stPlace;
         gs_stWorn.bOnMount = bOnMount;
     }
+    gs_stWorn.bByTorso = bByTorso;
     bNew = h3dData->h_CurrentState != gs_stWorn.hState || h3dData->uwCurrentFrame < gs_stWorn.uwFrame;
     gs_stWorn.hState = h3dData->h_CurrentState;
     gs_stWorn.uwFrame = h3dData->uwCurrentFrame;
@@ -231,7 +222,10 @@ HIE_tdstSuperObject *HIE_fn_hBeginSkin(HIE_tdstSuperObject *_hActor)
         POS_fn_vSetIdentityMatrix(&gs_stLocal);
         if (!fn_bFindTorso(_hActor, &gs_stLocal, &stPlace))
             return NULL;
-        stPlace.xZ -= C_xSeatedTorso;
+        if (gs_stWorn.bByTorso)
+            stPlace.xZ -= C_xSeatedTorso;
+        else
+            memset(&stPlace, 0, sizeof(stPlace));
     }
     GLI_fn_vGetBodyPose(&gs_stWorn.stPlayer, gs_stWorn.p_stFile, gs_xBlend, &stPose);
     p_stObject = GLI_fn_p_stPoseSkin(GLI_fn_lGetRaymanSkin(), &stPose);

@@ -22,6 +22,7 @@
 #define C_xOfStep           0.2f
 #define C_lMaxObjects       256
 #define C_ulMaxFrames       2048u
+#define C_lNbMountStates    (GLI_C_lNbPosedStates - GLI_C_lNbRaymanStates)
 
 typedef struct tdstStates_
 {
@@ -45,7 +46,22 @@ static const tdstStates gs_a_stStates[] =
     { 188, 188, GLI_C_lInAir }, { 201, 215, GLI_C_lInAir }, { 267, 268, GLI_C_lInAir }, { 270, 277, GLI_C_lInAir }, { 290, 293, GLI_C_lInAir }
 };
 
-static GLI_tdstRaymanMove gs_a_stMove[GLI_C_lNbRaymanStates];
+/* what he rides, in the smallest level that has it; its animations are the same in all */
+typedef struct tdstMount_
+{
+    const char *szLevel;
+    long       lFirst, lNbStates;
+    long       bFeetCrossed;    /* his left foot's object is on the right */
+} tdstMount;
+
+static const tdstMount gs_a_stMount[] =
+{
+    { "Astro_00", GLI_C_lFirstShellState, GLI_C_lNbShellStates, 1 },
+    { "Ski_60", GLI_C_lFirstSkierState, GLI_C_lNbSkierStates, 0 }
+};
+#define C_lNbMounts         ((long)(sizeof(gs_a_stMount) / sizeof(gs_a_stMount[0])))
+
+static GLI_tdstRaymanMove gs_a_stMove[GLI_C_lNbPosedStates];
 static long gs_bRead = 0, gs_bMissing = 0;
 
 /* the objects of his family */
@@ -59,6 +75,8 @@ long GLI_fn_lKindOfState(long _lState)
 {
     size_t n;
 
+    if (_lState >= GLI_C_lNbRaymanStates)
+        return GLI_C_lSeated;
     for (n = 0; n < sizeof(gs_a_stStates) / sizeof(gs_a_stStates[0]); n++)
     {
         if (_lState >= gs_a_stStates[n].wFirst && _lState <= gs_a_stStates[n].wLast)
@@ -171,38 +189,88 @@ static long fn_bReadMove(GLI_tdstRaymanMove *_p_stMove, const tdstParts *_p_stPa
     return 1;
 }
 
+/* his parts in the animations of a family. 0: it has none of his, or no memory */
+static long fn_bReadMoves(GLI_tdstRaymanMove *_a_stMove, const GLI_tdstLevelFile *_p_stLevel, uint32_t _ulFamily, long _lNbStates)
+{
+    GLI_tdstLevelAnim stAnim;
+    tdstParts stParts;
+    long bHasTorso = 0, i;
+
+    for (i = 0; i < C_lMaxObjects; i++)
+    {
+        stParts.a_ucKind[i] = (unsigned char)fn_lKindOfObject(_p_stLevel, GLI_fn_ulLevelObject(_p_stLevel, _ulFamily, i));
+        stParts.a_bMirrored[i] = (unsigned char)GLI_fn_bIsLevelObjectMirrored(_p_stLevel, _ulFamily, i);
+        bHasTorso |= stParts.a_ucKind[i] == GLI_C_lSkinTorso;
+    }
+    for (i = 0; i < _lNbStates && bHasTorso; i++)
+    {
+        if (_a_stMove[i].d_stPose == NULL && GLI_fn_bGetLevelAnim(_p_stLevel, _ulFamily, i, &stAnim) && stAnim.ulNbFrames <= C_ulMaxFrames
+         && !fn_bReadMove(&_a_stMove[i], &stParts, _p_stLevel, &stAnim))
+            return 0;
+    }
+    return bHasTorso;
+}
+
 long GLI_fn_bReadRaymanMoves(const GLI_tdstLevelFile *_p_stLevel)
 {
     uint32_t ulRayman = gs_bRead ? 0 : GLI_fn_ulFindLevelFamily(_p_stLevel, 0, GLI_C_lNbRaymanStates);
-    GLI_tdstLevelAnim stAnim;
-    tdstParts stParts;
+
+    if (ulRayman != 0)
+        gs_bRead = fn_bReadMoves(gs_a_stMove, _p_stLevel, ulRayman, GLI_C_lNbRaymanStates);
+    return gs_bRead;
+}
+
+static void fn_vUncrossFeet(GLI_tdstRaymanMove *_p_stMove)
+{
+    uint32_t i;
+
+    for (i = 0; i < _p_stMove->ulNbFrames; i++)
+    {
+        GLI_tdstRaymanPose *p_stPose = &_p_stMove->d_stPose[i];
+        const GLI_tdstPlace stFoot = p_stPose->a2_stFoot[0];
+        const long bFoot = p_stPose->a2_bFoot[0];
+
+        p_stPose->a2_stFoot[0] = p_stPose->a2_stFoot[1];
+        p_stPose->a2_bFoot[0] = p_stPose->a2_bFoot[1];
+        p_stPose->a2_stFoot[1] = stFoot;
+        p_stPose->a2_bFoot[1] = bFoot;
+    }
+}
+
+static long fn_bReadMountMoves(const tdstMount *_p_stMount, const GLI_tdstLevelFile *_p_stLevel)
+{
+    GLI_tdstRaymanMove *a_stMove = &gs_a_stMove[_p_stMount->lFirst];
+    uint32_t ulFamily = 0;
+    long bRead = 0, i;
+
+    while (!bRead && (ulFamily = GLI_fn_ulFindLevelFamily(_p_stLevel, ulFamily, (uint32_t)_p_stMount->lNbStates)) != 0)
+        bRead = fn_bReadMoves(a_stMove, _p_stLevel, ulFamily, _p_stMount->lNbStates);
+    for (i = 0; i < _p_stMount->lNbStates && bRead && _p_stMount->bFeetCrossed; i++)
+        fn_vUncrossFeet(&a_stMove[i]);
+    return bRead;
+}
+
+long GLI_fn_lFirstMountState(long _lNbStates)
+{
     long i;
 
-    if (gs_bRead || ulRayman == 0)
-        return gs_bRead;
-    for (i = 0; i < C_lMaxObjects; i++)
+    for (i = 0; i < C_lNbMounts; i++)
     {
-        stParts.a_ucKind[i] = (unsigned char)fn_lKindOfObject(_p_stLevel, GLI_fn_ulLevelObject(_p_stLevel, ulRayman, i));
-        stParts.a_bMirrored[i] = (unsigned char)GLI_fn_bIsLevelObjectMirrored(_p_stLevel, ulRayman, i);
+        if (gs_a_stMount[i].lNbStates == _lNbStates)
+            return gs_a_stMount[i].lFirst;
     }
-    for (i = 0; i < GLI_C_lNbRaymanStates; i++)
-    {
-        if (gs_a_stMove[i].d_stPose == NULL && GLI_fn_bGetLevelAnim(_p_stLevel, ulRayman, i, &stAnim) && stAnim.ulNbFrames <= C_ulMaxFrames
-         && !fn_bReadMove(&gs_a_stMove[i], &stParts, _p_stLevel, &stAnim))
-            return 0;
-    }
-    gs_bRead = 1;
-    return 1;
+    return -1;
 }
 
 const GLI_tdstRaymanMove *GLI_fn_p_stGetRaymanMove(long _lState)
 {
-    return gs_bRead && _lState >= 0 && _lState < GLI_C_lNbRaymanStates && gs_a_stMove[_lState].d_stPose != NULL ? &gs_a_stMove[_lState] : NULL;
+    return gs_bRead && _lState >= 0 && _lState < GLI_C_lNbPosedStates && gs_a_stMove[_lState].d_stPose != NULL ? &gs_a_stMove[_lState] : NULL;
 }
 
 static long fn_bHasRaymanMoves(const char *_szLevels)
 {
     GLI_tdstLevelFile *p_stLevel;
+    long i;
 
     if (gs_bRead || gs_bMissing)
         return gs_bRead;
@@ -211,15 +279,22 @@ static long fn_bHasRaymanMoves(const char *_szLevels)
     GLI_fn_vCloseLevelFile(p_stLevel);
     if (gs_bMissing)
         SDL_Log("GLI: Rayman's animations are not in the levels as they are known, a skin's body has its own moves only");
+    for (i = 0; i < C_lNbMounts && !gs_bMissing; i++)
+    {
+        p_stLevel = GLI_fn_p_stOpenLevelFile(_szLevels, gs_a_stMount[i].szLevel);
+        if (p_stLevel == NULL || !fn_bReadMountMoves(&gs_a_stMount[i], p_stLevel))
+            SDL_Log("GLI: what Rayman rides is not in %s as it is known, a skin's body has one pose on it", gs_a_stMount[i].szLevel);
+        GLI_fn_vCloseLevelFile(p_stLevel);
+    }
     return gs_bRead;
 }
 
-/* the lists of a skin with room for the moves that follow; 0: no memory */
+/* the lists of a skin with room for the moves that follow, and for the mounts' states after his; 0: no memory */
 static long fn_bMakeRoom(GLI_tdstSkinFile *_p_stFile)
 {
-    size_t ulNbBefore = (size_t)_p_stFile->lNbMoves, ulNb = ulNbBefore + (size_t)_p_stFile->lNbFollowed;
+    size_t ulNbBefore = (size_t)_p_stFile->lNbMoves, ulNb = ulNbBefore + (size_t)_p_stFile->lNbFollowed + C_lNbMountStates;
     GLI_tdstSkinMove *d_stMove = (GLI_tdstSkinMove *)GLI_fn_p_vOwn(_p_stFile, ulNb * sizeof(GLI_tdstSkinMove));
-    GLI_tdstSkinState *d_stState = (GLI_tdstSkinState *)GLI_fn_p_vOwn(_p_stFile, (size_t)_p_stFile->lNbStates * sizeof(GLI_tdstSkinState));
+    GLI_tdstSkinState *d_stState = (GLI_tdstSkinState *)GLI_fn_p_vOwn(_p_stFile, (size_t)(_p_stFile->lNbStates + C_lNbMountStates) * sizeof(GLI_tdstSkinState));
     uint32_t *d_ulStateOfMove = (uint32_t *)GLI_fn_p_vOwn(_p_stFile, ulNb * sizeof(uint32_t));
     unsigned char *d_bToMake = (unsigned char *)GLI_fn_p_vOwn(_p_stFile, ulNb);
     const unsigned char **d_p_ucForm = (const unsigned char **)GLI_fn_p_vOwn(_p_stFile, ulNb * sizeof(const unsigned char *));
@@ -284,7 +359,7 @@ static long fn_lPutSteps(GLI_tdstSkinMoveSound *_d_stTo, const GLI_tdstSkinFile 
 
     for (lMove = 0; lMove < _p_stFile->lNbMoves; lMove++)
     {
-        const GLI_tdstRaymanMove *p_stHis = _p_stFile->d_bToMake[lMove] ? GLI_fn_p_stGetRaymanMove((long)_p_stFile->d_ulStateOfMove[lMove]) : NULL;
+        const GLI_tdstRaymanMove *p_stHis = _p_stFile->d_bToMake[lMove] && _p_stFile->d_ulStateOfMove[lMove] < GLI_C_lNbRaymanStates ? GLI_fn_p_stGetRaymanMove((long)_p_stFile->d_ulStateOfMove[lMove]) : NULL;
 
         for (i = 1; p_stHis != NULL && i < p_stHis->ulNbFrames; i++)
         {
@@ -324,37 +399,51 @@ static void fn_vAddSteps(GLI_tdstSkinFile *_p_stFile)
     _p_stFile->lNbMoveSounds += lNb;
 }
 
+/* a move for a state in which the body does as he does. 0: no memory */
+static long fn_bAddMove(GLI_tdstSkinFile *_p_stFile, long _lState)
+{
+    const GLI_tdstRaymanMove *p_stHis = GLI_fn_p_stGetRaymanMove(_lState);
+    const long lMove = _p_stFile->lNbMoves;
+    GLI_tdstSkinMove *p_stMove = (GLI_tdstSkinMove *)&_p_stFile->d_stMove[lMove];
+    GLI_tdstSkinState *p_stState = (GLI_tdstSkinState *)&_p_stFile->d_stState[_lState];
+
+    if (p_stHis == NULL)
+        return 1;
+    _p_stFile->d_p_xMatrix[lMove] = (const MTH_tdxReal *)GLI_fn_p_vOwn(_p_stFile, (size_t)p_stHis->ulNbFrames * (size_t)_p_stFile->stBody.lNbMatrices * 12 * sizeof(MTH_tdxReal));
+    if (_p_stFile->lNbForms > 0)
+        _p_stFile->d_p_ucForm[lMove] = (const unsigned char *)GLI_fn_p_vOwn(_p_stFile, (size_t)p_stHis->ulNbFrames * (size_t)_p_stFile->lNbForms);
+    if (_p_stFile->d_p_xMatrix[lMove] == NULL || (_p_stFile->lNbForms > 0 && _p_stFile->d_p_ucForm[lMove] == NULL))
+        return 0;
+    p_stMove->ulNbFrames = p_stHis->ulNbFrames;
+    p_stMove->ulFlags = p_stHis->bLoops ? GLI_C_ulMoveLoops : 0;
+    p_stMove->xRate = (MTH_tdxReal)p_stHis->ulRate;
+    p_stMove->xSpeed = 0.0f;
+    p_stState->ulMove = (uint32_t)lMove;
+    p_stState->xHeight = 0.0f;
+    ((uint32_t *)_p_stFile->d_ulStateOfMove)[lMove] = (uint32_t)_lState;
+    _p_stFile->d_bToMake[lMove] = 1;
+    _p_stFile->lNbMoves++;
+    return 1;
+}
+
 void GLI_fn_vFollowRayman(GLI_tdstSkinFile *_p_stFile, const char *_szLevels)
 {
+    GLI_tdstBones stRest;
     long i;
 
-    if (_p_stFile->lNbFollowed == 0 || _p_stFile->d_bToMake != NULL || !fn_bHasRaymanMoves(_szLevels) || !fn_bMakeRoom(_p_stFile))
+    if (_p_stFile->lNbFollowed == 0 || _p_stFile->d_bToMake != NULL || _p_stFile->lNbStates != GLI_C_lNbRaymanStates || !fn_bHasRaymanMoves(_szLevels)
+     || !fn_bMakeRoom(_p_stFile))
         return;
-    for (i = 0; i < _p_stFile->lNbFollowed; i++)
-    {
-        const uint32_t ulState = _p_stFile->d_ulFollowed[i];
-        const GLI_tdstRaymanMove *p_stHis = GLI_fn_p_stGetRaymanMove((long)ulState);
-        const long lMove = _p_stFile->lNbMoves;
-        GLI_tdstSkinMove *p_stMove = (GLI_tdstSkinMove *)&_p_stFile->d_stMove[lMove];
-        GLI_tdstSkinState *p_stState = (GLI_tdstSkinState *)&_p_stFile->d_stState[ulState];
-
-        if (p_stHis == NULL)
-            continue;
-        _p_stFile->d_p_xMatrix[lMove] = (const MTH_tdxReal *)GLI_fn_p_vOwn(_p_stFile, (size_t)p_stHis->ulNbFrames * (size_t)_p_stFile->stBody.lNbMatrices * 12 * sizeof(MTH_tdxReal));
-        if (_p_stFile->lNbForms > 0)
-            _p_stFile->d_p_ucForm[lMove] = (const unsigned char *)GLI_fn_p_vOwn(_p_stFile, (size_t)p_stHis->ulNbFrames * (size_t)_p_stFile->lNbForms);
-        if (_p_stFile->d_p_xMatrix[lMove] == NULL || (_p_stFile->lNbForms > 0 && _p_stFile->d_p_ucForm[lMove] == NULL))
-            break;
-        p_stMove->ulNbFrames = p_stHis->ulNbFrames;
-        p_stMove->ulFlags = p_stHis->bLoops ? GLI_C_ulMoveLoops : 0;
-        p_stMove->xRate = (MTH_tdxReal)p_stHis->ulRate;
-        p_stMove->xSpeed = 0.0f;
-        p_stState->ulMove = (uint32_t)lMove;
-        p_stState->xHeight = 0.0f;
-        ((uint32_t *)_p_stFile->d_ulStateOfMove)[lMove] = ulState;
-        _p_stFile->d_bToMake[lMove] = 1;
-        _p_stFile->lNbMoves++;
-    }
+    for (i = 0; i < _p_stFile->lNbFollowed && fn_bAddMove(_p_stFile, (long)_p_stFile->d_ulFollowed[i]); i++)
+        ;
+    /* one without him, or that was not read, keeps the one on the water */
+    for (i = GLI_C_lNbRaymanStates; i < GLI_C_lNbPosedStates; i++)
+        ((GLI_tdstSkinState *)_p_stFile->d_stState)[i] = _p_stFile->d_stState[GLI_C_lWaterState];
+    _p_stFile->lNbMountStates = C_lNbMountStates;
+    GLI_fn_vGetBones(&stRest, &_p_stFile->stSkeleton, _p_stFile->d_p_xMatrix[_p_stFile->stSkeleton.ulRestMove]);
+    _p_stFile->xSeat = GLI_fn_xFindSeat(_p_stFile, &stRest);
+    for (i = GLI_C_lNbRaymanStates; i < GLI_C_lNbPosedStates && fn_bAddMove(_p_stFile, i); i++)
+        ;
     fn_vAddSteps(_p_stFile);
 }
 
@@ -372,6 +461,8 @@ static void fn_vSetForms(unsigned char *_a_ucForm, const GLI_tdstSkinFile *_p_st
 {
     long i;
 
+    if (_lKind == GLI_C_lSeated)
+        _lKind = GLI_C_lByHands;
     for (i = 0; i < _p_stFile->lNbForms; i++)
     {
         const GLI_tdstSkinForms *p_stForms = &_p_stFile->d_stForms[i];
@@ -391,6 +482,11 @@ static void fn_vPoseAs(GLI_tdstBones *_p_stTo, const GLI_tdstSkinFile *_p_stFile
     if (_lKind == GLI_C_lHandOverHand)
     {
         GLI_fn_vHangAsRayman(_p_stTo, &_p_stFile->stSkeleton, _p_stRest, _p_stHis);
+        return;
+    }
+    if (_lKind == GLI_C_lSeated)
+    {
+        GLI_fn_vSitAsRayman(_p_stTo, _p_stFile, _p_stRest, _p_stHis);
         return;
     }
     /* without the barrel a carrier is as on his feet */

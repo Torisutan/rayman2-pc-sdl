@@ -539,6 +539,7 @@ static unsigned char *fn_d_ucLoadPicture(const char *szName, long *p_lWidth, lon
 #define C_lNbRaymanStates   312
 
 #define C_lSlideState       95
+#define C_lRideState        (GLI_C_lFirstShellState + 7)
 #define C_lNetState         10
 #define C_lHoldState        99
 #define C_lFirstWallState   119     /* holds on */
@@ -837,11 +838,62 @@ static void fn_vCheckFollowing(const GLI_tdstSkinFile *p_stFile)
     M_CHECK(lNbBad == 0);
 }
 
+/* riding: it sits where he sits, its feet are beside what he rides, and its hands are where his are as far as the arms get */
+static void fn_vCheckRiding(const GLI_tdstSkinFile *p_stFile, float xMostOfHands)
+{
+    const GLI_tdstSkinSkeleton *p_stSkeleton = &p_stFile->stSkeleton;
+    long lNbMoves = 0, lNbOff = 0, lNbCrossed = 0, lNbFar = 0, lState, i, k;
+    uint32_t ulFrame;
+
+    M_CHECK(p_stFile->lNbMountStates == GLI_C_lNbShellStates + GLI_C_lNbSkierStates && p_stFile->xSeat > 0.1f);
+    for (lState = GLI_C_lNbRaymanStates; lState < GLI_C_lNbPosedStates; lState++)
+    {
+        const long lMove = (long)p_stFile->d_stState[lState].ulMove;
+        const GLI_tdstRaymanMove *p_stHis = GLI_fn_p_stGetRaymanMove(lState);
+
+        if (p_stHis == NULL)
+        {
+            lNbOff += lMove != (long)p_stFile->d_stState[GLI_C_lWaterState].ulMove;
+            continue;
+        }
+        lNbMoves++;
+        lNbOff += p_stFile->d_stMove[lMove].ulNbFrames != p_stHis->ulNbFrames || GLI_fn_lKindOfState(lState) != GLI_C_lSeated;
+        for (ulFrame = 0; ulFrame < p_stHis->ulNbFrames; ulFrame++)
+        {
+            const GLI_tdstRaymanPose *p_stPose = &p_stHis->d_stPose[ulFrame];
+            const float *a3_xUp = p_stPose->stTorso.a_a_xAxis[2];
+            const float xUp = sqrtf(a3_xUp[0] * a3_xUp[0] + a3_xUp[1] * a3_xUp[1] + a3_xUp[2] * a3_xUp[2]);
+            float a3_x[3], a2_xFoot[2] = { 0.0f, 0.0f };
+
+            fn_vPlaceOf(a3_x, p_stFile, lMove, (long)ulFrame, p_stSkeleton->lWaist);
+            for (k = 0; k < 3; k++)
+                lNbOff += !(fabsf(a3_x[k] - p_stFile->xSeat * a3_xUp[k] / xUp - (p_stPose->stTorso.a3_xPlace[k] - 0.34f * a3_xUp[k])) < 0.01f);
+            for (i = 0; i < p_stSkeleton->lNbLimbs; i++)
+            {
+                const GLI_tdstSkinLimb *p_stLimb = &p_stSkeleton->d_stLimb[i];
+
+                fn_vPlaceOf(a3_x, p_stFile, lMove, (long)ulFrame, p_stLimb->a4_ucBone[p_stLimb->ucNbBones - 1]);
+                if (p_stLimb->ucKind == GLI_C_ucLimbLeg)
+                    a2_xFoot[p_stLimb->ucSide] = a3_x[0];
+                for (k = 0; k < 3 && lState == C_lRideState; k++)
+                    lNbFar += !(fabsf(a3_x[k] - (p_stLimb->ucKind == GLI_C_ucLimbLeg ? p_stPose->a2_stFoot : p_stPose->a2_stHand)[p_stLimb->ucSide].a3_xPlace[k])
+                                < (p_stLimb->ucKind == GLI_C_ucLimbLeg ? 0.11f : xMostOfHands));
+            }
+            lNbCrossed += lState == C_lRideState ? !(a2_xFoot[1] - a2_xFoot[0] > 0.8f) : 0;
+        }
+    }
+    M_CHECK(lNbMoves == 30);
+    M_CHECK(lNbOff == 0);
+    M_CHECK(lNbCrossed == 0);
+    M_CHECK(lNbFar == 0);
+}
+
 /* a body as a file may have it: arms of two bones, feet that hang on nothing, a cross of points on every bone, and a
    right hand that has its second form, half as large, while it carries */
 enum { C_lDollWaist, C_lDollChest, C_lDollHead, C_lDollArmRight, C_lDollHandRight, C_lDollArmLeft, C_lDollHandLeft, C_lDollFootRight, C_lDollFootLeft, C_lNbDollBones };
 #define C_lDollPoints       6
 #define C_xDollHalf         0.2f
+#define C_xDollSeat         0.45f   /* half-way from the front of both feet to the back of the waist */
 
 static void fn_vMakeDoll(GLI_tdstSkinFile *p_stFile)
 {
@@ -867,6 +919,7 @@ static void fn_vMakeDoll(GLI_tdstSkinFile *p_stFile)
     static float s_a_xPoint[C_lNbDollBones * C_lDollPoints * 3], s_a_xMatrix[C_lNbDollBones * 12];
     static GLI_tdstSkinWeight s_a_stWeight[C_lNbDollBones * C_lDollPoints];
     static GLI_tdstSkinState s_a_stState[C_lNbRaymanStates];
+    static const unsigned short s_a_uwFace[6] = { C_lDollFootRight * C_lDollPoints + 2, C_lDollFootLeft * C_lDollPoints + 2, C_lDollWaist * C_lDollPoints + 3, 0, 0, 0 };
     static float s_a_xForm[2 * C_lDollPoints * 3];
     static const unsigned char s_a_ucForm[1] = { 0 };
     static const unsigned char *s_a_p_ucForm[1] = { s_a_ucForm };
@@ -898,6 +951,8 @@ static void fn_vMakeDoll(GLI_tdstSkinFile *p_stFile)
     p_stFile->stBody.lNbPoints = C_lNbDollBones * C_lDollPoints;
     p_stFile->stBody.lNbMatrices = C_lNbDollBones;
     p_stFile->stBody.d_xPoint = s_a_xPoint;
+    p_stFile->stBody.lNbFaces = 1;
+    p_stFile->stBody.d_uwFace = s_a_uwFace;
     p_stFile->stBody.d_stWeight = s_a_stWeight;
     p_stFile->lNbMoves = 1;
     p_stFile->d_stMove = &s_stIdle;
@@ -926,8 +981,10 @@ static void fn_vCheckDoll(const char *szLevels)
         return;
     fn_vMakeDoll(p_stFile);
     fn_vFollow(p_stFile, szLevels);
-    M_CHECK(p_stFile->lNbMoves == 1 + p_stFile->lNbFollowed && p_stFile->d_stState[0].ulMove == 0);
+    M_CHECK(p_stFile->lNbMoves == 1 + p_stFile->lNbFollowed + 30 && p_stFile->d_stState[0].ulMove == 0);
     fn_vCheckFollowing(p_stFile);
+    M_CHECK(fabsf(p_stFile->xSeat - C_xDollSeat) < 0.001f);
+    fn_vCheckRiding(p_stFile, 0.4f);
     for (i = 0; i < p_stFile->lNbFollowed; i++)
     {
         lState = (long)p_stFile->d_ulFollowed[i];
@@ -977,6 +1034,7 @@ static void fn_vCheckGame(const char *szLevels, const char *szSounds)
     M_CHECK(p_stFile->lNbMoves == GLI_C_lNbLyMoves && p_stFile->d_bToMake == NULL);
     fn_vFollow(p_stFile, szLevels);
     fn_vCheckFollowing(p_stFile);
+    fn_vCheckRiding(p_stFile, 0.1f);
     fn_vCheckDoll(szLevels);
     M_CHECK(p_stFile->lNbLooks == 1 && strcmp(p_stFile->a_stLook[0].szName, "ORIGINAL") == 0);
     M_CHECK(strcmp(p_stFile->szName, "LY") == 0 && p_stFile->lNbStates == C_lNbRaymanStates && p_stFile->lNbMoves > GLI_C_lNbLyMoves);

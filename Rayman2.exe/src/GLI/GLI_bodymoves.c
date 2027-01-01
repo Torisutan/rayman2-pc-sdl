@@ -18,6 +18,7 @@
 
 /* in units of the game */
 #define C_xStandingTorso    0.93f   /* Rayman's */
+#define C_xTorsoAboveSeat   0.34f   /* from its middle to its lowest point */
 #define C_xLeastCrouch      0.3f
 #define C_xNearlyStraight   0.01f
 #define C_xNearlyFolded     0.02f
@@ -408,9 +409,10 @@ static void fn_vFindEnd(MTH_tdxReal *_a3_xEnd, const GLI_tdstSkinSizes *_p_stSiz
         _a3_xEnd[2] = _a3_xHis[2] * _p_stSizes->xStride + _xLift;
         return;
     }
-    if (!bLeg && (_lHeldBy == GLI_C_lByHands || _lHeldBy == GLI_C_lCarries))
+    if (_lHeldBy == GLI_C_lSeated || (!bLeg && (_lHeldBy == GLI_C_lByHands || _lHeldBy == GLI_C_lCarries)))
     {
         memcpy(_a3_xEnd, _a3_xHis, 3 * sizeof(MTH_tdxReal));
+        _a3_xEnd[2] += bLeg ? _xLift : 0.0f;
         return;
     }
     fn_vAdd(a3_xWay, _a3_xHis, _a3_xTorso, -1.0f);
@@ -543,6 +545,63 @@ void GLI_fn_vPoseAsRayman(GLI_tdstBones *_p_stTo, const GLI_tdstSkinSkeleton *_p
 
     fn_vFindWaist(a3_xWaist, _p_stSkeleton->p_stSizes, _p_stRayman, _lHeldBy);
     fn_vPose(_p_stTo, _p_stSkeleton, _p_stRest, _p_stRayman, _lHeldBy, a3_xWaist, NULL);
+}
+
+/* a point of the body as its bones have it */
+static void fn_vPlacePoint(MTH_tdxReal *_a3_xTo, const GLI_tdstSkinFile *_p_stFile, const GLI_tdstBones *_p_stPose, long _lPoint)
+{
+    const GLI_tdstSkinWeight *p_stWeight = &_p_stFile->stBody.d_stWeight[_lPoint];
+    MTH_tdxReal a3_xFromJoint[3], a3_x[3];
+    long i;
+
+    memset(_a3_xTo, 0, 3 * sizeof(MTH_tdxReal));
+    for (i = 0; i < 3; i++)
+    {
+        const unsigned char ucBone = p_stWeight->a4_ucMatrix[i];
+
+        if (p_stWeight->a3_xWeight[i] == 0.0f)
+            continue;
+        fn_vAdd(a3_xFromJoint, &_p_stFile->stBody.d_xPoint[3 * _lPoint], _p_stFile->stSkeleton.d_stBone[ucBone].a3_xJoint, -1.0f);
+        GLI_fn_vTurn(a3_x, &_p_stPose->a_stBone[ucBone], a3_xFromJoint);
+        fn_vAdd(a3_x, a3_x, _p_stPose->a_stBone[ucBone].a3_xPlace, 1.0f);
+        fn_vAdd(_a3_xTo, _a3_xTo, a3_x, p_stWeight->a3_xWeight[i]);
+    }
+}
+
+MTH_tdxReal GLI_fn_xFindSeat(const GLI_tdstSkinFile *_p_stFile, const GLI_tdstBones *_p_stRest)
+{
+    const MTH_tdxReal *a3_xWaist = _p_stRest->a_stBone[_p_stFile->stSkeleton.lWaist].a3_xPlace;
+    MTH_tdxReal a_a3_x[3][3], a2_xTo[2], xSeat = 0.0f, xArea, xB, xC;
+    long i, j;
+
+    for (i = 0; i < _p_stFile->stBody.lNbFaces; i++)
+    {
+        for (j = 0; j < 3; j++)
+        {
+            fn_vPlacePoint(a_a3_x[j], _p_stFile, _p_stRest, _p_stFile->stBody.d_uwFace[6 * i + j]);
+            fn_vAdd(a_a3_x[j], a_a3_x[j], a_a3_x[0], j > 0 ? -1.0f : 0.0f);
+        }
+        a2_xTo[0] = a3_xWaist[0] - a_a3_x[0][0];
+        a2_xTo[1] = a3_xWaist[1] - a_a3_x[0][1];
+        xArea = a_a3_x[1][0] * a_a3_x[2][1] - a_a3_x[1][1] * a_a3_x[2][0];
+        xB = (a2_xTo[0] * a_a3_x[2][1] - a2_xTo[1] * a_a3_x[2][0]) / xArea;
+        xC = (a_a3_x[1][0] * a2_xTo[1] - a_a3_x[1][1] * a2_xTo[0]) / xArea;
+        /* one that is seen from its side has no area, and fails this, too */
+        if (xB >= 0.0f && xC >= 0.0f && xB + xC <= 1.0f)
+            xSeat = fmaxf(xSeat, a3_xWaist[2] - a_a3_x[0][2] - xB * a_a3_x[1][2] - xC * a_a3_x[2][2]);
+    }
+    return xSeat;
+}
+
+void GLI_fn_vSitAsRayman(GLI_tdstBones *_p_stTo, const GLI_tdstSkinFile *_p_stFile, const GLI_tdstBones *_p_stRest, const GLI_tdstRaymanPose *_p_stRayman)
+{
+    const GLI_tdstPlace stTurn = fn_stTurnOf(&_p_stRayman->stTorso, NULL);
+    MTH_tdxReal a3_xWaist[3];
+
+    /* his torso gets longer and shorter, and what is under it stays on the seat */
+    fn_vAdd(a3_xWaist, _p_stRayman->stTorso.a3_xPlace, _p_stRayman->stTorso.a_a_xAxis[2], -C_xTorsoAboveSeat);
+    fn_vAdd(a3_xWaist, a3_xWaist, stTurn.a_a_xAxis[2], _p_stFile->xSeat);
+    fn_vPose(_p_stTo, &_p_stFile->stSkeleton, _p_stRest, _p_stRayman, GLI_C_lSeated, a3_xWaist, NULL);
 }
 
 /* how much of the body hangs on one of his hands: all on the higher one when the other has let go */

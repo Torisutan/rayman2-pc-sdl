@@ -111,6 +111,7 @@ typedef struct GLI_tdstSkinBody_
 #define GLI_C_lBraced       4       /* between two walls */
 #define GLI_C_lHandOverHand 5       /* the hand that is up does, while the other one goes ahead */
 #define GLI_C_lNbKinds      6
+#define GLI_C_lSeated       6       /* what he sits on does; in no file: its forms are those of GLI_C_lByHands */
 
 /* points of the body that have more than one shape; each frame of a move says which */
 typedef struct GLI_tdstSkinForms_
@@ -264,6 +265,8 @@ typedef struct GLI_tdstSkinFile_
     const unsigned char    **d_p_ucForm;    /* a move's first: frames x lNbForms */
     long                   lNbStates;
     const GLI_tdstSkinState *d_stState;
+    MTH_tdxReal            xSeat;           /* how far under its waist is what the body sits on */
+    long                   lNbMountStates;  /* so many more follow them in d_stState, for what he rides (GLI/GLI_raymoves.h) */
     GLI_tdstSkinSkeleton   stSkeleton;
     long                   lNbFollowed;
     const uint32_t         *d_ulFollowed;   /* the states in which the body does as Rayman does; till it does, what d_stState says */

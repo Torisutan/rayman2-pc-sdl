@@ -440,9 +440,12 @@ stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `origin
   times). `HIE/HieSkin.c` steps it after the logic and gives both walks of the scene the body as one more module of the
   main actor, with his matrix, in place of his parts. Position, collision and logic stay his. He is drawn himself while he is
   lit per point, and where the main actor is of another family and has no Rayman on it.
-- **Riding**: on a shell the main actor is the shell, and the Rayman on it is a part of the shell's own animation; behind the snake he
-  is an actor of a family for the ski. `HieSkin.c` takes the seated move for the first and puts the body where that Rayman's
-  torso is (`GLI_fn_bIsRaymanTorso`), so it goes along with the shell's walk; no torso, no body. The second has a state of its own.
+- **Riding**: on a shell, with legs or flying, the main actor is the shell, and behind the snake a skier of a family of his own. Rayman is a part
+  of their animations, and a body rides as he does in them: `GLI/GLI_raymoves.c` reads those two families as it reads his own (from `Astro_00`
+  and `Ski_60`, the smallest levels that have them; they are the same in all), and their states follow his 312 in the skin's table. The body
+  sits where he sits: what is straight under its waist, between its legs, is where the lowest point of his torso is, turned as that is. Its feet are
+  where his are, and its hands as near as its arms get. So it jumps, turns over and leans with him. A state without him has no body
+  (`GLI_fn_bIsRaymanTorso`). Without those levels it has one pose, that of the water, under his torso.
 - **A body that does as Rayman does**: a body has no move of its own for everything he does; Ly has some
   ten in all. In the other states the game makes the pose from Rayman's own animation: where his hands and
   feet go, the body's go, and its arms and legs bend to get there. What a file says for it: its bones (`BONE`: which hangs on which, which are
@@ -456,7 +459,7 @@ stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `origin
     side. To throw it up he swings it back over himself; the body takes a step back with it.
   - Arms and legs have one to four bones. A foot that hangs on nothing is put down as a whole.
 - **His animations** are read from the level `Ly_10` beside the one that is played (`GLI/GLI_levelfile.c`), not from the family that is loaded: so
-  a body is posed the same everywhere, also where the main actor is of another family, and can be checked without the game. They are read once (about 0.04 s), when a body is first worn or
+  a body is posed the same everywhere, also where the main actor is of another family, and can be checked without the game. They are read once (about 0.15 s, with the two families he rides in), when a body is first worn or
   shown; who plays as Rayman never reads them. The level's file is let go right after (9 MB); his poses stay (2 MB), as another body may need them.
   A pose is made when its move is first needed. Where that level is missing, or is not as the PC version has it, the log says so once and every
   state has the nearest move of the body's own, which the table of the file names for it.
