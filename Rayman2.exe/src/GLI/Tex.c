@@ -972,18 +972,19 @@ static void fn_vSyncTextureSizes(void)
         if (GLI_gs_aDEFTableOfTextureMemoryChannels[lIdx] == GLI_TEXIsUnallocated || p_stTexture == NULL)
             continue;
 #ifdef RAYMAN2_DREAMCAST_LEVELS
-        if (GLI_fn_bIsPvrTexture(p_stTexture))
-            continue;
+        if (!GLI_fn_bGetPvrTextureSize(p_stTexture, &ulWidth, &ulHeight))
 #endif /* RAYMAN2_DREAMCAST_LEVELS */
-        if (!(p_stTexture->ulTextureCaps & (GLI_C_lTGATexture | GLI_C_lBMPTexture)))
-            continue;
-        strcpy(szFile, p_stTexture->szFileName);
-        p_cDot = strrchr(szFile, '.');
-        if (p_cDot == NULL)
-            continue;
-        strcpy(p_cDot, ".gf");
-        if (!FIL_fn_bGetGFSizeInConcatFile(GLI_fn_hContainerOfPicture(GLI_g_hConcatTexturesFile, szFile), szFile, &ulWidth, &ulHeight))
-            continue;
+        {
+            if (!(p_stTexture->ulTextureCaps & (GLI_C_lTGATexture | GLI_C_lBMPTexture)))
+                continue;
+            strcpy(szFile, p_stTexture->szFileName);
+            p_cDot = strrchr(szFile, '.');
+            if (p_cDot == NULL)
+                continue;
+            strcpy(p_cDot, ".gf");
+            if (!FIL_fn_bGetGFSizeInConcatFile(GLI_fn_hContainerOfPicture(GLI_g_hConcatTexturesFile, szFile), szFile, &ulWidth, &ulHeight))
+                continue;
+        }
         if (ulWidth == 0 || ulHeight == 0)
             continue;
         if (fn_bIsTooLarge(ulWidth, ulHeight))

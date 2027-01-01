@@ -72,9 +72,17 @@ static tdstPvrTexture *fn_p_stPvrOfTexture(const struct GLI_tdstTexture_ *p_stTe
     return NULL;
 }
 
-int GLI_fn_bIsPvrTexture(const struct GLI_tdstTexture_ *p_stTexture)
+int GLI_fn_bGetPvrTextureSize(const struct GLI_tdstTexture_ *p_stTexture, unsigned long *p_ulWidth,
+                              unsigned long *p_ulHeight)
 {
-    return fn_p_stPvrOfTexture(p_stTexture) != NULL;
+    tdstPvrTexture *p_stPvr = fn_p_stPvrOfTexture(p_stTexture);
+    GLI_tdstPvrInfo stInfo;
+
+    if (p_stPvr == NULL || !GLI_fn_bGetPvrInfo(p_stPvr->p_ucData, p_stPvr->lSize, &stInfo))
+        return 0;
+    *p_ulWidth = (unsigned long)stInfo.lWidth;
+    *p_ulHeight = (unsigned long)stInfo.lHeight;
+    return 1;
 }
 
 int GLI_fn_bLoadPvrTexture(struct GLI_tdstTexture_ *p_stTexture, uint32_t *p_ulBuffer)

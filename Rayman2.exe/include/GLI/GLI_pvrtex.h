@@ -22,7 +22,9 @@ extern int GLI_fn_bAddPvrTexture(struct GLI_tdstTexture_ *p_stTexture, const uns
    texel field's order. FALSE for any other texture. */
 extern int GLI_fn_bLoadPvrTexture(struct GLI_tdstTexture_ *p_stTexture, uint32_t *p_ulBuffer);
 
-/* TRUE for a texture added above: its size is its PowerVR texture's, whatever the PC's picture of its name has */
-extern int GLI_fn_bIsPvrTexture(const struct GLI_tdstTexture_ *p_stTexture);
+/* The size of the PowerVR texture of a texture added above, whatever the PC's picture of its name has. FALSE for any
+   other texture. */
+extern int GLI_fn_bGetPvrTextureSize(const struct GLI_tdstTexture_ *p_stTexture, unsigned long *p_ulWidth,
+                                     unsigned long *p_ulHeight);
 
 #endif /* __GLI_PVRTEX_H__ */
