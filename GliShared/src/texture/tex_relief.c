@@ -88,6 +88,22 @@ static const tdstReliefKind gs_a_stKind[] =
     { "cage_cote",             0.035f, 0.12f, 0.02f, 0.25f, 0, gs_a4_stCagePlate },
     { "marais_sol01",          0.175f, 0.14f, 0.00f, 0.13f, 0, NULL },    /* the mud of the marshes */
     { "stele_",                0.08f, 0.12f, 0.02f, 0.30f, 0, NULL },
+    { "roc01_txy",              0.25f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },    /* rocks: of the beach, */
+    { "roc02_txy",              0.25f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },
+    { "chem1",                  0.15f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },
+    { "fond02",                 0.20f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },
+    { "beach_roche",            0.20f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },
+    { "foret_roc",              0.25f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },    /* of the forest, */
+    { "foret_rive_",            0.25f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },
+    { "foret_rive02",           0.25f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },
+    { "roche0",                 0.25f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },
+    { "grott_paroi0",           0.25f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },    /* and of the caves */
+    { "grott_paroi11",          0.25f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },
+    { "grott_par_sol",          0.20f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },
+    { "grott_stalac0",          0.20f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },
+    { "grott_sol0",             0.10f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },
+    { "sable2",                 0.10f, 0.08f, 0.00f, 0.08f, 0, NULL, 1 },    /* ripples in the sand */
+    { "beach_sable",            0.10f, 0.08f, 0.00f, 0.08f, 0, NULL, 1 },
     { "petittonneau_boum",     0.06f, 0.05f, 0.005f, 0.05f, 0, NULL, 1, 1 },    /* the powder keg, with its skull */
     { "tnt_tonneaux2",         0.15f, 0.49f, 0.02f, 0.25f, 0, NULL, 1 },    /* kegs in a crate */
     { "temple_terre_motif",    0.20f, 0.09f, 0.03f, 0.20f, 1, NULL, 1 },    /* the temples: of leaves, */
