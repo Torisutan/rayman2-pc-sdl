@@ -48,6 +48,9 @@
 #include "GAM/Specif/DCConv.h"
 #include "GAM/Specif/DCInput.h"
 
+/* GAM/Actions/SectInfo.c */
+extern ACP_tdxBool __cdecl fn_bIsInFix(struct tdstEngineObject_ *p_stObject);
+
 /* the data folder in the game folder, as on the disc; the ubi.ini section of the setting */
 #define C_szDCFolder        "DCDATA"
 #define C_szDCIniSection    "RAYMAN2"
@@ -221,6 +224,27 @@ static void fn_vDCLinkLists(void)
     M_DCLinkObjectTypes(hFamilyType);
     M_DCLinkObjectTypes(hModelType);
     M_DCLinkObjectTypes(hPersonalType);
+}
+
+/* The level's actors enter their sector's list of actors: the PC's level has the lists complete, the Dreamcast's has
+   every list empty and only the actor's sector and its own element (measured, all levels: 5530 actors, 1427 sectors).
+   An actor in no list is put to sleep with the first sector change and never woken. */
+static void fn_vDCSectorLists(void)
+{
+    HIE_tdxHandleToSuperObject hCharacter;
+    struct tdstEngineObject_ *p_stPerso;
+    long lIndex;
+
+    HIE_M_ForEachChildOf(gp_stDynamicWorld, hCharacter, lIndex)
+    {
+        if (HIE_fn_ulGetSuperObjectType(hCharacter) != HIE_C_ulActor)
+            continue;
+        p_stPerso = (struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(hCharacter);
+        if (p_stPerso == NULL || fn_bIsInFix(p_stPerso) || p_stPerso->h_SectInfo == NULL
+            || fn_h_SectInfoGetCurrentSector(p_stPerso->h_SectInfo) == NULL)
+            continue;
+        fn_vInsertObjectInSectorList(fn_h_SectInfoGetCurrentSector(p_stPerso->h_SectInfo), hCharacter);
+    }
 }
 
 /* Copies the initial design variable buffer of every mind into its current one (the
@@ -629,6 +653,7 @@ void fn_vDCLoadLevel(void)
     g_stEngineStructure.lSubMapNumber = (long)fn_ulDCHeaderValue(GAM_C_lDCLevel, 33);
     fn_vDCLinkLists();
     fn_vDCFixCharacters();
+    fn_vDCSectorLists();
     fn_vDCDesignVariables();
     fn_vDCInputMapButtons();
     fn_vDCTexts();
