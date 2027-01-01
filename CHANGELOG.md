@@ -10,8 +10,8 @@ not listed here.
 
 The Dreamcast version's levels, from your own disc, in the PC game. And from unbelievableflavour: play as Ly or as a dark Rayman,
 rounder friends and animals, round plums and cannon balls, footprints, more surfaces with depth, a page for the keyboard's keys, a
-window instead of fullscreen, and F2 to compare with the original look at any time. The new looks are off at first and can be switched in Port Options. Settings and
-saves carry over.
+window instead of fullscreen, and F2 to compare with the original look at any time. The new looks are off at first and can be
+switched in Port Options. Settings and saves carry over.
 
 - **New: Dreamcast levels** (Port Options; needs your own Dreamcast disc, its `DCDATA` folder beside the game; takes effect at the next
   start): the game plays the Dreamcast version's levels, with their textures, scripts and sound. The levels only the console has
