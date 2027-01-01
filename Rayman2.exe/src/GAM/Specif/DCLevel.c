@@ -360,8 +360,8 @@ static unsigned char *gs_a_p_ucDCTextures[2];  /* the unpacked textures of the f
 
 /* the rebuilt texture is the PC's (GAM/Specif/DCConv.c: 0xC8 bytes, caps at 0x14, cycling
    mode at 0x45) */
-typedef char tdDCTextureLayout[(sizeof(void *) != 4 || sizeof(GLI_tdstTexture) == 0xC8 && offsetof(GLI_tdstTexture, ulTextureCaps) == 0x14
-                                && offsetof(GLI_tdstTexture, ucCyclingMode) == 0x45) ? 1 : -1];
+typedef char tdDCTextureLayout[(sizeof(void *) != 4 || (sizeof(GLI_tdstTexture) == 0xC8 && offsetof(GLI_tdstTexture, ulTextureCaps) == 0x14
+                                && offsetof(GLI_tdstTexture, ucCyclingMode) == 0x45)) ? 1 : -1];
 
 #if defined(RAYMAN2_WIDE_LEVELS)
 /* the table as the PC's fix leaves it: the PC level's textures, read after the native level's objects, go behind them
