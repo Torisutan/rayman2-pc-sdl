@@ -6,13 +6,20 @@
  */
 const float C_xReliefNear = 25.0;       /* units before the camera from which it fades */
 const float C_xReliefFar = 45.0;
-const float C_xReliefOnce = 20.0;       /* C_ulReliefWide, for a camera that stands still: it does not fade, but gets deeper with the square of the distance, here once, */
-const float C_xReliefMost = 16.0;       /* up to so many times */
+const float C_xReliefOnce = 20.0;       /* C_ulReliefWide, for the menu's camera: it does not fade, but gets deeper with the square of the distance, here once, */
+const float C_xReliefLeast = 3.0;       /* at least and */
+const float C_xReliefMost = 16.0;       /* at most so many times */
 const float C_xReliefWideShade = 1.1;   /* and its slopes change the light more: these rocks are dark; */
 const float C_xReliefAboveShade = 0.7;  /* the one of C_ulReliefFromAbove stands in the light */
-const vec2  C_stReliefDown = vec2(-0.03, 0.04);     /* C_ulReliefFromAbove: so much further in the texture per unit down the side the menu's camera sees; */
-const mat2  C_mReliefTurn = mat2(0.860, 0.602, -0.602, 0.860);      /* turned and moved, all of it over the water is one picture: */
-const vec2  C_stReliefMove = vec2(1.219, -0.707);                   /* its mirror image beside it would show */
+/* C_ulReliefFromAbove, the rock at the menu's left: under its top the texture goes on outwards from its middle, on the near side all one way.
+   Turned and moved, what the menu shows first is one picture: its mirror image beside it would show */
+const vec2  C_stReliefMiddle = vec2(0.503, 0.769);
+const float C_xReliefTop = -1.3;        /* its height in the world */
+const float C_xReliefDown = 0.05;       /* of the texture per unit down */
+const vec2  C_stReliefWays = vec2(-0.6435, 1.5708);     /* the near side's way and the far side's: angles from V to U */
+const float C_xReliefBend = -1.5708;    /* before this one the near side bends away to the end the menu does not show first */
+const mat2  C_mReliefTurn = mat2(0.591, 0.730, -0.730, 0.591);
+const vec2  C_stReliefMove = vec2(1.224, -0.496);
 const float C_xReliefSlant = 0.25;      /* the least slant it is followed at: along the surface it would swim */
 const float C_xReliefShade = 0.45;      /* how much a slope towards the sky or away from it changes the painted light */
 const float C_xReliefDark = 0.30;       /* less light at the bottom */
@@ -58,7 +65,15 @@ void GLM_fn_vLayRelief()
 {
     g_stReliefUV = v_UV;
     if ( (v_Draw.x >> C_ulReliefShift) > C_ulReliefWide + C_ulReliefFromAbove )
-        g_stReliefUV = C_mReliefTurn * (v_UV - C_stReliefDown * dot(f.v_Up.xyz, v_Position)) + C_stReliefMove;
+    {
+        float xUnder = max(C_xReliefTop - dot(f.v_Up, vec4(v_Position, 1.0)), 0.0);
+        vec2  stOutwards = v_UV - C_stReliefMiddle;
+        float xWay = atan(stOutwards.x, stOutwards.y);
+
+        xWay = xWay < C_xReliefBend ? xWay - C_xReliefBend + C_stReliefWays.x : clamp(xWay, C_stReliefWays.x, C_stReliefWays.y);
+
+        g_stReliefUV = C_mReliefTurn * (v_UV + C_xReliefDown * xUnder * vec2(sin(xWay), cos(xWay))) + C_stReliefMove;
+    }
 }
 
 /* the texture's place that is seen here */
@@ -73,7 +88,7 @@ vec2 GLM_fn_vRelief(vec2 _stDx, vec2 _stDy)
         xShade = C_xReliefAboveShade;
     }
     float xDepth = ulSteps > C_ulReliefWide
-                   ? float((ulSteps - C_ulReliefWide) * C_ulReliefWideStep) / C_xReliefSteps * min(v_Position.z * v_Position.z / (C_xReliefOnce * C_xReliefOnce), C_xReliefMost)
+                   ? float((ulSteps - C_ulReliefWide) * C_ulReliefWideStep) / C_xReliefSteps * clamp(v_Position.z * v_Position.z / (C_xReliefOnce * C_xReliefOnce), C_xReliefLeast, C_xReliefMost)
                    : float(ulSteps) / C_xReliefSteps * (1.0 - smoothstep(C_xReliefNear, C_xReliefFar, v_Position.z));
     vec3  stPx = dFdx(v_Position), stPy = dFdy(v_Position);
     vec3  stFace = cross(stPx, stPy);
