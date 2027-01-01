@@ -41,6 +41,9 @@
 #include "GLD/GLD_Pub.h"
 #include "GLI/Vpt3D.h"
 #include "GAM/Specif/WideLoad.h"
+#if defined(RAYMAN2_DREAMCAST_LEVELS)
+#include "GAM/Specif/DCLoad.h"
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
 
 /* the engine's globals the .gpt fills (GAM/Initeng.c) */
 extern POS_tdstCompletePosition *POS_g_p_stIdentityMatrix;
@@ -748,7 +751,8 @@ void GAM_fn_vWideFillLevel(unsigned char _bFirstLevelDone)
     GAM_M_stFixViewportAttr.p_vSpecificToXD = &GAM_M_stFixAttributes3D;
     /* the names as strings: the bytes after each name's end stay the .gpt's */
 #if defined(RAYMAN2_DREAMCAST_LEVELS)
-    strcpy(g_stEngineStructure.szLevelName, szSaveLevelName);
+    if (fn_bDCMode())
+        strcpy(g_stEngineStructure.szLevelName, szSaveLevelName);
 #endif /* RAYMAN2_DREAMCAST_LEVELS */
     strcpy(g_stEngineStructure.szFirstLevelName, szSaveFirstName);
     strcpy(g_stEngineStructure.szNextLevelName, szSaveNextName);
