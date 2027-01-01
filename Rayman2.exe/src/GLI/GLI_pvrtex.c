@@ -64,11 +64,11 @@ int GLI_fn_bAddPvrTexture(struct GLI_tdstTexture_ *p_stTexture, const unsigned c
 }
 
 /* The first row becomes the last */
-static void fn_vTurnOver(unsigned long *p_ulTexels, long lWidth, long lHeight)
+static void fn_vTurnOver(uint32_t *p_ulTexels, long lWidth, long lHeight)
 {
-    unsigned long *p_ulTop = p_ulTexels;
-    unsigned long *p_ulBottom = p_ulTexels + lWidth * (lHeight - 1);
-    unsigned long ulTexel;
+    uint32_t *p_ulTop = p_ulTexels;
+    uint32_t *p_ulBottom = p_ulTexels + lWidth * (lHeight - 1);
+    uint32_t ulTexel;
     long lTexel;
 
     for (; p_ulTop < p_ulBottom; p_ulTop += lWidth, p_ulBottom -= lWidth)
@@ -111,17 +111,16 @@ int GLI_fn_bLoadPvrTexture(struct GLI_tdstTexture_ *p_stTexture, uint32_t *p_ulB
 {
     tdstPvrTexture *p_stPvr;
     GLI_tdstPvrInfo stInfo;
-    unsigned long *p_ulTexel;
-    unsigned long ulTexel;
-    unsigned long ulKey;
+    uint32_t ulTexel;
+    uint32_t ulKey;
     long lTexel;
     long lNbTexels;
 
     p_stPvr = fn_p_stPvrOfTexture(p_stTexture);
     if (p_stPvr == NULL)
         return 0;
-    if (sizeof(unsigned long) != sizeof(uint32_t) || !GLI_fn_bGetPvrInfo(p_stPvr->p_ucData, p_stPvr->lSize, &stInfo)
-        || !GLI_fn_bDecodePvr(p_stPvr->p_ucData, p_stPvr->lSize, (unsigned long *)p_ulBuffer))
+    if (!GLI_fn_bGetPvrInfo(p_stPvr->p_ucData, p_stPvr->lSize, &stInfo)
+        || !GLI_fn_bDecodePvr(p_stPvr->p_ucData, p_stPvr->lSize, p_ulBuffer))
         return 0;
 
     p_stTexture->uwRealWidth = (unsigned short)stInfo.lWidth;
@@ -130,20 +129,19 @@ int GLI_fn_bLoadPvrTexture(struct GLI_tdstTexture_ *p_stTexture, uint32_t *p_ulB
        places (measured: Rayman's red scarf and orange hair, the title's gold logo letters and
        the console's blue Menu cursor come out right only so); with the colour key, a hole of
        the console (alpha 0) is a texel of the key colour */
-    ulKey = p_stTexture->ulChromakeyColorRGBA & 0x00FFFFFFUL;
+    ulKey = (uint32_t)(p_stTexture->ulChromakeyColorRGBA & 0x00FFFFFFUL);
     lNbTexels = stInfo.lWidth * stInfo.lHeight;
-    p_ulTexel = (unsigned long *)p_ulBuffer;
     for (lTexel = 0; lTexel < lNbTexels; lTexel++)
     {
-        ulTexel = p_ulTexel[lTexel];
-        ulTexel = (ulTexel & 0xFF00FF00UL) | ((ulTexel >> 16) & 0xFFUL) | ((ulTexel & 0xFFUL) << 16);
-        if ((p_stTexture->ulTextureCaps & C_ulCapsNZ) && (ulTexel & 0xFF000000UL) == 0)
+        ulTexel = p_ulBuffer[lTexel];
+        ulTexel = (ulTexel & 0xFF00FF00U) | ((ulTexel >> 16) & 0xFFU) | ((ulTexel & 0xFFU) << 16);
+        if ((p_stTexture->ulTextureCaps & C_ulCapsNZ) && (ulTexel & 0xFF000000U) == 0)
             ulTexel = ulKey;
-        p_ulTexel[lTexel] = ulTexel;
+        p_ulBuffer[lTexel] = ulTexel;
     }
     /* a picture mirrored in V lies upside down on the disc, the others as the PC's (measured against the PC's pictures of
        the same names) */
     if (p_stTexture->ucCyclingMode & (C_ucMirrorInside | GLI_C_lMirrorV))
-        fn_vTurnOver(p_ulTexel, stInfo.lWidth, stInfo.lHeight);
+        fn_vTurnOver(p_ulBuffer, stInfo.lWidth, stInfo.lHeight);
     return 1;
 }

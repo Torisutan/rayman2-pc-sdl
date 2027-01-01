@@ -8,6 +8,8 @@
 #ifndef __GLI_PVR_H__
 #define __GLI_PVR_H__
 
+#include <stdint.h>
+
 /* PowerVR pixel formats */
 #define GLI_C_lPvrARGB1555          0
 #define GLI_C_lPvrRGB565            1
@@ -42,6 +44,6 @@ extern int GLI_fn_bGetPvrInfo(const unsigned char *p_ucTexture, long lSize, GLI_
 
 /* The full-size level as 32-bit texels 0xAARRGGBB, row by row from the first row of the data.
    p_ulTexels holds lWidth * lHeight texels. */
-extern int GLI_fn_bDecodePvr(const unsigned char *p_ucTexture, long lSize, unsigned long *p_ulTexels);
+extern int GLI_fn_bDecodePvr(const unsigned char *p_ucTexture, long lSize, uint32_t *p_ulTexels);
 
 #endif /* __GLI_PVR_H__ */

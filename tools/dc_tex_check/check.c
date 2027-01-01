@@ -12,7 +12,7 @@
 int main(int argc, char **argv)
 {
     unsigned char *p_ucContainer, *p_ucTexture = (unsigned char *)malloc(C_lMaxTexture);
-    unsigned long *p_ulTexels = (unsigned long *)malloc(1024 * 1024 * sizeof(unsigned long));
+    uint32_t *p_ulTexels = (uint32_t *)malloc(1024 * 1024 * sizeof(uint32_t));
     int iFile, iErrors = 0;
 
     for (iFile = 1; iFile < argc; iFile++)

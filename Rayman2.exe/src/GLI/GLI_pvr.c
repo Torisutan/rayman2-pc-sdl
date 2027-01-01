@@ -186,7 +186,7 @@ static unsigned long fn_ulTexel(unsigned long ulValue, long lPixelFormat)
     return (a << 24) | (r << 16) | (g << 8) | b;
 }
 
-int GLI_fn_bDecodePvr(const unsigned char *p_ucTexture, long lSize, unsigned long *p_ulTexels)
+int GLI_fn_bDecodePvr(const unsigned char *p_ucTexture, long lSize, uint32_t *p_ulTexels)
 {
     GLI_tdstPvrInfo stInfo;
     const unsigned char *p_ucData;
@@ -209,7 +209,7 @@ int GLI_fn_bDecodePvr(const unsigned char *p_ucTexture, long lSize, unsigned lon
             {
                 unsigned long ulEntry = p_ucIndices[fn_ulTwiddle((unsigned long)x >> 1, (unsigned long)y >> 1)];
                 unsigned long ulTexel = fn_ulTwiddle((unsigned long)x & 1, (unsigned long)y & 1);
-                p_ulTexels[y * w + x] = fn_ulTexel(fn_ulRead16(p_ucCodebook + 8 * ulEntry + 2 * ulTexel), stInfo.lPixelFormat);
+                p_ulTexels[y * w + x] = (uint32_t)fn_ulTexel(fn_ulRead16(p_ucCodebook + 8 * ulEntry + 2 * ulTexel), stInfo.lPixelFormat);
             }
         }
     }
@@ -224,7 +224,7 @@ int GLI_fn_bDecodePvr(const unsigned char *p_ucTexture, long lSize, unsigned lon
             {
                 unsigned long ulIndex = (unsigned long)((x / lSide) + (y / lSide)) * (unsigned long)(lSide * lSide)
                                         + fn_ulTwiddle((unsigned long)(x % lSide), (unsigned long)(y % lSide));
-                p_ulTexels[y * w + x] = fn_ulTexel(fn_ulRead16(p_ucLevel + 2 * ulIndex), stInfo.lPixelFormat);
+                p_ulTexels[y * w + x] = (uint32_t)fn_ulTexel(fn_ulRead16(p_ucLevel + 2 * ulIndex), stInfo.lPixelFormat);
             }
         }
     }
