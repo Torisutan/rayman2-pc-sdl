@@ -44,6 +44,13 @@ extern char *fn_p_szGetFirstLevelName(void);
 
 extern void fn_vSetLevelName(char * _szName);
 extern char *fn_p_szGetLevelName(void);
+/* the level whose files the PC's reader opens: a Dreamcast level the PC lacks takes the world map's
+   (GAM/Specif/DCLevel.c) */
+#ifdef RAYMAN2_DREAMCAST_LEVELS
+extern char *fn_p_szGetLevelFilesName(void);
+#else /* RAYMAN2_DREAMCAST_LEVELS */
+#define fn_p_szGetLevelFilesName()  fn_p_szGetLevelName()
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
 
 extern void fn_vSetNextLevelName(char * _szName);
 extern char *fn_p_szGetNextLevelName(void);

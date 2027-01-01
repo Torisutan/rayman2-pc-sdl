@@ -645,16 +645,16 @@ void fn_vInitLevelLoop(void)
         SNA_g_eFileCurrentlyOpened = 0;
     }
 
-    sprintf(szFileName, "%s\\%s\\%s.ptx",fn_szGetLevelsDataPath(), fn_p_szGetLevelName(), fn_p_szGetLevelName());   /* 0x4037c3 */
+    sprintf(szFileName, "%s\\%s\\%s.ptx",fn_szGetLevelsDataPath(), fn_p_szGetLevelFilesName(), fn_p_szGetLevelFilesName());   /* 0x4037c3 */
     TEX_SetNameOfBinaryFile((unsigned char *)szFileName);
 
-    sprintf(szSnaFileName,"%s\\%s\\%s.sna",fn_szGetLevelsDataPath(), fn_p_szGetLevelName(), fn_p_szGetLevelName());   /* 0x4037f4 */
+    sprintf(szSnaFileName,"%s\\%s\\%s.sna",fn_szGetLevelsDataPath(), fn_p_szGetLevelFilesName(), fn_p_szGetLevelFilesName());   /* 0x4037f4 */
 
     if (SNA_fn_ucGetLoadType() == 1)
     {
         unsigned int  uIdx;
 
-        cTableId = (char)SNA_fn_ucGetLevelID(fn_p_szGetLevelName());
+        cTableId = (char)SNA_fn_ucGetLevelID(fn_p_szGetLevelFilesName());
 
         /* 0x500456 */
         GLI_xGetViewportCamera(g_stEngineStructure.hGLDDevice, g_stEngineStructure.hGLDViewport, &p_stCam);
@@ -681,7 +681,7 @@ void fn_vInitLevelLoop(void)
 
         SNA_g_ucNextRelocationTableToLoad = (unsigned char)cTableId;
         SNA_PC_g_ucNextRelocationTableKind = 1;
-        sprintf(szFileName, "%s\\%s\\%s.gpt",fn_szGetLevelsDataPath(), fn_p_szGetLevelName(), fn_p_szGetLevelName());
+        sprintf(szFileName, "%s\\%s\\%s.gpt",fn_szGetLevelsDataPath(), fn_p_szGetLevelFilesName(), fn_p_szGetLevelFilesName());
 #ifdef RAYMAN2_WIDE_LEVELS
         /* R2_WIDE_NATIVE=3: the level's globals from the native objects, without the relocated read */
         if (GAM_fn_ucWideNativeMode() == 3)
@@ -817,6 +817,12 @@ void fn_vInitLevelLoop(void)
             unsigned char ucSaveFa4;
             unsigned char ucSaveFa5;
             MTH_tdxReal xSaveNear;
+#ifdef RAYMAN2_DREAMCAST_LEVELS
+            char szSaveLevelName[_MAX_NAME_LEVEL];
+
+            /* the files may be another level's (fn_p_szGetLevelFilesName) */
+            strcpy(szSaveLevelName, g_stEngineStructure.szLevelName);
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
 
             hSaveLevelNameList = g_stEngineStructure.hLevelNameList;
             ucSaveMode = g_stEngineStructure.eEngineMode;
@@ -833,6 +839,9 @@ void fn_vInitLevelLoop(void)
             g_stEngineStructure.stFixAttributes3D.p_stCam = g_stEngineStructure.p_stFixCamera;
             g_stEngineStructure.stFixAttributes3D.xNear = xSaveNear;
             g_stEngineStructure.stFixViewportAttr.p_vSpecificToXD = &g_stEngineStructure.stFixAttributes3D;
+#ifdef RAYMAN2_DREAMCAST_LEVELS
+            strcpy(g_stEngineStructure.szLevelName, szSaveLevelName);
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
             strcpy(g_stEngineStructure.szFirstLevelName, szSaveFirstName);
             strcpy(g_stEngineStructure.szNextLevelName, szSaveNextName);
             g_stEngineStructure.ucPreviousLevel = ucSaveFa4;
@@ -945,7 +954,7 @@ void fn_vInitLevelLoop(void)
 
         SNA_g_ucNextRelocationTableToLoad = (unsigned char)cTableId;
         SNA_PC_g_ucNextRelocationTableKind = 2;
-        sprintf(szFileName, "%s\\%s\\%s.snd",fn_szGetLevelsDataPath(), fn_p_szGetLevelName(), fn_p_szGetLevelName());
+        sprintf(szFileName, "%s\\%s\\%s.snd",fn_szGetLevelsDataPath(), fn_p_szGetLevelFilesName(), fn_p_szGetLevelFilesName());
 #ifdef RAYMAN2_WIDE_LEVELS
         /* R2_WIDE_NATIVE=3: the natives' sound events come with the wide sound table
            (GAM_fn_bWideLoadLevelRoots); the relocated image takes none */

@@ -61,6 +61,7 @@ extern ACP_tdxBool __cdecl fn_bIsInFix(struct tdstEngineObject_ *p_stObject);
 
 /* Dreamcast mode: chosen at start (the setting takes effect at the next start) */
 static unsigned char gs_bDCMode;
+static char C_szDCStandInLevel[] = "Mapmonde";
 /* the PC reader's first level load clears a flag of the fix characters; later ones init
    their dynamics: the same for the Dreamcast's */
 static unsigned char gs_bDCFirstLevelDone;
@@ -582,6 +583,23 @@ void fn_vDCLoadFix(void)
 unsigned char fn_bDCMode(void)
 {
     return gs_bDCMode;
+}
+
+/* The console's world map has a name of its own (MAPMONDE2), and eight of its levels are not on
+   the PC (the B_* games, GLOBVILL, LIBER_10, GLODISC_CINE). The PC's reader runs first and its
+   globals are replaced afterwards, so such a level lets it read the PC's world map. */
+char *fn_p_szGetLevelFilesName(void)
+{
+    unsigned char ucLevel;
+
+    if (gs_bDCMode)
+    {
+        for (ucLevel = 0; ucLevel < g_stEngineStructure.ucNumberOfLevels; ucLevel++)
+            if (_stricmp(g_stEngineStructure.a_szLevelName[ucLevel], fn_p_szGetLevelName()) == 0)
+                return fn_p_szGetLevelName();
+        return C_szDCStandInLevel;
+    }
+    return fn_p_szGetLevelName();
 }
 
 void fn_vDCLoadLevel(void)

@@ -145,9 +145,9 @@ void __cdecl SNA_fn_vOpenDscFile(int lMode, const char *szOpenMode)
     case 2:
         strcpy(szPath, fn_szGetLevelsDataPath());
         strcat(szPath, "\\");
-        strcat(szPath, fn_p_szGetLevelName());
+        strcat(szPath, fn_p_szGetLevelFilesName());
         strcat(szPath, "\\");
-        strcat(szPath, fn_p_szGetLevelName());
+        strcat(szPath, fn_p_szGetLevelFilesName());
         strcat(szPath, ".");
         strcat(szPath, "d");
         strcat(szPath, "s");
