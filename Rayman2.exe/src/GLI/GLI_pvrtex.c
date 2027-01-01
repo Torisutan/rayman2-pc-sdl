@@ -20,6 +20,9 @@
 /* as many as the PC's table of textures */
 #define C_lMaxPvrTextures   1024
 
+/* GLI_tdstTexture.ucCyclingMode: mirrored in U and V within its own size (the shadow's) */
+#define C_ucMirrorInside    0x10
+
 /* the PC caps the Dreamcast data sets (GLI_tdstTexture.ulTextureCaps) */
 #define C_ulCapsNZ          0x00000002UL    /* colour key: texels of the key colour are holes */
 
@@ -140,7 +143,7 @@ int GLI_fn_bLoadPvrTexture(struct GLI_tdstTexture_ *p_stTexture, uint32_t *p_ulB
     }
     /* a picture mirrored in V lies upside down on the disc, the others as the PC's (measured against the PC's pictures of
        the same names) */
-    if (p_stTexture->ucCyclingMode & GLI_C_lMirrorV)
+    if (p_stTexture->ucCyclingMode & (C_ucMirrorInside | GLI_C_lMirrorV))
         fn_vTurnOver(p_ulTexel, stInfo.lWidth, stInfo.lHeight);
     return 1;
 }
