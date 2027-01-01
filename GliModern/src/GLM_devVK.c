@@ -16,6 +16,7 @@
 #include "GliModern/GLM_GlowShader.h"
 #include "GliModern/GLM_MotionShader.h"
 #include "GliModern/GLM_GrassShader.h"
+#include "GliModern/GLM_PrintShader.h"
 
 #define M_stCode(a_ul)  { a_ul, sizeof(a_ul) }
 static const struct
@@ -34,7 +35,8 @@ static const struct
     M_stCode(GLM_gs_a_ulStillVertex), M_stCode(GLM_gs_a_ulStillFragment),
     M_stCode(GLM_gs_a_ulMovedVertex), M_stCode(GLM_gs_a_ulMovedFragment),
     M_stCode(GLM_gs_a_ulRestlessVertex), M_stCode(GLM_gs_a_ulRestlessFragment),
-    M_stCode(GLM_gs_a_ulGrassVertex), M_stCode(GLM_gs_a_ulGrassFragment)
+    M_stCode(GLM_gs_a_ulGrassVertex), M_stCode(GLM_gs_a_ulGrassFragment),
+    M_stCode(GLM_gs_a_ulPrintVertex), M_stCode(GLM_gs_a_ulPrintFragment)
 };
 static VkShaderModule GLM_gs_a_hShader[GLM_C_lNbShaders];       /* until GLM_fn_vPipelinesMade */
 static long GLM_gs_bShaders = 0;        /* there are some */
@@ -270,7 +272,8 @@ static void GLM_fn_vFillMix(VkPipelineColorBlendAttachmentState *_p_stBlend, lon
         { VK_BLEND_FACTOR_ONE, VK_BLEND_FACTOR_ONE, VK_BLEND_OP_ADD },
         { VK_BLEND_FACTOR_ONE, VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA, VK_BLEND_OP_ADD },
         { VK_BLEND_FACTOR_ZERO, VK_BLEND_FACTOR_SRC_COLOR, VK_BLEND_OP_ADD },
-        { VK_BLEND_FACTOR_ONE, VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA, VK_BLEND_OP_MIN } };
+        { VK_BLEND_FACTOR_ONE, VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA, VK_BLEND_OP_MIN },
+        { VK_BLEND_FACTOR_DST_COLOR, VK_BLEND_FACTOR_SRC_COLOR, VK_BLEND_OP_ADD } };
 
     _p_stBlend->blendEnable = _lMix != GLM_C_lMixNone ? VK_TRUE : VK_FALSE;
     _p_stBlend->srcColorBlendFactor = _p_stBlend->srcAlphaBlendFactor = s_a_stMix[_lMix].eSource;

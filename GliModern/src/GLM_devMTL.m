@@ -61,7 +61,8 @@ static const char *const GLM_gs_a_szShader[GLM_C_lNbShaders] =
     GLM_gs_a_cSceneVertex, GLM_gs_a_cSceneFragment, GLM_gs_a_cShadeVertex, GLM_gs_a_cShadeFragment, GLM_gs_a_cShadowVertex, GLM_gs_a_cShadowFragment,
     GLM_gs_a_cImageVertex, GLM_gs_a_cGlowFragment, GLM_gs_a_cImageVertex, GLM_gs_a_cImageFragment, GLM_gs_a_cToneFragment, GLM_gs_a_cBloomFragment,
     GLM_gs_a_cShowFragment, GLM_gs_a_cSteadyFragment, GLM_gs_a_cEnlargeFragment, GLM_gs_a_cImageVertex, GLM_gs_a_cStillFragment,
-    GLM_gs_a_cMovedVertex, GLM_gs_a_cMovedFragment, GLM_gs_a_cRestlessVertex, GLM_gs_a_cRestlessFragment, GLM_gs_a_cGrassVertex, GLM_gs_a_cGrassFragment
+    GLM_gs_a_cMovedVertex, GLM_gs_a_cMovedFragment, GLM_gs_a_cRestlessVertex, GLM_gs_a_cRestlessFragment, GLM_gs_a_cGrassVertex, GLM_gs_a_cGrassFragment,
+    GLM_gs_a_cPrintVertex, GLM_gs_a_cPrintFragment
 };
 
 typedef struct GLM_tdstShader_
@@ -341,7 +342,8 @@ static void GLM_fn_vFillColor(MTLRenderPipelineColorAttachmentDescriptor *_p_stC
         { MTLBlendFactorOne, MTLBlendFactorOne, MTLBlendOperationAdd },
         { MTLBlendFactorOne, MTLBlendFactorOneMinusSourceAlpha, MTLBlendOperationAdd },
         { MTLBlendFactorZero, MTLBlendFactorSourceColor, MTLBlendOperationAdd },
-        { MTLBlendFactorOne, MTLBlendFactorOneMinusSourceAlpha, MTLBlendOperationMin } };
+        { MTLBlendFactorOne, MTLBlendFactorOneMinusSourceAlpha, MTLBlendOperationMin },
+        { MTLBlendFactorDestinationColor, MTLBlendFactorSourceColor, MTLBlendOperationAdd } };
     uint32_t ulChannels = _p_stDesc->ulChannels;
 
     _p_stColor.pixelFormat = GLM_fn_eFormat(_lFormat);

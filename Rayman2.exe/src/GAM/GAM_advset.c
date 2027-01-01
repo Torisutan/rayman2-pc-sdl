@@ -830,6 +830,9 @@ static tdstSetting gs_a_stSettings[] =
     { GAM_C_hModernRelief, "R2:AdvancedSettings:ModernRelief", GAM_C_szIniModernRelief,
       &gs_stKindOff, fn_bModernOn, C_lNoQuality, fn_lGetRelief, fn_vSetRelief,
       { "/C:SURFACE DEPTH - %s", "/C:RELIEF - %s", "/C:RELIEVE - %s", "/C:RILIEVO - %s", "/C:RELIEF - %s" } },
+    { GAM_C_hModernPrints, "R2:AdvancedSettings:ModernPrints", GAM_C_szIniModernPrints,
+      &gs_stKindOff, fn_bModernOn, GLD_PC_C_lQualityPrints, NULL, NULL,
+      { "/C:FOOTPRINTS - %s", "/C:EMPREINTES - %s", "/C:HUELLAS - %s", "/C:IMPRONTE - %s", "/C:FUSSSPUREN - %s" } },
     { GAM_C_hModernTAA, "R2:AdvancedSettings:ModernTAA", GAM_C_szIniModernTAA,
       &gs_stKindOff, fn_bModernTAA, GLD_PC_C_lQualitySteady, NULL, NULL,
       { "/C:TAA - %s", "/C:TAA - %s", "/C:TAA - %s", "/C:TAA - %s", "/C:TAA - %s" } },
@@ -1109,6 +1112,9 @@ static const tdstPageEntry gs_a_stEntries[] =
 #ifdef RAYMAN2_WIDE_LEVELS
     { GAM_C_hSkinTitle, gs_szActionSkinPage, &gs_stSkin },
 #endif /* RAYMAN2_WIDE_LEVELS */
+#ifdef RAYMAN2_MODERN
+    { GAM_C_hModernPrints, NULL, NULL },   /* here: the pages for the picture are full, and this one now too */
+#endif /* RAYMAN2_MODERN */
     { GAM_C_hAdvancedSettingsRumble, NULL, NULL },
     { GAM_C_hAdvancedSettingsDreamcast, NULL, NULL }
 };

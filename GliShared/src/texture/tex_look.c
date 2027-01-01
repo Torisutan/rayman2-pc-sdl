@@ -43,7 +43,8 @@ static long GLI_fn_lSurfaceOfTexture(const struct GLI_tdstTexture_ *_p_stTexture
         { "beach_roche_ss", GLI_C_lSurfaceWet }, { "fond02", GLI_C_lSurfaceWet },
         { "foret_sol0_t", GLI_C_lSurfaceGrass }, { "sol_mous_", GLI_C_lSurfaceMoss }, { "cime_sol_feuill01", GLI_C_lSurfaceAutumn },
         { "foret_bigtree", GLI_C_lSurfaceBark }, { "foret_tronc", GLI_C_lSurfaceBark },
-        { "foret_rive", GLI_C_lSurfaceBank }
+        { "foret_rive", GLI_C_lSurfaceBank },
+        { "sable2_", GLI_C_lSurfaceSand }, { "sabl_hum", GLI_C_lSurfaceSand }, { "marais_sol", GLI_C_lSurfaceMud }
     };
     const char *szName = _p_stTexture->szFileName, *szAt;
     size_t i;

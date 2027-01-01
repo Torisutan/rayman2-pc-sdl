@@ -271,7 +271,8 @@ static const GEO_tdstElementIndexedTriangles *GLM_fn_p_stTrianglesOf(const SCT_t
            ? (const GEO_tdstElementIndexedTriangles *)_p_stObject->p_stGeo->d_stListOfElements[_p_stElement->wIndex] : NULL;
 }
 
-static void GLM_fn_vCornerInWorld(float *_a3_xOut, const SCT_tdstSceneObject *_p_stObject, long _lPoint)
+/* an object's point, where the object stands */
+void GLM_fn_vCornerInWorld(float *_a3_xOut, const SCT_tdstSceneObject *_p_stObject, long _lPoint)
 {
     const float *a16_xM = _p_stObject->stMatrix.a16_xValue;
     const MTH3D_tdstVector *p_stPoint = &_p_stObject->p_stGeo->d_stListOfPoints[_lPoint];

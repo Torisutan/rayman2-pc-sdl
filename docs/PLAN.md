@@ -258,6 +258,15 @@ comes first and clears the target itself: ending a pass and going on with it cos
   - The state of the game is the same with and without. The whole frame on an Apple Silicon Mac at 3024x1956, median of twelve views: Ile_10 1.8 ms without, 2.4
     lush; Seat_10 1.7 and 2.7. Not measured on a weak GPU yet.
   - Left: of the actors' shadows only the played one's falls on it. No level with grass was seen with a moving light on, so those were checked with one put there.
+- Footprints (1.1.2027, `GLM_prints.c`; Port Options' own page, as the two for the picture are full, and the launcher: off (default: nothing is made or drawn) or on, no part of
+  Quality; `R2_PRINTS=0` or `1` in the environment goes before the setting, `R2_PRINTS_LOG=1` writes each step).
+  - Where, by texture name: `sable2_*`, `sabl_hum*` (`GLI_C_lSurfaceSand`) and `marais_sol*` (`GLI_C_lSurfaceMud`). Not the sea bed (`beach_sable_ss_marin`), not under water. The game
+    has no snow.
+  - When: the sole of each of the played actor's two shoes (the parts with `ray_rt_pied*`) is measured against the drawn ground each frame. A foot that was raised, is low and is
+    slower than the actor has come down; one on its way forward is as low for a moment, but faster. The makers' own footprints (`fn_v_FootPath_*`) are dead in the retail game.
+  - A print is the ground's own triangles, cut to the foot's rectangle, drawn after the opaque scene with twice its colour times what is there. So it takes the ground's light and
+    shadow, and ends where the sand does. The dent and its rim are worked out in `GLM_Print.frag`. At most 512, the oldest go.
+  - Checked by `tools/prints_check.py`.
 - Lights are read as uniforms (30.12.2026): out of the storage buffer an MX130 took much longer where one lit surface fills the picture (the water of Nave_15, 5 lights:
   5.7 to 4.1 ms a frame; Intel UHD 14.8 to 12.3; Learn_30 as before). A light over the whole picture still costs it 0.45 ms.
 - Bloom and tone map (30.12.2026, `GLM_bloom.c`, `GLM_Tone.frag`; `R2_BLOOM=0`, `R2_TONEMAP=0` in the environment: none): what is brighter than white, which only added colours and

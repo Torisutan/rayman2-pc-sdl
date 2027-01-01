@@ -6,6 +6,9 @@ not listed here.
 
 ## Unreleased
 
+- **New: Footprints** (Port Options; needs Modern graphics; off by default): Rayman's feet leave prints in sand and in the mud of the
+  marshes, a shallow dent for each step. They fade within 30 seconds in sand and 20 in mud. It can be switched during play.
+
 ## v0.10.0 (2027-01-01)
 
 Grass, depth in planks and stones, a smoother Rayman and texture packs, all by unbelievableflavour. All of it is off at first

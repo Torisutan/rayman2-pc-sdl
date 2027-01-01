@@ -29,7 +29,7 @@ the game folder instead.
 Port Options (main menu): the pages Display (High FPS, VSync, FPS limit, Interpolation, Widescreen),
 Graphics (renderer, HD textures, anisotropy, render scale, anti-aliasing, grass, surface depth), Modern graphics (64-bit, Vulkan: on or off,
 quality, shadows, glow light, bloom, water reflections, TAA), Skin select (64-bit: Rayman
-as he was or smooth), then Rumble and Dreamcast levels. Entries the renderer or the graphics card cannot do are greyed out; what this build can never
+as he was or smooth), then Footprints (with Modern graphics), Rumble and Dreamcast levels. Entries the renderer or the graphics card cannot do are greyed out; what this build can never
 do is not listed.
 
 HD textures: a texture pack beside the original as Data\TexturesHD.cnt; the game comes with none.

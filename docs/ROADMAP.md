@@ -30,6 +30,7 @@ change when measurements say so. Latest release: v0.10.0 (2027-01-01).
 | later | Grass for Modern graphics | **done** (2026-12-31, by unbelievableflavour) | v0.10.0 |
 | later | Surface depth for Modern graphics: planks, carved stones, cages | **done** (2026-12-31, by unbelievableflavour) | v0.10.0 |
 | later | Skin select: a smooth Rayman beside the original | **done** (2026-12-31, by unbelievableflavour) | v0.10.0 |
+| later | Footprints in sand and mud for Modern graphics | **done** (2027-01-01) | |
 | later | Path traced renderer | open, after the modern renderer | |
 | later | Reading the Dreamcast level files | inventory done (2026-11-29), loading open | |
 

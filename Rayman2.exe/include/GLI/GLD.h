@@ -43,7 +43,8 @@ long __cdecl GLD_PC_lGetVerticalSyncInEffect(void);
 #define GLD_PC_C_lQualityMirror         8   /* what water mirrors */
 #define GLD_PC_C_lQualityGrass          9   /* grass on the ground: 0 none (default), 1 moderate, 2 lush */
 #define GLD_PC_C_lQualityRelief         10   /* depth in planks and carved stones: 0 none (default), 1 on; made as the textures are loaded */
-#define GLD_PC_C_lNbQualities           11
+#define GLD_PC_C_lQualityPrints         11   /* the played actor's footprints in sand and mud: 0 none (default), 1 on */
+#define GLD_PC_C_lNbQualities           12
 void __cdecl GLD_PC_vSetQuality(long lQuality, long lValue);
 long __cdecl GLD_PC_lGetQuality(long lQuality);
 void __cdecl GLD_PC_vSetQualityLimit(long lQuality, long lLimit);
