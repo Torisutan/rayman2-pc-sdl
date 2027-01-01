@@ -63,6 +63,7 @@
 #define C_ulMirror       0x100000ul
 #define C_ulReliefEnds   0x200000ul
 #define C_ulReliefOut    0x400000ul
+#define C_ulBright       0x800000ul
 #define C_lReliefShift   24
 #define C_xReliefSteps   512.0f
 #define C_xSoftShare     0.25f       /* of half a sprite's size: so far before a wall it starts to fade */
@@ -768,6 +769,20 @@ static long GLM_fn_bShine(void)
     return s_bShine;
 }
 
+/* R2_BRIGHT=0 in the environment, for tests: lamps, lava and gold are no brighter than their texture */
+static long GLM_fn_bBright(void)
+{
+    static long s_bBright = -1;
+
+    if ( s_bBright < 0 )
+    {
+        const char *szValue = SDL_getenv("R2_BRIGHT");
+
+        s_bBright = szValue == NULL || szValue[0] != '0';
+    }
+    return s_bBright;
+}
+
 /* what the shader does with a material, its texture's place in the set */
 static uint32_t GLM_fn_ulMaterialFlags(GLM_tdstFrame *_p_stData, const GLI_tdstSceneMaterial *_p_stMaterial, uint32_t *_p_ulSlot)
 {
@@ -1217,6 +1232,13 @@ static long GLM_fn_lCollect(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_st
                 if ( p_stRelief->bEnds ) stDraw.ulFlags |= C_ulReliefEnds;
                 if ( p_stRelief->bOut ) stDraw.ulFlags |= C_ulReliefOut;
                 stDraw.ulFlags |= (uint32_t)SDL_min(xSteps + 0.5f, 255.0f) << C_lReliefShift;
+            }
+            /* without the bloom it would only be paler */
+            if ( !bBlended && (stDraw.ulFlags & C_ulTexture) && M_p_stLookOfTexture(p_stMaterial->p_stTexture)->bBright
+                 && GLM_fn_bBright() && GLM_fn_bBlooms() )
+            {
+                stDraw.ulFlags |= C_ulBright;
+                GLM_gs_bAboveWhite |= bSeen;
             }
             if ( p_stMaterial->ulFlags & GLI_C_ulSceneNoFog ) stDraw.ulFlags &= ~(uint32_t)C_ulFog;
             if ( (p_stMaterial->ulFlags & (GLI_C_ulSceneAdditive | GLI_C_ulSceneUnlit)) || (stMul.xR <= 0.0f && stMul.xG <= 0.0f && stMul.xB <= 0.0f) )

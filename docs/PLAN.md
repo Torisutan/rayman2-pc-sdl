@@ -271,6 +271,10 @@ comes first and clears the target itself: ending a pass and going on with it cos
   Two limits (31.12.2026), so that Rayman is seen in a laser beam (Bast_22) as in the original, which cuts at white after every triangle: the bloom grows to half of white at most
   (`C_xDense`), small halos stay as they were; and under a see-through object the added light goes down to white first (`C_lLimit`, the smaller of the two, one draw more), only
   after added triangles and not under water.
+- Lamps, lava and gold bloom (1.1.2027, `bBright` of a texture's look, by its name; `R2_BRIGHT=0` in the environment: not): opaque, so never above white by themselves. The
+  scene's shader adds a share of the bright texels: a lamp's glass and the yellow of lava 0.9, lava's red a third of that, its crust nothing. Orange gets less green, or it would
+  turn yellow where its red is at white already. Gold 0.25 of its lit colour: it stays dark in the shade. Only while the bloom is on. They light nothing: the stored colours have
+  their light. The pirates' windows (`amiral_vitro*`) are left out: they are drawn see-through.
 - Anti-aliasing and render scale under Modern (30.12.2026, 1920x1080). With more than one sample a cut out texture (leaves, nets) gives the share of the pixel inside the cut as
   sample coverage (`GLM_Scene.frag` `C_bCoverage`): before, only the triangles' edges were smoothed. It costs nothing measurable. Modern's GPU ms a frame, Learn_30 / Water_10:
 

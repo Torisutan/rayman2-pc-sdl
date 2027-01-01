@@ -13,9 +13,39 @@
 #include <stdlib.h>
 #include <string.h>
 
+static const char *GLI_fn_szNameOfTexture(const struct GLI_tdstTexture_ *_p_stTexture)
+{
+    const char *szName = _p_stTexture->szFileName, *szAt;
+
+    for ( szAt = szName ; *szAt != 0 ; szAt++ )
+    {
+        if ( *szAt == '\\' || *szAt == '/' )
+        {
+            szName = szAt + 1;
+        }
+    }
+    return szName;
+}
+
+/* beside its kind of surface: gold is metal too */
+static long GLI_fn_bBrightTexture(const char *_szName)
+{
+    static const char * const s_a_szName[] = { "pirates_lampe01", "grotte_lavetest", "temple_terre_laclave", "temple_terre_lave", "pirate_tresor" };
+    size_t i;
+
+    for ( i = 0 ; i < sizeof(s_a_szName) / sizeof(s_a_szName[0]) ; i++ )
+    {
+        if ( SDL_strncasecmp(_szName, s_a_szName[i], SDL_strlen(s_a_szName[i])) == 0 )
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 /* what the texture shows, by how its file's name begins: the engine has no mark for it. Each name was looked at in the
    levels; the list is docs/PLAN.md's "Kinds of surface" */
-static long GLI_fn_lSurfaceOfTexture(const struct GLI_tdstTexture_ *_p_stTexture)
+static long GLI_fn_lSurfaceOfTexture(const char *_szName)
 {
     static const struct
     {
@@ -45,19 +75,11 @@ static long GLI_fn_lSurfaceOfTexture(const struct GLI_tdstTexture_ *_p_stTexture
         { "foret_bigtree", GLI_C_lSurfaceBark }, { "foret_tronc", GLI_C_lSurfaceBark },
         { "foret_rive", GLI_C_lSurfaceBank }
     };
-    const char *szName = _p_stTexture->szFileName, *szAt;
     size_t i;
 
-    for ( szAt = szName ; *szAt != 0 ; szAt++ )
-    {
-        if ( *szAt == '\\' || *szAt == '/' )
-        {
-            szName = szAt + 1;
-        }
-    }
     for ( i = 0 ; i < sizeof(s_a_stName) / sizeof(s_a_stName[0]) ; i++ )
     {
-        if ( SDL_strncasecmp(szName, s_a_stName[i].szName, SDL_strlen(s_a_stName[i].szName)) == 0 )
+        if ( SDL_strncasecmp(_szName, s_a_stName[i].szName, SDL_strlen(s_a_stName[i].szName)) == 0 )
         {
             return s_a_stName[i].lSurface;
         }
@@ -94,7 +116,8 @@ void __cdecl GLI_fn_vMakeTextureLook(GLI_tdstTextureLook *p_stLook, const struct
                                      long lHeight, long bAlphaFormat, const unsigned char *p_ucKey)
 {
     GLI_fn_vMeanOfTexture(p_stLook->a3_xMean, p_ucTexels, lWidth * lHeight, bAlphaFormat, p_ucKey);
-    p_stLook->lSurface = GLI_fn_lSurfaceOfTexture(p_stTexture);
+    p_stLook->lSurface = GLI_fn_lSurfaceOfTexture(GLI_fn_szNameOfTexture(p_stTexture));
+    p_stLook->bBright = GLI_fn_bBrightTexture(GLI_fn_szNameOfTexture(p_stTexture));
     if ( M_bSurfaceGrows(p_stLook->lSurface) )
     {
         /* the engine's buffer holds the next texture soon */
