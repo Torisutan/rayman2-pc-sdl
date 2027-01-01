@@ -31,6 +31,7 @@
 #define C_ucNodePerso           23
 #define C_ucNodeState           24
 #define C_ucNodeSuperObject     25
+#define C_ucNodeWaypoint        26
 #define C_ucNodeBehaviour       28
 #define C_ucNodeObjectTable     31
 #define C_ucNodeGameMaterial    32
@@ -39,6 +40,7 @@
 #define C_ucNodeMacro           39
 /* design variable types held as pointers: waypoint, perso, behaviour, action, game material,
    graph, super-object; the typed arrays (perso, waypoint, text) */
+#define C_ulDsgWaypoint         8
 #define C_ulDsgGraph            17
 
 #define C_lChainMax             5000    /* elements followed through a list's previous pointers */
@@ -379,11 +381,17 @@ static void fn_vSector(unsigned long ulSector)
         fn_vVisualMaterial(ulSky);
 }
 
+/* vertex, radius, super-object */
+static void fn_vWaypoint(unsigned long ulWaypoint)
+{
+    if (ulWaypoint && fn_bOnce(eVisitWaypoint, ulWaypoint))
+        fn_ulPointer(ulWaypoint + 0x10);
+}
+
 static void fn_vGraph(unsigned long ulGraph)
 {
     unsigned long *d_ulNode;
     unsigned long ulNode;
-    unsigned long ulWaypoint;
     unsigned long ulArcs;
     unsigned long ulArc;
     long lCount;
@@ -401,9 +409,7 @@ static void fn_vGraph(unsigned long ulGraph)
         /* node (0x1C bytes): next, prev, graph, waypoint, 2 dwords, arc list */
         fn_ulPointer(ulNode);
         fn_ulPointer(ulNode + 8);
-        ulWaypoint = fn_ulPointer(ulNode + 0xC);
-        if (ulWaypoint && fn_bOnce(eVisitWaypoint, ulWaypoint))
-            fn_ulPointer(ulWaypoint + 0x10);      /* vertex, radius, super-object */
+        fn_vWaypoint(fn_ulPointer(ulNode + 0xC));
         ulArcs = fn_ulPointer(ulNode + 0x18);
         if (ulArcs && fn_bOnce(eVisitArcList, ulArcs))
         {
@@ -1070,16 +1076,23 @@ static void fn_vDsgBuffer(unsigned long ulDsgVar, unsigned long ulBuffer)
             ulValue = fn_ulPointer(ulBuffer + ulOffset);
             if (ulValue && ulType == C_ulDsgGraph)
                 fn_vGraph(ulValue);
+            if (ulType == C_ulDsgWaypoint)
+                fn_vWaypoint(ulValue);      /* a waypoint may be in no graph (Seat_10) */
         }
         else if (ulType == 18 || ulType == 22 || ulType == 23)
         {
             /* perso, waypoint, text arrays: the original tdstArray (element type, max size
                byte, 4-byte elements) */
-            if (!fn_bIsPointerDsgType(fn_ulDCRead32(ulBuffer + ulOffset)))
+            ulType = fn_ulDCRead32(ulBuffer + ulOffset);
+            if (!fn_bIsPointerDsgType(ulType))
                 continue;
             ulElements = fn_ucDCRead8(ulBuffer + ulOffset + 4);
             for (ulElement = 0; ulElement < ulElements; ulElement++)
-                fn_ulPointer(ulBuffer + ulOffset + 8 + 4 * ulElement);
+            {
+                ulValue = fn_ulPointer(ulBuffer + ulOffset + 8 + 4 * ulElement);
+                if (ulType == C_ulDsgWaypoint)
+                    fn_vWaypoint(ulValue);
+            }
         }
     }
 }
@@ -1094,6 +1107,7 @@ static void fn_vNodeTarget(unsigned char ucType, unsigned long ulTarget)
     case C_ucNodePerso:         fn_vPerso(ulTarget, 0); break;
     case C_ucNodeState:         fn_vState(ulTarget); break;
     case C_ucNodeSuperObject:   fn_vSuperObject(ulTarget, 0); break;
+    case C_ucNodeWaypoint:      fn_vWaypoint(ulTarget); break;
     case C_ucNodeBehaviour:     fn_vBehaviour(ulTarget); break;
     case C_ucNodeObjectTable:   fn_vObjectList(ulTarget); break;
     case C_ucNodeGameMaterial:  fn_vGameMaterial(ulTarget); break;
@@ -1118,7 +1132,7 @@ static void fn_vNodeTarget(unsigned char ucType, unsigned long ulTarget)
 
 static unsigned char fn_bIsPointerNodeType(unsigned char ucType)
 {
-    /* the other pointer parameters (14, 20, 21, 26, 29, 33, 36) are not followed */
+    /* the other pointer parameters (14, 20, 21, 29, 33, 36) are not followed */
     return (unsigned char)(ucType == 14 || (ucType >= 20 && ucType <= 26) || ucType == 28
                            || ucType == 29 || (ucType >= 31 && ucType <= 33) || ucType == 35
                            || ucType == 36 || ucType == 38 || ucType == 39);
