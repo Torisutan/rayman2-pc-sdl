@@ -59,6 +59,8 @@ int main(int argc, char **argv)
 {
     static unsigned int s_a_ulOut[C_lSize * C_lSize];
     static const char *const s_a_szTemple[] = { "temple_terre_motif01_txy.tga", "temple_terre_passerelle_txy.tga", "templ_feu_mur03txy.tga", "eau_sol_txy.tga", "temple_del_mur01.tga" };
+    static const char *const s_a_szGrain[] = { "textures_beach\\roc01_txy.tga", "textures_grotte\\grott_sol01txy.tga", "textures_beach\\sable2_txy.tga", "textures_marais\\marais_tree1_txy.tga",
+        "textures_piratebastion\\pirates_mas01txy.tga", "textures_bato_amiral\\poutretxy.tga", "textures_marais\\arb_champ_trc1.tga", "textures_morbide\\morbide_mur01txy.tga", "textures_pierre\\idole_tete01txy.tga" };
     static const unsigned char s_a_ucKey[3] = { 20, 20, 20 };
     float *d_xRelief;
     long i, lLow = 0, lBad = 0;
@@ -170,6 +172,17 @@ int main(int argc, char **argv)
     d_xRelief = fn_d_xMake("textures_piratebastion\\pirates_trappetxynz.tga", NULL);
     fn_vCheck(d_xRelief != NULL && d_xRelief[C_lSeam] < 0.4f && d_xRelief[20] > 0.95f, "the faint grain of a hatch is deep, its wood is not");
     free(d_xRelief);
+    /* a dark crack */
+    for ( i = 0 ; i < C_lSize * C_lSize ; i++ )
+    {
+        memset(gs_a_ucTexels + 4 * i, SDL_abs((int)(i % C_lSize) - C_lSeam) <= 2 ? 20 : 90, 4);
+    }
+    for ( i = 0 ; i < (long)SDL_arraysize(s_a_szGrain) ; i++ )
+    {
+        d_xRelief = fn_d_xMake(s_a_szGrain[i], NULL);
+        fn_vCheck(d_xRelief != NULL && d_xRelief[50 * C_lSize + C_lSeam] < 0.5f && d_xRelief[50 * C_lSize + 20] > 0.95f, s_a_szGrain[i]);
+        free(d_xRelief);
+    }
     d_xRelief = fn_d_xMake("textures_piratebastion\\grottdoc_contrescalier01.tga", NULL);
     fn_vCheck(gs_stRelief.bOut && d_xRelief != NULL && d_xRelief[61 * C_lSize + 28] > 0.95f && d_xRelief[67 * C_lSize + 75] > 0.95f && d_xRelief[65 * C_lSize + 113] > 0.95f, "the diamonds come out of a hatch's frame");
     fn_vCheck(d_xRelief != NULL && SDL_fabsf(d_xRelief[10 * C_lSize + 28] - 0.5f) < 0.01f && SDL_fabsf(d_xRelief[61 * C_lSize + 51] - 0.5f) < 0.01f, "its wood stays flat");

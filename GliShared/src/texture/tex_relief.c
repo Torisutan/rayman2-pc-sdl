@@ -104,6 +104,34 @@ static const tdstReliefKind gs_a_stKind[] =
     { "grott_sol0",             0.10f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },
     { "sable2",                 0.10f, 0.08f, 0.00f, 0.08f, 0, NULL, 1 },    /* ripples in the sand */
     { "beach_sable",            0.10f, 0.08f, 0.00f, 0.08f, 0, NULL, 1 },
+    { "cime_big_tree",          0.20f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },    /* bark */
+    { "cime_branche",           0.15f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "foret_bigtree",          0.12f, 0.09f, 0.01f, 0.10f, 1, NULL, 1 },
+    { "marais_tree",            0.25f, 0.09f, 0.01f, 0.10f, 1, NULL, 1 },
+    { "trc_palm",               0.10f, 0.09f, 0.01f, 0.10f, 1, NULL, 1 },
+    { "tronc_hub_futc",         0.20f, 0.09f, 0.01f, 0.10f, 1, NULL, 1 },
+    { "pirates_mas01txy",       0.12f, 0.05f, 0.00f, 0.06f, 0, NULL, 1 },    /* masts and beams */
+    { "pirates_mas03",          0.15f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "pirates_mas04",          0.15f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "poutretxy",              0.12f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "bar_txy",                0.08f, 0.05f, 0.00f, 0.06f, 0, NULL, 1 },
+    { "pirate_trappe_forgee",   0.10f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "pirates_porte02",        0.10f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "tronc_hub_rac",          0.15f, 0.09f, 0.01f, 0.10f, 1, NULL, 1 },
+    { "arb_champ_trc",          0.25f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },    /* the holes in the giant mushrooms' stems */
+    { "arb_champ_rac",          0.20f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "pirates_murpierre",      0.18f, 0.05f, 0.00f, 0.06f, 0, NULL, 1 },    /* stone walls, tombs and idols */
+    { "morbide_mur",            0.20f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "morbide_crepi",          0.18f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "morbide_poutre",         0.12f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "morbide_pierre",         0.12f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "morbie_pass",            0.12f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "daltomb",                0.15f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "bortxy",                 0.12f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "idole_tete",             0.12f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "idole_pierre",           0.10f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "idole_jupe",             0.10f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "stelle0",                0.03f, 0.15f, 0.02f, 0.18f, 1, NULL, 1 },
     { "petittonneau_boum",     0.06f, 0.05f, 0.005f, 0.05f, 0, NULL, 1, 1 },    /* the powder keg, with its skull */
     { "tnt_tonneaux2",         0.15f, 0.49f, 0.02f, 0.25f, 0, NULL, 1 },    /* kegs in a crate */
     { "temple_terre_motif",    0.20f, 0.09f, 0.03f, 0.20f, 1, NULL, 1 },    /* the temples: of leaves, */
