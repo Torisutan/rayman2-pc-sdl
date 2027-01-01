@@ -169,7 +169,7 @@ static void fn_vCheckMounts(void)
     g_stEngineStructure.g_hMainActor = &stRayman.stObject;
     LST2_M_DynamicInitAnchor(&stRayman.stObject);
     LST2_M_DynamicAddTail(&stShell.stObject, &stRayman.stObject);
-    HIE_fn_SO_vUnsetFlags(&a_stPart[1], HIE_C_Flag_ulHidden);
+    HIE_fn_SO_vSetFlags(&a_stPart[1], 0);
     HIE_fn_vStepSkin();
     M_CHECK(gs_stWorn.hActor == &stShell.stObject && gs_stWorn.bOnMount && gs_lMove == lNbStates + 24 && !gs_bMountIsMain);
     M_CHECK(HIE_fn_hBeginSkin(&stShell.stObject) != NULL && HIE_fn_hBeginSkin(&stRayman.stObject) == NULL);
