@@ -60,6 +60,25 @@ int GLI_fn_bAddPvrTexture(struct GLI_tdstTexture_ *p_stTexture, const unsigned c
     return 1;
 }
 
+/* The first row becomes the last */
+static void fn_vTurnOver(unsigned long *p_ulTexels, long lWidth, long lHeight)
+{
+    unsigned long *p_ulTop = p_ulTexels;
+    unsigned long *p_ulBottom = p_ulTexels + lWidth * (lHeight - 1);
+    unsigned long ulTexel;
+    long lTexel;
+
+    for (; p_ulTop < p_ulBottom; p_ulTop += lWidth, p_ulBottom -= lWidth)
+    {
+        for (lTexel = 0; lTexel < lWidth; lTexel++)
+        {
+            ulTexel = p_ulTop[lTexel];
+            p_ulTop[lTexel] = p_ulBottom[lTexel];
+            p_ulBottom[lTexel] = ulTexel;
+        }
+    }
+}
+
 static tdstPvrTexture *fn_p_stPvrOfTexture(const struct GLI_tdstTexture_ *p_stTexture)
 {
     long lPvr;
@@ -119,5 +138,9 @@ int GLI_fn_bLoadPvrTexture(struct GLI_tdstTexture_ *p_stTexture, uint32_t *p_ulB
             ulTexel = ulKey;
         p_ulTexel[lTexel] = ulTexel;
     }
+    /* a picture mirrored in V lies upside down on the disc, the others as the PC's (measured against the PC's pictures of
+       the same names) */
+    if (p_stTexture->ucCyclingMode & GLI_C_lMirrorV)
+        fn_vTurnOver(p_ulTexel, stInfo.lWidth, stInfo.lHeight);
     return 1;
 }
