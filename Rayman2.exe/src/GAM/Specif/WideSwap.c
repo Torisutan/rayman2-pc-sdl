@@ -641,6 +641,9 @@ void GAM_fn_vWideFillLevel(unsigned char _bFirstLevelDone)
     LST2_M_DynamicAnchorDeclaration(tdhHandleToObjectTypeElement) *a_p_stTypeList[3];
     tdstFamily *p_stFamily, *p_stPreviousFamily;
     unsigned int *p_uiLink;
+#if defined(RAYMAN2_DREAMCAST_LEVELS)
+    char szSaveLevelName[_MAX_NAME_LEVEL];
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
     char szSaveFirstName[260];
     char szSaveNextName[260];
     tdstEngineTimerStructure stSaveTimer;
@@ -730,6 +733,10 @@ void GAM_fn_vWideFillLevel(unsigned char _bFirstLevelDone)
     p_vSaveLevelNameList = g_stEngineStructure.hLevelNameList;
     ucSavePreviousLevel = g_stEngineStructure.ucPreviousLevel;
     ucSaveExitId = g_stEngineStructure.ucExitIdToQuitPrevLevel;
+#if defined(RAYMAN2_DREAMCAST_LEVELS)
+    /* the files may be another level's (fn_p_szGetLevelFilesName) */
+    strcpy(szSaveLevelName, g_stEngineStructure.szLevelName);
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
     strcpy(szSaveFirstName, g_stEngineStructure.szFirstLevelName);
     strcpy(szSaveNextName, g_stEngineStructure.szNextLevelName);
     xSaveNear = ((GLI_tdstSpecificAttributesFor3D *)GAM_M_stFixViewportAttr.p_vSpecificToXD)->xNear;
@@ -740,6 +747,9 @@ void GAM_fn_vWideFillLevel(unsigned char _bFirstLevelDone)
     GAM_M_stFixAttributes3D.xNear = xSaveNear;
     GAM_M_stFixViewportAttr.p_vSpecificToXD = &GAM_M_stFixAttributes3D;
     /* the names as strings: the bytes after each name's end stay the .gpt's */
+#if defined(RAYMAN2_DREAMCAST_LEVELS)
+    strcpy(g_stEngineStructure.szLevelName, szSaveLevelName);
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
     strcpy(g_stEngineStructure.szFirstLevelName, szSaveFirstName);
     strcpy(g_stEngineStructure.szNextLevelName, szSaveNextName);
     g_stEngineStructure.ucPreviousLevel = ucSavePreviousLevel;

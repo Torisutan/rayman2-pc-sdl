@@ -33,6 +33,9 @@
 #include "GAM/Specif/DCWalk.h"
 #include "GAM/Specif/DCConv.h"
 #include "GAM/Specif/DCInput.h"
+#if defined(RAYMAN2_WIDE_LEVELS)
+#include "GAM/Specif/WideLoad.h"
+#endif /* RAYMAN2_WIDE_LEVELS */
 
 extern IPT_tdstInput IPT_g_hInputStructure;
 #include "MMG/Specif/PC_SNAReloc.h"
@@ -43,6 +46,7 @@ extern IPT_tdstInput IPT_g_hInputStructure;
 #define C_lDCMaxAlignCells  4000000L   /* the alignment table of two trees (unsigned shorts) */
 #define C_lDCMinAgreePercent 80
 #define C_ucDCNodeButton    14      /* E_ti_Button (AI/DefType.h order) */
+#define C_ulDCSizeofNode    8       /* tdstNodeInterpret in the images */
 #define C_ucDCNodeLastId    5       /* KeyWord .. MetaAction: their numbers must agree */
 
 typedef struct tdstDCModel_
@@ -83,13 +87,72 @@ static const char *const gs_a_szDCAxisEntry[C_lDCNbAxisEntries] = {
 };
 static IPT_tdstEntryElement *gs_a_hDCAxisEntry[C_lDCNbAxisEntries];
 
-/* A header dword of image lImage after the relocation: a pointer in host memory */
-static void *fn_p_vDCHeaderPointer(long lImage, long lDword)
-{
-    void *p_vValue;
+/* The Dreamcast entry actions (the input structure, fix header dword 6: count at 0x278,
+   array at 0x27C; 0x1C bytes each, the name at 8) */
+#define C_lDCFixInput       6
+#define C_lDCInputNbEntries 0x278
+#define C_lDCInputEntries   0x27C
+#define C_lDCEntrySize      0x1C
+#define C_lDCEntryName      8
+#define C_lDCMaxEntries     512
 
-    memcpy(&p_vValue, GAM_g_a_stDCImage[lImage].p_ucData + 4 * lDword, sizeof(void *));
-    return p_vValue;
+/* A pointer slot of an image in host memory: relocated in the image, or still a console address (the native level) */
+static unsigned char *fn_p_ucDCSlotPointer(const unsigned char *p_ucSlot)
+{
+    unsigned char *p_ucValue = NULL;
+
+    if (fn_bDCNativeLevel())
+        return fn_p_ucDCAddress((unsigned long)p_ucSlot[0] | ((unsigned long)p_ucSlot[1] << 8)
+                                | ((unsigned long)p_ucSlot[2] << 16) | ((unsigned long)p_ucSlot[3] << 24));
+    memcpy(&p_ucValue, p_ucSlot, 4);
+    return p_ucValue;
+}
+
+/* the array of entry actions in the image and their number */
+static unsigned char *fn_p_ucDCEntries(long *p_lNbEntries)
+{
+    const unsigned char *p_ucInput = fn_p_ucDCSlotPointer(GAM_g_a_stDCImage[GAM_C_lDCFix].p_ucData + 4 * C_lDCFixInput);
+    unsigned char *p_ucArray = NULL;
+    unsigned int uiNbEntries = 0;
+
+    if (p_ucInput != NULL)
+    {
+        memcpy(&uiNbEntries, p_ucInput + C_lDCInputNbEntries, sizeof(uiNbEntries));
+        p_ucArray = fn_p_ucDCSlotPointer(p_ucInput + C_lDCInputEntries);
+    }
+    *p_lNbEntries = p_ucArray == NULL || uiNbEntries > C_lDCMaxEntries ? 0 : (long)uiNbEntries;
+    return p_ucArray;
+}
+
+#if defined(RAYMAN2_WIDE_LEVELS)
+/* the native level: what the buttons of its scripts name until they are mapped, one per entry action */
+static IPT_tdstEntryElement gs_a_stDCEntry[C_lDCMaxEntries];
+
+void fn_vDCInputReserveEntries(void)
+{
+    unsigned char *p_ucInput = fn_p_ucDCSlotPointer(GAM_g_a_stDCImage[GAM_C_lDCFix].p_ucData + 4 * C_lDCFixInput);
+    SNA_tdxWideAddress xArray;
+    unsigned int uiArray;
+    long lNbEntries;
+    long lEntry;
+
+    if (fn_p_ucDCEntries(&lNbEntries) == NULL)
+        return;
+    memcpy(&uiArray, p_ucInput + C_lDCInputEntries, sizeof(uiArray));
+    xArray = (SNA_tdxWideAddress)uiArray;
+    for (lEntry = 0; lEntry < lNbEntries; lEntry++)
+        SNA_fn_bWideRemember(xArray + C_lDCEntrySize * (unsigned long)lEntry, eWideKindEntryElement, &gs_a_stDCEntry[lEntry]);
+}
+#endif /* RAYMAN2_WIDE_LEVELS */
+
+/* node ulNode of a rebuilt array: in the image, or the native built from it (NULL: no script reaches it) */
+static tdstNodeInterpret *fn_p_stDCNode(const GAM_tdstDCConvRange *p_stRange, unsigned long ulNode)
+{
+#if defined(RAYMAN2_WIDE_LEVELS)
+    if (fn_bDCNativeLevel())
+        return (tdstNodeInterpret *)SNA_fn_p_vWideFind(p_stRange->ulNew + C_ulDCSizeofNode * ulNode, eWideKindNode);
+#endif /* RAYMAN2_WIDE_LEVELS */
+    return (tdstNodeInterpret *)fn_p_ucDCAddress(p_stRange->ulNew + C_ulDCSizeofNode * ulNode);
 }
 
 /* The model's name of an object model type (g_stObjectTypes as it stands) */
@@ -246,7 +309,7 @@ static long fn_lDCAlignTrees(const tdstNodeInterpret *p_stDC, long lNbDC, const 
             && d_uwLength[lDC * lWidth + lPC] == d_uwLength[(lDC + 1) * lWidth + lPC + 1] + 1)
         {
             if (p_stDC[lDC].eType == C_ucDCNodeButton)
-                fn_vDCVote((void *)p_stDC[lDC].uParam.ulValue, (void *)p_stPC[lPC].uParam.ulValue);
+                fn_vDCVote((void *)p_stDC[lDC].uId.hInputAction, (void *)p_stPC[lPC].uId.hInputAction);
             lDC++;
             lPC++;
         }
@@ -367,11 +430,7 @@ static long fn_lDCCompareModels(const AI_tdstAIModel *p_stDC, const AI_tdstAIMod
     return lVoted;
 }
 
-/* The Dreamcast entry actions (the input structure, fix header dword 6: count at 0x278,
-   array at 0x27C; 0x1C bytes each) and the PC's */
-#define C_lDCEntrySize      0x1C
-#define C_lDCMaxEntries     512
-
+/* The Dreamcast entry actions and the PC's */
 static void *gs_a_hDCEntryMap[C_lDCMaxEntries];
 static unsigned char gs_a_ucDCEntryHow[C_lDCMaxEntries];  /* 0 none, 1 voted, 2 inferred */
 
@@ -389,7 +448,7 @@ static long fn_lDCEntryIndex(const unsigned char *p_ucArray, long lCount, long l
    and holding a few of its own (measured: no anchor breaks the order), so an anchor that does
    is dropped, and between two anchors spanning as many entry actions on both sides the
    entries pair one to one (inferred, not voted). */
-static void fn_vDCBuildEntryMap(const unsigned char *p_ucDC, long lNbDC, IPT_tdstEntryElement *d_stPC, long lNbPC,
+static void fn_vDCBuildEntryMap(const unsigned char *p_ucDC, long lNbDC, long lDCSize, IPT_tdstEntryElement *d_stPC, long lNbPC,
                                 long *p_lVoted, long *p_lDropped, long *p_lInferred, long *p_lConflicts)
 {
     long a_lAnchor[C_lDCMaxEntries];
@@ -411,7 +470,7 @@ static void fn_vDCBuildEntryMap(const unsigned char *p_ucDC, long lNbDC, IPT_tds
     }
     for (lPair = 0; lPair < gs_lNbPairs; lPair++)
     {
-        lDC = fn_lDCEntryIndex(p_ucDC, lNbDC, C_lDCEntrySize, gs_a_stPair[lPair].hDCEntry);
+        lDC = fn_lDCEntryIndex(p_ucDC, lNbDC, lDCSize, gs_a_stPair[lPair].hDCEntry);
         lPC = fn_lDCEntryIndex((const unsigned char *)d_stPC, lNbPC, sizeof(IPT_tdstEntryElement),
                                gs_a_stPair[lPair].hPCEntry);
         if (lDC < 0 || lPC < 0)
@@ -466,9 +525,10 @@ void fn_vDCInputMapButtons(void)
     unsigned long ulRange;
     unsigned long ulNode;
     tdstNodeInterpret *p_stNode;
-    unsigned char *p_ucInput;
-    unsigned char *p_ucDCArray = NULL;
-    unsigned long ulNbDCEntries = 0;
+    unsigned char *p_ucImageArray;
+    unsigned char *p_ucDCArray;     /* what the buttons name: the image's entry actions, or their natives */
+    long lDCSize = C_lDCEntrySize;
+    long lNbDCEntries;
     long lEntry;
     long lDC;
     long lPC;
@@ -495,15 +555,16 @@ void fn_vDCInputMapButtons(void)
         }
     }
 
-    p_ucInput = (unsigned char *)fn_p_vDCHeaderPointer(GAM_C_lDCFix, 6);
-    if (p_ucInput != NULL)
+    p_ucImageArray = fn_p_ucDCEntries(&lNbDCEntries);
+    p_ucDCArray = p_ucImageArray;
+#if defined(RAYMAN2_WIDE_LEVELS)
+    if (fn_bDCNativeLevel())
     {
-        memcpy(&ulNbDCEntries, p_ucInput + 0x278, sizeof(ulNbDCEntries));
-        memcpy(&p_ucDCArray, p_ucInput + 0x27C, sizeof(p_ucDCArray));
+        p_ucDCArray = (unsigned char *)gs_a_stDCEntry;
+        lDCSize = sizeof(IPT_tdstEntryElement);
     }
-    if (p_ucDCArray == NULL || ulNbDCEntries > C_lDCMaxEntries)
-        ulNbDCEntries = 0;
-    fn_vDCBuildEntryMap(p_ucDCArray, (long)ulNbDCEntries, IPT_g_hInputStructure.d_stEntryElementArray,
+#endif /* RAYMAN2_WIDE_LEVELS */
+    fn_vDCBuildEntryMap(p_ucDCArray, lNbDCEntries, lDCSize, IPT_g_hInputStructure.d_stEntryElementArray,
                         (long)IPT_g_hInputStructure.ulNumberOfEntryElement, &lVoted, &lDropped, &lInferred,
                         &lConflicts);
 
@@ -514,35 +575,34 @@ void fn_vDCInputMapButtons(void)
     {
         if (d_stRange[ulRange].ulKind != eVisitNodes)
             continue;
-        p_stNode = (tdstNodeInterpret *)fn_p_ucDCAddress(d_stRange[ulRange].ulNew);
-        for (ulNode = 0; p_stNode != NULL && ulNode < d_stRange[ulRange].ulCount; ulNode++, p_stNode++)
+        for (ulNode = 0; ulNode < d_stRange[ulRange].ulCount; ulNode++)
         {
-            if (p_stNode->eType != C_ucDCNodeButton)
+            p_stNode = fn_p_stDCNode(&d_stRange[ulRange], ulNode);
+            if (p_stNode == NULL || p_stNode->eType != C_ucDCNodeButton)
                 continue;
-            lEntry = fn_lDCEntryIndex(p_ucDCArray, (long)ulNbDCEntries, C_lDCEntrySize,
-                                      (void *)p_stNode->uParam.ulValue);
+            lEntry = fn_lDCEntryIndex(p_ucDCArray, lNbDCEntries, lDCSize, p_stNode->uId.hInputAction);
             if (lEntry >= 0 && gs_a_hDCEntryMap[lEntry] != NULL)
             {
                 a_ulButtons[gs_a_ucDCEntryHow[lEntry]]++;
-                p_stNode->uParam.ulValue = (unsigned long)(size_t)gs_a_hDCEntryMap[lEntry];
+                p_stNode->uId.hInputAction = (IPT_tdstEntryElement *)gs_a_hDCEntryMap[lEntry];
             }
             else
             {
                 a_ulButtons[0]++;
-                p_stNode->uParam.ulValue = (unsigned long)(size_t)&gs_stDCNeverPressed;
+                p_stNode->uId.hInputAction = &gs_stDCNeverPressed;
             }
         }
     }
     SDL_Log("DCInput: models %ld of %ld paired (%ld PC), trees with a button %ld of %ld voted; entry actions "
-            "%lu: %ld voted (%ld dropped, %ld conflicts), %ld inferred; buttons %lu voted, %lu inferred, %lu never "
-            "pressed", lPairedModels, gs_lNbDCModels, gs_lNbPCModels, lVotedTrees, lTrees, ulNbDCEntries, lVoted,
+            "%ld: %ld voted (%ld dropped, %ld conflicts), %ld inferred; buttons %lu voted, %lu inferred, %lu never "
+            "pressed", lPairedModels, gs_lNbDCModels, gs_lNbPCModels, lVotedTrees, lTrees, lNbDCEntries, lVoted,
             lDropped, lConflicts, lInferred, a_ulButtons[1], a_ulButtons[2], a_ulButtons[0]);
-    for (lEntry = 0; lEntry < (long)ulNbDCEntries; lEntry++)
+    for (lEntry = 0; lEntry < lNbDCEntries; lEntry++)
     {
-        char *szName = NULL;
+        const char *szName;
         long lAxis;
 
-        memcpy(&szName, p_ucDCArray + C_lDCEntrySize * lEntry + 8, sizeof(szName));
+        szName = (const char *)fn_p_ucDCSlotPointer(p_ucImageArray + C_lDCEntrySize * lEntry + C_lDCEntryName);
         for (lAxis = 0; szName != NULL && lAxis < C_lDCNbAxisEntries; lAxis++)
         {
             if (strcmp(szName, gs_a_szDCAxisEntry[lAxis]) == 0)

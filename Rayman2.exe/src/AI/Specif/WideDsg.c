@@ -340,6 +340,15 @@ tdstDsgMem *fn_p_stLoadDsgMem(SNA_tdxWideAddress _xDsgMem)
     SNA_fn_bWideRemember(_xDsgMem, eWideKindDsgMem, p_stDsgMem);
     xField = SNA_fn_xWideReadPointer(_xDsgMem + C_ulDsgMemDsgVar);
     p_stDsgMem->p_p_stDsgVar = AI_fn_p_p_stWideDsgVarField(xField);
+#if defined(RAYMAN2_DREAMCAST_LEVELS)
+    if (p_stDsgMem->p_p_stDsgVar == NULL && xField != 0)
+    {
+        /* the Dreamcast's: a pointer of the mind's own, not the model's field */
+        p_stDsgMem->p_p_stDsgVar = (tdstDsgVar **)SNA_fn_p_vWideAlloc(xField, sizeof(tdstDsgVar *));
+        if (p_stDsgMem->p_p_stDsgVar != NULL)
+            *p_stDsgMem->p_p_stDsgVar = fn_pstLoadDsgVar(SNA_fn_xWideReadPointer(xField));
+    }
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
     if (p_stDsgMem->p_p_stDsgVar == NULL)
         return p_stDsgMem;
     /* through its loader, not the model's field: a model's scripts reach minds of the same

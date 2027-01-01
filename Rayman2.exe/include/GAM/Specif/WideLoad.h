@@ -66,6 +66,35 @@ typedef struct GAM_tdstWideRoot_
     SNA_tdxWideAddress xAddress;
 } GAM_tdstWideRoot;
 
+/* What the level's .gpt patches into a fix object that has a super-object in the level
+   (GAM/Initeng.c): the super-object's matrix in the perso's 3D data, its flags, brothers,
+   father and transparence. */
+#define GAM_C_ulWideSizeofMatrix    0x58    /* POS_tdstCompletePosition, retail layout */
+typedef struct GAM_tdstWideFixPatch_
+{
+    SNA_tdxWideAddress xCharacter;
+    SNA_tdxWideAddress xEntry;              /* the super-object in the level, 0 for none */
+    unsigned long      a_ulMatrix[GAM_C_ulWideSizeofMatrix / 4];
+    unsigned long      ulFlags;
+    unsigned long      ulTransparence;
+    SNA_tdxWideAddress xNextBrother;
+    SNA_tdxWideAddress xPrevBrother;
+    SNA_tdxWideAddress xFather;
+} GAM_tdstWideFixPatch;
+
+#if defined(RAYMAN2_DREAMCAST_LEVELS)
+/* After the PC level's roots and globals: another level's data in their place
+   (GAM/Specif/DCLevel.c), then GAM_fn_vWideLoadLevel and GAM_fn_vWideFillLevel again. What is
+   not replaced stays the PC level's. A root and the value read with it: */
+extern void GAM_fn_vWideSetRoot(GAM_tdeWideRoot _eKind, unsigned long _ulIndex, unsigned long _ulValue, unsigned char _bPointer);
+/* the fix objects, in place of the .gpt's */
+extern void GAM_fn_vWideSetFixObjects(const GAM_tdstWideFixPatch *_a_stPatch, unsigned long _ulNb, unsigned char _bFirstLevelDone);
+/* the level's part of the animation stacks: none to copy */
+extern void GAM_fn_vWideDropLevelStacks(void);
+/* the morph data's second source range, beside the stack's (WideAni.c) */
+extern void GAM_fn_vWideSetMorphData(SNA_tdxWideAddress _xMorphData, unsigned long _ulNb);
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
+
 /* After the engine's own reads (GAM/Initeng.c): the fix's or the level's .sna images kept
    (SNA_fn_bWideLoadFile), and the .gpt stream read again in the engine's order; each pointer
    becomes a root. The load key must be the one of the engine's read. */
@@ -404,6 +433,8 @@ struct AI_tdstAIModel_;
 struct tdstMacro_;
 extern struct AI_tdstMind_ *fn_p_stLoadBrain(SNA_tdxWideAddress _xMind);
 extern struct AI_tdstAIModel_ *fn_pstLoadAIModel(SNA_tdxWideAddress _xAIModel);
+/* the behaviours scripts name that no model loaded has in its list; after every model, before the references are resolved */
+extern void fn_vLoadComportsOfNoModel(void);
 extern struct tdstMacro_ *fn_p_stLoadMacro(SNA_tdxWideAddress _xMacro);
 /* the AI's own counts for the report: node parameters whose slot disagrees with the node
    type, action table parameter dwords that are slots */

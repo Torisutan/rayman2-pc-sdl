@@ -689,6 +689,9 @@ void fn_vInitLevelLoop(void)
             GAM_fn_bWideLoadLevelRoots(szFileName);
             GAM_fn_vWideFillLevel(GAM_PC_g_ucFirstLevelLoadDone);
             GAM_PC_g_ucFirstLevelLoadDone = 1;
+#ifdef RAYMAN2_DREAMCAST_LEVELS
+            fn_vDCLoadWideLevel();
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
         }
         else
         {

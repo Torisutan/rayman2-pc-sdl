@@ -78,26 +78,11 @@ static const unsigned long gs_a_ulStackElementSize[C_ulNbStacks] =
 #define C_ulEngineNbLanguages       0xC29   /* tdstEngineStructure: ucNbLanguages */
 #define C_ulInputNbEntryElement     0x700   /* IPT_tdstInput: ulNumberOfEntryElement */
 
-/* What the level's .gpt patches into a fix object that has a super-object in the level
-   (GAM/Initeng.c): the super-object's matrix in the perso's 3D data, its flags, brothers,
-   father and transparence. */
-typedef struct tdstFixPatch_
-{
-    SNA_tdxWideAddress xCharacter;
-    SNA_tdxWideAddress xEntry;              /* the super-object in the level, 0 for none */
-    unsigned long      a_ulMatrix[C_ulSizeofMatrix / 4];
-    unsigned long      ulFlags;
-    unsigned long      ulTransparence;
-    SNA_tdxWideAddress xNextBrother;
-    SNA_tdxWideAddress xPrevBrother;
-    SNA_tdxWideAddress xFather;
-} tdstFixPatch;
-
 #define C_ulMaxFixObjects           20      /* SNA_g_stFixInfo.a_ulFixObject */
 #define C_ulMiscFlagFirstLevel      0xF7    /* the engine clears bit 3 at the first level */
 #define C_lMaxDifferences           32
 
-static tdstFixPatch gs_a_stFixPatch[C_ulMaxFixObjects];
+static GAM_tdstWideFixPatch gs_a_stFixPatch[C_ulMaxFixObjects];
 static unsigned long gs_ulNbFixPatches;
 static unsigned char gs_bFirstLevelDone;
 
@@ -399,7 +384,7 @@ unsigned char GAM_fn_bWideLoadLevelRoots(char *_szGptFile)
     unsigned long ulValue;
     SNA_tdxWideAddress xEntry, xLinked;
     tdstEngineObject *p_stFixObject;
-    tdstFixPatch *p_stPatch;
+    GAM_tdstWideFixPatch *p_stPatch;
     unsigned long *p_ulEvents;
     unsigned char a_ucStacks[C_ulNbStacks * 16];
 
@@ -418,7 +403,7 @@ unsigned char GAM_fn_bWideLoadLevelRoots(char *_szGptFile)
     {
         p_stPatch = ulObject < C_ulMaxFixObjects ? &gs_a_stFixPatch[gs_ulNbFixPatches++] : NULL;
         if (p_stPatch != NULL)
-            memset(p_stPatch, 0, sizeof(tdstFixPatch));
+            memset(p_stPatch, 0, sizeof(GAM_tdstWideFixPatch));
         xEntry = (SNA_tdxWideAddress)fn_ulLong(eWideRootFixObject, ulObject);
         if (p_stPatch != NULL)
             p_stPatch->xCharacter = xEntry;
@@ -522,6 +507,68 @@ unsigned char GAM_fn_bWideLoadLevelRoots(char *_szGptFile)
     return 1;
 }
 
+#if defined(RAYMAN2_DREAMCAST_LEVELS)
+void GAM_fn_vWideSetRoot(GAM_tdeWideRoot _eKind, unsigned long _ulIndex, unsigned long _ulValue, unsigned char _bPointer)
+{
+    unsigned long ulRoot;
+    unsigned long ulValue;
+
+    for (ulRoot = gs_ulNbFixRoots; ulRoot < gs_ulNbRoots; ulRoot++)
+        if (gs_d_stRoot[ulRoot].ulKind == (unsigned long)_eKind && gs_d_stRoot[ulRoot].ulIndex == _ulIndex)
+            break;
+    if (_bPointer && _ulValue != 0)
+    {
+        if (ulRoot < gs_ulNbRoots)
+            gs_d_stRoot[ulRoot].xAddress = (SNA_tdxWideAddress)_ulValue;
+        else
+            fn_vRoot(_eKind, _ulIndex, (SNA_tdxWideAddress)_ulValue);
+    }
+    else if (ulRoot < gs_ulNbRoots)
+    {
+        gs_ulNbRoots--;
+        memmove(&gs_d_stRoot[ulRoot], &gs_d_stRoot[ulRoot + 1], (gs_ulNbRoots - ulRoot) * sizeof(GAM_tdstWideRoot));
+    }
+    for (ulValue = gs_ulNbFixValues; ulValue < gs_ulNbValues; ulValue++)
+        if (gs_d_stValue[ulValue].ulKind == (unsigned long)_eKind && gs_d_stValue[ulValue].ulIndex == _ulIndex)
+            break;
+    if (ulValue < gs_ulNbValues)
+        gs_d_stValue[ulValue].xAddress = (SNA_tdxWideAddress)_ulValue;
+    else
+        fn_vValue(_eKind, _ulIndex, _ulValue);
+    /* the copies the loaders read */
+    if (_eKind == eWideRootAlways && _ulIndex < GAM_C_ulWideAlwaysNbDwords)
+        gs_a_ulAlways[_ulIndex] = _ulValue;
+    else if (_eKind == eWideRootAlwaysModelLast)
+        gs_xAlwaysModelLast = (SNA_tdxWideAddress)_ulValue;
+}
+
+void GAM_fn_vWideSetFixObjects(const GAM_tdstWideFixPatch *_a_stPatch, unsigned long _ulNb, unsigned char _bFirstLevelDone)
+{
+    unsigned long ulObject;
+
+    for (ulObject = 0; ulObject < C_ulMaxFixObjects; ulObject++)
+    {
+        GAM_fn_vWideSetRoot(eWideRootFixObject, ulObject, ulObject < _ulNb ? _a_stPatch[ulObject].xCharacter : 0, 1);
+        GAM_fn_vWideSetRoot(eWideRootFixObjectSuperObject, ulObject, ulObject < _ulNb ? _a_stPatch[ulObject].xEntry : 0, 1);
+    }
+    gs_ulNbFixPatches = _ulNb < C_ulMaxFixObjects ? _ulNb : C_ulMaxFixObjects;
+    gs_ulNbFixObjectsRead = gs_ulNbFixPatches;
+    memcpy(gs_a_stFixPatch, _a_stPatch, gs_ulNbFixPatches * sizeof(GAM_tdstWideFixPatch));
+    gs_bFirstLevelDone = _bFirstLevelDone;
+}
+
+void GAM_fn_vWideDropLevelStacks(void)
+{
+    unsigned long ulStack;
+
+    for (ulStack = 0; ulStack < C_ulNbStacks; ulStack++)
+    {
+        free(gs_a_d_ucLevelStackData[ulStack]);
+        gs_a_d_ucLevelStackData[ulStack] = NULL;
+    }
+}
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
+
 /*----------------------------------------------------------------------------------------*/
 /* the level's objects                                                                     */
 /*----------------------------------------------------------------------------------------*/
@@ -554,7 +601,7 @@ void GAM_fn_vWideLoadLevel(void)
 {
     unsigned long ulRoot;
     unsigned long ulPatch;
-    tdstFixPatch *p_stPatch;
+    GAM_tdstWideFixPatch *p_stPatch;
     HIE_tdstSuperObject *hEntry;
     tdstEngineObject *p_stCharacter;
 
@@ -670,6 +717,7 @@ void GAM_fn_vWideLoadLevel(void)
     }
     gs_bFirstLevelDone = 1;
     /* the references to objects built after the field that names them (behaviours) */
+    fn_vLoadComportsOfNoModel();
     gs_ulRefsLeft = SNA_fn_ulWideResolveRefs(&gs_ulRefsPushed);
     /* the tagged faces table, sized by every octree loaded */
     COL_fn_d_lWideLoadTaggedFacesTable(gs_xTaggedFacesTable);

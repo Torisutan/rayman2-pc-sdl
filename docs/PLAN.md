@@ -422,8 +422,12 @@ is inactive, a page's entry while none of its own can be used.
 ## Dreamcast loading
 
 Reads the levels of the player's own Dreamcast disc (`DCDATA/`), option `R2_DREAMCAST_LEVELS`: the menu and
-the first level load and react; the other levels, their sound and the memory card pages are open. The
-data's structures are walked and rebuilt as the PC's (`GAM/Specif/DC*.c`).
+every level load, in 32- and 64-bit builds; their sound and the memory card pages are open. The
+data's structures are walked and rebuilt as the PC's (`GAM/Specif/DC*.c`). Then there are two ways on:
+- Without native objects (32-bit, no `RAYMAN2_WIDE_LEVELS`): the pointer slots are relocated, the engine uses the images.
+- With them (every 64-bit build): the images stay at the console's addresses and become blocks of the wide loader
+  (`SNA_fn_bWideAddImage`), the PC level's roots are replaced by the headers' (`GAM_fn_vWideSetRoot`), then the level's objects
+  are built and its globals filled as for a PC level. What the headers do not give (the letters, the shadow) stays the PC level's.
 
 ## Releases
 

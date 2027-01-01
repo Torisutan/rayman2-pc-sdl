@@ -75,6 +75,7 @@ typedef struct tdstBlock_
     unsigned long  ulNotSlot;
     unsigned long  ulWrongTarget;
     unsigned char  bFix;            /* loaded with the fix's key */
+    unsigned char  bKept;           /* d_ucData is the caller's (SNA_fn_bWideAddImage) */
     unsigned char *p_ucEngine;      /* where SNA_fn_bReadAllMemoryBlocks put the block */
     void          *p_vNatives;      /* the native objects built from it: a list of allocations */
 } tdstBlock;
@@ -207,7 +208,8 @@ static void fn_vFreeBlock(tdstBlock *p_stBlock)
         free(p_stBlock->p_vNatives);
         p_stBlock->p_vNatives = p_vNext;
     }
-    free(p_stBlock->d_ucData);
+    if (!p_stBlock->bKept)
+        free(p_stBlock->d_ucData);
     free(p_stBlock->d_stSlot);
     free(p_stBlock->d_ucReached);
     memset(p_stBlock, 0, sizeof(tdstBlock));
@@ -366,6 +368,70 @@ unsigned char SNA_fn_bWideLoadFile(char *_szFile, unsigned char _bEngineImage)
     SNA_fn_bFClose(&stStream);
     return bOk;
 }
+
+#if defined(RAYMAN2_DREAMCAST_LEVELS)
+/* the module number of the Dreamcast's images: none of the engine's modules */
+#define C_ucDCModule        0xDC
+
+void SNA_fn_vWideDropImages(void)
+{
+    unsigned char ucImage;
+    long lBlock;
+
+    for (lBlock = 0; lBlock < gs_lNbBlocks; lBlock++)
+    {
+        if (gs_a_stBlock[lBlock].ucModule != C_ucDCModule)
+            continue;
+        ucImage = gs_a_stBlock[lBlock].ucBlock;
+        fn_p_stNewBlock(C_ucDCModule, ucImage);
+    }
+}
+
+unsigned char SNA_fn_bWideAddImage(unsigned char _ucImage, unsigned char *_p_ucData, unsigned long _ulBase,
+                                   unsigned long _ulSize, const unsigned char *_p_ucSlotBits)
+{
+    tdstBlock *p_stBlock;
+    unsigned long ulDword;
+    unsigned long ulNbSlots = 0;
+    long lBlock;
+
+    for (lBlock = 0; lBlock < gs_lNbBlocks; lBlock++)
+    {
+        p_stBlock = &gs_a_stBlock[lBlock];
+        if (p_stBlock->ucModule == C_ucDCModule && p_stBlock->ucBlock == _ucImage)
+            continue;
+        if (p_stBlock->ulSize != 0 && p_stBlock->ulBase < _ulBase + _ulSize && _ulBase < p_stBlock->ulBase + p_stBlock->ulSize)
+            return 0;
+    }
+    p_stBlock = fn_p_stNewBlock(C_ucDCModule, _ucImage);
+    if (p_stBlock == NULL)
+        return 0;
+    for (ulDword = 0; ulDword < _ulSize / 4; ulDword++)
+        ulNbSlots += (unsigned long)((_p_ucSlotBits[ulDword >> 3] >> (ulDword & 7)) & 1);
+    p_stBlock->d_stSlot = (tdstSlot *)malloc((ulNbSlots + 1) * sizeof(tdstSlot));
+    p_stBlock->d_ucReached = (unsigned char *)calloc(ulNbSlots / 8 + 1, 1);
+    if (p_stBlock->d_stSlot == NULL || p_stBlock->d_ucReached == NULL)
+    {
+        fn_p_stNewBlock(C_ucDCModule, _ucImage);
+        return 0;
+    }
+    /* in the dwords' order, so sorted */
+    for (ulDword = 0; ulDword < _ulSize / 4; ulDword++)
+    {
+        if (!((_p_ucSlotBits[ulDword >> 3] >> (ulDword & 7)) & 1))
+            continue;
+        p_stBlock->d_stSlot[p_stBlock->ulNbSlots].ulAddress = _ulBase + 4 * ulDword;
+        p_stBlock->d_stSlot[p_stBlock->ulNbSlots].ucModule = C_ucNoTarget;
+        p_stBlock->d_stSlot[p_stBlock->ulNbSlots].ucBlock = 0;
+        p_stBlock->ulNbSlots++;
+    }
+    p_stBlock->bKept = 1;
+    p_stBlock->d_ucData = _p_ucData;
+    p_stBlock->ulBase = _ulBase;
+    p_stBlock->ulSize = _ulSize;
+    return 1;
+}
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
 
 /*----------------------------------------------------------------------------------------*/
 /* readers                                                                                 */
@@ -963,6 +1029,19 @@ void SNA_fn_vWideLoadRef(void *_p_vField, unsigned char _ucSize, SNA_tdxWideAddr
     gs_d_stRef[gs_ulNbRefs].xTarget = _xTarget;
     gs_d_stRef[gs_ulNbRefs].ulKind = _ulKind;
     gs_ulNbRefs++;
+}
+
+SNA_tdxWideAddress SNA_fn_xWideNextOpenRef(unsigned long *_p_ulRef, unsigned long _ulKind)
+{
+    tdstRef *p_stRef;
+
+    while (*_p_ulRef < gs_ulNbRefs)
+    {
+        p_stRef = &gs_d_stRef[(*_p_ulRef)++];
+        if (p_stRef->ulKind == _ulKind && SNA_fn_p_vWideFind(p_stRef->xTarget, _ulKind) == NULL)
+            return p_stRef->xTarget;
+    }
+    return 0;
 }
 
 unsigned long SNA_fn_ulWideResolveRefs(unsigned long *_p_ulPushed)

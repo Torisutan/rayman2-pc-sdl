@@ -327,6 +327,23 @@ static tdstComport *fn_pstLoadComportList(SNA_tdxWideAddress _xComport, unsigned
     return d_stComport;
 }
 
+/* The Dreamcast's levels have behaviours that only the scripts name: their model is not in the level. */
+void fn_vLoadComportsOfNoModel(void)
+{
+    tdstComport *p_stComport;
+    SNA_tdxWideAddress xComport;
+    unsigned long ulRef = 0;
+
+    while ((xComport = SNA_fn_xWideNextOpenRef(&ulRef, eWideKindComport)) != 0)
+    {
+        p_stComport = (tdstComport *)SNA_fn_p_vWideAlloc(xComport, sizeof(tdstComport));
+        if (p_stComport == NULL)
+            return;
+        SNA_fn_bWideRemember(xComport, eWideKindComport, p_stComport);
+        fn_p_stLoadComport(xComport, p_stComport);
+    }
+}
+
 static tdstScriptAI *fn_pstLoadScriptAI(SNA_tdxWideAddress _xScriptAI)
 {
     tdstScriptAI *p_stScriptAI;
@@ -457,6 +474,9 @@ tdstMacro *fn_p_stLoadMacro(SNA_tdxWideAddress _xMacro)
 static tdstScriptAI **fn_p_p_stScriptAIField(SNA_tdxWideAddress xField)
 {
     AI_tdstAIModel *p_stAIModel;
+#if defined(RAYMAN2_DREAMCAST_LEVELS)
+    tdstScriptAI **p_p_stScriptAI;
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
 
     if (xField == 0)
         return NULL;
@@ -466,7 +486,15 @@ static tdstScriptAI **fn_p_p_stScriptAIField(SNA_tdxWideAddress xField)
     p_stAIModel = (AI_tdstAIModel *)SNA_fn_p_vWideFind(xField - C_ulAIModelScriptAIReflex, eWideKindAIModel);
     if (p_stAIModel != NULL)
         return &p_stAIModel->p_stScriptAIReflex;
+#if defined(RAYMAN2_DREAMCAST_LEVELS)
+    /* the Dreamcast's: a pointer of the intelligence's own, not the model's field */
+    p_p_stScriptAI = (tdstScriptAI **)SNA_fn_p_vWideAlloc(xField, sizeof(tdstScriptAI *));
+    if (p_p_stScriptAI != NULL)
+        SNA_fn_vWideLoadRef(p_p_stScriptAI, sizeof(void *), SNA_fn_xWideReadPointer(xField), eWideKindScriptAI);
+    return p_p_stScriptAI;
+#else
     return NULL;
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
 }
 
 static tdstActionTable *fn_p_stLoadActionTable(SNA_tdxWideAddress _xActionTable)

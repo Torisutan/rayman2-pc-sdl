@@ -66,6 +66,15 @@ extern long fn_lDCRelocateSlots(void);
    (GAM/Specif/DCLevel.c). */
 extern void fn_vDCLoadFix(void);
 extern void fn_vDCLoadLevel(void);
+#if defined(RAYMAN2_WIDE_LEVELS)
+/* Where the level's objects are native ones (GAM/Specif/WideLoad.c): right after the PC
+   level's globals are filled, the Dreamcast level's objects built from the images and the
+   globals filled again; fn_vDCLoadLevel then gives the textures only */
+extern void fn_vDCLoadWideLevel(void);
+#endif /* RAYMAN2_WIDE_LEVELS */
+/* the current Dreamcast level's objects are native ones: the images keep the console's
+   addresses */
+extern unsigned char fn_bDCNativeLevel(void);
 /* the levels come from the Dreamcast's data (ubi.ini DreamcastLevels) */
 extern unsigned char fn_bDCMode(void);
 

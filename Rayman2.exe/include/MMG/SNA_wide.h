@@ -38,6 +38,15 @@ typedef struct SNA_tdstWideCount_
    _bEngineImage 0: the engine did not load the file (its blocks hold no relocated image to
    compare with or poison). */
 extern unsigned char SNA_fn_bWideLoadFile(char *_szFile, unsigned char _bEngineImage);
+#if defined(RAYMAN2_DREAMCAST_LEVELS)
+/* Image _ucImage of the Dreamcast (GAM/Specif/DCLevel.c) as a block: a bit per dword names its
+   pointer slots, whose values are source addresses. The data stay the caller's and must live
+   until the block is dropped. Returns 0 when it overlaps another block or memory runs out. */
+extern unsigned char SNA_fn_bWideAddImage(unsigned char _ucImage, unsigned char *_p_ucData, unsigned long _ulBase,
+                                          unsigned long _ulSize, const unsigned char *_p_ucSlotBits);
+/* those blocks and the native objects built from them */
+extern void SNA_fn_vWideDropImages(void);
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
 
 /* The image readers. A dword, a long (4 bytes, sign-extended to the native long), and a
    pointer slot: its target's source address (in the image kept: moved as the engine moves it,
@@ -100,6 +109,9 @@ extern unsigned char      SNA_fn_bWideNextMemo(unsigned long *_p_ulCursor, SNA_t
    are resolved. _ucSize: the field's size (a pointer, or an unsigned long holding one). */
 extern void               SNA_fn_vWideLoadRef(void *_p_vField, unsigned char _ucSize,
                                               SNA_tdxWideAddress _xTarget, unsigned long _ulKind);
+/* the next reference of a kind still open and without an object, from *_p_ulRef on (0 to begin; loading what it
+   returns may open more, which are found too); 0: none left */
+extern SNA_tdxWideAddress SNA_fn_xWideNextOpenRef(unsigned long *_p_ulRef, unsigned long _ulKind);
 /* after the level's loaders: the references still open written; returns how many found no
    object (their fields stay NULL); *_p_ulPushed: how many were open */
 extern unsigned long      SNA_fn_ulWideResolveRefs(unsigned long *_p_ulPushed);

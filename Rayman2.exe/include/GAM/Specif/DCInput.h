@@ -11,6 +11,11 @@
 /* Before the Dreamcast level replaces the PC reader's globals: notes the PC level's AI
    models by their model's name */
 extern void fn_vDCInputNotePCModels(void);
+#if defined(RAYMAN2_WIDE_LEVELS)
+/* The native level, before its objects are built: the console's entry actions their button
+   nodes name */
+extern void fn_vDCInputReserveEntries(void);
+#endif /* RAYMAN2_WIDE_LEVELS */
 /* After the Dreamcast globals are in place (lists linked, fix characters set): pairs the
    Dreamcast AI models with the PC's of the same name, maps each Dreamcast entry action to
    the PC's one the paired trees' button nodes name, and rewrites every rebuilt button node */

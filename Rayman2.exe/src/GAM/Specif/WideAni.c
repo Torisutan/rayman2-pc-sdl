@@ -49,6 +49,17 @@ static SNA_tdxWideAddress gs_xAnimEvents;
 static unsigned long gs_ulMaxEvents;
 static SNA_tdxWideAddress gs_xMorphData;
 static unsigned long gs_ulMaxMorphData;
+#if defined(RAYMAN2_DREAMCAST_LEVELS)
+/* the Dreamcast's morph data: p_stMorphData holds them from index 0 on */
+static SNA_tdxWideAddress gs_xDCMorphData;
+static unsigned long gs_ulNbDCMorphData;
+
+void GAM_fn_vWideSetMorphData(SNA_tdxWideAddress _xMorphData, unsigned long _ulNb)
+{
+    gs_xDCMorphData = _xMorphData;
+    gs_ulNbDCMorphData = _ulNb;
+}
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
 
 /* the native event stack: the fix's part, then the level's */
 static tdstEvent *gs_d_stAnimEvent;
@@ -205,11 +216,19 @@ unsigned long *GAM_fn_d_ulWideLevelAnimEvents(unsigned long _ulReset, unsigned l
     return gs_d_ulLevelEvents;
 }
 
+/* an event from its source */
+static void fn_vLoadEvent(tdstEvent *p_stEvent, SNA_tdxWideAddress xEvent)
+{
+    p_stEvent->p_stfEventInTBL = fn_p_stLoadEventInTable(SNA_fn_xWideReadPointer(xEvent + C_ulEventEventInTBL));
+    p_stEvent->usEventNumberInTBL = SNA_fn_uwWideReadWord(xEvent + C_ulEventEventNumberInTBL);
+    p_stEvent->uwFrameNumber = SNA_fn_uwWideReadWord(xEvent + C_ulEventFrameNumber);
+    p_stEvent->uwChannelNumber = SNA_fn_uwWideReadWord(xEvent + C_ulEventChannelNumber);
+}
+
 /* an animation's events, from the first one's source address: written into the native stack
    at the same index (several animations may share them) */
 static tdstEvent *fn_d_stLoadAnimEvents(SNA_tdxWideAddress _xFirst, unsigned long _ulCount)
 {
-    SNA_tdxWideAddress xEvent;
     unsigned long ulFirst;
     unsigned long ulEvent;
     unsigned long *p_ulDword;
@@ -217,6 +236,16 @@ static tdstEvent *fn_d_stLoadAnimEvents(SNA_tdxWideAddress _xFirst, unsigned lon
 
     if (_xFirst == 0)
         return NULL;
+#if defined(RAYMAN2_DREAMCAST_LEVELS)
+    if (_xFirst - gs_xAnimEvents >= gs_ulMaxEvents * C_ulSizeofEvent)
+    {
+        /* the Dreamcast's: outside the stack, an array of the animation's own */
+        p_stEvent = (tdstEvent *)SNA_fn_p_vWideAlloc(_xFirst, (_ulCount != 0 ? _ulCount : 1) * sizeof(tdstEvent));
+        for (ulEvent = 0; p_stEvent != NULL && ulEvent < _ulCount; ulEvent++)
+            fn_vLoadEvent(&p_stEvent[ulEvent], _xFirst + ulEvent * C_ulSizeofEvent);
+        return p_stEvent;
+    }
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
     ulFirst = (_xFirst - gs_xAnimEvents) / C_ulSizeofEvent;
     if (gs_d_stAnimEvent == NULL || (_xFirst - gs_xAnimEvents) % C_ulSizeofEvent != 0
         || ulFirst + _ulCount > gs_ulMaxEvents)
@@ -230,11 +259,7 @@ static tdstEvent *fn_d_stLoadAnimEvents(SNA_tdxWideAddress _xFirst, unsigned lon
         if (ulEvent < gs_ulLevelReset)
         {
             /* the fix's part: in the fix's image */
-            xEvent = gs_xAnimEvents + ulEvent * C_ulSizeofEvent;
-            p_stEvent->p_stfEventInTBL = fn_p_stLoadEventInTable(SNA_fn_xWideReadPointer(xEvent + C_ulEventEventInTBL));
-            p_stEvent->usEventNumberInTBL = SNA_fn_uwWideReadWord(xEvent + C_ulEventEventNumberInTBL);
-            p_stEvent->uwFrameNumber = SNA_fn_uwWideReadWord(xEvent + C_ulEventFrameNumber);
-            p_stEvent->uwChannelNumber = SNA_fn_uwWideReadWord(xEvent + C_ulEventChannelNumber);
+            fn_vLoadEvent(p_stEvent, gs_xAnimEvents + ulEvent * C_ulSizeofEvent);
         }
         else if (ulEvent - gs_ulLevelReset < gs_ulLevelCount)
         {
@@ -262,6 +287,10 @@ static void *fn_d_vMorphData(SNA_tdxWideAddress _xMorphData)
 
     if (_xMorphData == 0)
         return NULL;
+#if defined(RAYMAN2_DREAMCAST_LEVELS)
+    if (_xMorphData - gs_xDCMorphData < gs_ulNbDCMorphData * C_ulSizeofMorphData)
+        return (char *)p_stMorphData + (_xMorphData - gs_xDCMorphData);
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
     ulIndex = (_xMorphData - gs_xMorphData) / C_ulSizeofMorphData;
     if ((_xMorphData - gs_xMorphData) % C_ulSizeofMorphData != 0 || ulIndex >= gs_ulMaxMorphData)
     {

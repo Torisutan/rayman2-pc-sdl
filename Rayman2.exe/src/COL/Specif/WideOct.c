@@ -179,13 +179,16 @@ long *COL_fn_d_lWideLoadTaggedFacesTable(SNA_tdxWideAddress _xTable)
 {
     long *d_lTable;
     long lFace;
+    long lMax;
 
     if (_xTable == 0)
         return NULL;
     d_lTable = (long *)SNA_fn_p_vWideFind(_xTable, eWideKindTaggedFaces);
-    if (d_lTable != NULL)
+    lMax = fn_lMaxNumberOfTaggedFaces();
+    /* built before, and large enough for the octrees loaded since (the Dreamcast's) */
+    if (d_lTable != NULL && lMax <= gs_lMaxNumberOfTaggedFaces)
         return d_lTable;
-    gs_lMaxNumberOfTaggedFaces = fn_lMaxNumberOfTaggedFaces();
+    gs_lMaxNumberOfTaggedFaces = lMax;
     if (gs_lMaxNumberOfTaggedFaces == 0)
         return NULL;
     d_lTable = (long *)SNA_fn_p_vWideAlloc(_xTable, gs_lMaxNumberOfTaggedFaces * sizeof(long));
