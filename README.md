@@ -59,6 +59,7 @@ You need your own copy of the game. This repository contains no game data and no
 - New: skin files
 - New: PlayStation 4
 - Fixed: the end of a sound could overwrite memory that is not the sound's, which could crash the game
+- Surface depth in the main menu
 
 **In progress:**
 
