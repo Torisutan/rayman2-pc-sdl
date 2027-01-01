@@ -477,8 +477,11 @@ stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `origin
   - By his hands (ledges, nets, purple lums) the hands go where his are; on the ground the feet; else his torso says where the body is.
   - Ahead under a net he goes from hand to hand, and the other one swings far below: the body hangs on the one that is up, which is exactly where his is.
   - Between two walls hands and feet go as far as the walls are, each by its own points. Arms too short for that stretch.
-  - A barrel is on his bent back, and the game decides where that is: the body stands behind it, as far as its own belly needs, with a hand on each
-    side. To throw it up he swings it back over himself; the body takes a step back with it.
+  - A barrel is on his bent back, where a body of another shape has no room. So the body stands on its own spot, and the barrel is seen on its right
+    shoulder, or on its head where that is in the way: where it lies lowest on the body, found once from its faces as it stands bent like him. Its hands go to
+    the barrel's sides, as far down around it as its arms need. Only the draw is moved (`HIE/HieSkin.c`): for the game the barrel is where
+    it always was. How much of the way it is moved depends on the barrel's place only, all of it where he carries it and nothing of it where he lets it go,
+    so there is no jump when it is thrown. What he carries is the actor that is where a part of his animation is that is not seen.
   - Arms and legs have one to four bones. A foot that hangs on nothing, as Globox's, is put down as a whole.
 - **His animations** are read from the level `Ly_10` beside the one that is played (`GLI/GLI_levelfile.c`), not from the family that is loaded: so
   a body is posed the same everywhere, also where the main actor is of another family, and can be checked without the game. They are read once (about 0.15 s, with the two families he rides in), when a body is first worn or

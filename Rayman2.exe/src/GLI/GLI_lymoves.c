@@ -98,7 +98,7 @@ static const GLI_tdstSkinLimb gs_a_stLimb[] =
 static const GLI_tdstSkinSizes gs_stSizes =
 {
     .xWaistAbove = 0.77f, .xLeastWaist = 0.0f, .xArmReach = 1.35f, .xLegReach = 1.8f, .xHandsToWaist = 1.25f, .xStride = 1.0f, .xFootApart = 0.0f,
-    .xFootLift = 0.05f, .xArmStretch = 1.0f, .xBehindBarrel = 0.82f, .xStepBack = 1.0f, .xBarrelSide = 0.45f, .xHandsBehind = 0.25f, .xHandsBelow = 0.05f
+    .xFootLift = 0.05f, .xArmStretch = 1.0f, .xBehindBarrel = 0.82f, .xStepBack = 1.0f, .xBarrelSide = 0.66f, .xHandsBehind = 0.25f, .xHandsBelow = 0.05f
 };
 
 const GLI_tdstSkinSkeleton GLI_stLySkeleton =

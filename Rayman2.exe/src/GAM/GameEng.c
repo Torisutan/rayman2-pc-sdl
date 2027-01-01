@@ -621,6 +621,7 @@ void fn_vEngine(void)
             }
             else
                 HIE_fn_vSetSkinBlend(MTH_C_ONE);
+            HIE_fn_vRaiseLoad();
         }
 #ifdef RAYMAN2_MODERN
         GLM_fn_vBeginWorld();
@@ -628,6 +629,7 @@ void fn_vEngine(void)
         SCT_fn_vSendSectorWhereIAmToViewportWithMirror(
             &stAbsolutePositionOfCamera, g_stEngineStructure.hGLDDevice, g_stEngineStructure.hGLDViewport, &g_stEngineStructure.stViewportAttr,
             hCamCurrentSector, g_stEngineStructure.ulDisplayMode);
+        HIE_fn_vLowerLoad();
         HIE_fn_vEndBlend();
         PRF_fn_vStopChrono(PRF_C_ulFctSendSector, PRF_C_pvSendSector);
 

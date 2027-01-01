@@ -10,6 +10,9 @@
   In the prison's slide he stays the main actor, not seen, below the seat that has his parts.
   A cutscene shows Rayman without a test here: its director hides the main actor, whose
   place another actor of another family takes.
+  What he carries lies on his bent back, where a body of another shape has no room: it is
+  drawn on the body's own shoulder or head. His animation has a part that is not seen for
+  it, and the actor that is there is what he carries. Only the draw is moved.
  =======================================================================================
  */
 
@@ -30,11 +33,13 @@
 #include "GAM/Actions/3dData.h"
 #include "GAM/Actions/MSlight.h"
 #include "GAM/Actions/StdGame.h"
+#include "GLI/GLI_bodymoves.h"
 #include "GLI/GLI_raymoves.h"
 #include "GLI/GLI_skins.h"
 #include "GLI/GLI_skinbody.h"
 
 #define C_xSeatedTorso      0.8f    /* how high his torso is above what he sits on, on a mount that is not known */
+#define C_xCarriedThere     0.02f   /* what he carries is exactly there, but for the rounding */
 
 static struct
 {
@@ -47,6 +52,16 @@ static struct
     long                          bOnMount;     /* hActor is no Rayman: the body is there while parts of him are */
     long                          bByTorso;     /* and its pose says nothing of where on the mount that is */
 } gs_stWorn;
+
+/* what the body carries, while it is drawn elsewhere than it is */
+static struct
+{
+    HIE_tdstSuperObject           *hActor;      /* NULL: nothing */
+    POS_tdstCompletePosition      stLocal;      /* where it is */
+    MTH3D_tdstVector              stRaised;     /* and how far from there it is seen: on the last step, and the one before */
+    MTH3D_tdstVector              stRaisedBefore;
+    long                          bMoved;
+} gs_stLoad;
 
 static MTH_tdxReal gs_xBlend = 1.0f;
 
@@ -154,6 +169,86 @@ static HIE_tdstSuperObject *fn_hFindWearer(void)
     return fn_bFindTorso(hFather, &stMatrix, &stPlace) ? hFather : hActor;
 }
 
+/* the actor that is where a part of him is that is not seen; _p_stPlace: that, as he sees it */
+static HIE_tdstSuperObject *fn_hFindLoad(HIE_tdstSuperObject *_hActor, MTH3D_tdstVector *_p_stPlace)
+{
+    HIE_tdstSuperObject *hPart, *hOther;
+    ACP_tdxIndex i, j;
+
+    HIE_M_ForEachChildOf(_hActor, hPart, i)
+    {
+        MTH3D_tdstVector stPlace, stOther;
+
+        if (HIE_fn_ulGetSuperObjectType(hPart) == HIE_C_ulActor || !HIE_fn_SO_bIsHidden(hPart) || hPart->hLocalMatrix == NULL)
+            continue;
+        POS_fn_vGetTranslationVector(hPart->hLocalMatrix, _p_stPlace);
+        POS_fn_vMulMatrixVertex(&stPlace, _hActor->hLocalMatrix, _p_stPlace);
+        HIE_M_ForEachChildOf(HIE_fn_hGetSuperObjectFather(_hActor), hOther, j)
+        {
+            if (hOther == _hActor || HIE_fn_ulGetSuperObjectType(hOther) != HIE_C_ulActor || hOther->hLocalMatrix == NULL)
+                continue;
+            POS_fn_vGetTranslationVector(hOther->hLocalMatrix, &stOther);
+            if (fabsf(stOther.xX - stPlace.xX) < C_xCarriedThere && fabsf(stOther.xY - stPlace.xY) < C_xCarriedThere && fabsf(stOther.xZ - stPlace.xZ) < C_xCarriedThere)
+                return hOther;
+        }
+    }
+    return NULL;
+}
+
+static void fn_vStepLoad(long _lState)
+{
+    const GLI_tdstSkinFile *p_stFile = gs_stWorn.p_stFile;
+    HIE_tdstSuperObject *hLoad = NULL;
+    MTH3D_tdstVector stPlace, stWay;
+    MTH_tdxReal a3_xPlace[3], xRaised;
+
+    if (p_stFile != NULL && p_stFile->d_bToMake != NULL && !gs_stWorn.bOnMount && GLI_fn_lKindOfState(_lState) == GLI_C_lCarries)
+        hLoad = fn_hFindLoad(gs_stWorn.hActor, &stPlace);
+    if (hLoad != gs_stLoad.hActor)
+        memset(&gs_stLoad, 0, sizeof(gs_stLoad));
+    gs_stLoad.hActor = hLoad;
+    if (hLoad == NULL)
+        return;
+    a3_xPlace[0] = stPlace.xX;
+    a3_xPlace[1] = stPlace.xY;
+    a3_xPlace[2] = stPlace.xZ;
+    xRaised = GLI_fn_xShouldered(a3_xPlace);
+    stWay.xX = xRaised * p_stFile->a3_xLoad[0];
+    stWay.xY = xRaised * p_stFile->a3_xLoad[1];
+    stWay.xZ = xRaised * p_stFile->a3_xLoad[2];
+    gs_stLoad.stRaisedBefore = gs_stLoad.stRaised;
+    POS_fn_vMulMatrixVector(&gs_stLoad.stRaised, gs_stWorn.hActor->hLocalMatrix, &stWay);
+}
+
+void HIE_fn_vRaiseLoad(void)
+{
+    POS_tdstCompletePosition stDrawn, stBuffer;
+    MTH3D_tdstVector stPlace;
+    const MTH3D_tdstVector *p_stTo = &gs_stLoad.stRaised, *p_stFrom = &gs_stLoad.stRaisedBefore;
+
+    if (gs_stLoad.hActor == NULL || gs_stWorn.p_stFile == NULL || gs_stWorn.p_stFile != GLI_fn_p_stGetWornBody())
+        return;
+    POS_fn_vCopyMatrix(&stDrawn, HIE_fn_p_stGetDrawnLocalMatrix(gs_stLoad.hActor, &stBuffer));
+    POS_fn_vGetTranslationVector(&stDrawn, &stPlace);
+    stPlace.xX += p_stFrom->xX + gs_xBlend * (p_stTo->xX - p_stFrom->xX);
+    stPlace.xY += p_stFrom->xY + gs_xBlend * (p_stTo->xY - p_stFrom->xY);
+    stPlace.xZ += p_stFrom->xZ + gs_xBlend * (p_stTo->xZ - p_stFrom->xZ);
+    POS_fn_vSetTranslationVector(&stDrawn, &stPlace);
+    if (HIE_fn_bSetDrawnLocalMatrix(gs_stLoad.hActor, &stDrawn))
+        return;
+    /* drawn on the step: with the matrix it has, which it gets back */
+    POS_fn_vCopyMatrix(&gs_stLoad.stLocal, gs_stLoad.hActor->hLocalMatrix);
+    POS_fn_vCopyMatrix(gs_stLoad.hActor->hLocalMatrix, &stDrawn);
+    gs_stLoad.bMoved = 1;
+}
+
+void HIE_fn_vLowerLoad(void)
+{
+    if (gs_stLoad.bMoved)
+        POS_fn_vCopyMatrix(gs_stLoad.hActor->hLocalMatrix, &gs_stLoad.stLocal);
+    gs_stLoad.bMoved = 0;
+}
+
 void HIE_fn_vStepSkin(void)
 {
     const GLI_tdstSkinFile *p_stFile = GLI_fn_p_stGetWornBody();
@@ -171,6 +266,7 @@ void HIE_fn_vStepSkin(void)
         if (gs_stWorn.p_stFile != NULL && hActor != NULL)
             HIE_fn_vEndMoveSounds(hActor);
         gs_stWorn.p_stFile = NULL;
+        gs_stLoad.hActor = NULL;
         return;
     }
     h3dData = M_GetMSHandle(hActor, 3dData);
@@ -197,6 +293,7 @@ void HIE_fn_vStepSkin(void)
     GLI_fn_vStepBodyPlayer(&gs_stWorn.stPlayer, p_stFile, (long)p_stFile->d_stState[lState].ulMove, p_stFile->d_stState[lState].xHeight, bNew, xLength,
                            xSpeed, xSeconds);
     HIE_fn_vPlayMoveSounds(hActor, p_stFile, gs_stWorn.stPlayer.lMove, gs_stWorn.stPlayer.xFrame, gs_stWorn.stPlayer.xFrameStep, xSeconds);
+    fn_vStepLoad(lState);
 }
 
 void HIE_fn_vSetSkinBlend(MTH_tdxReal _xBlend)

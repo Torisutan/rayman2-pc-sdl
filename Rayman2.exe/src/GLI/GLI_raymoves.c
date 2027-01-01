@@ -21,6 +21,7 @@
 #define C_xOnGround         0.05f       /* his feet: on it, and lifted for a step */
 #define C_xOfStep           0.2f
 #define C_lMaxObjects       256
+#define C_lCarryState       99          /* stands with a barrel */
 #define C_ulMaxFrames       2048u
 #define C_lNbMountStates    (GLI_C_lNbPosedStates - GLI_C_lNbRaymanStates)
 
@@ -430,7 +431,7 @@ static long fn_bAddMove(GLI_tdstSkinFile *_p_stFile, long _lState)
 
 void GLI_fn_vFollowRayman(GLI_tdstSkinFile *_p_stFile, const char *_szLevels)
 {
-    GLI_tdstBones stRest;
+    GLI_tdstBones stRest, stPose;
     long i;
 
     if (_p_stFile->lNbFollowed == 0 || _p_stFile->d_bToMake != NULL || _p_stFile->lNbStates != GLI_C_lNbRaymanStates || !fn_bHasRaymanMoves(_szLevels)
@@ -444,6 +445,11 @@ void GLI_fn_vFollowRayman(GLI_tdstSkinFile *_p_stFile, const char *_szLevels)
     _p_stFile->lNbMountStates = C_lNbMountStates;
     GLI_fn_vGetBones(&stRest, &_p_stFile->stSkeleton, _p_stFile->d_p_xMatrix[_p_stFile->stSkeleton.ulRestMove]);
     _p_stFile->xSeat = GLI_fn_xFindSeat(_p_stFile, &stRest);
+    if (GLI_fn_p_stGetRaymanMove(C_lCarryState) != NULL)
+    {
+        GLI_fn_vPoseAsRayman(&stPose, &_p_stFile->stSkeleton, &stRest, GLI_fn_p_stGetRaymanMove(C_lCarryState)->d_stPose, GLI_C_lOnFeet);
+        GLI_fn_vFindLoad(_p_stFile->a3_xLoad, _p_stFile, &stPose);
+    }
     for (i = GLI_C_lNbRaymanStates; i < GLI_C_lNbPosedStates && fn_bAddMove(_p_stFile, i); i++)
         ;
     fn_vAddSteps(_p_stFile);
@@ -494,7 +500,7 @@ static void fn_vPoseAs(GLI_tdstBones *_p_stTo, const GLI_tdstSkinFile *_p_stFile
     /* without the barrel a carrier is as on his feet */
     GLI_fn_vPoseAsRayman(_p_stTo, &_p_stFile->stSkeleton, _p_stRest, _p_stHis, _lKind == GLI_C_lCarries ? GLI_C_lOnFeet : _lKind);
     if (_lKind == GLI_C_lCarries)
-        GLI_fn_vCarryAsRayman(_p_stTo, &_p_stFile->stSkeleton, _p_stRest, _p_stHis);
+        GLI_fn_vCarryAsRayman(_p_stTo, _p_stFile, _p_stRest, _p_stHis);
 }
 
 void GLI_fn_vNeedMove(const GLI_tdstSkinFile *_p_stFile, long _lMove)

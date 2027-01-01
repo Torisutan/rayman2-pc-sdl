@@ -53,6 +53,7 @@ You need your own copy of the game. This repository contains no game data and no
 - New: characters with their own body
 - New: Rayman as he is in Rayman 3
 - New: play as the Hoodlum with the hat from Rayman 3
+- Changed: a character carries the barrel on its shoulder
 - Fixed: Ly no longer floats in a jump with a somersault
 
 **In progress:**

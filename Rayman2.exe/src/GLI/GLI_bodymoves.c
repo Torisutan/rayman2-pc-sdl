@@ -30,8 +30,21 @@
 #define C_xBarrelBack       0.14f
 #define C_xHolds            0.1f
 #define C_xHoldsNot         0.35f
-#define C_xLeansBack        0.05f
-#define C_xLeansAway        0.35f
+#define C_xBarrelRadius     0.62f
+#define C_xBarrelHalf       0.70f
+#define C_xBarrelPressed    0.06f
+/* so near to where he carries it a body has it all on its own shoulder, and so far off where he has it */
+#define C_xShouldered       0.45f
+#define C_xShoulderedNot    1.05f
+/* where on a body it may lie: aside of its right shoulder, and back */
+#define C_xLoadAside        0.75f
+#define C_xLoadBack         0.6f
+#define C_xLoadOff          0.3f
+#define C_lLoadPlaces       12
+#define C_lNbPointsOfFace   7
+#define C_xGripAhead        0.5f
+#define C_xLowestGrip       1.3f
+#define C_lGripRounds       12
 /* between two walls: how far they are from his middle; what gets further than the third is pressed on one, what stays
    within the second is off it */
 #define C_xWall             0.93f
@@ -42,6 +55,9 @@
 /* from hand to hand: a hand so much below the other one holds nothing */
 #define C_xLetsGo           0.35f
 #define C_lHangRounds       6
+
+/* the middle of the barrel as he stands with it */
+static const MTH_tdxReal gs_a3_xCarried[3] = { -0.23f, 0.08f, 1.57f };
 
 static MTH_tdxReal fn_xDot(const MTH_tdxReal *_a3_xA, const MTH_tdxReal *_a3_xB)
 {
@@ -642,6 +658,41 @@ void GLI_fn_vHangAsRayman(GLI_tdstBones *_p_stTo, const GLI_tdstSkinSkeleton *_p
     }
 }
 
+/* a bone or what hangs on it */
+static long fn_bHangsOn(const GLI_tdstSkinSkeleton *_p_stSkeleton, long _lBone, long _lOn)
+{
+    while (_lBone != _lOn && _lBone >= 0)
+        _lBone = fn_lFatherOf(_p_stSkeleton, _lBone);
+    return _lBone == _lOn;
+}
+
+/* the one it goes along with most */
+static unsigned char fn_ucBoneOfPoint(const GLI_tdstSkinWeight *_p_stWeight)
+{
+    long i, lMost = 0;
+
+    for (i = 1; i < 3; i++)
+    {
+        if (_p_stWeight->a3_xWeight[i] > _p_stWeight->a3_xWeight[lMost])
+            lMost = i;
+    }
+    return _p_stWeight->a4_ucMatrix[lMost];
+}
+
+static long fn_bIsOfArm(const GLI_tdstSkinFile *_p_stFile, long _lPoint)
+{
+    const GLI_tdstSkinSkeleton *p_stSkeleton = &_p_stFile->stSkeleton;
+    const unsigned char ucBone = fn_ucBoneOfPoint(&_p_stFile->stBody.d_stWeight[_lPoint]);
+    long i;
+
+    for (i = 0; i < p_stSkeleton->lNbLimbs; i++)
+    {
+        if (p_stSkeleton->d_stLimb[i].ucKind == GLI_C_ucLimbArm && fn_bHangsOn(p_stSkeleton, ucBone, p_stSkeleton->d_stLimb[i].a4_ucBone[0]))
+            return 1;
+    }
+    return 0;
+}
+
 /* 1: his hands are on two sides of a barrel, 0: they are nowhere near that */
 static MTH_tdxReal fn_xHolds(const GLI_tdstRaymanPose *_p_stRayman)
 {
@@ -667,43 +718,152 @@ static void fn_vFindBarrel(MTH_tdxReal *_a3_xBarrel, const GLI_tdstRaymanPose *_
     _a3_xBarrel[2] = 0.5f * (a3_xRight[2] + a3_xLeft[2]) + C_xBarrelAbove * xX / xLength;
 }
 
-void GLI_fn_vCarryAsRayman(GLI_tdstBones *_p_stTo, const GLI_tdstSkinSkeleton *_p_stSkeleton, const GLI_tdstBones *_p_stRest,
-                           const GLI_tdstRaymanPose *_p_stRayman)
+MTH_tdxReal GLI_fn_xShouldered(const MTH_tdxReal *_a3_xBarrel)
 {
-    const GLI_tdstSkinSizes *p_stSizes = _p_stSkeleton->p_stSizes;
+    MTH_tdxReal a3_xWay[3], x;
+
+    fn_vAdd(a3_xWay, _a3_xBarrel, gs_a3_xCarried, -1.0f);
+    x = SDL_clamp((C_xShoulderedNot - sqrtf(fn_xDot(a3_xWay, a3_xWay))) / (C_xShoulderedNot - C_xShouldered), 0.0f, 1.0f);
+    return x * x * (3.0f - 2.0f * x);
+}
+
+/* one of its hands, straight to the side of its shoulder on the barrel, and as far down around that as the arm gets to it */
+static void fn_vFindGrip(MTH_tdxReal *_a3_xHand, const GLI_tdstSkinSizes *_p_stSizes, const MTH_tdxReal *_a3_xBarrel, const MTH_tdxReal *_a3_xShoulder,
+                         MTH_tdxReal _xReach, long _lSide)
+{
+    MTH_tdxReal a3_xWay[3], xAngle = asinf(SDL_clamp(_p_stSizes->xHandsBelow / _p_stSizes->xBarrelSide, 0.0f, 1.0f));
+    long i;
+
+    _a3_xHand[1] = SDL_clamp(_a3_xShoulder[1], _a3_xBarrel[1] - C_xGripAhead, _a3_xBarrel[1] + C_xGripAhead);
+    for (i = 0; i < C_lGripRounds; i++)
+    {
+        _a3_xHand[0] = _a3_xBarrel[0] + (_lSide == 0 ? -1.0f : 1.0f) * _p_stSizes->xBarrelSide * cosf(xAngle);
+        _a3_xHand[2] = _a3_xBarrel[2] - _p_stSizes->xBarrelSide * sinf(xAngle);
+        fn_vAdd(a3_xWay, _a3_xHand, _a3_xShoulder, -1.0f);
+        if (fn_xDot(a3_xWay, a3_xWay) <= _xReach * _xReach)
+            return;
+        xAngle += (C_xLowestGrip - xAngle) / (MTH_tdxReal)(C_lGripRounds - i);
+    }
+}
+
+void GLI_fn_vCarryAsRayman(GLI_tdstBones *_p_stTo, const GLI_tdstSkinFile *_p_stFile, const GLI_tdstBones *_p_stRest, const GLI_tdstRaymanPose *_p_stRayman)
+{
+    const GLI_tdstSkinSkeleton *p_stSkeleton = &_p_stFile->stSkeleton;
     const MTH_tdxReal xHolds = fn_xHolds(_p_stRayman);
     GLI_tdstRaymanPose stRayman = *_p_stRayman;
-    MTH_tdxReal a3_xBarrel[3], xBack, xLean;
     GLI_tdstBones stFree, stHolds;
-    long i;
+    MTH_tdxReal a3_xBarrel[3], xReach;
+    tdstLocals stRest;
+    long i, j;
 
     if (xHolds <= 0.0f)
         return;
     fn_vFindBarrel(a3_xBarrel, _p_stRayman);
-    /* when it has left his hands ahead of him the body does not go after it */
-    xBack = fmaxf(0.0f, a3_xBarrel[1] + p_stSizes->xBehindBarrel) - _p_stRayman->stTorso.a3_xPlace[1];
-    xLean = C_xLeansBack + C_xLeansAway * fmaxf(0.0f, a3_xBarrel[1] + p_stSizes->xBehindBarrel - p_stSizes->xStepBack);
-    memset(&stRayman.stTorso.a_a_xAxis, 0, sizeof(stRayman.stTorso.a_a_xAxis));
-    for (i = 0; i < 3; i++)
-        stRayman.stTorso.a_a_xAxis[i][i] = 1.0f;
-    stRayman.stHead = stRayman.stTorso;
-    stRayman.stTorso.a_a_xAxis[1][1] = stRayman.stTorso.a_a_xAxis[2][2] = cosf(xLean);
-    stRayman.stTorso.a_a_xAxis[1][2] = -sinf(xLean);
-    stRayman.stTorso.a_a_xAxis[2][1] = sinf(xLean);
-    stRayman.stTorso.a3_xPlace[1] += xBack;
-    /* to the side with it as well */
-    stRayman.stTorso.a3_xPlace[0] = a3_xBarrel[0];
-    for (i = 0; i < 2; i++)
+    fn_vAdd(a3_xBarrel, a3_xBarrel, _p_stFile->a3_xLoad, GLI_fn_xShouldered(a3_xBarrel));
+    fn_vGetLocals(&stRest, p_stSkeleton, _p_stRest);
+    for (i = 0; i < p_stSkeleton->lNbLimbs; i++)
     {
-        stRayman.a2_stFoot[i].a3_xPlace[0] += a3_xBarrel[0] - _p_stRayman->stTorso.a3_xPlace[0];
-        stRayman.a2_stFoot[i].a3_xPlace[1] += xBack;
-        stRayman.a2_stHand[i].a3_xPlace[0] = a3_xBarrel[0] + (i == 0 ? -p_stSizes->xBarrelSide : p_stSizes->xBarrelSide);
-        stRayman.a2_stHand[i].a3_xPlace[1] = a3_xBarrel[1] + p_stSizes->xHandsBehind;
-        stRayman.a2_stHand[i].a3_xPlace[2] = a3_xBarrel[2] - p_stSizes->xHandsBelow;
+        const GLI_tdstSkinLimb *p_stLimb = &p_stSkeleton->d_stLimb[i];
+
+        if (p_stLimb->ucKind != GLI_C_ucLimbArm)
+            continue;
+        for (j = 1, xReach = 0.0f; j < p_stLimb->ucNbBones; j++)
+            xReach += fn_xLengthOf(&stRest, p_stLimb->a4_ucBone[j]);
+        fn_vFindGrip(stRayman.a2_stHand[p_stLimb->ucSide].a3_xPlace, p_stSkeleton->p_stSizes, a3_xBarrel, _p_stTo->a_stBone[p_stLimb->a4_ucBone[0]].a3_xPlace,
+                     xReach * p_stSkeleton->p_stSizes->xArmStretch, p_stLimb->ucSide);
     }
     stFree = *_p_stTo;
-    GLI_fn_vPoseAsRayman(&stHolds, _p_stSkeleton, _p_stRest, &stRayman, GLI_C_lCarries);
-    GLI_fn_vMixBones(_p_stTo, _p_stSkeleton, &stFree, &stHolds, xHolds);
+    GLI_fn_vPoseAsRayman(&stHolds, p_stSkeleton, _p_stRest, &stRayman, GLI_C_lCarries);
+    GLI_fn_vMixBones(_p_stTo, p_stSkeleton, &stFree, &stHolds, xHolds);
+}
+
+/* how high the middle of the barrel is when it lies on these points there */
+static MTH_tdxReal fn_xLiesAt(const MTH_tdxReal *_d_xPoint, long _lNb, MTH_tdxReal _xX, MTH_tdxReal _xY)
+{
+    MTH_tdxReal xHeight = 0.0f;
+    long i;
+
+    for (i = 0; i < _lNb; i++)
+    {
+        const MTH_tdxReal xAside = _d_xPoint[3 * i] - _xX, xAhead = _d_xPoint[3 * i + 1] - _xY;
+
+        if (fabsf(xAside) < C_xBarrelRadius && fabsf(xAhead) < C_xBarrelHalf)
+            xHeight = fmaxf(xHeight, _d_xPoint[3 * i + 2] + sqrtf(C_xBarrelRadius * C_xBarrelRadius - xAside * xAside));
+    }
+    return xHeight - C_xBarrelPressed;
+}
+
+/* a body's faces in a pose, without its arms: of each its corners, the middles of its edges and its own. Returns how many */
+static long fn_lFindSurface(MTH_tdxReal *_d_xTo, const GLI_tdstSkinFile *_p_stFile, const GLI_tdstBones *_p_stPose)
+{
+    static const MTH_tdxReal s_a_a3_xOfCorner[C_lNbPointsOfFace][3] =
+    {
+        { 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, { 0.0f, 0.0f, 1.0f }, { 0.5f, 0.5f, 0.0f }, { 0.0f, 0.5f, 0.5f }, { 0.5f, 0.0f, 0.5f }, { 1.0f / 3.0f, 1.0f / 3.0f, 1.0f / 3.0f }
+    };
+    MTH_tdxReal a_a3_x[3][3];
+    long i, j, k, lNb = 0;
+
+    for (i = 0; i < _p_stFile->stBody.lNbFaces; i++)
+    {
+        const unsigned short *a_uwCorner = &_p_stFile->stBody.d_uwFace[6 * i];
+
+        if (fn_bIsOfArm(_p_stFile, a_uwCorner[0]))
+            continue;
+        for (j = 0; j < 3; j++)
+            fn_vPlacePoint(a_a3_x[j], _p_stFile, _p_stPose, a_uwCorner[j]);
+        for (j = 0; j < C_lNbPointsOfFace; j++, lNb++)
+        {
+            memset(&_d_xTo[3 * lNb], 0, 3 * sizeof(MTH_tdxReal));
+            for (k = 0; k < 3; k++)
+                fn_vAdd(&_d_xTo[3 * lNb], &_d_xTo[3 * lNb], a_a3_x[k], s_a_a3_xOfCorner[j][k]);
+        }
+    }
+    return lNb;
+}
+
+/* the joint of its right arm */
+static const MTH_tdxReal *fn_a3_xShoulder(const GLI_tdstSkinSkeleton *_p_stSkeleton, const GLI_tdstBones *_p_stPose)
+{
+    long i;
+
+    for (i = 0; i < _p_stSkeleton->lNbLimbs; i++)
+    {
+        if (_p_stSkeleton->d_stLimb[i].ucKind == GLI_C_ucLimbArm && _p_stSkeleton->d_stLimb[i].ucSide == 0)
+            return _p_stPose->a_stBone[_p_stSkeleton->d_stLimb[i].a4_ucBone[0]].a3_xPlace;
+    }
+    return _p_stPose->a_stBone[_p_stSkeleton->lWaist].a3_xPlace;
+}
+
+void GLI_fn_vFindLoad(MTH_tdxReal *_a3_xLoad, const GLI_tdstSkinFile *_p_stFile, const GLI_tdstBones *_p_stPose)
+{
+    MTH_tdxReal *d_xPoint = (MTH_tdxReal *)malloc((size_t)_p_stFile->stBody.lNbFaces * C_lNbPointsOfFace * 3 * sizeof(MTH_tdxReal));
+    const MTH_tdxReal *a3_xShoulder = fn_a3_xShoulder(&_p_stFile->stSkeleton, _p_stPose);
+    MTH_tdxReal xLeast = HUGE_VALF;
+    long i, j, lNb;
+
+    memset(_a3_xLoad, 0, 3 * sizeof(MTH_tdxReal));
+    if (d_xPoint == NULL)
+        return;
+    lNb = fn_lFindSurface(d_xPoint, _p_stFile, _p_stPose);
+    for (i = 0; i <= C_lLoadPlaces; i++)
+    {
+        for (j = 0; j <= C_lLoadPlaces; j++)
+        {
+            const MTH_tdxReal xAside = C_xLoadAside * (MTH_tdxReal)i / C_lLoadPlaces, xBack = C_xLoadBack * (MTH_tdxReal)j / C_lLoadPlaces;
+            /* beside the shoulder the arm is under it */
+            const MTH_tdxReal xHeight = fmaxf(fn_xLiesAt(d_xPoint, lNb, a3_xShoulder[0] - xAside, xBack), a3_xShoulder[2] + C_xBarrelRadius - C_xBarrelPressed);
+            /* not far off for the sake of a little lower */
+            const MTH_tdxReal xPrice = xHeight + C_xLoadOff * hypotf(xAside, xBack);
+
+            if (xPrice >= xLeast)
+                continue;
+            xLeast = xPrice;
+            _a3_xLoad[0] = a3_xShoulder[0] - xAside - gs_a3_xCarried[0];
+            _a3_xLoad[1] = xBack - gs_a3_xCarried[1];
+            _a3_xLoad[2] = xHeight - gs_a3_xCarried[2];
+        }
+    }
+    free(d_xPoint);
 }
 
 /* a point that a hand or a foot holds */
@@ -712,14 +872,6 @@ typedef struct tdstSpot_
     const MTH_tdxReal   *a3_xPoint;
     unsigned char       ucBone;
 } tdstSpot;
-
-/* a bone or what hangs on it */
-static long fn_bHangsOn(const GLI_tdstSkinSkeleton *_p_stSkeleton, long _lBone, long _lOn)
-{
-    while (_lBone != _lOn && _lBone >= 0)
-        _lBone = fn_lFatherOf(_p_stSkeleton, _lBone);
-    return _lBone == _lOn;
-}
 
 /* the form that a point of the body has in this frame, as the skin has it; NULL: one of which nothing is seen */
 static const MTH_tdxReal *fn_a3_xFormedPoint(const GLI_tdstSkinFile *_p_stFile, const unsigned char *_a_ucForm, long _lPoint)
@@ -739,21 +891,15 @@ static const MTH_tdxReal *fn_a3_xFormedPoint(const GLI_tdstSkinFile *_p_stFile, 
 /* returns how many */
 static long fn_lFindSpots(tdstSpot *_d_stSpot, const GLI_tdstSkinFile *_p_stFile, const unsigned char *_a_ucForm, long _lEnd)
 {
-    long i, j, lNb = 0;
+    long i, lNb = 0;
 
     for (i = 0; i < _p_stFile->stBody.lNbPoints; i++)
     {
-        const GLI_tdstSkinWeight *p_stWeight = &_p_stFile->stBody.d_stWeight[i];
-        long lMost = 0;
+        const unsigned char ucBone = fn_ucBoneOfPoint(&_p_stFile->stBody.d_stWeight[i]);
 
-        for (j = 1; j < 3; j++)
-        {
-            if (p_stWeight->a3_xWeight[j] > p_stWeight->a3_xWeight[lMost])
-                lMost = j;
-        }
-        if (!fn_bHangsOn(&_p_stFile->stSkeleton, p_stWeight->a4_ucMatrix[lMost], _lEnd))
+        if (!fn_bHangsOn(&_p_stFile->stSkeleton, ucBone, _lEnd))
             continue;
-        _d_stSpot[lNb].ucBone = p_stWeight->a4_ucMatrix[lMost];
+        _d_stSpot[lNb].ucBone = ucBone;
         _d_stSpot[lNb].a3_xPoint = fn_a3_xFormedPoint(_p_stFile, _a_ucForm, i);
         lNb += _d_stSpot[lNb].a3_xPoint != NULL;
     }

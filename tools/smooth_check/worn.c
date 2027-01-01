@@ -66,6 +66,26 @@ void POS_fn_vMulMatrixMatrix(POS_tdstCompletePosition *_p_stDest, POS_tdstComple
     _p_stDest->stTranslationVectorPriv.xZ = xZ;
 }
 void POS_fn_vSetTranslationVector(POS_tdstCompletePosition *_p_stMatrix, MTH3D_tdstVector *_p_stVector) { _p_stMatrix->stTranslationVectorPriv = *_p_stVector; }
+void POS_fn_vMulMatrixVector(MTH3D_tdstVector *_p_stDest, POS_tdstCompletePosition *_p_stMatrix, MTH3D_tdstVector *_p_stVector) { *_p_stDest = *_p_stVector; }
+void POS_fn_vMulMatrixVertex(MTH3D_tdstVector *_p_stDest, POS_tdstCompletePosition *_p_stMatrix, MTH3D_tdstVector *_p_stVertex)
+{
+    const MTH3D_tdstVector stFrom = _p_stMatrix->stTranslationVectorPriv;
+
+    _p_stDest->xX = stFrom.xX + _p_stVertex->xX;
+    _p_stDest->xY = stFrom.xY + _p_stVertex->xY;
+    _p_stDest->xZ = stFrom.xZ + _p_stVertex->xZ;
+}
+/* between two steps what is drawn has a matrix apart */
+static long gs_bBetween;
+static POS_tdstCompletePosition gs_stDrawn;
+ACP_tdxBool HIE_fn_bSetDrawnLocalMatrix(HIE_tdstSuperObject *_hObject, POS_tdstCompletePosition *_p_stMatrix)
+{
+    gs_stDrawn = *_p_stMatrix;
+    return gs_bBetween != 0;
+}
+/* so much of it is on the shoulder as the barrel is high */
+MTH_tdxReal GLI_fn_xShouldered(const MTH_tdxReal *_a3_xBarrel) { return _a3_xBarrel[2] > 1.0f ? 1.0f : _a3_xBarrel[2]; }
+long GLI_fn_lKindOfState(long _lState) { return _lState == 24 ? GLI_C_lCarries : GLI_C_lOnFeet; }
 ACP_tdxBool fn_bIsEngineInPause(void) { return FALSE; }
 unsigned char fn_ucGetNumberOfRLIFromCharacter(HIE_tdxHandleToSuperObject _hObject, unsigned char *_p_uc1, unsigned char *_p_uc2, MTH_tdxReal *_p_xPercent) { return gs_ucNbRLI; }
 
@@ -180,6 +200,83 @@ static void fn_vCheckMounts(void)
     g_stEngineStructure.g_hMainActor = NULL;
     HIE_fn_vStepSkin();
     M_CHECK(gs_stWorn.p_stFile == NULL);
+}
+
+/* what he carries is seen where the body has it, and stays where it is */
+static void fn_vCheckLoad(void)
+{
+    static tdstActor stRayman, stBarrel, stOther;
+    static HIE_tdstSuperObject stWorld, stPart;
+    static POS_tdstCompletePosition stPartMatrix;
+    static GLI_tdstSkinState a_stMove[GLI_C_lWaterState + 1];
+    static unsigned char ucMade;
+    const long lNbStates = GLI_C_lWaterState + 1;
+    MTH3D_tdstVector *p_stPlace = &stBarrel.stMatrix.stTranslationVectorPriv;
+
+    gs_stFile.lNbStates = lNbStates;
+    gs_stFile.d_stState = a_stMove;
+    gs_stFile.d_bToMake = &ucMade;
+    gs_stFile.a3_xLoad[0] = 0.25f;
+    gs_stFile.a3_xLoad[1] = 0.0f;
+    gs_stFile.a3_xLoad[2] = 1.0f;
+    fn_vMakeActor(&stRayman, lNbStates, 24, 0);
+    fn_vMakeActor(&stBarrel, 1, 0, 0);
+    fn_vMakeActor(&stOther, 1, 0, 0);
+    LST2_M_DynamicInitAnchor(&stWorld);
+    LST2_M_DynamicAddTail(&stWorld, &stOther.stObject);
+    LST2_M_DynamicAddTail(&stWorld, &stRayman.stObject);
+    LST2_M_DynamicAddTail(&stWorld, &stBarrel.stObject);
+    LST2_M_DynamicInitAnchor(&stRayman.stObject);
+    LST2_M_DynamicAddTail(&stRayman.stObject, &stPart);
+    stPart.ulTypeOfLinkedObject = HIE_C_ulPO;
+    stPart.hLocalMatrix = &stPartMatrix;
+    HIE_fn_SO_vSetFlags(&stPart, HIE_C_Flag_ulHidden);
+    stRayman.stMatrix.stTranslationVectorPriv.xX = 10.0f;
+    stPartMatrix.stTranslationVectorPriv.xZ = 0.5f;
+    p_stPlace->xX = 10.0f;
+    p_stPlace->xZ = 0.5f;
+    g_stEngineStructure.g_hMainActor = &stRayman.stObject;
+
+    HIE_fn_vStepSkin();
+    M_CHECK(gs_stLoad.hActor == &stBarrel.stObject);
+    /* half way to where it was raised to, the first time */
+    gs_bBetween = 1;
+    HIE_fn_vSetSkinBlend(0.5f);
+    HIE_fn_vRaiseLoad();
+    M_CHECK(fabsf(gs_stDrawn.stTranslationVectorPriv.xZ - 0.75f) < 0.001f && p_stPlace->xZ == 0.5f && !gs_stLoad.bMoved);
+    HIE_fn_vLowerLoad();
+    M_CHECK(p_stPlace->xZ == 0.5f);
+    /* on the step: for the draw only */
+    gs_bBetween = 0;
+    HIE_fn_vSetSkinBlend(1.0f);
+    stPartMatrix.stTranslationVectorPriv.xZ = p_stPlace->xZ = 1.5f;
+    HIE_fn_vStepSkin();
+    HIE_fn_vRaiseLoad();
+    M_CHECK(fabsf(p_stPlace->xZ - 2.5f) < 0.001f && fabsf(p_stPlace->xX - 10.25f) < 0.001f && stOther.stMatrix.stTranslationVectorPriv.xZ == 0.0f);
+    HIE_fn_vLowerLoad();
+    M_CHECK(p_stPlace->xZ == 1.5f && p_stPlace->xX == 10.0f);
+    HIE_fn_vLowerLoad();
+    M_CHECK(p_stPlace->xZ == 1.5f);
+    /* it has left his hands */
+    p_stPlace->xZ = 1.6f;
+    HIE_fn_vStepSkin();
+    HIE_fn_vRaiseLoad();
+    M_CHECK(gs_stLoad.hActor == NULL && p_stPlace->xZ == 1.6f);
+    /* in a state in which he carries nothing, and for Rayman himself */
+    p_stPlace->xZ = 1.5f;
+    stRayman.st3dData.h_CurrentState = &stRayman.a_stState[3];
+    HIE_fn_vStepSkin();
+    M_CHECK(gs_stLoad.hActor == NULL);
+    stRayman.st3dData.h_CurrentState = &stRayman.a_stState[24];
+    HIE_fn_vStepSkin();
+    M_CHECK(gs_stLoad.hActor == &stBarrel.stObject);
+    gs_p_stBody = NULL;
+    HIE_fn_vRaiseLoad();
+    M_CHECK(p_stPlace->xZ == 1.5f);
+    HIE_fn_vStepSkin();
+    M_CHECK(gs_stLoad.hActor == NULL);
+    gs_p_stBody = &gs_stFile;
+    gs_stFile.d_bToMake = NULL;
 }
 
 /* which samples are heard for a sound event */
@@ -338,6 +435,7 @@ int main(void)
 
     gs_p_stBody = &gs_stFile;
     fn_vCheckMounts();
+    fn_vCheckLoad();
     fn_vCheckSounds();
     fn_vCheckMoveSounds();
 

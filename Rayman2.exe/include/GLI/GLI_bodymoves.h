@@ -31,13 +31,16 @@ void GLI_fn_vHangAsRayman(GLI_tdstBones *_p_stTo, const GLI_tdstSkinSkeleton *_p
 
 /**********************************************************************************************/
 /* Name: GLI_fn_vCarryAsRayman */
-/* Goal: He has the barrel on his bent back. A body of another shape has no room there, and where */
-/*       the barrel is the game decides: it stands behind it, upright, with a hand on each side. */
-/*       Where he swings it back over his head to throw it, it makes a step back and leans away. */
+/* Goal: He has the barrel on his bent back. A body of another shape has no room there: it has */
+/*       it on its own shoulder or head, the skin's a3_xLoad from where he has it, with a hand on */
+/*       each side. The barrel is drawn there, too (HIE/HieSkin.c); the game's stays. */
 /*       _p_stTo: the pose without the barrel, which it is again as his hands let go */
 /**********************************************************************************************/
-void GLI_fn_vCarryAsRayman(GLI_tdstBones *_p_stTo, const GLI_tdstSkinSkeleton *_p_stSkeleton, const GLI_tdstBones *_p_stRest,
-                           const GLI_tdstRaymanPose *_p_stRayman);
+void GLI_fn_vCarryAsRayman(GLI_tdstBones *_p_stTo, const GLI_tdstSkinFile *_p_stFile, const GLI_tdstBones *_p_stRest, const GLI_tdstRaymanPose *_p_stRayman);
+/* for the skin's a3_xLoad: where the barrel lies lowest on the body, without its arms, in the pose it stands with it */
+void GLI_fn_vFindLoad(MTH_tdxReal *_a3_xLoad, const GLI_tdstSkinFile *_p_stFile, const GLI_tdstBones *_p_stPose);
+/* how much of a3_xLoad there is: 1 while he carries it, 0 where he has swung it away to throw it or is about to pick it up */
+MTH_tdxReal GLI_fn_xShouldered(const MTH_tdxReal *_a3_xBarrel);
 
 /**********************************************************************************************/
 /* Name: GLI_fn_vSitAsRayman */

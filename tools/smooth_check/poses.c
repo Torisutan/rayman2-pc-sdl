@@ -740,10 +740,15 @@ static void fn_vCheckJumps(const GLI_tdstSkinFile *p_stFile)
         M_CHECK(p_stFile->d_stState[s_a_lFloats[i]].ulMove == GLI_C_lLyFlyStart + i % 3);
 }
 
-/* he has the barrel on his back and on his hands, 1.1 long: she is behind it with a hand on each side, and not in it */
+/* where the middle of the barrel was in the game while he stands with it, and when it leaves his hands */
+static const float gs_a3_xCarriedAt[3] = { -0.23f, 0.08f, 1.57f }, gs_a3_xThrownAt[3] = { 0.14f, -0.51f, 2.53f };
+
+/* the barrel is on her shoulder, beside her head, and she on her own spot */
 static void fn_vCheckBarrel(const GLI_tdstSkinFile *p_stFile)
 {
-    static const long s_a_lHeld[] = { 99, 100, 103, 104, 105 };
+    static const long s_a_lHeld[] = { 99, 100, 103, 104, 105, C_lThrowState };
+    const long lStands = (long)p_stFile->d_stState[99].ulMove;
+    const float xBarrel = gs_a3_xCarriedAt[0] + p_stFile->a3_xLoad[0], xLow = gs_a3_xCarriedAt[2] + p_stFile->a3_xLoad[2] - 0.62f;
     long lNbBad = 0, lMove, i, j;
 
     for (i = 0; i < (long)(sizeof(s_a_lHeld) / sizeof(s_a_lHeld[0])); i++)
@@ -752,35 +757,32 @@ static void fn_vCheckBarrel(const GLI_tdstSkinFile *p_stFile)
         M_CHECK(lMove >= GLI_C_lNbLyMoves);
         for (j = 0; j < (long)p_stFile->d_stMove[lMove].ulNbFrames; j++)
         {
-            float xRight = fn_xBoneAt(p_stFile, lMove, j, GLI_C_lBoneHandRight, 0), xLeft = fn_xBoneAt(p_stFile, lMove, j, GLI_C_lBoneHandLeft, 0);
-            float xHands = fn_xBoneAt(p_stFile, lMove, j, GLI_C_lBoneHandRight, 1);
-
-            lNbBad += !(xLeft - xRight > 0.84f && xLeft - xRight < 1.0f);
-            lNbBad += !(fabsf(fn_xBoneAt(p_stFile, lMove, j, GLI_C_lBoneHandRight, 2) - fn_xBoneAt(p_stFile, lMove, j, GLI_C_lBoneHandLeft, 2)) < 0.1f);
-            /* her hands are 0.25 behind its middle */
-            lNbBad += !(fn_xBoneAt(p_stFile, lMove, j, GLI_C_lBoneHips, 1) - xHands > 0.35f);
-            lNbBad += !(fn_xBoneAt(p_stFile, lMove, j, GLI_C_lBoneTorso, 1) - xHands > 0.35f);
+            /* to throw it up she bends back a little more */
+            lNbBad += !(fabsf(fn_xBoneAt(p_stFile, lMove, j, GLI_C_lBoneHips, 1)) < (s_a_lHeld[i] == C_lThrowState ? 0.6f : 0.4f));
         }
     }
     M_CHECK(lNbBad == 0);
-    /* where its middle was in the game while he stands with it: -0.23, 0.08, 1.57 */
-    lMove = (long)p_stFile->d_stState[s_a_lHeld[0]].ulMove;
-    M_CHECK(fabsf(0.5f * (fn_xBoneAt(p_stFile, lMove, 0, GLI_C_lBoneHandRight, 0) + fn_xBoneAt(p_stFile, lMove, 0, GLI_C_lBoneHandLeft, 0)) + 0.23f) < 0.05f);
-    M_CHECK(fabsf(fn_xBoneAt(p_stFile, lMove, 0, GLI_C_lBoneHandRight, 1) - 0.33f) < 0.05f);
-    M_CHECK(fabsf(fn_xBoneAt(p_stFile, lMove, 0, GLI_C_lBoneHandRight, 2) - 1.52f) < 0.05f);
-    /* picks it up and throws it from where he is */
-    lMove = (long)p_stFile->d_stState[C_lPickUpState].ulMove;
-    M_CHECK(fabsf(fn_xBoneAt(p_stFile, lMove, 0, GLI_C_lBoneHips, 1)) < 0.2f);
-    lMove = (long)p_stFile->d_stState[C_lThrowState].ulMove;
-    for (i = 0; i <= C_lThrowsAt; i++)
+    M_CHECK(fabsf(fn_xBoneAt(p_stFile, lStands, 0, GLI_C_lBoneHips, 1)) < 0.3f);
+    M_CHECK(xLow > fn_xBoneAt(p_stFile, lStands, 0, GLI_C_lBoneArmRight, 2) - 0.1f && xLow < fn_xBoneAt(p_stFile, lStands, 0, GLI_C_lBoneNeck, 2) + 0.5f);
+    M_CHECK(fn_xBoneAt(p_stFile, lStands, 0, GLI_C_lBoneNeck, 0) - xBarrel > 0.62f);
+}
+
+/* all of it where he carries it, nothing of it where he takes it or lets it go, and no jump between */
+static void fn_vCheckShouldered(void)
+{
+    float a3_xPlace[3], xBefore = 1.0f, xNow;
+    int i, j;
+
+    M_CHECK(GLI_fn_xShouldered(gs_a3_xCarriedAt) > 0.999f);
+    M_CHECK(GLI_fn_xShouldered(gs_a3_xThrownAt) == 0.0f);
+    for (i = 1; i <= 100; i++)
     {
-        for (j = GLI_C_lBoneNeck; j <= GLI_C_lBoneHips; j++)
-            M_CHECK(fn_xBoneAt(p_stFile, lMove, i, j, 1) - fn_xBoneAt(p_stFile, lMove, i, GLI_C_lBoneHandRight, 1) > 0.35f);
-        /* her face, ahead of the neck, when it is as high as the barrel */
-        M_CHECK(fn_xBoneAt(p_stFile, lMove, i, GLI_C_lBoneHandRight, 2) < 1.75f
-                || fn_xBoneAt(p_stFile, lMove, i, GLI_C_lBoneNeck, 1) - fn_xBoneAt(p_stFile, lMove, i, GLI_C_lBoneHandRight, 1) > 0.6f);
+        for (j = 0; j < 3; j++)
+            a3_xPlace[j] = gs_a3_xCarriedAt[j] + 0.01f * (float)i * (gs_a3_xThrownAt[j] - gs_a3_xCarriedAt[j]);
+        xNow = GLI_fn_xShouldered(a3_xPlace);
+        M_CHECK(xNow <= xBefore && xBefore - xNow < 0.05f);
+        xBefore = xNow;
     }
-    M_CHECK(fabsf(fn_xBoneAt(p_stFile, lMove, (long)p_stFile->d_stMove[lMove].ulNbFrames - 1, GLI_C_lBoneHips, 1)) < 0.2f);
 }
 
 /* as the game does it, but all of its moves */
@@ -840,11 +842,17 @@ static void fn_vCheckFollowing(const GLI_tdstSkinFile *p_stFile)
                 for (k = 0; k < 3; k++)
                     lNbBad += !(fabsf(a2_a3_x[lSide][k] - p_stHis->d_stPose[j].a2_stHand[lSide].a3_xPlace[k]) < 0.02f);
             }
-            /* the barrel is between the hands */
+            /* both hands are on the barrel, one at each side */
             if (lState == C_lHoldState)
             {
-                lNbBad += !(fabsf(a2_a3_x[1][0] - a2_a3_x[0][0] - 2.0f * p_stSizes->xBarrelSide) < 0.1f);
-                lNbBad += !(fabsf(a2_a3_x[1][2] - a2_a3_x[0][2]) < 0.1f);
+                for (lSide = 0; lSide < 2; lSide++)
+                {
+                    const float xAside = a2_a3_x[lSide][0] - gs_a3_xCarriedAt[0] - p_stFile->a3_xLoad[0], xUp = a2_a3_x[lSide][2] - gs_a3_xCarriedAt[2] - p_stFile->a3_xLoad[2];
+
+                    lNbBad += !(fabsf(sqrtf(xAside * xAside + xUp * xUp) - p_stSizes->xBarrelSide) < 0.1f);
+                    lNbBad += !(fabsf(a2_a3_x[lSide][1] - gs_a3_xCarriedAt[1] - p_stFile->a3_xLoad[1]) < 0.6f);
+                    lNbBad += !(lSide == 0 ? xAside < 0.0f : xAside > 0.0f);
+                }
             }
         }
     }
@@ -1001,6 +1009,7 @@ static void fn_vCheckDoll(const char *szLevels)
     M_CHECK(p_stFile->lNbMoves == 1 + p_stFile->lNbFollowed + 48 && p_stFile->d_stState[0].ulMove == 0);
     fn_vCheckFollowing(p_stFile);
     M_CHECK(fabsf(p_stFile->xSeat - C_xDollSeat) < 0.001f);
+    fn_vCheckShouldered();
     fn_vCheckRiding(p_stFile, 0.4f);
     for (i = 0; i < p_stFile->lNbFollowed; i++)
     {
