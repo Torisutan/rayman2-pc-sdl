@@ -479,13 +479,22 @@ static void fn_vAddChosen(void)
 
 void GLI_fn_vMarkSkinTextures(void)
 {
-    long lSlot, lNumber;
+    long lSlot, lNumber, i;
 
     fn_vInstallSkins();
     for (lSlot = 0; lSlot < C_lNbTextureSlots; lSlot++)
     {
         if (GLI_gs_aDEFTableOfTextureAlreadyRead[lSlot] != NULL && fn_p_stOwnerOf(GLI_gs_aDEFTableOfTextureAlreadyRead[lSlot], &lNumber) != NULL)
             GLI_gs_aDEFTableOfTextureMemoryChannels[lSlot] = C_ulSkinChannel;
+    }
+    /* what the driver has, whether a level load left it in the table or not */
+    for (i = 0; i < gs_lNbInstalled; i++)
+    {
+        for (lNumber = 0; lNumber < gs_a_stInstalled[i].p_stFile->lNbTextures; lNumber++)
+        {
+            if (gs_a_stInstalled[i].a_stTexture[lNumber].bIsAvailable)
+                fn_vAddTexture(&gs_a_stInstalled[i].a_stTexture[lNumber]);
+        }
     }
 }
 
