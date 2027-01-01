@@ -26,11 +26,17 @@ typedef struct GAM_tdstDCImage_
 
 extern GAM_tdstDCImage GAM_g_a_stDCImage[GAM_C_lDCNbImages];
 
-/* Reads FIX.DAT, LEVEL/LEVEL.DAT and TEXTS/LANGUAGE.LNG of the folder szFolder, and sets the
-   sound references FIX.TMP and LEVEL/LEVEL.TMP name to NULL (no Dreamcast sound yet).
+/* Reads FIX.DAT, LEVEL/LEVEL.DAT and TEXTS/LANGUAGE.LNG of the folder szFolder, and writes the
+   identifiers of the sound events FIX.TMP and LEVEL/LEVEL.TMP name into their slots.
    Returns 0 when a file is missing or does not look like the Dreamcast data. */
 extern unsigned char fn_bDCLoadImages(const char *szFolder, const char *szLevel, const char *szLanguage);
 extern void fn_vDCFreeImages(void);
+/* The sound banks the images' events name, loaded in place of the last level's */
+extern void fn_vDCLoadSoundBanks(void);
+/* An identifier of the disc (bank << 16 | element) as the sound module's; 0 for none */
+extern unsigned long fn_ulDCSoundEvent(unsigned long ulValue);
+/* After fn_lDCRelocateSlots: every sound slot from its event's identifier to the event */
+extern void fn_vDCResolveSounds(void);
 /* Memory of the Dreamcast data (images, the animation bank's buffers): the game module's
    dynamic allocation, zeroed; NULL when it runs out */
 extern void *fn_p_vDCAlloc(unsigned long ulSize);

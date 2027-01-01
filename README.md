@@ -43,13 +43,17 @@ You need your own copy of the game. This repository contains no game data and no
 - Grass for Modern graphics, released in v0.10.0
 - Surface depth for Modern graphics: planks, carved stones, cages, released in v0.10.0
 - Skin select: a smooth Rayman beside the original, released in v0.10.0
+- Reading the Dreamcast level files
+
+**New since v0.10.0** (in the next release):
+
+- New: Dreamcast levels
 
 **In progress:**
 
 - Windows (32- and 64-bit) and Linux: builds released; all play identically (2026-12-25)
 - macOS: an app for Intel and Apple silicon, with OpenGL or Metal, with Metal also Modern graphics (2027-01-01); a play test on Apple silicon open
 - Loading without stutter: music, saving, level changes and the start done (2026-12-26); a test on a slow machine open
-- Reading the Dreamcast level files: inventory done (2026-11-29), loading open
 
 **Planned:** Homebrew ports (PSP, Wii U, the first Xbox); Path traced renderer.
 

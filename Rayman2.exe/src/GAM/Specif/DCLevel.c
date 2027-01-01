@@ -33,6 +33,7 @@
 #include "GAM/Family.h"
 #include "GAM.h"
 #include "GAM/Specif/PC_Init.h"
+#include "GAM/Initeng.h"
 #include "GAM/ObjType.h"
 #include "GAM/GAM_advset.h"
 #include "GAM/STRUCTUR/Engmode.h"
@@ -51,6 +52,12 @@
 #include "GAM/Specif/DCWalk.h"
 #include "GAM/Specif/DCConv.h"
 #include "GAM/Specif/DCInput.h"
+#include "SND/snddef.h"
+#include "SND/SND.h"
+#include "SND/sndres.h"
+#include "SND/sndevent.h"
+#include "SND/sndldbin.h"
+#include "SND/Specif/DCBnk.h"
 #if defined(RAYMAN2_WIDE_LEVELS)
 #include "GAM/Specif/WideLoad.h"
 #endif /* RAYMAN2_WIDE_LEVELS */
@@ -753,7 +760,13 @@ static void fn_vDCLevelName(char *szLevel)
     fn_vDCUpper(szLevel);
 }
 
-/* The level's images, its slots found and the structures of another layout rebuilt */
+/* The level's start sound (the music): level header dword 42, as the sound module's identifier */
+static unsigned long fn_ulDCMapMusic(void)
+{
+    return fn_ulDCSoundEvent(fn_ulDCHeaderValue(GAM_C_lDCLevel, 42));
+}
+
+/* The level's images, its slots found and the structures of another layout rebuilt, its sound banks */
 static unsigned char fn_bDCOpenLevel(const char *szLevel)
 {
     char szLanguage[32];
@@ -779,6 +792,9 @@ static unsigned char fn_bDCOpenLevel(const char *szLevel)
     }
     SDL_Log("DCLoad: %s: %lu slots, %lu anomalies, %lu unaligned; %lu rebuilt, %lu unmapped",
             szLevel, stWalk.ulSlots, stWalk.ulAnomalies, stWalk.ulUnaligned, stConv.ulElements, stConv.ulUnmapped);
+    SND_fn_vSetDCLanguage(szLanguage);
+    fn_ulDCMapMusic();      /* its bank, too */
+    fn_vDCLoadSoundBanks();
     return 1;
 }
 
@@ -899,6 +915,8 @@ void fn_vDCLoadWideLevel(void)
     fn_vDCInputReserveEntries();
 
     /* level header (docs/PLAN.md, 4.3c1 header map) */
+    GAM_fn_vWideSetRoot(eWideRootMapMusic, 0, fn_ulDCMapMusic() != 0, 0);
+    GAM_fn_vWideSetRoot(eWideRootMapMusic, 1, fn_ulDCMapMusic(), 0);
     fn_vDCRoot(eWideRootActualWorld, 0, 13);
     fn_vDCRoot(eWideRootDynamicWorld, 0, 14);
     fn_vDCRoot(eWideRootInactiveDynamicWorld, 0, 15);
@@ -972,6 +990,8 @@ void fn_vDCLoadLevel(void)
         return;
     }
 
+    fn_vDCResolveSounds();
+
     /* the PC level's AI models, for the input map, while the PC reader's globals stand */
     fn_vDCInputNotePCModels();
 
@@ -1001,6 +1021,9 @@ void fn_vDCLoadLevel(void)
     g_stEngineStructure.g_hNextMainActor = (HIE_tdstSuperObject *)fn_p_vDCHeader(GAM_C_lDCLevel, 31);
     g_stEngineStructure.h_StdCamCaracter = (HIE_tdstSuperObject *)fn_p_vDCHeader(GAM_C_lDCLevel, 32);
     g_stEngineStructure.lSubMapNumber = (long)fn_ulDCHeaderValue(GAM_C_lDCLevel, 33);
+    g_stBeginMapSoundEvent.Id = (tdxId)fn_ulDCMapMusic();
+    g_bBeginMapSoundEventFlag = (ACP_tdxBool)(g_stBeginMapSoundEvent.Id != 0);
+    g_stBeginMapSoundEvent.pstPtr = g_bBeginMapSoundEventFlag ? SND_fn_pGetBinEvent(g_stBeginMapSoundEvent.Id) : NULL;
     fn_vDCLinkLists();
     fn_vDCFixCharacters();
     fn_vDCSectorLists();

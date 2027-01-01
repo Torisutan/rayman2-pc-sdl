@@ -34,6 +34,9 @@
 #include "TMP/ErmTmp.h"
 #include "GAM/GAM_userdir.h"
 #include "GAM/GAM_advset.h"
+#if defined(RAYMAN2_DREAMCAST_LEVELS)
+#include "GAM/Specif/DCLoad.h"
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
 
 #include "acp_base.h"
 #include "HDL/HDL.h"
@@ -641,8 +644,14 @@ void __cdecl SNA_fn_vReadLevelDescLevelSoundBanks(void)
     unsigned int ulCount;
     unsigned int ulBanks[500];
     unsigned int *p_ulBank;
+    unsigned char bLoad = 1;
 
-    SND_fn_bStartLoadBanks();
+#if defined(RAYMAN2_DREAMCAST_LEVELS)
+    /* the Dreamcast level loads its own (GAM/Specif/DCLevel.c) */
+    bLoad = (unsigned char)!fn_bDCMode();
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
+    if (bLoad)
+        SND_fn_bStartLoadBanks();
     SNA_fn_vReadLongFromFile(&ulCmd);
     while (ulCmd != 0xffff)
     {
@@ -656,7 +665,8 @@ void __cdecl SNA_fn_vReadLevelDescLevelSoundBanks(void)
                 p_ulBank = ulBanks;
                 do
                 {
-                    SND_fn_bInitBank((int)*p_ulBank);
+                    if (bLoad)
+                        SND_fn_bInitBank((int)*p_ulBank);
                     p_ulBank = p_ulBank + 1;
                     ulCount = ulCount - 1;
                 } while (ulCount != 0);
@@ -664,12 +674,14 @@ void __cdecl SNA_fn_vReadLevelDescLevelSoundBanks(void)
             break;
         case 0x5e:
             ulCount = SNA_fn_lReadLongFromFile();
-            SND_fn_bInitBank((int)ulCount);
+            if (bLoad)
+                SND_fn_bInitBank((int)ulCount);
             break;
         }
         SNA_fn_vReadLongFromFile(&ulCmd);
     }
-    SND_fn_bEndLoadBanks();
+    if (bLoad)
+        SND_fn_bEndLoadBanks();
 }
 
 /* 0x00450850 */

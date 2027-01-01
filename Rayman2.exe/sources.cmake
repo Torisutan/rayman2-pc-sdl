@@ -109,3 +109,4 @@ set(R2_DREAMCAST_SOURCES)
 r2_sources(R2_DREAMCAST_SOURCES GAM/Specif DCConv.c DCInput.c DCLevel.c DCLoad.c DCScript.c
   DCWalk.c)
 r2_sources(R2_DREAMCAST_SOURCES GLI GLI_pvr.c GLI_pvrtex.c)
+r2_sources(R2_DREAMCAST_SOURCES SND/Specif DCBnk.c)

@@ -6,6 +6,10 @@ not listed here.
 
 ## Unreleased
 
+- **New: Dreamcast levels** (Port Options; needs your own Dreamcast disc, its `DCDATA` folder beside the game; takes effect at the next
+  start): the game plays the Dreamcast version's levels, with their textures, scripts and sound. The levels only the console has
+  are there, too. Without the folder the entry is greyed out.
+
 ## v0.10.0 (2027-01-01)
 
 Grass, depth in planks and stones, a smoother Rayman and texture packs, all by unbelievableflavour. All of it is off at first

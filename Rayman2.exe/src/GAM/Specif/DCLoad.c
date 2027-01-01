@@ -24,6 +24,12 @@
 #include "MMG/Specif/PC_CpaMmg.h"
 #include "MMG/CpaMmg.h"
 #include "GAM/Specif/DCLoad.h"
+#include "GAM/Specif/DCWalk.h"
+#include "GAM/Specif/DCConv.h"
+#include "SND/snddef.h"
+#include "SND/SND.h"
+#include "SND/sndldbin.h"
+#include "SND/Specif/DCBnk.h"
 
 /* the game module (GAM/GAM_types.h) */
 extern unsigned char g_ucGameModuleId;
@@ -32,12 +38,29 @@ extern unsigned char g_ucGameModuleId;
 #define C_lLevelBaseOffset  0x94    /* level header dword 37 */
 #define C_lTextsBaseOffset  0x00    /* fix header dword 0 */
 
+#define C_ulSectorSoundEventSize    12  /* sector, event, next: as rebuilt */
+
 GAM_tdstDCImage GAM_g_a_stDCImage[GAM_C_lDCNbImages];
+
+/* the .TMP files of the fix and the level: their sound pairs (slot, identifier) */
+static unsigned char *gs_a_d_ucSoundPairs[GAM_C_lDCLevel + 1];
+static unsigned long gs_a_ulFirstPair[GAM_C_lDCLevel + 1];
+static unsigned long gs_a_ulNbPairs[GAM_C_lDCLevel + 1];
+/* the banks the level's events name */
+static unsigned char gs_a_bDCBank[SND_C_lDCMaxBanks];
 
 static unsigned long fn_ulGet32(const unsigned char *p_ucData)
 {
     return (unsigned long)p_ucData[0] | ((unsigned long)p_ucData[1] << 8)
          | ((unsigned long)p_ucData[2] << 16) | ((unsigned long)p_ucData[3] << 24);
+}
+
+static void fn_vPut32(unsigned char *p_ucData, unsigned long ulValue)
+{
+    p_ucData[0] = (unsigned char)ulValue;
+    p_ucData[1] = (unsigned char)(ulValue >> 8);
+    p_ucData[2] = (unsigned char)(ulValue >> 16);
+    p_ucData[3] = (unsigned char)(ulValue >> 24);
 }
 
 void *fn_p_vDCAlloc(unsigned long ulSize)
@@ -124,20 +147,42 @@ static unsigned char fn_bAppendLevelEvents(void)
     return 1;
 }
 
+unsigned long fn_ulDCSoundEvent(unsigned long ulValue)
+{
+    if ((long)(ulValue >> 16) >= SND_C_lDCMaxBanks)
+        return 0;
+    gs_a_bDCBank[ulValue >> 16] = 1;
+    return ulValue + ((unsigned long)SND_C_lDCBank << 16);
+}
+
+void fn_vDCLoadSoundBanks(void)
+{
+    long lBank;
+
+    SND_fn_bStartLoadBanks();
+    for (lBank = 0; lBank < SND_C_lDCMaxBanks; lBank++)
+    {
+        if (gs_a_bDCBank[lBank])
+            SND_fn_bInitBank((int)(SND_C_lDCBank + lBank));
+    }
+    SND_fn_bEndLoadBanks();
+}
+
 /* The sound references: the console resolves them at load from the (slot, value) pairs of
    the .TMP files, each value an element of a sound bank (bank << 16 | element). FIX.TMP
    holds only the pairs, their count is fix header dword 40; LEVEL.TMP has a header (0x10,
-   node count, offset of the pairs, their count). Without the Dreamcast sound (docs/PLAN.md)
-   every slot is NULL, which the PC's sound module takes as no sound. Measured, all levels:
-   every slot lies in its image on a dword; the images hold 0 there (8255 script node
-   parameters), 0x88888888 (8140 event table entries' p_xEvent, and 147 in the fix) or
-   0xCDCDCDCD (197). */
-static unsigned char fn_bClearSoundSlots(const char *szPath, long lImage)
+   node count, offset of the pairs, their count). Measured, all levels: every slot lies in its
+   image on a dword; the images hold 0 there (8255 script node parameters), 0x88888888 (8140
+   event table entries' p_xEvent, and 147 in the fix) or 0xCDCDCDCD (197).
+   Here the slot takes the event's identifier (fn_ulDCSoundEvent), which the rebuilt structures
+   copy; the event itself once the banks are there: a native object's from the identifier
+   (MMG/SNA_wide.c), the relocated images' by fn_vDCResolveSounds. */
+static unsigned char fn_bSoundSlots(const char *szPath, long lImage)
 {
     unsigned char *p_ucData;
     unsigned char *p_ucSlot;
-    unsigned long ulFirst;
-    unsigned long ulCount;
+    unsigned long ulFirst = 0;
+    unsigned long ulCount = 0;
     unsigned long ulPair;
     unsigned long ulSlot;
     unsigned long ulSize;
@@ -166,11 +211,55 @@ static unsigned char fn_bClearSoundSlots(const char *szPath, long lImage)
             if (p_ucSlot == NULL || (ulSlot & 3) != 0 || fn_p_ucDCAddress(ulSlot + 3) != p_ucSlot + 3)
                 bOk = 0;
             else
-                memset(p_ucSlot, 0, 4);
+                fn_vPut32(p_ucSlot, fn_ulDCSoundEvent(fn_ulGet32(p_ucData + ulFirst + 8 * ulPair + 4)));
         }
     }
-    fn_vDCFree(p_ucData);
+    if (bOk)
+    {
+        gs_a_d_ucSoundPairs[lImage] = p_ucData;
+        gs_a_ulFirstPair[lImage] = ulFirst;
+        gs_a_ulNbPairs[lImage] = ulCount;
+    }
+    else
+        fn_vDCFree(p_ucData);
     return bOk;
+}
+
+/* The slot's identifier as the event's address (4-byte pointers, as fn_lDCRelocateSlots) */
+static void fn_vResolveSound(unsigned char *p_ucSlot)
+{
+    unsigned long ulBinId = fn_ulGet32(p_ucSlot);
+
+    if (ulBinId != 0)
+        fn_vPut32(p_ucSlot, (unsigned long)(size_t)SND_fn_pGetBinEvent(ulBinId));
+}
+
+void fn_vDCResolveSounds(void)
+{
+    GAM_tdstDCConvRange *p_stRange;
+    unsigned char *p_ucSlot;
+    unsigned long ulNbRanges;
+    unsigned long ulElement;
+    unsigned long ulPair;
+    long lImage;
+
+    for (lImage = GAM_C_lDCFix; lImage <= GAM_C_lDCLevel; lImage++)
+    {
+        for (ulPair = 0; ulPair < gs_a_ulNbPairs[lImage]; ulPair++)
+            fn_vResolveSound(fn_p_ucDCAddress(fn_ulGet32(gs_a_d_ucSoundPairs[lImage] + gs_a_ulFirstPair[lImage] + 8 * ulPair)));
+    }
+    /* the sectors' sound events are rebuilt (sector, event, next): the copies' */
+    for (ulNbRanges = fn_ulDCConvRanges(&p_stRange); ulNbRanges > 0; ulNbRanges--, p_stRange++)
+    {
+        if (p_stRange->ulKind != eVisitSoundEvent)
+            continue;
+        for (ulElement = 0; ulElement < p_stRange->ulCount; ulElement++)
+        {
+            p_ucSlot = fn_p_ucDCAddress(p_stRange->ulNew + C_ulSectorSoundEventSize * ulElement + 4);
+            if (p_ucSlot != NULL)
+                fn_vResolveSound(p_ucSlot);
+        }
+    }
 }
 
 unsigned char fn_bDCLoadImages(const char *szFolder, const char *szLevel, const char *szLanguage)
@@ -203,10 +292,11 @@ unsigned char fn_bDCLoadImages(const char *szFolder, const char *szLevel, const 
     if (!fn_bAppendLevelEvents())
         goto Fail;
     sprintf(szPath, "%s/FIX.TMP", szFolder);
-    if (!fn_bClearSoundSlots(szPath, GAM_C_lDCFix))
+    memset(gs_a_bDCBank, 0, sizeof(gs_a_bDCBank));
+    if (!fn_bSoundSlots(szPath, GAM_C_lDCFix))
         goto Fail;
     sprintf(szPath, "%s/%s/%s.TMP", szFolder, szLevel, szLevel);
-    if (!fn_bClearSoundSlots(szPath, GAM_C_lDCLevel))
+    if (!fn_bSoundSlots(szPath, GAM_C_lDCLevel))
         goto Fail;
     return 1;
 
@@ -224,6 +314,12 @@ void fn_vDCFreeImages(void)
         fn_vDCFree(GAM_g_a_stDCImage[lImage].p_ucData);
         fn_vDCFree(GAM_g_a_stDCImage[lImage].p_ucSlot);
         memset(&GAM_g_a_stDCImage[lImage], 0, sizeof(GAM_tdstDCImage));
+    }
+    for (lImage = GAM_C_lDCFix; lImage <= GAM_C_lDCLevel; lImage++)
+    {
+        fn_vDCFree(gs_a_d_ucSoundPairs[lImage]);
+        gs_a_d_ucSoundPairs[lImage] = NULL;
+        gs_a_ulNbPairs[lImage] = 0;
     }
 }
 

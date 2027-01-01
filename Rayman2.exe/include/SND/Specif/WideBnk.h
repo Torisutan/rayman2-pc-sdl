@@ -14,12 +14,13 @@
 
 #include "SND/sndres.h"
 #include "SND/sndfile.h"
+#include "SND/Specif/PC_Sndldbin.h"
 
 /* Reads the bank's head and primary part (the image up to its first sample data); fills
    _p_stHead at the native layout (list anchors as the file's offsets, data offsets moved by
    the native primary part's size). Returns the image to give SND_fn_bWideBankConvert, or
    NULL (the bank cannot be read) */
-unsigned char *SND_fn_p_ucWideBankRead(tdhSndFile _hFile, tdstSndBankHead *_p_stHead, char *_szFileName);
+unsigned char *SND_fn_p_ucWideBankRead(SND_tdstBankFile *_p_stFile, tdstSndBankHead *_p_stHead, char *_szFileName);
 
 /* Builds the events, resources and arrays of the image after the head _p_stData holds (its
    size: _p_stData->ulOffsetMPEG), list anchors as addresses; frees the image */

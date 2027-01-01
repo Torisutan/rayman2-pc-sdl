@@ -89,6 +89,22 @@ unsigned long SND_fn_ulSeekFileSnd(tdhSndFile hFile,unsigned long ulOffset,unsig
 	return lPosition < 0 ? C_ulFileFailed : (unsigned long)lPosition;
 }
 
+/* the file's size; the position stays */
+unsigned long SND_fn_dwGetSizeFileSnd(tdhSndFile hSndFile)
+{
+	long lPosition;
+	long lSize;
+
+	if (SND_M_bIsNoFile(hSndFile))
+		return C_ulFileFailed;
+	lPosition = ftell((FILE *)hSndFile);
+	if (lPosition < 0 || fseek((FILE *)hSndFile,0,SEEK_END) != 0)
+		return C_ulFileFailed;
+	lSize = ftell((FILE *)hSndFile);
+	fseek((FILE *)hSndFile,lPosition,SEEK_SET);
+	return lSize < 0 ? C_ulFileFailed : (unsigned long)lSize;
+}
+
 /* closing no file fails and does nothing, as CloseHandle on an invalid handle */
 int SND_fn_bCloseFileSnd(tdhSndFile hFile)
 {

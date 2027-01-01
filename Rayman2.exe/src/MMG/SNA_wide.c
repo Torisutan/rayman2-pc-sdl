@@ -817,6 +817,22 @@ void SNA_fn_vWideLoadSoundEvent(void *_p_vField, SNA_tdxWideAddress _xSlot)
     unsigned long ulLow, ulHigh, ulMiddle;
     void *p_vEvent = NULL;
 
+#if defined(RAYMAN2_DREAMCAST_LEVELS)
+    {
+        /* a Dreamcast image: the slot holds the event's identifier itself, 0 none (GAM/Specif/DCLoad.c) */
+        tdstBlock *p_stBlock = fn_p_stBlockOf(_xSlot);
+
+        if (p_stBlock != NULL && p_stBlock->ucModule == C_ucDCModule)
+        {
+            unsigned long ulBinId = SNA_fn_ulWideReadDword(_xSlot);
+
+            if (ulBinId != 0)
+                p_vEvent = (void *)SND_fn_pGetBinEvent(ulBinId);
+            memcpy(_p_vField, &p_vEvent, sizeof(void *));
+            return;
+        }
+    }
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
     p_stSound = &gs_a_stSound[SNA_fn_bWideIsFix(_xSlot) ? C_lAliasFix : C_lAliasLevel];
     ulLow = 0;
     ulHigh = p_stSound->ulNbSlots;

@@ -446,7 +446,7 @@ static unsigned long fn_ulNativeArraySize(const unsigned char *_p_ucResource, un
     return ulNative;
 }
 
-unsigned char *SND_fn_p_ucWideBankRead(tdhSndFile _hFile, tdstSndBankHead *_p_stHead, char *_szFileName)
+unsigned char *SND_fn_p_ucWideBankRead(SND_tdstBankFile *_p_stFile, tdstSndBankHead *_p_stHead, char *_szFileName)
 {
     unsigned char a_ucHead[C_ulRetailHeadSize];
     unsigned char *p_ucRetail;
@@ -462,7 +462,7 @@ unsigned char *SND_fn_p_ucWideBankRead(tdhSndFile _hFile, tdstSndBankHead *_p_st
     unsigned long ulShift;
 
     strncpy(gs_szBankName, _szFileName != NULL ? _szFileName : "?", sizeof(gs_szBankName) - 1);
-    if (SND_fn_dwReadFileSnd(_hFile, C_ulRetailHeadSize, a_ucHead) != C_ulRetailHeadSize)
+    if (SND_fn_ulReadBankFile(_p_stFile, C_ulRetailHeadSize, a_ucHead) != C_ulRetailHeadSize)
         return NULL;
     ulEvents = fn_ulGet32(a_ucHead + 4);
     ulNbEvents = fn_ulGet32(a_ucHead + 8);
@@ -477,7 +477,7 @@ unsigned char *SND_fn_p_ucWideBankRead(tdhSndFile _hFile, tdstSndBankHead *_p_st
     if (p_ucRetail == NULL)
         return NULL;
     memcpy(p_ucRetail, a_ucHead, C_ulRetailHeadSize);
-    if (SND_fn_dwReadFileSnd(_hFile, ulRetailEnd - C_ulRetailHeadSize, p_ucRetail + C_ulRetailHeadSize)
+    if (SND_fn_ulReadBankFile(_p_stFile, ulRetailEnd - C_ulRetailHeadSize, p_ucRetail + C_ulRetailHeadSize)
         != ulRetailEnd - C_ulRetailHeadSize)
     {
         SND_fn_vFreeSnd(p_ucRetail);

@@ -1,5 +1,6 @@
 #include <stddef.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "SND/snddef.h"
@@ -21,6 +22,9 @@
 #if defined(RAYMAN2_WIDE_LEVELS)
 #include "SND/Specif/WideBnk.h"
 #endif /* RAYMAN2_WIDE_LEVELS */
+#if defined(RAYMAN2_DREAMCAST_LEVELS)
+#include "SND/Specif/DCBnk.h"
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
 
 #define SND_fn_bCanFreeDataMPEG()   FALSE
 #define SND_fn_bCanFreeDataMidi()   FALSE
@@ -134,9 +138,44 @@ SND_PC_tdstBankDescElt *fn_pstAddBankDescriptor(int lBankId, int lLevel)
     return pElt;
 }
 
+/* The bank's file, or a Dreamcast bank's image; szPath its path, for the errors */
+static int fn_bOpenBank(SND_tdstBankFile *_p_stFile, SND_PC_tdstBankDescElt *pElt, char *szPath)
+{
+    memset(_p_stFile, 0, sizeof(SND_tdstBankFile));
+    _p_stFile->hFile = OPENFILESND_FAILED;
+#if defined(RAYMAN2_DREAMCAST_LEVELS)
+    if (SND_M_bIsDCBank(pElt->lId))
+    {
+        strcpy(szPath, pElt->szFileName);
+        _p_stFile->d_ucImage = SND_fn_p_ucDCBankImage(pElt->lId, &_p_stFile->ulSize);
+        return _p_stFile->d_ucImage != NULL;
+    }
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
+    _p_stFile->hFile = SND_fn_hResolveAndOpenFile((char *)pElt->szFileName, szPath);
+    return _p_stFile->hFile != OPENFILESND_FAILED;
+}
+
+static void fn_vCloseBank(SND_tdstBankFile *_p_stFile)
+{
+    if (_p_stFile->hFile != OPENFILESND_FAILED)
+        SND_fn_vCloseFileSnd(_p_stFile->hFile);
+    free(_p_stFile->d_ucImage);
+}
+
+unsigned long SND_fn_ulReadBankFile(SND_tdstBankFile *_p_stFile, unsigned long _ulNbBytes, void *_p_vTo)
+{
+    if (_p_stFile->d_ucImage == NULL)
+        return SND_fn_dwReadFileSnd(_p_stFile->hFile, _ulNbBytes, _p_vTo);
+    if (_ulNbBytes > _p_stFile->ulSize - _p_stFile->ulPos)
+        _ulNbBytes = _p_stFile->ulSize - _p_stFile->ulPos;
+    memcpy(_p_vTo, _p_stFile->d_ucImage + _p_stFile->ulPos, _ulNbBytes);
+    _p_stFile->ulPos += _ulNbBytes;
+    return _ulNbBytes;
+}
+
 int __cdecl fn_bLoadDataBankWithoutResolve(SND_PC_tdstBankDescElt *pElt)
 {
-    tdhSndFile hFile;
+    SND_tdstBankFile stFile;
     tdstSndBankHead stHead;
 #if defined(RAYMAN2_WIDE_LEVELS)
     unsigned char *p_ucRetail;
@@ -154,8 +193,7 @@ int __cdecl fn_bLoadDataBankWithoutResolve(SND_PC_tdstBankDescElt *pElt)
     unsigned long ulAcc;
 
     pElt->eState = BANK_LOADING;
-    hFile = SND_fn_hResolveAndOpenFile((char *)pElt->szFileName, szPath);
-    if (hFile == OPENFILESND_FAILED)
+    if (!fn_bOpenBank(&stFile, pElt, szPath))
     {
         SND_fn_vDisplayError(10, szPath);
         return 0;
@@ -164,15 +202,15 @@ int __cdecl fn_bLoadDataBankWithoutResolve(SND_PC_tdstBankDescElt *pElt)
 #if defined(RAYMAN2_WIDE_LEVELS)
     /* the primary part is the 32-bit image: read and built at the native layout
        (SND/Specif/WideBnk.c); the head's data offsets are those of the native image */
-    p_ucRetail = SND_fn_p_ucWideBankRead(hFile, &stHead, (char *)pElt->szFileName);
+    p_ucRetail = SND_fn_p_ucWideBankRead(&stFile, &stHead, (char *)pElt->szFileName);
     if (p_ucRetail == NULL)
     {
-        SND_fn_vCloseFileSnd(hFile);
+        fn_vCloseBank(&stFile);
         SND_fn_vDisplayError(10, szPath);
         return 0;
     }
 #else /* RAYMAN2_WIDE_LEVELS */
-    SND_fn_dwReadFileSnd(hFile, sizeof(tdstSndBankHead), &stHead);
+    SND_fn_ulReadBankFile(&stFile, sizeof(tdstSndBankHead), &stHead);
 #endif /* RAYMAN2_WIDE_LEVELS */
     pElt->lBNMCheckVersion = (long)(intptr_t)stHead.stEventList.hFirstElementOpt;
     ulSzMpeg = stHead.ulOffsetMidi - stHead.ulOffsetMPEG;
@@ -201,7 +239,7 @@ int __cdecl fn_bLoadDataBankWithoutResolve(SND_PC_tdstBankDescElt *pElt)
 #if defined(RAYMAN2_WIDE_LEVELS)
     SND_fn_bWideBankConvert(p_ucRetail, pElt->p_stData);
 #else /* RAYMAN2_WIDE_LEVELS */
-    SND_fn_dwReadFileSnd(hFile, stHead.ulOffsetMPEG - sizeof(tdstSndBankHead), pElt->p_stData + 1);
+    SND_fn_ulReadBankFile(&stFile, stHead.ulOffsetMPEG - sizeof(tdstSndBankHead), pElt->p_stData + 1);
 #endif /* RAYMAN2_WIDE_LEVELS */
     pElt->pDataPrimary = pElt->p_stData + 1;
 
@@ -221,7 +259,7 @@ int __cdecl fn_bLoadDataBankWithoutResolve(SND_PC_tdstBankDescElt *pElt)
     }
     if (ulSzMpeg != 0)
     {
-        SND_fn_dwReadFileSnd(hFile, ulSzMpeg, pElt->pDataMPEG);
+        SND_fn_ulReadBankFile(&stFile, ulSzMpeg, pElt->pDataMPEG);
     }
 
     if (!SND_fn_bCanFreeDataMidi())
@@ -239,7 +277,7 @@ int __cdecl fn_bLoadDataBankWithoutResolve(SND_PC_tdstBankDescElt *pElt)
     }
     if (ulSzMidi != 0)
     {
-        SND_fn_dwReadFileSnd(hFile, ulSzMidi, pElt->pDataMidi);
+        SND_fn_ulReadBankFile(&stFile, ulSzMidi, pElt->pDataMidi);
     }
 
     if (!SND_fn_bCanFreeDataSample())
@@ -257,7 +295,7 @@ int __cdecl fn_bLoadDataBankWithoutResolve(SND_PC_tdstBankDescElt *pElt)
     }
     if (ulSzSample != 0)
     {
-        SND_fn_dwReadFileSnd(hFile, ulSzSample, pElt->pDataSample);
+        SND_fn_ulReadBankFile(&stFile, ulSzSample, pElt->pDataSample);
     }
 
     if (!SND_fn_bCanFreeDataADPCM())
@@ -275,10 +313,10 @@ int __cdecl fn_bLoadDataBankWithoutResolve(SND_PC_tdstBankDescElt *pElt)
     }
     if (ulSzAdpcm != 0)
     {
-        SND_fn_dwReadFileSnd(hFile, ulSzAdpcm, pElt->pDataADPCM);
+        SND_fn_ulReadBankFile(&stFile, ulSzAdpcm, pElt->pDataADPCM);
     }
 
-    SND_fn_vCloseFileSnd(hFile);
+    fn_vCloseBank(&stFile);
 
 #if !defined(RAYMAN2_WIDE_LEVELS)
     /* (the wide read places the anchors as addresses) */

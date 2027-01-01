@@ -31,7 +31,7 @@ change when measurements say so. Latest release: v0.10.0 (2027-01-01).
 | later | Surface depth for Modern graphics: planks, carved stones, cages | **done** (2026-12-31, by unbelievableflavour) | v0.10.0 |
 | later | Skin select: a smooth Rayman beside the original | **done** (2026-12-31, by unbelievableflavour) | v0.10.0 |
 | later | Path traced renderer | open, after the modern renderer | |
-| later | Reading the Dreamcast level files | inventory done (2026-11-29), loading open | |
+| later | Reading the Dreamcast level files | **done** (2027-01-01: levels and their sound, 32- and 64-bit; open: the memory card pages) | |
 
 How the finished milestones were reached: [history/PLAN_full.md](history/PLAN_full.md).
 
@@ -56,11 +56,9 @@ and objects; it never feeds the game logic, so the game plays exactly as before.
 existing interface, is done (2026-12-09: CMake `R2_GLI_VK`, same picture as OpenGL); so are transform and
 lighting of the level's elements on the GPU (64-bit builds). Open: PLAN, "Vulkan renderer".
 
-## Later: Dreamcast level files
-The engine reads the PC release's level files. Goal: also load the levels of the Dreamcast
-release, beside the PC ones. Inventory first: which files and structures differ from the PC
-format (container, relocation, textures, sound banks), and whether each difference is read at
-load time or converted offline. Nothing about the format is assumed until measured.
+## Dreamcast level files
+The engine loads the levels of the player's own Dreamcast disc beside the PC ones, converted at load time: PLAN,
+"Dreamcast loading".
 
 ## Later: homebrew ports
 PSP and the first Xbox (memory budget to measure first), and Wii U (big-endian data: swap at load
