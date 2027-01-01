@@ -23,6 +23,7 @@
   The player's own buttons for the bindable actions (gs_a_stPadBind) are then read from
   ubi.ini, the section of the Port Options, one key per action (PadJump=B): the action's
   entries get that button instead of the default one (docs/PLAN.md "Pad customisation").
+  The keyboard's keys of the same actions (gs_a_stKeyBind) are read the same way (KeyJump=S).
  =======================================================================================
  */
 
@@ -76,6 +77,9 @@ extern void GAM_fn_vWriteStringInUbiIniFile( char *_szKey, char *_szID, char *_s
 #define C_swKeyF1     59    /* Call Murfy */
 #define C_swKeyPad1   79
 #define C_swKeyPad0   82
+#define C_swKeyLCtrl  29
+#define C_swKeySpace  57
+#define C_swKeyF2     60
 
 /* An entry with no key: found by its Z axis test */
 #define C_swMatchAxisZ  (-1)
@@ -161,6 +165,72 @@ static char *gs_a_szPadButtonName[] =
 
 /* the button each bindable action has now */
 static short gs_a_swPadBind[IPT_C_lNbPadBind];
+
+/* The keyboard's keys of the bindable actions: the first key of each action's entries. The key between
+   the original look and the player's own is the last one, and no entry's (swMatch 0) */
+typedef struct tdstKeyBind_
+{
+    char  *szIniKey;    /* ubi.ini key of the action */
+    short  swMatch;     /* the action's entries test this key, which stays theirs */
+    short  swDefault;   /* the key of the data */
+} tdstKeyBind;
+
+static const tdstKeyBind gs_a_stKeyBind[IPT_C_lNbKeyBind] =
+{
+    { "KeyJump",        C_swKeyA,     C_swKeyA     },
+    { "KeyShoot",       C_swKeyPad1,  C_swKeySpace },
+    { "KeyLook",        C_swKeyPad0,  C_swKeyPad0  },
+    { "KeyCameraLeft",  C_swKeyQ,     C_swKeyQ     },
+    { "KeyCameraRight", C_swKeyW,     C_swKeyW     },
+    { "KeyStrafe",      C_swKeyLCtrl, C_swKeyLCtrl },
+    { "KeySwitchLook",  0,            C_swKeyF2    },
+};
+
+/* The keys an action can get, with their names in ubi.ini and on the menu's page. Esc ends the wait for a
+   key, Enter started it */
+static const struct { short swKey; char *szName; } gs_a_stKeyName[] =
+{
+    { 2, "1" }, { 3, "2" }, { 4, "3" }, { 5, "4" }, { 6, "5" }, { 7, "6" }, { 8, "7" }, { 9, "8" }, { 10, "9" }, { 11, "0" },
+    { 16, "Q" }, { 17, "W" }, { 18, "E" }, { 19, "R" }, { 20, "T" }, { 21, "Y" }, { 22, "U" }, { 23, "I" }, { 24, "O" }, { 25, "P" },
+    { 30, "A" }, { 31, "S" }, { 32, "D" }, { 33, "F" }, { 34, "G" }, { 35, "H" }, { 36, "J" }, { 37, "K" }, { 38, "L" },
+    { 44, "Z" }, { 45, "X" }, { 46, "C" }, { 47, "V" }, { 48, "B" }, { 49, "N" }, { 50, "M" },
+    { 15, "Tab" }, { 29, "LCtrl" }, { 157, "RCtrl" }, { 42, "LShift" }, { 54, "RShift" }, { 56, "LAlt" }, { 184, "RAlt" },
+    { 57, "Space" }, { 14, "Backspace" },
+    { 59, "F1" }, { 60, "F2" }, { 61, "F3" }, { 62, "F4" }, { 63, "F5" }, { 64, "F6" }, { 65, "F7" }, { 66, "F8" }, { 67, "F9" },
+    { 68, "F10" }, { 87, "F11" }, { 88, "F12" },
+    { 82, "Num0" }, { 79, "Num1" }, { 80, "Num2" }, { 81, "Num3" }, { 75, "Num4" }, { 76, "Num5" }, { 77, "Num6" },
+    { 71, "Num7" }, { 72, "Num8" }, { 73, "Num9" },
+    { 200, "Up" }, { 208, "Down" }, { 203, "Left" }, { 205, "Right" },
+    { 199, "Home" }, { 207, "End" }, { 201, "PgUp" }, { 209, "PgDn" }, { 210, "Ins" }, { 211, "Del" }
+};
+#define C_lNbKeyName  ((long)(sizeof(gs_a_stKeyName) / sizeof(gs_a_stKeyName[0])))
+
+/* the key each action has now */
+static short gs_a_swKeyBind[IPT_C_lNbKeyBind] =
+{
+    C_swKeyA, C_swKeySpace, C_swKeyPad0, C_swKeyQ, C_swKeyW, C_swKeyLCtrl, C_swKeyF2
+};
+
+/* Which entries are an action's, as the data had them: a key of the player's may since be where the
+   key that tells them apart was. And the keys other entries test, which no action gets */
+#define C_lMaxBindEntries  256
+static unsigned char gs_bBindEntriesKnown;
+static unsigned char gs_a_a_bPadBindEntry[IPT_C_lNbPadBind][C_lMaxBindEntries];
+static unsigned char gs_a_a_bKeyBindEntry[IPT_C_lNbKeyBind][C_lMaxBindEntries];
+static unsigned char gs_a_bKeyTaken[256];
+
+/* The button between the original look and the player's own is no entry action: the game's data
+   has none for it. */
+#define C_szIniLookButton   "PadSwitchLook"
+#define C_szNoLookButton    "Off"
+static const short gs_a_swLookButton[IPT_C_lNoLookButton] =
+{
+    IPT_E_PadButton9,   /* RS */
+    IPT_E_PadButton8,   /* LS */
+    IPT_E_PadButton10   /* LT */
+};
+static long          gs_lLookButton;        /* as chosen; an action may have taken it since */
+static unsigned char gs_bLookButtonDown;
 
 static IPT_tdstKeyWordElement gs_a_stPool[C_lNbPoolElement];
 static long                   gs_lPoolUsed;
@@ -417,7 +487,8 @@ static void fn_vReplacePadBind(long lBind, short swNew)
     for ( ulE = 0; ulE < IPT_g_hInputStructure.ulNumberOfEntryElement; ulE++ )
     {
         hEntry = &IPT_g_hInputStructure.d_stEntryElementArray[ulE];
-        if ( fn_bEntryMatches(hEntry, gs_a_stPadBind[lBind].swMatch) )
+        if ( gs_bBindEntriesKnown ? (ulE < C_lMaxBindEntries && gs_a_a_bPadBindEntry[lBind][ulE])
+                                  : fn_bEntryMatches(hEntry, gs_a_stPadBind[lBind].swMatch) )
         {
             fn_ulReplaceSinglePadAction(hEntry, 0, 0, gs_a_swPadBind[lBind], swNew);
         }
@@ -558,6 +629,272 @@ unsigned char IPT_fn_bChangePadBind(long lBind, unsigned char ucWhichTest)
 
 /*
  ----------------------------------------------------------------------------------------
+  The keyboard's keys of the bindable actions
+ ----------------------------------------------------------------------------------------
+ */
+static unsigned char fn_bIsKeyTest(IPT_tdstKeyWordElement *p_stKeyWord)
+{
+    return (unsigned char)(p_stKeyWord->u_ElementUnion.swKeyWord == C_swKeyWordKeyPressed
+                           || p_stKeyWord->u_ElementUnion.swKeyWord == C_swKeyWordKeyJustPressed);
+}
+
+/* The entry's key tests of swOld become tests of swNew; swNew 0: only whether it has one. Read element by
+   element: the strafe entry has a keyword fn_lNbOperand does not walk, and no operand is a key test's keyword */
+static unsigned char fn_bReplaceKey(IPT_tdstEntryElement *hEntry, short swOld, short swNew)
+{
+    IPT_tdstKeyWordElement *d_stKeyWord = hEntry->d_stKeyWordElementArray;
+    unsigned long           ulI;
+    unsigned char           bFound = FALSE;
+
+    for ( ulI = 0; d_stKeyWord != NULL && ulI + 1 < hEntry->ulNumberOfKeyWordElement; ulI++ )
+    {
+        if ( fn_bIsKeyTest(&d_stKeyWord[ulI]) && d_stKeyWord[ulI + 1].u_ElementUnion.swKey == swOld )
+        {
+            bFound = TRUE;
+            if ( swNew != 0 )
+            {
+                d_stKeyWord[ulI + 1].u_ElementUnion.swKey = swNew;
+            }
+            ulI++;
+        }
+    }
+    return bFound;
+}
+
+/* After the layout is made and before the player's buttons and keys are read */
+static void fn_vFindBindEntries(void)
+{
+    unsigned long ulE, ulI;
+    long          lBind;
+
+    memset(gs_a_a_bPadBindEntry, 0, sizeof(gs_a_a_bPadBindEntry));
+    memset(gs_a_a_bKeyBindEntry, 0, sizeof(gs_a_a_bKeyBindEntry));
+    memset(gs_a_bKeyTaken, 0, sizeof(gs_a_bKeyTaken));
+    for ( ulE = 0; ulE < IPT_g_hInputStructure.ulNumberOfEntryElement; ulE++ )
+    {
+        IPT_tdstEntryElement *hEntry = &IPT_g_hInputStructure.d_stEntryElementArray[ulE];
+
+        for ( ulI = 0; hEntry->d_stKeyWordElementArray != NULL && ulI + 1 < hEntry->ulNumberOfKeyWordElement; ulI++ )
+        {
+            if ( fn_bIsKeyTest(&hEntry->d_stKeyWordElementArray[ulI]) )
+            {
+                gs_a_bKeyTaken[hEntry->d_stKeyWordElementArray[ulI + 1].u_ElementUnion.swKey & 0xff] = TRUE;
+            }
+        }
+        for ( lBind = 0; ulE < C_lMaxBindEntries && lBind < IPT_C_lNbPadBind; lBind++ )
+        {
+            gs_a_a_bPadBindEntry[lBind][ulE] = fn_bEntryMatches(hEntry, gs_a_stPadBind[lBind].swMatch);
+        }
+        for ( lBind = 0; ulE < C_lMaxBindEntries && lBind < IPT_C_lNbKeyBind; lBind++ )
+        {
+            /* an action's entry is its key or another or a button: the data has entries of one key, and of
+               two keys at once, that test the same keys and are not the action's */
+            gs_a_a_bKeyBindEntry[lBind][ulE] = (unsigned char)(gs_a_stKeyBind[lBind].swMatch != 0
+                                                              && hEntry->d_stKeyWordElementArray != NULL
+                                                              && hEntry->ulNumberOfKeyWordElement > 0
+                                                              && hEntry->d_stKeyWordElementArray[0].u_ElementUnion.swKeyWord == C_swKeyWordOr
+                                                              && fn_bReplaceKey(hEntry, gs_a_stKeyBind[lBind].swMatch, 0));
+        }
+    }
+    /* the actions' own keys change hands among them */
+    for ( lBind = 0; lBind < IPT_C_lNbKeyBind; lBind++ )
+    {
+        gs_a_swKeyBind[lBind] = gs_a_stKeyBind[lBind].swDefault;
+        gs_a_bKeyTaken[gs_a_stKeyBind[lBind].swDefault] = FALSE;
+    }
+    gs_bBindEntriesKnown = TRUE;
+}
+
+static char *fn_szKeyName(short swKey)
+{
+    long lN;
+
+    for ( lN = 0; lN < C_lNbKeyName; lN++ )
+    {
+        if ( gs_a_stKeyName[lN].swKey == swKey )
+        {
+            return gs_a_stKeyName[lN].szName;
+        }
+    }
+    return NULL;
+}
+
+/* A key an action can have: named, and no other entry's */
+static short fn_swFindKey(char *szName)
+{
+    long lN;
+
+    for ( lN = 0; lN < C_lNbKeyName; lN++ )
+    {
+        if ( _stricmp(szName, gs_a_stKeyName[lN].szName) == 0 && !gs_a_bKeyTaken[gs_a_stKeyName[lN].swKey] )
+        {
+            return gs_a_stKeyName[lN].swKey;
+        }
+    }
+    return 0;
+}
+
+/* The action's entries get key swNew instead of its current one */
+static void fn_vReplaceKeyBind(long lBind, short swNew)
+{
+    unsigned long ulE;
+
+    for ( ulE = 0; ulE < IPT_g_hInputStructure.ulNumberOfEntryElement && ulE < C_lMaxBindEntries; ulE++ )
+    {
+        if ( gs_a_a_bKeyBindEntry[lBind][ulE] )
+        {
+            fn_bReplaceKey(&IPT_g_hInputStructure.d_stEntryElementArray[ulE], gs_a_swKeyBind[lBind], swNew);
+        }
+    }
+    gs_a_swKeyBind[lBind] = swNew;
+}
+
+static void fn_vSetKeyBind(long lBind, short swNew)
+{
+    fn_vReplaceKeyBind(lBind, swNew);
+    GAM_fn_vWriteStringInUbiIniFile(C_szIniSection, gs_a_stKeyBind[lBind].szIniKey, fn_szKeyName(swNew));
+}
+
+/* The player's keys from ubi.ini. One that no action can have, or two actions with one key: the data's keys */
+static void fn_vReadKeyBind(void)
+{
+    short swNew[IPT_C_lNbKeyBind];
+    char  szValue[16];
+    long  lB, lOther;
+
+    for ( lB = 0; lB < IPT_C_lNbKeyBind; lB++ )
+    {
+        szValue[0] = '\0';
+        GAM_fn_vReadStringInUbiIniFile(C_szIniSection, gs_a_stKeyBind[lB].szIniKey, sizeof(szValue), szValue);
+        swNew[lB] = (szValue[0] == '\0') ? gs_a_stKeyBind[lB].swDefault : fn_swFindKey(szValue);
+        for ( lOther = 0; lOther < lB; lOther++ )
+        {
+            if ( swNew[lOther] == swNew[lB] )
+            {
+                swNew[lB] = 0;
+            }
+        }
+        if ( swNew[lB] == 0 )
+        {
+            return;
+        }
+    }
+    for ( lB = 0; lB < IPT_C_lNbKeyBind; lB++ )
+    {
+        fn_vReplaceKeyBind(lB, swNew[lB]);
+    }
+}
+
+/* The action gets key swNew; an action that had it gets this one's. FALSE: no action can have swNew */
+static unsigned char fn_bBindKey(long lBind, short swNew)
+{
+    long lOther;
+
+    if ( swNew <= 0 || swNew > 255 || fn_szKeyName(swNew) == NULL || gs_a_bKeyTaken[swNew] )
+    {
+        return FALSE;
+    }
+    for ( lOther = 0; lOther < IPT_C_lNbKeyBind; lOther++ )
+    {
+        if ( lOther != lBind && gs_a_swKeyBind[lOther] == swNew )
+        {
+            fn_vSetKeyBind(lOther, gs_a_swKeyBind[lBind]);
+        }
+    }
+    if ( swNew != gs_a_swKeyBind[lBind] )
+    {
+        fn_vSetKeyBind(lBind, swNew);
+    }
+    return TRUE;
+}
+
+char *IPT_fn_szGetKeyBindName(long lBind)
+{
+    char *szName = (lBind < 0 || lBind >= IPT_C_lNbKeyBind) ? NULL : fn_szKeyName(gs_a_swKeyBind[lBind]);
+
+    return szName != NULL ? szName : "";
+}
+
+/*
+ ----------------------------------------------------------------------------------------
+  The button between the original look and the player's own (GAM/GAM_look.c)
+ ----------------------------------------------------------------------------------------
+ */
+static unsigned char fn_bIsLookButtonFree(long lButton)
+{
+    long lBind;
+
+    for ( lBind = 0; lBind < IPT_C_lNbPadBind; lBind++ )
+    {
+        if ( gs_a_swPadBind[lBind] == gs_a_swLookButton[lButton] )
+        {
+            return FALSE;
+        }
+    }
+    return TRUE;
+}
+
+static void fn_vReadLookButton(void)
+{
+    char szValue[8];
+    long lB;
+
+    szValue[0] = '\0';
+    GAM_fn_vReadStringInUbiIniFile(C_szIniSection, C_szIniLookButton, sizeof(szValue), szValue);
+    gs_lLookButton = (_stricmp(szValue, C_szNoLookButton) == 0) ? IPT_C_lNoLookButton : 0;
+    for ( lB = 0; lB < IPT_C_lNoLookButton; lB++ )
+    {
+        if ( fn_swFindPadButton(szValue) == gs_a_swLookButton[lB] )
+        {
+            gs_lLookButton = lB;
+        }
+    }
+}
+
+long IPT_fn_lGetLookButton(void)
+{
+    long lB, lButton;
+
+    for ( lB = 0; gs_lLookButton != IPT_C_lNoLookButton && lB < IPT_C_lNoLookButton; lB++ )
+    {
+        lButton = (gs_lLookButton + lB) % IPT_C_lNoLookButton;
+        if ( fn_bIsLookButtonFree(lButton) )
+        {
+            return lButton;
+        }
+    }
+    return IPT_C_lNoLookButton;
+}
+
+long IPT_fn_lNextLookButton(long lButton)
+{
+    long lNext = (lButton >= IPT_C_lNoLookButton) ? 0 : lButton + 1;
+
+    while ( lNext < IPT_C_lNoLookButton && !fn_bIsLookButtonFree(lNext) )
+    {
+        lNext++;
+    }
+    return lNext;
+}
+
+char *IPT_fn_szGetLookButtonName(void)
+{
+    long lButton = IPT_fn_lGetLookButton();
+
+    return (lButton == IPT_C_lNoLookButton) ? NULL : gs_a_szPadButtonName[gs_a_swLookButton[lButton] - IPT_E_PadButton0];
+}
+
+void IPT_fn_vSetLookButton(long lButton)
+{
+    char *szName;
+
+    gs_lLookButton = lButton;
+    szName = IPT_fn_szGetLookButtonName();
+    GAM_fn_vWriteStringInUbiIniFile(C_szIniSection, C_szIniLookButton, szName != NULL ? szName : C_szNoLookButton);
+}
+
+/*
+ ----------------------------------------------------------------------------------------
   Start and the Esc entry: the Menu level's pages take Esc's entry as "to the main menu";
   a level's pause menu takes it to open and to leave the pause. Start stays in the entry in
   the levels and leaves it in the Menu level: the entry "Or <Esc> <pad button>" is read as
@@ -624,6 +961,7 @@ void IPT_fn_vSetPadMenuLevel(unsigned char bMenuLevel)
 #define C_lMaxWaitEntries  512
 
 static long gs_lPadBindWait = -1;          /* the action waiting for its button, -1 none */
+static long gs_lKeyBindWait = -1;          /* the action waiting for its key (the menu's keyboard page), -1 none */
 static unsigned char gs_bPadBindRelease;   /* the wait is over, the entries wait for the release */
 static unsigned char gs_a_bWasActive[C_lMaxWaitEntries];
 
@@ -638,8 +976,8 @@ static INO_tdstDevice *fn_hPadDevice(void)
     return hDevice;
 }
 
-/* Esc on the keyboard: lIndex 0 now, 1 the frame before */
-static unsigned char fn_bEscapeDown(long lIndex)
+/* A key on the keyboard: lIndex 0 now, 1 the frame before */
+static unsigned char fn_bKeyDown(short swKey, long lIndex)
 {
     INO_tdstDevice        *hKeyboard = IPT_g_hInputStructure.a_hINODevice[IPT_E_KeyboardDeviceEvent];
     INO_tdstKeyboardState *p_stState;
@@ -649,7 +987,24 @@ static unsigned char fn_bEscapeDown(long lIndex)
         return FALSE;
     }
     p_stState = (INO_tdstKeyboardState *)hKeyboard->m_p_stState;
-    return (unsigned char)(p_stState->a_ucTabKey[lIndex == 0 ? p_stState->wCurrentTab : 1 - p_stState->wCurrentTab][C_swKeyEscape] != 0);
+    return (unsigned char)(p_stState->a_ucTabKey[lIndex == 0 ? p_stState->wCurrentTab : 1 - p_stState->wCurrentTab][swKey] != 0);
+}
+
+#define fn_bEscapeDown(lIndex)  fn_bKeyDown(C_swKeyEscape, lIndex)
+
+/* The named key pressed since the frame before, 0 if none; lIndex 0: one that is down now */
+static short fn_swNamedKey(long lIndex)
+{
+    long lN;
+
+    for ( lN = 0; lN < C_lNbKeyName; lN++ )
+    {
+        if ( fn_bKeyDown(gs_a_stKeyName[lN].swKey, 0) && (lIndex == 0 || !fn_bKeyDown(gs_a_stKeyName[lN].swKey, 1)) )
+        {
+            return gs_a_stKeyName[lN].swKey;
+        }
+    }
+    return 0;
 }
 
 static unsigned char fn_bAnyPadButtonDown(INO_tdstDevice *hDevice)
@@ -676,15 +1031,17 @@ static void fn_vEndPadBindWait(void)
         }
     }
     gs_lPadBindWait = -1;
+    gs_lKeyBindWait = -1;
     gs_bPadBindRelease = FALSE;
 }
 
-unsigned char IPT_fn_bStartPadBindWait(long lBind)
+/* Every entry off, for a wait. FALSE: one is running, or there are more entries than are kept */
+static unsigned char fn_bStartBindWait(void)
 {
     unsigned long ulI;
 
-    if ( lBind < 0 || lBind >= IPT_C_lNbPadBind || gs_lPadBindWait >= 0 || gs_bPadBindRelease
-         || fn_hPadDevice() == NULL || IPT_g_hInputStructure.ulNumberOfEntryElement > C_lMaxWaitEntries )
+    if ( gs_lPadBindWait >= 0 || gs_lKeyBindWait >= 0 || gs_bPadBindRelease
+         || IPT_g_hInputStructure.ulNumberOfEntryElement > C_lMaxWaitEntries )
     {
         return FALSE;
     }
@@ -698,8 +1055,35 @@ unsigned char IPT_fn_bStartPadBindWait(long lBind)
             IPT_fn_vDesactivateEntryElement(hEntry);
         }
     }
+    return TRUE;
+}
+
+unsigned char IPT_fn_bStartPadBindWait(long lBind)
+{
+    if ( lBind < 0 || lBind >= IPT_C_lNbPadBind || fn_hPadDevice() == NULL || !fn_bStartBindWait() )
+    {
+        return FALSE;
+    }
     gs_lPadBindWait = lBind;
     return TRUE;
+}
+
+unsigned char IPT_fn_bStartKeyBindWait(long lBind)
+{
+    INO_tdstDevice *hKeyboard = IPT_g_hInputStructure.a_hINODevice[IPT_E_KeyboardDeviceEvent];
+
+    if ( lBind < 0 || lBind >= IPT_C_lNbKeyBind || hKeyboard == NULL || hKeyboard->m_p_stState == NULL
+         || !fn_bStartBindWait() )
+    {
+        return FALSE;
+    }
+    gs_lKeyBindWait = lBind;
+    return TRUE;
+}
+
+long IPT_fn_lGetKeyBindWait(void)
+{
+    return gs_lKeyBindWait;
 }
 
 long IPT_fn_lGetPadBindWait(void)
@@ -709,17 +1093,28 @@ long IPT_fn_lGetPadBindWait(void)
 
 void IPT_fn_vPollPadBindWait(void)
 {
-    INO_tdstDevice *hDevice;
+    INO_tdstDevice *hDevice = fn_hPadDevice();
+    short           swKey;
 
-    if ( gs_lPadBindWait < 0 && !gs_bPadBindRelease )
+    if ( gs_lPadBindWait < 0 && gs_lKeyBindWait < 0 && !gs_bPadBindRelease )
     {
         return;
     }
-    if ( (hDevice = fn_hPadDevice()) == NULL )
+    if ( gs_lPadBindWait >= 0 && hDevice == NULL )
     {
         /* the pad is gone: nothing to wait for */
         fn_vEndPadBindWait();
         return;
+    }
+    if ( gs_lKeyBindWait >= 0 )
+    {
+        /* a key no action can have: the wait goes on */
+        swKey = fn_swNamedKey(1);
+        if ( (fn_bEscapeDown(0) && !fn_bEscapeDown(1)) || (swKey != 0 && fn_bBindKey(gs_lKeyBindWait, swKey)) )
+        {
+            gs_lKeyBindWait = -1;
+            gs_bPadBindRelease = TRUE;
+        }
     }
     if ( gs_lPadBindWait >= 0 )
     {
@@ -730,10 +1125,26 @@ void IPT_fn_vPollPadBindWait(void)
             gs_bPadBindRelease = TRUE;
         }
     }
-    if ( gs_bPadBindRelease && !fn_bAnyPadButtonDown(hDevice) && !fn_bEscapeDown(0) )
+    if ( gs_bPadBindRelease && (hDevice == NULL || !fn_bAnyPadButtonDown(hDevice)) && !fn_bEscapeDown(0)
+         && fn_swNamedKey(0) == 0 )
     {
         fn_vEndPadBindWait();
     }
+}
+
+unsigned char IPT_fn_bPollLookButton(void)
+{
+    INO_tdstDevice *hDevice = fn_hPadDevice();
+    long            lButton = IPT_fn_lGetLookButton();
+    unsigned char   bWasDown = gs_bLookButtonDown;
+
+    gs_bLookButtonDown = (unsigned char)(hDevice != NULL && lButton != IPT_C_lNoLookButton
+        && (((INO_PC_tdstJoyState *)hDevice->m_p_stState)->ulButtons
+            & IPT_g_ulPadAndJoyButtonFlag[gs_a_swLookButton[lButton] - IPT_E_PadFirstButton]) != 0);
+    /* a button or key pressed for a page's wait is the action's */
+    return (unsigned char)(((gs_bLookButtonDown && !bWasDown)
+                            || (fn_bKeyDown(gs_a_swKeyBind[IPT_C_lLookKeyBind], 0) && !fn_bKeyDown(gs_a_swKeyBind[IPT_C_lLookKeyBind], 1)))
+                           && gs_lPadBindWait < 0 && gs_lKeyBindWait < 0 && !gs_bPadBindRelease);
 }
 
 /*
@@ -911,4 +1322,7 @@ void IPT_fn_vInitPadMapping(void)
             }
         }
     }
-    fn_vReadPadBind();}
+    fn_vFindBindEntries();
+    fn_vReadPadBind();
+    fn_vReadKeyBind();
+    fn_vReadLookButton();}

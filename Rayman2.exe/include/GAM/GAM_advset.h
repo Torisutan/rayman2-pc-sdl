@@ -49,7 +49,12 @@
 #define GAM_C_hControllerTitle              19038   /* Port Options entry and page title: controller / DualShock 4 */
 #define GAM_C_hControllerRumbleStrength     19039   /* "Rumble strength" with its value (PS4) */
 #define GAM_C_hControllerLightbar           19040   /* "Lightbar" with its value (PS4) */
-#define GAM_C_lNbAdvancedSettingsTexts      41
+#define GAM_C_hLookButton                   19041   /* pad page entry: the gamepad's button of GAM/GAM_look.c */
+#define GAM_C_hPadNextPage                  19042   /* pad page entry: opens its second page */
+#define GAM_C_hPadPreviousPage              19043   /* its second page's entry: opens the first */
+#define GAM_C_hKeyboardTitle                19044   /* control page entry and page title */
+#define GAM_C_hFirstKey                     19045   /* the keyboard page's 7 lines: the keys of IPT/Specif/sdl_ipt.h */
+#define GAM_C_lNbAdvancedSettingsTexts      52
 
 /* ubi.ini key beside the original's Language, in its section: 0 or 1 */
 #define GAM_C_szIniDreamcastLevels          "DreamcastLevels"
@@ -93,6 +98,11 @@
 
 /* What the textures are loaded with, from ubi.ini, before the first are loaded (the other settings: at a level load's end) */
 extern void GAM_fn_vReadTextureSettings(void);
+
+/* The picture as the original's (Modern graphics, HD textures, anisotropy, render scale, anti-aliasing,
+   skin, Smooth NPCs, 3D objects), or as the player set it again. ubi.ini is not written; opening one of the pages brings the
+   player's settings back, too. TRUE: what is seen now is the original's */
+extern ACP_tdxBool GAM_fn_bSwitchLook(void);
 
 /* ubi.ini key in the same section: what Rayman is drawn as (64-bit), "original" (default), "smooth" (his parts
    rounder) or the name of a skin file without its ending */

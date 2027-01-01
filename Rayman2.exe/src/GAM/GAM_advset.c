@@ -124,9 +124,9 @@
 #define C_lMaxEntries           (1 + (C_lEntryLastLine - C_lEntryFirstLine) / C_lEntryLineStepDense)
 
 #ifdef PS4
-#define C_lNbPages              7       /* the pages with a behaviour of their own */
+#define C_lNbPages              9       /* the pages with a behaviour of their own */
 #else
-#define C_lNbPages              6       /* the pages with a behaviour of their own */
+#define C_lNbPages              8       /* the pages with a behaviour of their own */
 #endif /* PS4 */
 #define C_lMaxPatchedTrees      8
 #define C_lMaxPageRules         8
@@ -223,6 +223,50 @@ static char *const gs_a_a_szPadAction[GAM_C_lNbPadButtonLines][5] =
       "/C:SEITW\xE4RTS - %s" },
     { "/C:MENU - %s", "/C:MENU - %s", "/C:MEN\xFA - %s", "/C:MEN\xF9 - %s", "/C:MEN\xFC - %s" }
 };
+/* the keyboard page: the same actions with their keys (the menu's is Esc), and the look's switch */
+static char *const gs_a_szKeyboardTitle[] =
+{
+    "/C:KEYBOARD",
+    "/C:CLAVIER",
+    "/C:TECLADO",
+    "/C:TASTIERA",
+    "/C:TASTATUR"
+};
+static char *const gs_a_szPressKey[] =
+{
+    "/C:PRESS A KEY",
+    "/C:APPUYEZ SUR UNE TOUCHE",
+    "/C:PULSA UNA TECLA",
+    "/C:PREMI UN TASTO",
+    "/C:TASTE DR\xFC" "CKEN"
+};
+static char gs_a_szKeyText[IPT_C_lNbKeyBind][64];
+#define C_szActionKey           "R2:Keys:"
+static char gs_a_szActionKey[IPT_C_lNbKeyBind][12] =
+{
+    C_szActionKey "0", C_szActionKey "1", C_szActionKey "2", C_szActionKey "3", C_szActionKey "4", C_szActionKey "5",
+    C_szActionKey "6"
+};
+#define C_szActionKeyRefresh    "R2:KeyRefresh"
+static long gs_lKeyBindWaitSeen = -1;
+/* the pad page's last line, which opens its second page */
+static char *const gs_a_szPadNextPage[] =
+{
+    "/C:NEXT",
+    "/C:SUIVANT",
+    "/C:SIGUIENTE",
+    "/C:AVANTI",
+    "/C:WEITER"
+};
+/* the second page's last line, which opens the first */
+static char *const gs_a_szPadPreviousPage[] =
+{
+    "/C:PREVIOUS",
+    "/C:PR\xE9" "C\xE9" "DENT",
+    "/C:ANTERIOR",
+    "/C:INDIETRO",
+    "/C:ZUR\xFC" "CK"
+};
 /* a line while it waits for its button */
 static char *const gs_a_szPressButton[] =
 {
@@ -243,6 +287,8 @@ static char gs_a_szActionPadButton[GAM_C_lNbPadButtonLines][16] =
 };
 /* the page's rule without condition (each frame): drawn again when a wait is over */
 #define C_szActionPadRefresh    "R2:PadRefresh"
+#define C_szActionPadNext       "R2:PadNext"
+#define C_szActionPadPrevious   "R2:PadPrevious"
 #define C_szActionSkinPageClose "R2:SkinPageClose"
 static long gs_lPadBindWaitSeen = -1;
 
@@ -494,6 +540,15 @@ static const tdstSettingKind gs_stKindPreset =
 #endif /* RAYMAN2_MODERN */
 static const tdstSettingKind gs_stKindAnisotropy =
     { gs_a_lAnisotropies, M_lNbOf(gs_a_lAnisotropies), 1, TRUE, fn_lReadListed, NULL, fn_vFactorText };
+/* the gamepad's button (IPT/Specif/sdl_ipt.c, which keeps it) */
+static void fn_vLookButtonText(char *szValue, long lValue, long lLanguage)
+{
+    char *szButton = IPT_fn_szGetLookButtonName();
+
+    strcpy(szValue, szButton != NULL ? szButton : gs_a_szSettingOff[lLanguage]);
+}
+static const tdstSettingKind gs_stKindLookButton =
+    { NULL, 0, 0, FALSE, NULL, IPT_fn_lNextLookButton, fn_vLookButtonText };
 static const tdstSettingKind gs_stKindRenderScale =
     { gs_a_lRenderScales, M_lNbOf(gs_a_lRenderScales), 100, TRUE, fn_lReadListed, NULL, fn_vRenderScaleText };
 static const tdstSettingKind gs_stKindAntiAliasing =
@@ -649,6 +704,10 @@ static ACP_tdxBool fn_bRendererChanged(void)
 }
 #endif /* GRAPHICS_PAGE */
 
+/* The original look asked for with the key (GAM_fn_bSwitchLook). ubi.ini keeps the player's own
+   settings meanwhile: they are back with the next press and at the next start */
+static ACP_tdxBool gs_bOriginalLook;
+
 #ifdef RAYMAN2_WIDE_LEVELS
 /* Which of the character's skins is drawn (GAM/GAM_characters.c). ubi.ini has the names of the skin and of
    its entry, not their numbers, which change with the files there are */
@@ -687,6 +746,11 @@ static void fn_vReadSkin(void)
     char szValue[40];
     long lSkin, l;
 
+    if (gs_bOriginalLook)
+    {
+        GLI_fn_vSetRaymanSkin(GLI_C_lSkinOriginal);
+        return;
+    }
     szValue[0] = '\0';
     GAM_fn_vReadStringInUbiIniFile(C_szIniSection, GAM_C_szIniRaymanSkin, sizeof(szValue), szValue);
     GLI_fn_vSetRaymanSkin(GLI_fn_lFindRaymanSkin(szValue));
@@ -836,6 +900,10 @@ static tdstSetting gs_a_stSettings[] =
       &gs_stKindOn, NULL, C_lNoQuality, PS4_fn_lGetLightbarEnabled, PS4_fn_vSetLightbarEnabled,
       { "/C:LIGHTBAR - %s", "/C:BARRE LUM. - %s", "/C:BARRA DE LUZ - %s", "/C:BARRA LUMINOSA - %s", "/C:LEUCHTLEISTE - %s" } },
 #endif /* PS4 */
+    { GAM_C_hLookButton, "R2:LookButton", NULL,
+      &gs_stKindLookButton, NULL, C_lNoQuality, IPT_fn_lGetLookButton, IPT_fn_vSetLookButton,
+      { "/C:TOGGLE ENHANCED - %s", "/C:MODE AM\xE9LIOR\xE9 - %s", "/C:MODO MEJORADO - %s", "/C:MODO MIGLIORATO - %s",
+        "/C:VERBESSERT - %s" } },
     /* the frame length changes at once (GLI/Init_Gli.c) */
     { GAM_C_hAdvancedSettingsHighFps, "R2:AdvancedSettings:HighFps", GAM_C_szIniHighFrameRate,
       &gs_stKindOn, NULL, C_lNoQuality, GLI_PC_fn_lGetHighFrameRate, GLI_PC_fn_vSetHighFrameRate,
@@ -989,10 +1057,38 @@ static char *fn_szSettingText(tdstSetting *p_stSetting, long lLanguage)
     return p_stSetting->szText;
 }
 
+/* What the picture is made with. Not the frames, the wide view and the renderer: they are no look,
+   and another renderer takes its time to start */
+static const long gs_a_hLookSettings[] =
+{
+#ifdef RAYMAN2_MODERN
+    GAM_C_hGraphicsModern,      /* its effects are not seen without it */
+#endif /* RAYMAN2_MODERN */
+#ifdef RAYMAN2_WIDE_LEVELS
+    GAM_C_hSmoothNPCs, GAM_C_hRoundObjects,
+#endif /* RAYMAN2_WIDE_LEVELS */
+    GAM_C_hGraphicsHdTextures, GAM_C_hGraphicsAnisotropy, GAM_C_hGraphicsRenderScale, GAM_C_hGraphicsAntiAliasing
+};
+
+static ACP_tdxBool fn_bIsLookSetting(const tdstSetting *p_stSetting)
+{
+    long l;
+
+    for (l = 0; l < M_lNbOf(gs_a_hLookSettings); l++)
+    {
+        if (gs_a_hLookSettings[l] == p_stSetting->hText)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+/* What a setting is to be now: ubi.ini's value, the original's while the original look is on */
 static long fn_lReadSetting(const tdstSetting *p_stSetting)
 {
     char szValue[8];
 
+    if (gs_bOriginalLook && fn_bIsLookSetting(p_stSetting))
+        return p_stSetting->p_stKind->lDefault;
     szValue[0] = '\0';
     GAM_fn_vReadStringInUbiIniFile(C_szIniSection, p_stSetting->szIniKey, sizeof(szValue), szValue);
     return p_stSetting->p_stKind->p_fn_lRead(p_stSetting->p_stKind, szValue);
@@ -1014,6 +1110,50 @@ static void fn_vReadSettings(void)
 #ifdef RAYMAN2_WIDE_LEVELS
     fn_vReadSkin();
 #endif /* RAYMAN2_WIDE_LEVELS */
+}
+
+static void fn_vSetOriginalLook(ACP_tdxBool bOriginalLook)
+{
+    long l;
+
+    gs_bOriginalLook = bOriginalLook;
+    for (l = 0; l < M_lNbOf(gs_a_hLookSettings); l++)
+    {
+        const tdstSetting *p_stSetting = fn_p_stSettingOfText(gs_a_hLookSettings[l]);
+
+        fn_vSetSetting(p_stSetting, fn_lReadSetting(p_stSetting));
+    }
+#ifdef RAYMAN2_WIDE_LEVELS
+    fn_vReadSkin();
+#endif /* RAYMAN2_WIDE_LEVELS */
+}
+
+/* Whether what is seen now is the original's in everything the key switches */
+static ACP_tdxBool fn_bLooksOriginal(void)
+{
+    long l;
+
+    for (l = 0; l < M_lNbOf(gs_a_hLookSettings); l++)
+    {
+        const tdstSetting *p_stSetting = fn_p_stSettingOfText(gs_a_hLookSettings[l]);
+
+        if (fn_lSettingInEffect(p_stSetting) != p_stSetting->p_stKind->lDefault)
+            return FALSE;
+    }
+#ifdef RAYMAN2_WIDE_LEVELS
+    if (GLI_fn_lGetRaymanSkin() != GLI_C_lSkinOriginal)
+        return FALSE;
+#endif /* RAYMAN2_WIDE_LEVELS */
+    return TRUE;
+}
+
+ACP_tdxBool GAM_fn_bSwitchLook(void)
+{
+    if (gs_bOriginalLook)
+        fn_vSetOriginalLook(FALSE);
+    else if (!fn_bLooksOriginal())
+        fn_vSetOriginalLook(TRUE);
+    return fn_bLooksOriginal();
 }
 
 void GAM_fn_vReadTextureSettings(void)
@@ -1074,6 +1214,15 @@ static void fn_vChangeSetting(const tdstSetting *p_stSetting, long lValue)
    drawn, that press still counts. */
 static void fn_vPressSetting(const tdstSetting *p_stSetting)
 {
+    /* without a Graphics page the HD textures are on the first page, which no action opens */
+    if (gs_bOriginalLook && fn_bIsLookSetting(p_stSetting))
+    {
+        long lShown = fn_lGetSetting(p_stSetting);
+
+        fn_vSetOriginalLook(FALSE);
+        if (fn_lGetSetting(p_stSetting) != lShown)
+            return;
+    }
     if (p_stSetting->bInactive || (!p_stSetting->p_stKind->bUpToLimit && !fn_bSettingAvailable(p_stSetting)))
         return;
     fn_vChangeSetting(p_stSetting, fn_lNextValue(p_stSetting));
@@ -1206,16 +1355,45 @@ static const tdstPageEntry gs_a_stEntries[] =
 _Static_assert(M_lNbOf(gs_a_stEntries) <= C_lMaxEntries, "Port Options has more entries than a page holds");
 static tdstPage gs_stPortOptions = { gs_a_stEntries, M_lNbOf(gs_a_stEntries), GAM_C_hAdvancedSettingsTitle, TRUE };
 
-/* The control page itself: Calibration, then the pad page's entry */
+/* The control page itself: Calibration, then the keyboard page's entry and the pad page's */
+#define C_lControlKeyboard  2
+#define C_lControlPad       3
 static const tdstPageEntry gs_a_stControlEntries[] =
 {
     { C_hTextCalibration, NULL, NULL },
+    { GAM_C_hKeyboardTitle, NULL, NULL },
     { GAM_C_hPadButtonsTitle, NULL, NULL }
 };
-static tdstPage gs_stControl = { gs_a_stControlEntries, 2, C_hTextControl, FALSE };
+static tdstPage gs_stControl = { gs_a_stControlEntries, M_lNbOf(gs_a_stControlEntries), C_hTextControl, FALSE };
 
-/* The pad page: one line per bindable action shown (the J key's action: ubi.ini only) */
-static const tdstPageEntry gs_a_stPadEntries[GAM_C_lNbPadButtonLines] =
+/* The keyboard page: one line per key */
+static const tdstPageEntry gs_a_stKeyboardEntries[IPT_C_lNbKeyBind] =
+{
+    { GAM_C_hFirstKey + 0, gs_a_szActionKey[0], NULL },
+    { GAM_C_hFirstKey + 1, gs_a_szActionKey[1], NULL },
+    { GAM_C_hFirstKey + 2, gs_a_szActionKey[2], NULL },
+    { GAM_C_hFirstKey + 3, gs_a_szActionKey[3], NULL },
+    { GAM_C_hFirstKey + 4, gs_a_szActionKey[4], NULL },
+    { GAM_C_hFirstKey + 5, gs_a_szActionKey[5], NULL },
+    { GAM_C_hFirstKey + 6, gs_a_szActionKey[6], NULL }
+};
+_Static_assert(IPT_C_lNbKeyBind <= C_lMaxEntries, "the keyboard page has more entries than a page holds");
+static tdstPage gs_stKeyboard = { gs_a_stKeyboardEntries, IPT_C_lNbKeyBind, GAM_C_hKeyboardTitle, TRUE };
+
+/* The pad page's second page: the actions the first has no line for, the button of GAM/GAM_look.c, and the way
+   to the first page. A page's first entry opens no page (fn_lEntryState) */
+static tdstPage gs_stPadButtons;
+static const tdstPageEntry gs_a_stPadNextEntries[] =
+{
+    { GAM_C_hFirstPadButton + 6, gs_a_szActionPadButton[6], NULL },
+    { GAM_C_hLookButton, NULL, NULL },
+    { GAM_C_hPadPreviousPage, C_szActionPadPrevious, &gs_stPadButtons }
+};
+static tdstPage gs_stPadNext = { gs_a_stPadNextEntries, M_lNbOf(gs_a_stPadNextEntries), GAM_C_hPadButtonsTitle, TRUE };
+
+/* The pad page: one line per bindable action shown (the J key's action: ubi.ini only), the last one opens its
+   second page */
+static const tdstPageEntry gs_a_stPadEntries[] =
 {
     { GAM_C_hFirstPadButton + 0, gs_a_szActionPadButton[0], NULL },
     { GAM_C_hFirstPadButton + 1, gs_a_szActionPadButton[1], NULL },
@@ -1223,9 +1401,10 @@ static const tdstPageEntry gs_a_stPadEntries[GAM_C_lNbPadButtonLines] =
     { GAM_C_hFirstPadButton + 3, gs_a_szActionPadButton[3], NULL },
     { GAM_C_hFirstPadButton + 4, gs_a_szActionPadButton[4], NULL },
     { GAM_C_hFirstPadButton + 5, gs_a_szActionPadButton[5], NULL },
-    { GAM_C_hFirstPadButton + 6, gs_a_szActionPadButton[6], NULL }
+    { GAM_C_hPadNextPage, C_szActionPadNext, &gs_stPadNext }
 };
-static tdstPage gs_stPadButtons = { gs_a_stPadEntries, GAM_C_lNbPadButtonLines, GAM_C_hPadButtonsTitle, TRUE };
+_Static_assert(M_lNbOf(gs_a_stPadEntries) <= C_lMaxEntries, "the pad page has more entries than a page holds");
+static tdstPage gs_stPadButtons = { gs_a_stPadEntries, M_lNbOf(gs_a_stPadEntries), GAM_C_hPadButtonsTitle, TRUE };
 
 /* nodes added to a copied setup: one "dsgvar [n] := value" per entry array (six) and entry */
 #define M_lPageExtraNodes(p_stPage)     (5 * 6 * ((p_stPage)->lNbEntries - 1))
@@ -1273,6 +1452,23 @@ char *GAM_fn_szGetAdvancedSettingsText(long hText)
 #endif /* PS4 */
     if (hText == GAM_C_hPadButtonsTitle)
         return gs_a_szPadButtonsTitle[lLanguage];
+    if (hText == GAM_C_hKeyboardTitle)
+        return gs_a_szKeyboardTitle[lLanguage];
+    if (hText >= GAM_C_hFirstKey && hText < GAM_C_hFirstKey + IPT_C_lNbKeyBind)
+    {
+        long lLine = hText - GAM_C_hFirstKey;
+
+        if (IPT_fn_lGetKeyBindWait() == lLine)
+            return gs_a_szPressKey[lLanguage];
+        sprintf(gs_a_szKeyText[lLine], (lLine == IPT_C_lLookKeyBind) ? fn_p_stSettingOfText(GAM_C_hLookButton)->a_szText[lLanguage]
+                                                                     : gs_a_a_szPadAction[lLine][lLanguage],
+                IPT_fn_szGetKeyBindName(lLine));
+        return gs_a_szKeyText[lLine];
+    }
+    if (hText == GAM_C_hPadNextPage)
+        return gs_a_szPadNextPage[lLanguage];
+    if (hText == GAM_C_hPadPreviousPage)
+        return gs_a_szPadPreviousPage[lLanguage];
     if (hText >= GAM_C_hFirstPadButton && hText < GAM_C_hFirstPadButton + GAM_C_lNbPadButtonLines)
     {
         long lLine = hText - GAM_C_hFirstPadButton;
@@ -1292,7 +1488,7 @@ ACP_tdxBool GAM_fn_bIsAdvancedSettingsTitle(const char *szText)
 #ifdef PS4
                                        GAM_C_hControllerTitle,
 #endif /* PS4 */
-                                       GAM_C_hPadButtonsTitle };
+                                       GAM_C_hPadButtonsTitle, GAM_C_hKeyboardTitle };
     long l;
 
     for (l = 0; szText != NULL && l < M_lNbOf(s_a_hTitle); l++)
@@ -1403,6 +1599,9 @@ tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
 
     if (szString != NULL && fn_bOpensPage(szString))
     {
+        /* the pages show and change the player's own settings */
+        if (gs_bOriginalLook)
+            fn_vSetOriginalLook(FALSE);
 #ifdef GRAPHICS_PAGE
         if (strcmp(szString, C_szActionGraphics) == 0)
             fn_vTestSecondRenderer();
@@ -1438,6 +1637,9 @@ tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
         return p_stNext;
     }
 #endif /* RAYMAN2_WIDE_LEVELS */
+    /* the pad's other page opens in the confirm rule's setup; neither has one of the look's settings */
+    if (szString != NULL && (strcmp(szString, C_szActionPadNext) == 0 || strcmp(szString, C_szActionPadPrevious) == 0))
+        return p_stNext;
     if (szString != NULL && strcmp(szString, C_szActionPadRefresh) == 0)
     {
         long lWas = gs_lPadBindWaitSeen;
@@ -1447,6 +1649,20 @@ tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
         if (lWas >= 0 && gs_lPadBindWaitSeen < 0)
             return p_stNext;
         return fn_p_stSwapNextParameter(p_stNext);
+    }
+    if (szString != NULL && strcmp(szString, C_szActionKeyRefresh) == 0)
+    {
+        long lWas = gs_lKeyBindWaitSeen;
+
+        gs_lKeyBindWaitSeen = IPT_fn_lGetKeyBindWait();
+        if (lWas >= 0 && gs_lKeyBindWaitSeen < 0)
+            return p_stNext;
+        return fn_p_stSwapNextParameter(p_stNext);
+    }
+    if (szString != NULL && strncmp(szString, C_szActionKey, sizeof(C_szActionKey) - 1) == 0)
+    {
+        IPT_fn_bStartKeyBindWait(atol(szString + sizeof(C_szActionKey) - 1));
+        return p_stNext;
     }
     if (szString != NULL && strncmp(szString, C_szActionPadButton, sizeof(C_szActionPadButton) - 1) == 0)
     {
@@ -2247,25 +2463,16 @@ static void fn_vAddControlEntry(tdstScriptAI *p_stIntell)
     }
 }
 
-/* p_stConfirm, lBegin, p_stSetup, lSetup: the options page's confirm rule and its control
-   setup, as fn_vPatchMenuModel found them */
-static void fn_vPatchPadPage(tdstScriptAI *p_stIntell, tdstComport *p_stOptions, tdstNodeInterpret *p_stConfirm,
-                             long lBegin, tdstNodeInterpret *p_stSetup, long lSetup)
+/* The behaviour of one of the pad's pages but for its confirm rules: the rules of the control page p_stControl, its
+   way back to the options page (rule lBack) made a way back to entry lEntry of p_stParent. FALSE: it has none */
+static ACP_tdxBool fn_bMakePadPage(tdstPage *p_stPage, tdstPage *p_stParent, long lEntry, tdstScriptAI *p_stIntell,
+                                   tdstComport *p_stControl, unsigned char ucConfirmRule, long lBack,
+                                   tdstNodeInterpret *p_stSetup, long lSetup)
 {
-    tdstPage *p_stPage = &gs_stPadButtons;
-    tdstComport *p_stControl;
-    tdstNodeInterpret *p_stControlConfirm, *p_stBranch, *p_stNew;
-    unsigned char ucConfirmRule, r;
-    long lChoice, lBack, lNb, l;
+    tdstNodeInterpret *p_stNew;
+    unsigned char r;
+    long lNb;
 
-    if (!fn_bFindControlConfirm(p_stIntell, &p_stControl, &ucConfirmRule, &lChoice)
-        || (lBack = fn_lFindRuleTo(p_stControl, p_stOptions)) < 0 || p_stControl->ucNbRules > C_lMaxPageRules)
-        return;
-
-    /* the control page's two setups first: the trees made below have their own */
-    fn_vAddControlEntry(p_stIntell);
-
-    /* the pad page's behaviour */
     p_stPage->stComport.p_stRules = p_stPage->a_stRules;
     p_stPage->stComport.p_stSchedule = NULL;
     p_stPage->stComport.ucNbRules = 0;
@@ -2276,36 +2483,78 @@ static void fn_vPatchPadPage(tdstScriptAI *p_stIntell, tdstComport *p_stOptions,
         if (r == ucConfirmRule)
             continue;
         if (r == (unsigned char)lBack)
-        {
-            /* back to the control page, the cursor on the pad page's entry */
-            if ((p_stNew = fn_p_stNewBackRule(p_stRule, &gs_stControl, 2, p_stSetup, lSetup, p_stIntell)) == NULL)
-                return;
-        }
+            p_stNew = fn_p_stNewBackRule(p_stRule, p_stParent, lEntry, p_stSetup, lSetup, p_stIntell);
         else
         {
             lNb = fn_lTreeLength(p_stRule);
-            if ((p_stNew = fn_p_stNewTree(lNb)) == NULL)
-                return;
-            fn_vCopyNodes(p_stNew, p_stRule, lNb, 0);
+            if ((p_stNew = fn_p_stNewTree(lNb)) != NULL)
+                fn_vCopyNodes(p_stNew, p_stRule, lNb, 0);
+        }
+        if (p_stNew == NULL)
+        {
+            p_stPage->stComport.ucNbRules = 0;
+            return FALSE;
         }
         p_stPage->a_stRules[p_stPage->stComport.ucNbRules++].p_stNodeInterpret = p_stNew;
     }
-    /* the confirm rule starts a line's wait for its button; the rule without condition after
-       it draws the page again when the wait is over */
-    if (!fn_bAddConfirmRule(p_stPage, p_stConfirm, lBegin, p_stSetup, lSetup, p_stIntell, NULL)
-        || !fn_bAddConfirmRule(p_stPage, p_stConfirm, lBegin, p_stSetup, lSetup, p_stIntell, C_szActionPadRefresh))
-        return;
-    fn_bPatchCameraTarget(p_stPage, gp_stDynamicWorld, p_stOptions);
+    return TRUE;
+}
 
-    /* the control page's confirm rule: "If <selected entry> = 2 Then <pad page setup>" last */
+/* p_stConfirm, lBegin, p_stSetup, lSetup: the options page's confirm rule and its control
+   setup, as fn_vPatchMenuModel found them */
+static void fn_vPatchPadPage(tdstScriptAI *p_stIntell, tdstComport *p_stOptions, tdstNodeInterpret *p_stConfirm,
+                             long lBegin, tdstNodeInterpret *p_stSetup, long lSetup)
+{
+    tdstPage *p_stPage = &gs_stPadButtons;
+    tdstComport *p_stControl;
+    tdstNodeInterpret *p_stControlConfirm, *p_stBranch, *p_stNew;
+    unsigned char ucConfirmRule;
+    long lChoice, lBack, lNb, l;
+
+    if (!fn_bFindControlConfirm(p_stIntell, &p_stControl, &ucConfirmRule, &lChoice)
+        || (lBack = fn_lFindRuleTo(p_stControl, p_stOptions)) < 0 || p_stControl->ucNbRules > C_lMaxPageRules)
+        return;
+
+    /* the control page's two setups first: the trees made below have their own */
+    fn_vAddControlEntry(p_stIntell);
+
+    /* both pages' rules, then their confirm rules: each opens the other, which needs a behaviour by then. A
+       confirm rule starts a line's wait for its button; the rule without condition after it draws the page again
+       when the wait is over */
+    if (!fn_bMakePadPage(p_stPage, &gs_stControl, C_lControlPad, p_stIntell, p_stControl, ucConfirmRule, lBack, p_stSetup, lSetup)
+        || !fn_bMakePadPage(&gs_stKeyboard, &gs_stControl, C_lControlKeyboard, p_stIntell, p_stControl, ucConfirmRule, lBack,
+                            p_stSetup, lSetup)
+        || !fn_bMakePadPage(&gs_stPadNext, p_stPage, p_stPage->lNbEntries, p_stIntell, p_stControl, ucConfirmRule, lBack,
+                            p_stSetup, lSetup)
+        || !fn_bAddConfirmRule(p_stPage, p_stConfirm, lBegin, p_stSetup, lSetup, p_stIntell, NULL)
+        || !fn_bAddConfirmRule(p_stPage, p_stConfirm, lBegin, p_stSetup, lSetup, p_stIntell, C_szActionPadRefresh)
+        || !fn_bAddConfirmRule(&gs_stPadNext, p_stConfirm, lBegin, p_stSetup, lSetup, p_stIntell, NULL)
+        || !fn_bAddConfirmRule(&gs_stPadNext, p_stConfirm, lBegin, p_stSetup, lSetup, p_stIntell, C_szActionPadRefresh)
+        || !fn_bAddConfirmRule(&gs_stKeyboard, p_stConfirm, lBegin, p_stSetup, lSetup, p_stIntell, NULL)
+        || !fn_bAddConfirmRule(&gs_stKeyboard, p_stConfirm, lBegin, p_stSetup, lSetup, p_stIntell, C_szActionKeyRefresh))
+    {
+        p_stPage->stComport.ucNbRules = gs_stPadNext.stComport.ucNbRules = gs_stKeyboard.stComport.ucNbRules = 0;
+        return;
+    }
+    fn_bPatchCameraTarget(p_stPage, gp_stDynamicWorld, p_stOptions);
+    fn_bPatchCameraTarget(&gs_stPadNext, gp_stDynamicWorld, p_stOptions);
+    fn_bPatchCameraTarget(&gs_stKeyboard, gp_stDynamicWorld, p_stOptions);
+
+    /* the control page's confirm rule: "If <selected entry> = 2 Then <keyboard page setup>" and the same
+       for 3 and the pad page last */
     p_stControlConfirm = p_stControl->p_stRules[ucConfirmRule].p_stNodeInterpret;
     lNb = fn_lTreeLength(p_stControlConfirm);
-    if ((p_stNew = fn_p_stNewTree(lNb + 5 + lSetup + M_lPageExtraNodes(p_stPage))) == NULL)
+    if ((p_stNew = fn_p_stNewTree(lNb + 2 * (5 + lSetup) + M_lPageExtraNodes(p_stPage) + M_lPageExtraNodes(&gs_stKeyboard))) == NULL)
         return;
     fn_vCopyNodes(p_stNew, p_stControlConfirm, lNb - 1, 0);
     p_stBranch = p_stNew + lNb - 1;
     fn_vCopyNodes(p_stBranch, p_stControlConfirm + lChoice, 5, 0);
-    p_stBranch[3].uParam.lValue = 2;
+    p_stBranch[3].uParam.lValue = C_lControlKeyboard;
+    l = 5 + fn_lCopyPageSetup(&gs_stKeyboard, p_stBranch + 5, p_stSetup, lSetup,
+                              (unsigned char)(p_stControlConfirm[lChoice].ucDepth + 1), p_stIntell, 1);
+    p_stBranch += l;
+    fn_vCopyNodes(p_stBranch, p_stControlConfirm + lChoice, 5, 0);
+    p_stBranch[3].uParam.lValue = C_lControlPad;
     l = 5 + fn_lCopyPageSetup(p_stPage, p_stBranch + 5, p_stSetup, lSetup,
                               (unsigned char)(p_stControlConfirm[lChoice].ucDepth + 1), p_stIntell, 1);
     p_stBranch[l] = p_stControlConfirm[lNb - 1];   /* end of tree */
@@ -2545,6 +2794,8 @@ void GAM_fn_vAdvancedSettingsBeforeUnload(void)
             gs_stPortOptions.a_stEntries[lEntry].p_stSubPage->stComport.ucNbRules = 0;
     }
     gs_stPadButtons.stComport.ucNbRules = 0;
+    gs_stPadNext.stComport.ucNbRules = 0;
+    gs_stKeyboard.stComport.ucNbRules = 0;
 #ifdef RAYMAN2_WIDE_LEVELS
     gs_bSkinPageCloses = FALSE;
 #endif /* RAYMAN2_WIDE_LEVELS */

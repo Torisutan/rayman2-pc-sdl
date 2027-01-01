@@ -19,7 +19,7 @@ r2_sources(R2_SOURCES FIL FIL_file.c FIL_ini.c FIL_path.c)
 r2_sources(R2_SOURCES FIL/Specif PC_ConcatFile.c PC_Directory.c PC_File.c)
 r2_sources(R2_SOURCES GAM AlwAct.c Always.c Basic.c Caps.c ChanList.c Clock.c Collisio.c DspFix.c
   effect.c Engine.c Family.c fonfont.c fonmem.c fontext.c GAM_advset.c GAM_errlog.c GAM_gamedir.c
-  GAM_langonce.c GAM_start.c GAM_userdir.c GameEng.c GameITF.c GameMain.c GamOpt.c GamSave.c HitPts.c ia_dnm.c
+  GAM_langonce.c GAM_look.c GAM_start.c GAM_userdir.c GameEng.c GameITF.c GameMain.c GamOpt.c GamSave.c HitPts.c ia_dnm.c
   Initeng.c Input.c Micros.c Objinit.c ObjsTbls.c ObjType.c sdl_main.c TextFrmt.c ToolCam.c
   ToolMatr.c ZdxStuff.c ZeMem.c)
 r2_sources(R2_SOURCES GAM/Actions 3dData.c AllActs.c AnimFx.c Brain.c cineinfo.c CollSet.c Dynam.c
