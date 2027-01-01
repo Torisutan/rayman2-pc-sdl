@@ -843,7 +843,8 @@ void fn_vInitLevelLoop(void)
             g_stEngineStructure.stFixAttributes3D.xNear = xSaveNear;
             g_stEngineStructure.stFixViewportAttr.p_vSpecificToXD = &g_stEngineStructure.stFixAttributes3D;
 #ifdef RAYMAN2_DREAMCAST_LEVELS
-            strcpy(g_stEngineStructure.szLevelName, szSaveLevelName);
+            if (fn_bDCMode())
+                strcpy(g_stEngineStructure.szLevelName, szSaveLevelName);
 #endif /* RAYMAN2_DREAMCAST_LEVELS */
             strcpy(g_stEngineStructure.szFirstLevelName, szSaveFirstName);
             strcpy(g_stEngineStructure.szNextLevelName, szSaveNextName);
