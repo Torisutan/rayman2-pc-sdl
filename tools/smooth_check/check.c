@@ -1,5 +1,6 @@
 /* Smooth object check (tools/smooth_check.py): shapes made here through GLI/GLI_smooth.c, and
-   which objects GLI/GLI_skins.c puts one in the place of. */
+   which objects GLI/GLI_skins.c puts one in the place of; the ball of GLI/GLI_ball.c. */
+#include "GLI/GLI_ball.h"
 #include "GLI/GLI_skins.h"
 #include "GLI/GLI_smooth.h"
 #include "GLI/GLI_Defn.h"
@@ -235,10 +236,16 @@ static float fn_xWorstRadius(const GLI_tdstSmoothObject *p_stSmooth)
     return xWorst;
 }
 
-/* the engine's side of GLI_skins.c: a game material is its visual one here, no GPU */
+/* the engine's side of GLI_skins.c, no GPU */
 ACP_tdxHandleOfMaterial GMT_fn_hGetVisualMaterial(GMT_tdxHandleToGameMaterial hMaterial)
 {
-    return (ACP_tdxHandleOfMaterial)hMaterial;
+    return hMaterial != NULL ? hMaterial->hVisualMaterial : NULL;
+}
+
+static long gs_bHeld = 0;
+long GLI_fn_bIsHeldAt(const MTH3D_tdstVector *p_stPlace, MTH_tdxReal xRadius)
+{
+    return gs_bHeld && fabsf(p_stPlace->xX - 5.0f) < 1e-4f && fabsf(p_stPlace->xZ - 1.8f) < 1e-4f && fabsf(xRadius - 1.84f) < 1e-4f;
 }
 
 void GLI_fn_vHwLoadSkin(GEO_tdstGeometricObject *p_stSkin, const unsigned char *d_bOwned, SNA_tdxWideAddress xSource)
@@ -269,10 +276,11 @@ static void fn_vCheckSkins(tdstShape *p_stShape)
 {
     static GLI_tdstTexture s_stTexture;
     static GLI_tdstMaterial s_stMaterial;
+    static GMT_tdstGameMaterial s_stGameMaterial = { &s_stMaterial };
     GEO_tdstGeometricObject *p_stObject = &p_stShape->stObject, *p_stSkin;
 
     fn_vBall(p_stShape, 10, 6, 1, 1);
-    p_stShape->a_stElement[0].hMaterial = (void *)&s_stMaterial;
+    p_stShape->a_stElement[0].hMaterial = &s_stGameMaterial;
     s_stMaterial.p_stTexture = &s_stTexture;
     GLI_fn_vSetRaymanSkin(GLI_C_lSkinSmooth);
     M_CHECK(fn_iIsPart(p_stShape, &s_stTexture, "textures_personnages\\divers\\ray_rt_corp02.tga"));
@@ -291,6 +299,354 @@ static void fn_vCheckSkins(tdstShape *p_stShape)
     M_CHECK(GLI_fn_p_stGetSkin(p_stObject) == p_stSkin);
     GLI_fn_vForgetSkinRange(0x1000, 0x10);
     M_CHECK(GLI_fn_p_stGetSkin(p_stObject) == p_stObject);
+
+    /* the plum's leaves go with the 3D objects, not with Rayman's skin */
+    strcpy(s_stTexture.szFileName, "textures_vegetaux\\feuille_prunenz.tga");
+    GLI_fn_vLoadSkinObject(p_stObject, 0x1000);
+    M_CHECK(GLI_fn_p_stGetSkin(p_stObject) == p_stObject);
+    GLI_fn_vSetRaymanSkin(GLI_C_lSkinOriginal);
+    GLI_fn_vSetRoundObjects(1);
+    p_stSkin = GLI_fn_p_stGetSkin(p_stObject);
+    M_CHECK(p_stSkin != p_stObject && p_stSkin->xNbPoints > p_stObject->xNbPoints);
+    M_CHECK(GLI_fn_p_stGetSkinned(p_stSkin) == p_stObject && !GLI_fn_bIsRoundObject(p_stSkin));
+    GLI_fn_vSetRoundObjects(0);
+    M_CHECK(GLI_fn_p_stGetSkin(p_stObject) == p_stObject);
+    GLI_fn_vForgetSkinRange(0x1000, 0x10);
+}
+
+/* an object of one picture, as the balls are */
+typedef struct tdstPicture_
+{
+    GEO_tdstGeometricObject stObject;
+    GEO_tdstElementSprite stElement;
+    GEO_tdstIndexedSprite stIndexed;
+    GEO_tdstSprite stSprite;
+    MTH3D_tdstVector stPoint, stNormal;
+    MTH2D_tdstVector stSize;
+    GMT_tdstGameMaterial stMaterial;
+    GMT_tdxHandleToGameMaterial hMaterial;
+    void *p_vElement;
+    ACP_tdxIndex xType;
+    short xMode;
+} tdstPicture;
+
+static void fn_vPicture(tdstPicture *p_st, GLI_tdstMaterial *p_stMaterial)
+{
+    memset(p_st, 0, sizeof(*p_st));
+    p_st->stPoint.xZ = 0.9f;
+    p_st->stNormal.xZ = 1.0f;
+    p_st->stSize.xX = 0.92f;
+    p_st->stSize.xY = 0.76f;
+    p_st->stMaterial.hVisualMaterial = p_stMaterial;
+    p_st->hMaterial = &p_st->stMaterial;
+    p_st->xMode = GEO_C_lSpriteDrawMode2DScaled;
+    p_st->stSprite.xNbSprites = 1;
+    p_st->stSprite.d_xSpriteDrawMode = &p_st->xMode;
+    p_st->stSprite.d_xSizeOfSprite = &p_st->stSize;
+    p_st->stSprite.d_hMaterial = &p_st->hMaterial;
+    p_st->stIndexed.hSprite = (void *)&p_st->stSprite;
+    p_st->stElement.d_stListOfSprites = &p_st->stIndexed;
+    p_st->stElement.xNbSprites = 1;
+    p_st->p_vElement = &p_st->stElement;
+    p_st->xType = GEO_C_xElementSprites;
+    p_st->stObject.xNbPoints = p_st->stObject.xNbElements = 1;
+    p_st->stObject.d_stListOfPoints = &p_st->stPoint;
+    p_st->stObject.d_stListOfPointsNormals = &p_st->stNormal;
+    p_st->stObject.d_stListOfElements = &p_st->p_vElement;
+    p_st->stObject.d_xListOfElementsTypes = &p_st->xType;
+}
+
+/* one of the four pictures: its light, and its triangle within the picture and nowhere drawn out */
+static void fn_vCheckLook(const char *_szTexture, long _lPainted)
+{
+    static GLI_tdstTexture s_stTexture;
+    static GLI_tdstMaterial s_stMaterial;
+    tdstPicture st;
+    GEO_tdstGeometricObject *p_stBody;
+    const ACP_tdst2DUVValues *d_stUV;
+    const ACP_tdxIndex *a3_x;
+    float a3_xSide[3];
+    int i, iOutside = 0;
+
+    s_stMaterial.p_stTexture = &s_stTexture;
+    strcpy(s_stTexture.szFileName, _szTexture);
+    fn_vPicture(&st, &s_stMaterial);
+    GLI_fn_vSetRoundObjects(1);
+    GLI_fn_vLoadSkinObject(&st.stObject, 0x1000);
+    p_stBody = GLI_fn_p_stGetSkin(&st.stObject);
+    M_CHECK(p_stBody != &st.stObject && GLI_fn_lGetPaintedLight(p_stBody) == _lPainted);
+    if (p_stBody != &st.stObject)
+    {
+        d_stUV = ((const GEO_tdstElementIndexedTriangles *)p_stBody->d_stListOfElements[0])->d_stListOfElementUV;
+        for (i = 0; i < p_stBody->xNbPoints; i++)
+            iOutside += (d_stUV[i].xU - 0.5f) * (d_stUV[i].xU - 0.5f) + (d_stUV[i].xV - 0.5f) * (d_stUV[i].xV - 0.5f) > 0.45f * 0.45f;
+        M_CHECK(iOutside == 0);
+        a3_x = ((const GEO_tdstElementIndexedTriangles *)p_stBody->d_stListOfElements[0])->d_stListOfFacesTripledIndexUV[0].a3_xIndex;
+        for (i = 0; i < 3; i++)
+            a3_xSide[i] = hypotf(d_stUV[a3_x[(i + 1) % 3]].xU - d_stUV[a3_x[i]].xU, d_stUV[a3_x[(i + 1) % 3]].xV - d_stUV[a3_x[i]].xV);
+        M_CHECK(a3_xSide[0] < 1.15f * a3_xSide[1] && a3_xSide[1] < 1.15f * a3_xSide[2] && a3_xSide[2] < 1.15f * a3_xSide[0]);
+    }
+    GLI_fn_vForgetSkinRange(0x1000, 0x10);
+    GLI_fn_vSetRoundObjects(0);
+}
+
+/* objects that are not one picture that turns to the camera */
+static void fn_vCheckNoBall(void)
+{
+    static GLI_tdstTexture s_stTexture;
+    static GLI_tdstMaterial s_stMaterial;
+    const GLI_tdstBallLook stLook = { { { 0.5f, 0.8f }, { 0.2f, 0.3f }, { 0.8f, 0.3f } }, 1.0f, GLI_C_lPaintedOnPlum };
+    tdstPicture st;
+
+#define M_NO_BALL(_change)  do { fn_vPicture(&st, &s_stMaterial); _change; M_CHECK(GLI_fn_p_stMakeBallObject(&st.stObject, &stLook) == NULL); } while (0)
+    s_stMaterial.p_stTexture = &s_stTexture;
+    M_NO_BALL(st.stIndexed.xCenterPoint = -1);
+    M_NO_BALL(st.stIndexed.xCenterPoint = 1);
+    M_NO_BALL(st.stElement.xNbSprites = 2);
+    M_NO_BALL(st.stObject.xNbElements = 2);
+    M_NO_BALL(st.stObject.xNbPoints = GLI_C_lSmoothMaxPoints + 1);
+    M_NO_BALL(st.xMode = 0);
+    M_NO_BALL(st.xMode |= GEO_C_lSpriteDrawModeLensFlare);
+    M_NO_BALL(st.stSprite.d_hMaterial = NULL);
+    M_NO_BALL(st.stMaterial.hVisualMaterial = NULL);
+#undef M_NO_BALL
+    /* one that is loaded as a ball and cannot be made stays what it is, also when it is asked again */
+    fn_vPicture(&st, &s_stMaterial);
+    st.stSize.xY = 0.0f;
+    strcpy(s_stTexture.szFileName, "textures_vegetaux\\prune2_nz.tga");
+    GLI_fn_vSetRoundObjects(1);
+    GLI_fn_vLoadSkinObject(&st.stObject, 0x1000);
+    M_CHECK(GLI_fn_p_stGetSkin(&st.stObject) == &st.stObject && GLI_fn_p_stGetSkin(&st.stObject) == &st.stObject);
+    M_CHECK(GLI_fn_lGetPaintedLight(&st.stObject) == -1);
+    GLI_fn_vForgetSkinRange(0x1000, 0x10);
+    GLI_fn_vSetRoundObjects(0);
+}
+
+/* the lower hand on a held plum is drawn behind it, and nothing else */
+static void fn_vCheckHeld(void)
+{
+    static GLI_tdstTexture s_stTexture;
+    static GLI_tdstMaterial s_stMaterial;
+    GLI_tdstHwMatrix stMatrix, stView, stHand;
+    GEO_tdstGeometricObject *p_stBody, stPart;
+    tdstPicture st;
+    MTH_tdxReal xOffset;
+    int i;
+
+    memset(&stMatrix, 0, sizeof(stMatrix));
+    memset(&stView, 0, sizeof(stView));
+    memset(&stPart, 0, sizeof(stPart));
+    for (i = 0; i < 4; i++)
+    {
+        stMatrix.a16_xValue[5 * i] = i < 3 ? 2.0f : 1.0f;      /* twice as large */
+        stView.a16_xValue[5 * i] = 1.0f;
+    }
+    stMatrix.a16_xValue[12] = 5.0f;
+    stView.a16_xValue[14] = 10.0f;
+    stHand = stMatrix;
+    stHand.a16_xValue[14] = 0.2f;
+    s_stMaterial.p_stTexture = &s_stTexture;
+    strcpy(s_stTexture.szFileName, "textures_vegetaux\\prune2_nz.tga");
+    fn_vPicture(&st, &s_stMaterial);
+    GLI_fn_vSetRoundObjects(1);
+    GLI_fn_vLoadSkinObject(&st.stObject, 0x1000);
+    p_stBody = GLI_fn_p_stGetSkin(&st.stObject);
+    /* a plum nobody holds */
+    GLI_fn_xGetFlatDepth(p_stBody, &stMatrix, &stView);
+    M_CHECK(GLI_fn_xGetHandOffset(&stPart, &stHand, &stView) == 0.0f);
+    gs_bHeld = 1;
+    M_CHECK(GLI_fn_xGetFlatDepth(p_stBody, &stMatrix, &stView) > 0.0f);
+    xOffset = GLI_fn_xGetHandOffset(&stPart, &stHand, &stView);
+    M_CHECK(xOffset < 0.0f && 0.25f / 10.2f + xOffset < GLI_fn_xGetFlatDepth(p_stBody, &stMatrix, &stView));
+    M_CHECK(GLI_fn_xGetHandOffset(p_stBody, &stHand, &stView) == 0.0f);    /* what is the plum's own */
+    stHand.a16_xValue[14] = 3.4f;       /* the other hand */
+    M_CHECK(GLI_fn_xGetHandOffset(&stPart, &stHand, &stView) == 0.0f);
+    stHand.a16_xValue[14] = 0.2f;
+    stMatrix.a16_xValue[0] = stMatrix.a16_xValue[10] = 0.0f;   /* on its side, as it is thrown: the hand stays at its bottom */
+    stMatrix.a16_xValue[2] = -2.0f;
+    stMatrix.a16_xValue[8] = 2.0f;
+    stMatrix.a16_xValue[12] = 5.0f - 2.0f * 0.9f;
+    stMatrix.a16_xValue[14] = 1.8f;
+    GLI_fn_xGetFlatDepth(p_stBody, &stMatrix, &stView);
+    M_CHECK(GLI_fn_xGetHandOffset(&stPart, &stHand, &stView) == 0.0f);
+    stHand.a16_xValue[12] = 3.4f;
+    stHand.a16_xValue[14] = 1.8f;
+    M_CHECK(GLI_fn_xGetHandOffset(&stPart, &stHand, &stView) < 0.0f);
+    stMatrix.a16_xValue[0] = stMatrix.a16_xValue[10] = 2.0f;
+    stMatrix.a16_xValue[2] = stMatrix.a16_xValue[8] = stMatrix.a16_xValue[14] = 0.0f;
+    stMatrix.a16_xValue[12] = 5.0f;
+    GLI_fn_xGetFlatDepth(p_stBody, &stMatrix, &stView);
+    stHand.a16_xValue[14] = 0.2f;
+    stHand.a16_xValue[12] = 6.3f;       /* the body, at the side */
+    M_CHECK(GLI_fn_xGetHandOffset(&stPart, &stHand, &stView) == 0.0f);
+    stHand.a16_xValue[12] = 5.0f;
+    stView.a16_xValue[14] = -10.0f;     /* behind the camera */
+    M_CHECK(GLI_fn_xGetHandOffset(&stPart, &stHand, &stView) == 0.0f);
+    stView.a16_xValue[14] = 10.0f;
+    GLI_fn_vSetRoundObjects(0);
+    M_CHECK(GLI_fn_xGetHandOffset(&stPart, &stHand, &stView) == 0.0f);
+    GLI_fn_vSetRoundObjects(1);
+    gs_bHeld = 0;                       /* let go */
+    M_CHECK(GLI_fn_xGetHandOffset(&stPart, &stHand, &stView) == 0.0f);
+    gs_bHeld = 1;
+    M_CHECK(GLI_fn_xGetHandOffset(&stPart, &stHand, &stView) == 0.0f);
+    gs_bHeld = 0;
+    GLI_fn_vSetRoundObjects(0);
+    GLI_fn_vForgetSkinRange(0x1000, 0x10);
+}
+
+/* the plum is as far away as a little behind the middle of its picture, all over, and nothing else is */
+static void fn_vCheckFlatDepth(void)
+{
+    static GLI_tdstTexture s_stTexture;
+    static GLI_tdstMaterial s_stMaterial;
+    GLI_tdstHwMatrix stMatrix, stView;
+    GEO_tdstGeometricObject *p_stBody, stPart;
+    tdstPicture st;
+    int i;
+
+    memset(&stMatrix, 0, sizeof(stMatrix));
+    memset(&stView, 0, sizeof(stView));
+    memset(&stPart, 0, sizeof(stPart));
+    for (i = 0; i < 4; i++)
+    {
+        stMatrix.a16_xValue[5 * i] = i < 3 ? 2.0f : 1.0f;      /* twice as large */
+        stView.a16_xValue[5 * i] = 1.0f;
+    }
+    stMatrix.a16_xValue[12] = 5.0f;
+    stView.a16_xValue[14] = 10.0f;
+    s_stMaterial.p_stTexture = &s_stTexture;
+    strcpy(s_stTexture.szFileName, "textures_vegetaux\\prune2_nz.tga");
+    fn_vPicture(&st, &s_stMaterial);
+    GLI_fn_vSetRoundObjects(1);
+    GLI_fn_vLoadSkinObject(&st.stObject, 0x1000);
+    p_stBody = GLI_fn_p_stGetSkin(&st.stObject);
+    M_CHECK(fabsf(GLI_fn_xGetFlatDepth(p_stBody, &stMatrix, &stView) - 0.25f / (10.0f + 2.0f * 0.9f + 0.15f * 2.0f * 0.92f)) < 1e-6f);
+    M_CHECK(GLI_fn_xGetFlatDepth(&stPart, &stMatrix, &stView) == 0.0f);
+    M_CHECK(GLI_fn_xGetFlatDepth(&st.stObject, &stMatrix, &stView) == 0.0f);
+    stView.a16_xValue[14] = -10.0f;     /* behind the camera */
+    M_CHECK(GLI_fn_xGetFlatDepth(p_stBody, &stMatrix, &stView) == 0.0f);
+    stView.a16_xValue[14] = 10.0f;
+    GLI_fn_vSetRoundObjects(0);
+    M_CHECK(GLI_fn_xGetFlatDepth(p_stBody, &stMatrix, &stView) == 0.0f);
+    GLI_fn_vForgetSkinRange(0x1000, 0x10);
+    GLI_fn_vSetRoundObjects(1);
+    strcpy(s_stTexture.szFileName, "textures_piratebastion\\boulet03_nz.tga");
+    GLI_fn_vLoadSkinObject(&st.stObject, 0x1000);
+    p_stBody = GLI_fn_p_stGetSkin(&st.stObject);
+    M_CHECK(GLI_fn_bIsRoundObject(p_stBody) && GLI_fn_xGetFlatDepth(p_stBody, &stMatrix, &stView) == 0.0f);
+    GLI_fn_vSetRoundObjects(0);
+    GLI_fn_vForgetSkinRange(0x1000, 0x10);
+}
+
+/* how long a side of a face, that from its first point, is in the picture */
+static float fn_xSideInPicture(const GEO_tdstElementIndexedTriangles *_p_stElement, int _iFace, int _iSide)
+{
+    const GEO_tdstTripledIndex *p_stFace = &_p_stElement->d_stListOfFacesTripledIndexUV[_iFace];
+    const ACP_tdst2DUVValues *a = &_p_stElement->d_stListOfElementUV[p_stFace->a3_xIndex[0]], *b = &_p_stElement->d_stListOfElementUV[p_stFace->a3_xIndex[1 + _iSide]];
+
+    return sqrtf((b->xU - a->xU) * (b->xU - a->xU) + (b->xV - a->xV) * (b->xV - a->xV));
+}
+
+static void fn_vCheckBall(void)
+{
+    static GLI_tdstTexture s_stTexture;
+    static GLI_tdstMaterial s_stMaterial;
+    static ISI_tdstColor s_a_stColor[GLI_C_lSmoothMaxPoints];
+    const GLI_tdstBallLook stLook = { { { 0.5f, 0.8f }, { 0.2f, 0.3f }, { 0.8f, 0.3f } }, 1.0f, GLI_C_lPaintedOnPlum };
+    tdstPicture st;
+    GEO_tdstGeometricObject *p_stBody;
+    const GEO_tdstElementIndexedTriangles *p_stElement;
+    ISI_tdstColor stColor = { 0 };
+    float xU, xV, xLeast = 1e9f, xMost = 0.0f;
+    int i, j, iOutside = 0, iInward = 0, iColors = 0, iPainted = 0;
+
+    s_stMaterial.p_stTexture = &s_stTexture;
+    s_stMaterial.stAmbient.xG = 0.1f;
+    strcpy(s_stTexture.szFileName, "textures_vegetaux\\prune2_nz.tga");
+    fn_vPicture(&st, &s_stMaterial);
+    GLI_fn_vSetRaymanSkin(GLI_C_lSkinOriginal);
+    GLI_fn_vLoadSkinObject(&st.stObject, 0x1000);
+    M_CHECK(GLI_fn_p_stGetSkin(&st.stObject) == &st.stObject);      /* off by default */
+    GLI_fn_vSetRoundObjects(1);
+    p_stBody = GLI_fn_p_stGetSkin(&st.stObject);
+    M_CHECK(p_stBody != &st.stObject && p_stBody->xNbElements == 1 && p_stBody->d_xListOfElementsTypes[0] == GEO_C_xElementIndexedTriangles);
+    if (p_stBody == &st.stObject)
+        return;
+    M_CHECK(GLI_fn_p_stGetSkinned(p_stBody) == &st.stObject);
+    M_CHECK(GLI_fn_bIsRoundObject(p_stBody) && !GLI_fn_bIsRoundObject(&st.stObject));
+    M_CHECK(GLI_fn_lGetPaintedLight(p_stBody) == GLI_C_lPaintedOnPlum && GLI_fn_lGetPaintedLight(&st.stObject) == -1);
+    M_CHECK(fn_iOpenEdges(p_stBody) == 0);
+    p_stElement = (const GEO_tdstElementIndexedTriangles *)p_stBody->d_stListOfElements[0];
+    M_CHECK(p_stElement->xNbFaces <= GLI_C_lSmoothMaxFaces);
+    /* a material of its own: the picture's texture, and more light; the game's is as it was */
+    M_CHECK(p_stElement->hMaterial != st.hMaterial && p_stElement->hMaterial->hVisualMaterial->p_stTexture == &s_stTexture);
+    M_CHECK(p_stElement->hMaterial->hVisualMaterial->stAmbient.xG > 0.1f && s_stMaterial.stAmbient.xG == 0.1f);
+    for (i = 0; i < p_stBody->xNbPoints; i++)
+    {
+        const MTH3D_tdstVector *p = &p_stBody->d_stListOfPoints[i], *n = &p_stBody->d_stListOfPointsNormals[i];
+        float x = p->xX / 0.92f, y = p->xY / 0.92f, z = (p->xZ - 0.9f) / 0.76f;
+        float u = p_stElement->d_stListOfElementUV[i].xU, v = p_stElement->d_stListOfElementUV[i].xV;
+
+        iOutside += fabsf(x * x + y * y + z * z - 1.0f) > 1e-4f || fabsf(n->xX * n->xX + n->xY * n->xY + n->xZ * n->xZ - 1.0f) > 1e-4f;
+        iOutside += n->xX * x < -1e-4f || n->xY * y < -1e-4f || n->xZ * z < -1e-4f;
+        iOutside += (u - 0.5f) * (u - 0.5f) + (v - 0.5f) * (v - 0.5f) > 0.45f * 0.45f;      /* the picture has holes there */
+        /* the light painted on the plum, and the glow round it: it would turn with the body */
+        xU = (u - 0.38f) / 0.17f;
+        xV = (v - 0.57f) / 0.17f;
+        iPainted += xU * xU + xV * xV < 1.0f;
+    }
+    for (i = 0; i < p_stElement->xNbFaces; i++)
+    {
+        const MTH3D_tdstVector *a = &p_stBody->d_stListOfPoints[p_stElement->d_stListOfFacesTripled[i].a3_xIndex[0]];
+        const MTH3D_tdstVector *b = &p_stBody->d_stListOfPoints[p_stElement->d_stListOfFacesTripled[i].a3_xIndex[1]];
+        const MTH3D_tdstVector *c = &p_stBody->d_stListOfPoints[p_stElement->d_stListOfFacesTripled[i].a3_xIndex[2]];
+        const MTH3D_tdstVector *n = &p_stElement->d_stListOfFacesNormals[i];
+        float ux = b->xX - a->xX, uy = b->xY - a->xY, uz = b->xZ - a->xZ, vx = c->xX - a->xX, vy = c->xY - a->xY, vz = c->xZ - a->xZ;
+
+        xU = fn_xSideInPicture(p_stElement, i, 0) / sqrtf(ux * ux + uy * uy + uz * uz);
+        xV = fn_xSideInPicture(p_stElement, i, 1) / sqrtf(vx * vx + vy * vy + vz * vz);
+        xLeast = xU < xLeast ? xU : xLeast;
+        xLeast = xV < xLeast ? xV : xLeast;
+        xMost = xU > xMost ? xU : xMost;
+        xMost = xV > xMost ? xV : xMost;
+        iInward += (uy * vz - uz * vy) * n->xX + (uz * vx - ux * vz) * n->xY + (ux * vy - uy * vx) * n->xZ <= 0.0f;
+    }
+    M_CHECK(iOutside == 0);
+    M_CHECK(iPainted == 0);
+    M_CHECK(xMost < 2.0f * xLeast);        /* the picture is nowhere drawn out or squeezed */
+    M_CHECK(iInward == 0);
+    stColor.xRed = 7;
+    GLI_fn_vSetSkinColors(s_a_stColor, &stColor, p_stBody);
+    for (j = 0; j < p_stBody->xNbPoints; j++)
+        iColors += s_a_stColor[j].xRed != 7;
+    M_CHECK(iColors == 0);
+    GLI_fn_vSetRoundObjects(0);
+    M_CHECK(GLI_fn_p_stGetSkin(&st.stObject) == &st.stObject);
+    M_CHECK(GLI_fn_p_stGetSkinned(p_stBody) == p_stBody);
+    GLI_fn_vSetRoundObjects(1);
+    M_CHECK(GLI_fn_p_stGetSkin(&st.stObject) == p_stBody);
+    GLI_fn_vForgetSkinRange(0x1000, 0x10);
+    M_CHECK(GLI_fn_p_stGetSkin(&st.stObject) == &st.stObject);
+
+    strcpy(s_stTexture.szFileName, "textures_piratebastion\\boulet03_nz.tga");      /* the cannon ball is as large as its picture */
+    GLI_fn_vLoadSkinObject(&st.stObject, 0x1000);
+    p_stBody = GLI_fn_p_stGetSkin(&st.stObject);
+    for (i = 0, xV = 0.0f; i < p_stBody->xNbPoints; i++)
+        xV = p_stBody->d_stListOfPoints[i].xZ > xV ? p_stBody->d_stListOfPoints[i].xZ : xV;
+    M_CHECK(GLI_fn_lGetPaintedLight(p_stBody) == GLI_C_lPaintedOnIron);
+    M_CHECK(p_stBody != &st.stObject && xV > 0.9f + 0.76f * 0.98f && xV < 0.9f + 0.76f * 1.0001f);
+    GLI_fn_vForgetSkinRange(0x1000, 0x10);
+    strcpy(s_stTexture.szFileName, "textures_personnages\\divers\\lums_oeil_nz.tga");      /* another picture */
+    GLI_fn_vLoadSkinObject(&st.stObject, 0x1000);
+    M_CHECK(GLI_fn_p_stGetSkin(&st.stObject) == &st.stObject);
+    GLI_fn_vSetRoundObjects(0);
+    st.xMode |= GEO_C_lSpriteDrawDisable;
+    M_CHECK(GLI_fn_p_stMakeBallObject(&st.stObject, &stLook) == NULL);
+    st.xMode = GEO_C_lSpriteDrawMode2DScaled;
+    st.stSize.xY = 0.0f;
+    M_CHECK(GLI_fn_p_stMakeBallObject(&st.stObject, &stLook) == NULL);
+    M_CHECK(GLI_fn_p_stMakeBallObject(NULL, &stLook) == NULL);
 }
 
 int main(void)
@@ -405,6 +761,14 @@ int main(void)
     M_CHECK(GLI_fn_p_stMakeSmoothObject(&s_stShape.stObject, NULL, GLI_C_lSmoothSegments) == NULL);
 
     fn_vCheckSkins(&s_stShape);
+    fn_vCheckBall();
+    fn_vCheckLook("textures_vegetaux\\prune2_nz.tga", GLI_C_lPaintedOnPlum);
+    fn_vCheckLook("textures_piratebastion\\boulet03_nz.tga", GLI_C_lPaintedOnIron);
+    fn_vCheckLook("textures_objets\\divers\\bombe_boum_nz.tga", GLI_C_lPaintedOnIron);
+    fn_vCheckLook("textures_personnages\\divers\\tallpi_boules2_nz.tga", GLI_C_lPaintedOnJoint);
+    fn_vCheckNoBall();
+    fn_vCheckFlatDepth();
+    fn_vCheckHeld();
 
     printf("smooth_check: %d checks, %d failed\n", gs_iChecks, gs_iFailed);
     return gs_iFailed != 0;

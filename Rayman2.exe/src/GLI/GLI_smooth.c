@@ -504,6 +504,7 @@ void GLI_fn_vFreeSmoothObject(GLI_tdstSmoothObject *_p_stSmooth)
     free(_p_stSmooth->stObject.d_xListOfElementsTypes);
     free(_p_stSmooth->d_stSource);
     free(_p_stSmooth->d_bOwned);
+    free(_p_stSmooth->p_vMaterial);
     free(_p_stSmooth);
 }
 

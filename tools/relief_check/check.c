@@ -115,6 +115,12 @@ int main(int argc, char **argv)
     free(d_xRelief);
 
     fn_vFill(0);
+    fn_vFill(1);
+    d_xRelief = fn_d_xMake("textures_vegetaux\\feuille_prunenz.tga", s_a_ucKey);
+    fn_vCheck(d_xRelief != NULL && gs_stRelief.xDepth > 0.0f && !gs_stRelief.bOut, "the plum's leaves have heights");
+    free(d_xRelief);
+
+    fn_vFill(0);
     d_xRelief = fn_d_xMake("stele_ly.tga", NULL);
     fn_vCheck(d_xRelief != NULL && d_xRelief[0] > 0.99f && d_xRelief[C_lSize * C_lSize - 1] > 0.99f, "a plain texture is flat");
     free(d_xRelief);

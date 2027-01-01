@@ -118,6 +118,30 @@ void GLI_fn_vCompleteRLI(ISI_tdstColor *d_stDest, const ISI_tdstColor *d_stColor
     }
 }
 
+#ifdef RAYMAN2_WIDE_LEVELS
+/* While the played actor holds something, one of its parts draws nothing and is where that goes.
+   A radius: between two steps of the game the ball is drawn some way from there, most when he runs */
+long GLI_fn_bIsHeldAt(const MTH3D_tdstVector *_p_stPlace, MTH_tdxReal _xRadius)
+{
+    HIE_tdstSuperObject *hActor = g_stEngineStructure.g_hMainActor, *hChild;
+    ACP_tdxIndex i;
+
+    if (hActor == NULL)
+        return 0;
+    HIE_M_ForEachChildOf(hActor, hChild, i)
+    {
+        MTH3D_tdstVector stWay;
+
+        if (HIE_fn_ulGetSuperObjectType(hChild) != HIE_C_ulSuperObject || HIE_fn_hGetSuperObjectGlobalMatrix(hChild) == NULL)
+            continue;
+        MTH3D_M_vSubVector(&stWay, &HIE_fn_hGetSuperObjectGlobalMatrix(hChild)->stTranslationVectorPriv, _p_stPlace);
+        if (MTH3D_M_xNormVector(&stWay) < _xRadius)
+            return 1;
+    }
+    return 0;
+}
+#endif /* RAYMAN2_WIDE_LEVELS */
+
 /* What is drawn for a level of detail (GLI/GLI_skins.c) */
 static GEO_tdstGeometricObject *GLI_fn_p_stDrawnLod(GEO_tdstVisualSet *_hVS, long _lLod)
 {

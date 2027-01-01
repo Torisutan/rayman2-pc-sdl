@@ -853,7 +853,10 @@ static tdstSetting gs_a_stSettings[] =
 #ifdef RAYMAN2_WIDE_LEVELS
     { GAM_C_hRaymanSkin, "R2:AdvancedSettings:RaymanSkin", NULL,
       &gs_stKindSkin, NULL, C_lNoQuality, GAM_fn_lGetCharacterSkin, fn_vSetSkin,
-      { "/C:SKIN - %s", "/C:APPARENCE - %s", "/C:ASPECTO - %s", "/C:ASPETTO - %s", "/C:AUSSEHEN - %s" } }
+      { "/C:SKIN - %s", "/C:APPARENCE - %s", "/C:ASPECTO - %s", "/C:ASPETTO - %s", "/C:AUSSEHEN - %s" } },
+    { GAM_C_hRoundObjects, "R2:AdvancedSettings:RoundObjects", GAM_C_szIniRoundObjects,
+      &gs_stKindOff, NULL, C_lNoQuality, GLI_fn_lGetRoundObjects, GLI_fn_vSetRoundObjects,
+      { "/C:3D OBJECTS - %s", "/C:OBJETS 3D - %s", "/C:OBJETOS 3D - %s", "/C:OGGETTI 3D - %s", "/C:3D-OBJEKTE - %s" } }
 #endif /* RAYMAN2_WIDE_LEVELS */
 };
 #define C_lNbSettings   M_lNbOf(gs_a_stSettings)
@@ -1045,7 +1048,10 @@ static const tdstPageEntry gs_a_stDisplayEntries[] =
     { GAM_C_hAdvancedSettingsVSync, NULL, NULL },
     { GAM_C_hAdvancedSettingsFrameLimit, NULL, NULL },
     { GAM_C_hAdvancedSettingsInterpolation, NULL, NULL },
-    { GAM_C_hAdvancedSettingsWidescreen, NULL, NULL }
+    { GAM_C_hAdvancedSettingsWidescreen, NULL, NULL },
+#ifdef RAYMAN2_WIDE_LEVELS
+    { GAM_C_hRoundObjects, NULL, NULL }       /* here: the pages for the picture are full */
+#endif /* RAYMAN2_WIDE_LEVELS */
 };
 static tdstPage gs_stDisplay = { gs_a_stDisplayEntries, M_lNbOf(gs_a_stDisplayEntries), GAM_C_hDisplayTitle, TRUE };
 

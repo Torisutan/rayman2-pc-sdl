@@ -45,19 +45,47 @@ layout(location = 0) out vec4 o_Color;
 const float C_xShallow = 0.4;   /* units of water that show it whole */
 const float C_xMirror = 0.45;   /* of what is mirrored, along the water */
 const int   C_lMirrorSteps = 12;
+/* the lights painted on the flat pictures of balls (GLI/GLI_ball.h: GLI_C_lPainted*), measured in the pictures: the plum's, the iron balls', the joints' */
+const vec2  C_a_v_PaintedAt[3] = vec2[3](vec2(0.28, 0.17), vec2(0.35, 0.52), vec2(-0.22, 0.31));       /* to the left and up, over the way to the camera */
+const vec3  C_a_v_PaintedSmall[3] = vec3[3](vec3(0.75, 0.62, 0.70), vec3(0.0), vec3(0.45, 0.45, 0.50));
+const vec3  C_a_v_PaintedWide[3] = vec3[3](vec3(0.26, 0.10, 0.24), vec3(0.29, 0.24, 0.18), vec3(0.58, 0.55, 0.60));
 vec3 g_stShine = vec3(0.0);     /* what the lights shine back, before the texture */
 vec3 g_stBlue = vec3(0.0);      /* the light of what glows blue, before the texture */
 
 #include "GLM_Relief.glsl"
 
+uint GLM_fn_ulPainted()
+{
+    return min((v_Draw.x >> C_ulPaintedShift) & 3u, 2u);
+}
+
+bool GLM_fn_bMetal()
+{
+    uint ulGloss = v_Draw.x & C_ulGloss;
+
+    return ulGloss == C_ulMetal || (ulGloss == C_ulGloss && GLM_fn_ulPainted() != 0u);
+}
+
 /* a light's reflection to the camera; _stTo: the way to it */
 void GLM_fn_vShine(vec3 _stLight, vec3 _stTo, vec3 n)
 {
     vec3  stHalf = _stTo - normalize(v_Position);
-    float xPower = (v_Draw.x & C_ulMetal) != 0u ? 20.0 : 50.0;
+    float xPower = GLM_fn_bMetal() ? 20.0 : 50.0;
 
     /* nothing on a side turned away */
     g_stShine += _stLight * pow(max(dot(n, stHalf), 0.0) * inversesqrt(max(dot(stHalf, stHalf), 1e-6)), xPower) * clamp(4.0 * dot(n, _stTo), 0.0, 1.0);
+}
+
+/* the light that was painted on the picture: at the same place for every camera, a small one in a wide one */
+vec3 GLM_fn_vPaintedShine()
+{
+    uint  ulWhich = GLM_fn_ulPainted();
+    vec3  stEye = normalize(v_Position);
+    vec3  stWay = -vec3(C_a_v_PaintedAt[ulWhich] * sign(f.v_Projection.xy), 0.0);     /* the screen goes right and down */
+    vec3  stAt = normalize(stWay - stEye * dot(stWay, stEye) - stEye);
+    float xNear = max(dot(v_Normal * inversesqrt(max(dot(v_Normal, v_Normal), 1e-12)), stAt), 0.0);
+
+    return C_a_v_PaintedSmall[ulWhich] * pow(xNear, 40.0) + C_a_v_PaintedWide[ulWhich] * pow(xNear, ulWhich == 0u ? 12.0 : 8.0);
 }
 
 /* the light of what glows between two slices of its grid (GLM_Glow.frag): four values read, however many lights */
@@ -256,8 +284,10 @@ void main()
             stColor.rgb = min(stColor.rgb + g_stBlue * (max(t.r, max(t.g, t.b)) - t.rgb) * C_xBlue, 1.0);
         stColor.a *= t.a;
         /* metal colours it, on water and stone it keeps the light's colour; the texture's dark parts are rough */
-        g_stShine *= (v_Draw.x & C_ulMetal) != 0u ? 2.0 * t.rgb : vec3(0.15 + 0.35 * max(t.r, max(t.g, t.b)));
+        g_stShine *= GLM_fn_bMetal() ? 2.0 * t.rgb : vec3(0.15 + 0.35 * max(t.r, max(t.g, t.b)));
     }
+    if ( (v_Draw.x & C_ulGloss) == C_ulGloss )
+        g_stShine += GLM_fn_vPaintedShine() * (C_bBlended ? stColor.a : 1.0);     /* it is part of the picture: it fades with it */
     if ( (v_Draw.x & C_ulFog) != 0u )
     {
         vec4  stFog = unpackUnorm4x8(v_Draw.z);

@@ -12,6 +12,7 @@
 #include "GLI/GLD.h"
 #include "SCT/SctScene.h"
 #include "GLI/light.h"
+#include "GLI/GLI_skins.h"
 
 #include <SDL3/SDL.h>
 #include <math.h>
@@ -601,7 +602,8 @@ uint32_t GLM_fn_ulShadowsOn(const SCT_tdstSceneObject *_p_stObject, const float 
             ulShadows |= 1u << i;
         }
     }
-    return ulShadows;
+    /* no shadow falls on the picture such a ball stands for, and on a small ball it would end in the steps of its flat sides */
+    return ulShadows != 0 && GLI_fn_bIsRoundObject(_p_stObject->p_stGeo) ? 0 : ulShadows;
 }
 
 /* a bit for each shadow the object's actor throws */

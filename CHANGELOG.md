@@ -6,6 +6,13 @@ not listed here.
 
 ## Unreleased
 
+- **New: 3D objects** (Port Options, Display; 64-bit version, every renderer; off by default): the plum Rayman carries, throws and
+  rides, the cannon balls, the bombs and the metal joints of the machines are round instead of flat pictures that turn with the
+  camera. They are made from the game's own pictures as the game runs, so a texture pack changes them, too. The plum's
+  leaves and Rayman's upper hand lie before it as before its picture, his lower hand is behind it. How they move and what they touch stays the same. It can be switched during play.
+  With Modern graphics, also with this off: torches that show the cannon ball's picture shine as metal, and with Surface depth the
+  veins of the plum's leaves have depth (unbelievableflavour).
+
 ## v0.10.0 (2027-01-01)
 
 Grass, depth in planks and stones, a smoother Rayman and texture packs, all by unbelievableflavour. All of it is off at first

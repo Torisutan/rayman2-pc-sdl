@@ -67,7 +67,8 @@ static const tdstReliefKind gs_a_stKind[] =
     { "cage_top",              0.035f, 0.20f, 0.04f, 0.25f, 0, gs_a4_stCagePlate },
     { "cage_cote",             0.035f, 0.12f, 0.02f, 0.25f, 0, gs_a4_stCagePlate },
     { "marais_sol01",          0.175f, 0.14f, 0.00f, 0.13f, 0, NULL },    /* the mud of the marshes */
-    { "stele_",                0.08f, 0.12f, 0.02f, 0.30f, 0, NULL }
+    { "stele_",                0.08f, 0.12f, 0.02f, 0.30f, 0, NULL },
+    { "feuille_prune",         0.01f, 0.09f, 0.00f, 0.10f, 0, NULL, 1 }    /* the plum's leaves, between their veins */
 };
 
 float __cdecl GLI_fn_xGetReliefScale(void)
