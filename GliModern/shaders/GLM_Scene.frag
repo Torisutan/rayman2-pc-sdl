@@ -43,6 +43,9 @@ layout(location = 8) noperspective in vec2 v_OnScreen;
 layout(location = 9) flat in float v_Scale;
 layout(location = 0) out vec4 o_Color;
 const float C_xShallow = 0.4;   /* units of water that show it whole */
+const float C_xBright = 0.9;    /* the light of a lamp and of lava beside their colour */
+const float C_xRed = 0.35;      /* of it, where lava is red */
+const float C_xGold = 0.25;
 const float C_xMirror = 0.45;   /* of what is mirrored, along the water */
 const int   C_lMirrorSteps = 12;
 vec3 g_stShine = vec3(0.0);     /* what the lights shine back, before the texture */
@@ -206,6 +209,7 @@ vec4 GLM_fn_vMirror()
 void main()
 {
     float xCovered = 1.0;
+    vec3  stBright = vec3(0.0);
     vec2  stUV = v_UV, stDx, stDy;
 
     if ( C_bRelief )
@@ -255,9 +259,20 @@ void main()
         if ( C_bGlow && !(C_bBlended && (v_Draw.x & C_ulAdditive) != 0u) )
             stColor.rgb = min(stColor.rgb + g_stBlue * (max(t.r, max(t.g, t.b)) - t.rgb) * C_xBlue, 1.0);
         stColor.a *= t.a;
+        /* a lamp's glass, not its frame; in lava the yellow whole, the red less, the crust not. Gold has no light of its own */
+        if ( (v_Draw.x & C_ulBright) != 0u )
+        {
+            bool bGold = (v_Draw.x & C_ulMetal) != 0u;
+            vec3 stFrom = bGold ? stColor.rgb : t.rgb;
+
+            stBright = stFrom * stFrom * ((bGold ? C_xGold : C_xBright) * max(smoothstep(0.4, 0.8, stFrom.g), C_xRed * smoothstep(0.55, 0.9, stFrom.r)));
+            /* its red is at white already: with all of its green, orange would turn yellow */
+            stBright.g *= mix(0.25, 1.0, smoothstep(0.1, 0.4, t.b));
+        }
         /* metal colours it, on water and stone it keeps the light's colour; the texture's dark parts are rough */
         g_stShine *= (v_Draw.x & C_ulMetal) != 0u ? 2.0 * t.rgb : vec3(0.15 + 0.35 * max(t.r, max(t.g, t.b)));
     }
+    g_stShine += stBright;
     if ( (v_Draw.x & C_ulFog) != 0u )
     {
         vec4  stFog = unpackUnorm4x8(v_Draw.z);

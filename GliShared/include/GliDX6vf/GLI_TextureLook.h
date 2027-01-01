@@ -36,6 +36,7 @@ typedef struct GLI_tdstTextureLook_
 {
     float           a3_xMean[3];        /* the mean of its colours times their alpha, 0 to 1: what a glowing one lights */
     long            lSurface;           /* GLI_C_lSurface* */
+    long            bBright;            /* a lit lamp, lava, gold: its bright texels are drawn brighter than white, for the bloom */
     unsigned char   *d_ucTexels;        /* of an M_bSurfaceGrows one, RGBA, else NULL */
     long            lWidth, lHeight;    /* of d_ucTexels */
     GLI_tdstRelief  stRelief;
