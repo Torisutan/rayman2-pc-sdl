@@ -842,7 +842,7 @@ static void fn_vCheckFollowing(const GLI_tdstSkinFile *p_stFile)
 static void fn_vCheckRiding(const GLI_tdstSkinFile *p_stFile, float xMostOfHands)
 {
     const GLI_tdstSkinSkeleton *p_stSkeleton = &p_stFile->stSkeleton;
-    long lNbMoves = 0, lNbOff = 0, lNbCrossed = 0, lNbFar = 0, lState, i, k;
+    long lNbMoves = 0, lNbOff = 0, lNbCrossed = 0, lNbFar = 0, lNbSeat = 0, lNbSeatCrossed = 0, lState, i, k;
     uint32_t ulFrame;
 
     M_CHECK(p_stFile->lNbMountStates == GLI_C_lNbShellStates + GLI_C_lNbSkierStates + GLI_C_lNbSeatStates && p_stFile->xSeat > 0.1f);
@@ -857,6 +857,7 @@ static void fn_vCheckRiding(const GLI_tdstSkinFile *p_stFile, float xMostOfHands
             continue;
         }
         lNbMoves++;
+        lNbSeat += lState >= GLI_C_lFirstSeatState;
         lNbOff += p_stFile->d_stMove[lMove].ulNbFrames != p_stHis->ulNbFrames || GLI_fn_lKindOfState(lState) != GLI_C_lSeated;
         for (ulFrame = 0; ulFrame < p_stHis->ulNbFrames; ulFrame++)
         {
@@ -879,12 +880,15 @@ static void fn_vCheckRiding(const GLI_tdstSkinFile *p_stFile, float xMostOfHands
                     lNbFar += !(fabsf(a3_x[k] - (p_stLimb->ucKind == GLI_C_ucLimbLeg ? p_stPose->a2_stFoot : p_stPose->a2_stHand)[p_stLimb->ucSide].a3_xPlace[k])
                                 < (p_stLimb->ucKind == GLI_C_ucLimbLeg ? 0.11f : xMostOfHands));
             }
+            if (lState >= GLI_C_lFirstSeatState)
+                lNbSeatCrossed += !(a2_xFoot[1] - a2_xFoot[0] > 0.0f);
             lNbCrossed += lState == C_lRideState ? !(a2_xFoot[1] - a2_xFoot[0] > 0.8f) : 0;
         }
     }
-    M_CHECK(lNbMoves == 30);
+    M_CHECK(lNbMoves == 48);
     M_CHECK(lNbOff == 0);
     M_CHECK(lNbCrossed == 0);
+    M_CHECK(lNbSeat == 18 && lNbSeatCrossed == 0);
     M_CHECK(lNbFar == 0);
 }
 
@@ -981,7 +985,7 @@ static void fn_vCheckDoll(const char *szLevels)
         return;
     fn_vMakeDoll(p_stFile);
     fn_vFollow(p_stFile, szLevels);
-    M_CHECK(p_stFile->lNbMoves == 1 + p_stFile->lNbFollowed + 30 && p_stFile->d_stState[0].ulMove == 0);
+    M_CHECK(p_stFile->lNbMoves == 1 + p_stFile->lNbFollowed + 48 && p_stFile->d_stState[0].ulMove == 0);
     fn_vCheckFollowing(p_stFile);
     M_CHECK(fabsf(p_stFile->xSeat - C_xDollSeat) < 0.001f);
     fn_vCheckRiding(p_stFile, 0.4f);

@@ -59,7 +59,7 @@ static const tdstMount gs_a_stMount[] =
 {
     { "Astro_00", GLI_C_lFirstShellState, GLI_C_lNbShellStates, 1, 1 },
     { "Ski_60", GLI_C_lFirstSkierState, GLI_C_lNbSkierStates, 0, 1 },
-    { "Seat_11", GLI_C_lFirstSeatState, GLI_C_lNbSeatStates, 1, 0 }
+    { "Seat_11", GLI_C_lFirstSeatState, GLI_C_lNbSeatStates, 0, 0 }
 };
 #define C_lNbMounts         ((long)(sizeof(gs_a_stMount) / sizeof(gs_a_stMount[0])))
 
