@@ -33,10 +33,11 @@ quality, shadows, glow light, bloom, water reflections, TAA), Skin select (64-bi
 as he was, smooth, dark or both; Ly), then Footprints (with Modern graphics), Rumble and Dreamcast levels. Entries the renderer or the graphics card cannot do are greyed out; what this build can never
 do is not listed.
 
-Dreamcast levels: copy the folder DCDATA from your own Dreamcast disc into the game folder, switch the
-entry on and start the game again. These games have saves of their own (SaveGame\Dreamcast).
-
-HD textures: a texture pack beside the original as Data\TexturesHD.cnt; the game comes with none.
+External files (none come with the game; more in the repository's README, "External files"):
+HD textures: a texture pack beside the original as Data\TexturesHD.cnt. Skins from Rayman Arena (64-bit):
+made from your own disc. Dreamcast levels: the folder DCDATA from your own Dreamcast disc in the game
+folder, then switch the entry on and start the game again. These games have saves of their own
+(SaveGame\Dreamcast).
 
 Gamepad (Xbox layout): A jump, X shoot, Y or LB+RB look, LB/RB and right stick camera, RT strafe,
 Start menu, d-pad or left stick move; menus A confirm, B back. Rebind the buttons in Options >
