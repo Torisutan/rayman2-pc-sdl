@@ -41,7 +41,7 @@
 #define GAM_C_hModernRelief                 19032   /* "Surface depth" with its value */
 #define GAM_C_hDisplayTitle                 19027   /* Port Options entry and page title: the frames and the view */
 #define GAM_C_hGraphicsRenderer             19031   /* "Renderer" with its value (GLI/Specif/GLI_Drivers.h) */
-#define GAM_C_hRaymanSkin                   19033   /* "Skin" with its value (GAM/GAM_characters.c) */
+#define GAM_C_hRaymanSkin                   19033   /* "Skin" with the character's (GAM/GAM_characters.c) */
 #define GAM_C_hSkinTitle                    19034   /* "Skin select", Port Options entry and page title */
 #define GAM_C_hModernPrints                 19035   /* "Footprints" with its value */
 #define GAM_C_hSmoothNPCs                   19036   /* "Smooth NPCs" with its value */
@@ -54,7 +54,8 @@
 #define GAM_C_hPadPreviousPage              19043   /* its second page's entry: opens the first */
 #define GAM_C_hKeyboardTitle                19044   /* control page entry and page title */
 #define GAM_C_hFirstKey                     19045   /* the keyboard page's 7 lines: the keys of IPT/Specif/sdl_ipt.h */
-#define GAM_C_lNbAdvancedSettingsTexts      52
+#define GAM_C_hRaymanCharacter              19054   /* "Character" with who he is drawn as (GAM/GAM_characters.c) */
+#define GAM_C_lNbAdvancedSettingsTexts      55
 
 /* ubi.ini key beside the original's Language, in its section: 0 or 1 */
 #define GAM_C_szIniDreamcastLevels          "DreamcastLevels"

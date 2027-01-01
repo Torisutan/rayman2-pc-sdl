@@ -368,8 +368,8 @@ found by their textures' names (`textures_personnages\divers\...`, Rayman's `ray
 parts of its own), and answers what is drawn
 for an object. Two places ask it: the draw (`GLI/VisuaSet.c`) and the modern renderer's list
 (`SCT/SctScene.c`), so all renderers show the same. A skin is freed with the level block of the object it
-stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `original` (default), `smooth`
-or a skin file without its ending; `RaymanColor` which of that file's entries.
+stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `original` (default), `smooth`,
+`ly` or a skin file without its ending; `RaymanColor` which of that file's entries.
 
 - **Smooth Rayman**: the part itself with curved triangles (PN triangles, `GLI/GLI_smooth.c`),
   16 for one, fewer pieces where that would be over 2500 points. The original's points keep their places and
@@ -416,8 +416,11 @@ or a skin file without its ending; `RaymanColor` which of that file's entries.
   the entries it has in the menu: a name, and whether the parts are the original's or the rounder ones. They are looked for in `Skins`
   beside the program (a macOS app: in its Resources), then beside ubi.ini; one there takes the place of the program's of that name.
   `tools/skin_pack.py` makes one from a folder of PNGs and describes the format; a reader skips sections it does not know, so a file can
-  hold more later (shapes, moves). Nothing in a file is believed: checksum, counts and indices are checked, and a damaged one is left out.
-  Its textures are loaded with every level, whichever skin is chosen, so that a change in the menu shows at once. They have the sizes
+  hold more later. Nothing in a file is believed: checksum, counts and indices are checked, and a damaged one is left out.
+- **Which skins there are** (`GLI/GLI_skins.c`): one list for all, Ly as well: first what the game makes itself, then the files beside the program, then
+  those beside ubi.ini, each folder by name; of two with the same name the later one is used, and the earlier one when that is damaged. At the start only the one ubi.ini names
+  is loaded. The others follow when Skin select is opened (0.1 s for Ly), so who never goes there does not wait for them. The driver has
+  only the chosen one's textures; another's are loaded when it is chosen or looked at there (`GLI_fn_vLoadChosenSkin`). They have the sizes
   of the file and the holes and the tiling of the originals they stand for; one the level has no original for is not used.
   The texture is chosen as it is selected (`GLI_vDoMaterialSelection`, `GLI_fn_vGetSceneMaterial`), not in the material: an eye's
   material changes its texture while it is drawn. So a morph, a see-through Rayman and the Rayman of the cutscenes have the skin, too.
@@ -426,6 +429,76 @@ or a skin file without its ending; `RaymanColor` which of that file's entries.
   pupils: their texture is one hole. Under Modern his eyes glow (`glows` in skin.json, `C_ulLuminous` in `GLM_Scene.frag`): what is
   yellow and red in their texture takes no light, and its red and green go above white, which the bloom spreads. Not in the other
   renderers, and not on the select screen, which the scene's passes do not draw.
+- **Pieces** in a skin file: shapes, and which original part each stands for, with its place. The part is found by its points, else
+  by its kind (head, torso, hand, foot, two strands of hair, scarf; from its textures' names) when its size is about the usual one.
+  What has no piece stays the original's: the hair as a propeller, the big parts of some levels. Until the driver has the file's
+  texture, the original part is drawn.
+- **A character of its own**: a file can hold one body with bones, its own moves and a table from each of the 312 states
+  of Rayman's family to a move, in place of pieces. `GLI/GLI_skinbody.c` makes an object of every frame when it is first shown,
+  with a GPU twin, and draws the morph between two: two frames of a move, or for 0.1 s the last frame shown and the next move.
+  A walk goes with the speed over the ground (half to twice its own), a move that ends with the length of the state (0.6 to 1.8
+  times). `HIE/HieSkin.c` steps it after the logic and gives both walks of the scene the body as one more module of the
+  main actor, with his matrix, in place of his parts. Position, collision and logic stay his. He is drawn himself while he is
+  lit per point, and where the main actor is of another family and has no Rayman on it.
+- **Riding**: on a shell, with legs or flying, the main actor is the shell, and behind the snake a skier of a family of his own. Rayman is a part
+  of their animations, and a body rides as he does in them: `GLI/GLI_raymoves.c` reads those two families as it reads his own (from `Astro_00`
+  and `Ski_60`, the smallest levels that have them; they are the same in all), and their states follow his 312 in the skin's table. The body
+  sits where he sits: what is straight under its waist, between its legs, is where the lowest point of his torso is, turned as that is. Its feet are
+  where his are, and its hands as near as its arms get. So it jumps, turns over and leans with him. A state without him has no body
+  (`GLI_fn_bIsRaymanTorso`). Without those levels it has one pose, that of the water, under his torso.
+- **A body that does as Rayman does**: a body has no move of its own for everything he does; Ly has some
+  ten in all. In the other states the game makes the pose from Rayman's own animation: where his hands and
+  feet go, the body's go, and its arms and legs bend to get there. What a file says for it: its bones (`BONE`: which hangs on which, which are
+  arms and legs, how large the body is against him) and the states (`FOLW`). A state that is not in that list keeps the body's own move, and a
+  file without the two sections has its own moves only. What holds him in a state is in one table for all bodies, in `GLI/GLI_raymoves.c`: his feet,
+  his hands, the one that is up, his torso, the barrel he carries, or two walls. `GLI/GLI_bodymoves.c` makes the pose from that:
+  - By his hands (ledges, nets, purple lums) the hands go where his are; on the ground the feet; else his torso says where the body is.
+  - Ahead under a net he goes from hand to hand, and the other one swings far below: the body hangs on the one that is up, which is exactly where his is.
+  - Between two walls hands and feet go as far as the walls are, each by its own points. Arms too short for that stretch.
+  - A barrel is on his bent back, and the game decides where that is: the body stands behind it, as far as its own belly needs, with a hand on each
+    side. To throw it up he swings it back over himself; the body takes a step back with it.
+  - Arms and legs have one to four bones. A foot that hangs on nothing is put down as a whole.
+- **His animations** are read from the level `Ly_10` beside the one that is played (`GLI/GLI_levelfile.c`), not from the family that is loaded: so
+  a body is posed the same everywhere, also where the main actor is of another family, and can be checked without the game. They are read once (about 0.15 s, with the two families he rides in), when a body is first worn or
+  shown; who plays as Rayman never reads them. The level's file is let go right after (9 MB); his poses stay (2 MB), as another body may need them.
+  A pose is made when its move is first needed. Where that level is missing, or is not as the PC version has it, the log says so once and every
+  state has the nearest move of the body's own, which the table of the file names for it.
+- **Parts with more than one shape** (`FORM`, optional): a hand that is open or a fist, eyes that close. Every frame of a move says which shape
+  a part has, and for the poses made from Rayman's the part says it for each kind of hold. Ly has ten of them.
+- **Holes**: a texture of a file in which something has alpha 0 is drawn cut out; one without is solid.
+- **Sounds**: a file with a body may have sounds, and a table of which stand for which of Rayman's sound events (`HIE/HieSkinSnd.c`, asked by
+  `SND/sound3d.c` for every sound that starts). Only the resource is replaced: the event stays Rayman's, and with it place, distance and the stop of
+  a sound that goes round. His voice has event numbers of its own (0x5A and 0x5B, some in 0x3B), as have the helicopter (0x3F) and the ball he bounces
+  (0x3E000B, silent for a body). Water and the energy ball stay the game's. What a character has no sound for stays Rayman's.
+- **Steps and waits**: a body's feet touch the ground at other times than Rayman's, so his step events (0x3D0001, 06, 08, 09, 0A, 12) are silent for
+  a body, and a third table has what is heard at which frame of its own moves (`HIE_fn_vPlayMoveSounds`). The game's own steps
+  are heard in water and on marsh (sound materials 5 and 1), and so is the landing. What is heard with a long wait comes at most every 15 seconds and
+  ends with the move.
+- A body and the pieces of a file are see-through when he is (after a hit, when he comes back).
+- The objects made of a body's frames, and their GPU twins, are freed when a level is left (`GLI_fn_vForgetBodyFrames`): one character with all his
+  moves takes up to 48 MB on the GPU.
+- **Cutscenes show Rayman**: their director (`Gen_Cinematique`) hides the main actor and has another one, of a family of its own, play.
+  So the body goes at the cut without a test for it. A talk or a scene during play in which he only gets no input keeps the body.
+  Three of his states have no parts at all: then no body is drawn either.
+- **Ly** (`GLI/GLI_ly.c`) is the same thing in memory as a file with a body: bones, moves, states that follow Rayman, sounds, a texture. The one
+  difference is where it comes from: the game's own levels, so nothing is added to the game and nothing is asked of the player.
+  `GLI/GLI_levelfile.c` reads the fix and the levels `Ly_10` and `Rhop_10` beside the level that is loaded (about 0.1 s): their blocks
+  are decoded and looked up by their PC addresses, and nothing of them is given to the engine. Her family is found by the number of its
+  states, her bones and the texture of her torso, not by an address. Her shape is one mesh of 17 bones; tail, shoes, hands and eyes have
+  more than one shape, and each frame says which (`GLI_tdstSkinForms`, as `FORM` in a file). Left arms, hands and feet
+  are the right ones' objects with a scale of -1 in the family's table, hers and his; it also says which of his is which. Her pictures are laid out in one texture, painted
+  from Textures.cnt when the driver asks for it (`p_fn_bPaint` of a texture), so an HD pack for them is not used;
+  the key colour of an `_nz` picture becomes see-through there. Levels that are not as the PC version has them: no Ly in the list, and a line in the log.
+- **Her moves** (`GLI/GLI_lymoves.c`): standing, waiting, walking, running, jumping, falling, landing and the somersault are her own. The helicopter is her
+  floating in meditation from `Rhop_10`, with a way into it and out of it that turns bone by bone, so that no limb gets shorter; she
+  floats so, too, while she appears in a level. In every other state she does as Rayman does.
+- **Her voice**: samples of the game's banks 206, 143 and 31, by name. The events of his jump, his death and his helicopter play hers, the
+  rest of his voice is silent (she has nothing for being hit); steps, landing, water and the energy ball stay the game's. Without the banks: Rayman's voice.
+- A file has textures for the original's parts, pieces or a body, never two of them. With pieces or a body the entries of the menu are
+  colours: each has the texture of its own number, for the same shapes.
+- **Characters and skins** (`GAM/GAM_characters.c`): the menu has characters, each with skins. A file without a body has skins of
+  Rayman, a file with one is a character, and each of its colours a skin. A body whose name ends in another's (`DARK GLOBOX`,
+  `GLOBOX`) is that character's.
 - **Select screen** (`GAM/GAM_skinscreen.c`): a list of the characters, then one of the skins of the chosen one (both from
   `GAM/GAM_characters.c`), with what is under the bar shown beside it. It lies over the Skin select page, whose scripts stay as they
   are. While the page's title is there it holds the menu's keys (`IPT/Specif/sdl_ipt.c`: the entries are read, then set to not
@@ -434,12 +507,15 @@ or a skin file without its ending; `RaymanColor` which of that file's entries.
 - `HIE/HieShow.c` draws the character in the fixed view, between the scene and the texts, so every renderer shows it. Its
   idle (state 0) is played from the family's animation into matrices of its own: the Menu level has Rayman's family and
   parts too, but not him as its main actor. Without the family, or without room for the rule, the page is used as any other.
-- Smooth Rayman has as the original's: a morph between two parts (a temporary copy, never loaded), elements with a see-through texture, sprites,
+- On a Dreamcast level neither a file's shapes nor a body are drawn: he has objects, textures and a family of its own there. The texture tells
+  (`GLI_fn_bIsPvrTexture`); without the disc's names for the textures no part is taken for his to begin with. His own sounds are heard, too.
+- Smooth Rayman has as the original's: a morph between two parts (a temporary copy, never loaded; with a file's pieces: the piece of the part it is nearer to), elements with a see-through texture, sprites,
   Dreamcast levels, 32-bit builds.
 - `R2_SKIN_REPORT=FILE` in the environment writes a line per part when it is first drawn: points and triangles
   before and after, textures. `python3 tools/smooth_check.py` checks the copies without the game (closed, original
-  points kept, limits) and which objects get one, the skin files and which textures they replace, `python3 tools/skin_screen_check.py` the select screen, and the keys and
-  gamepad buttons it is steered with.
+  points kept, limits) and which objects get one, the skin files and which textures they replace, the poses and the timing of a
+  body, and the level reader on damaged files; with the game's folder as its argument also Ly, `python3 tools/skin_screen_check.py` the select screen,
+  and the keys and gamepad buttons it is steered with.
 
 ## Dreamcast render effects
 

@@ -6,21 +6,12 @@ not listed here.
 
 ## Unreleased
 
-- **New: F2, or a click of the right stick, switches between the original look and your own** during play: Modern graphics, HD
-  textures, anisotropy, render scale, anti-aliasing, the skin, Smooth NPCs and 3D objects, all at once. A short "DEFAULT" or
-  "ENHANCED" in the game's own letters says which one you see, in the game's five languages. Your settings are kept, also when you
-  quit while the original look is on. The key and the gamepad's button can be changed in the menu's Control pages
-  (unbelievableflavour).
-- **New: Keyboard page** under Options, Control: the keys to jump, shoot, look, turn the camera and strafe, and the one above, can
-  be changed as the gamepad's buttons can; `ubi.ini` keeps them (`KeyJump`, `KeyShoot`, `KeyLook`, `KeyCameraLeft`,
-  `KeyCameraRight`, `KeyStrafe`, `KeySwitchLook`). Gamepad buttons got a second page (NEXT, PREVIOUS) for its new line
-  (unbelievableflavour).
-
 ## v0.11.0 (2027-01-01)
 
-The Dreamcast version's levels, from your own disc, in the PC game. And from unbelievableflavour: a dark Rayman, rounder friends and
-animals, round plums and cannon balls, footprints and more surfaces with depth. All of it is off at first and can be
-switched in Port Options. Settings and saves carry over.
+The Dreamcast version's levels, from your own disc, in the PC game. And from unbelievableflavour: play as Ly or as a dark Rayman,
+rounder friends and animals, round plums and cannon balls, footprints, more surfaces with depth, a page for the keyboard's keys, and
+F2 to compare with the original look at any time. The new looks are off at first and can be switched in Port Options. Settings and
+saves carry over.
 
 - **New: Dreamcast levels** (Port Options; needs your own Dreamcast disc, its `DCDATA` folder beside the game; takes effect at the next
   start): the game plays the Dreamcast version's levels, with their textures, scripts and sound. The levels only the console has
@@ -51,6 +42,19 @@ switched in Port Options. Settings and saves carry over.
   (unbelievableflavour, #31).
 - **Lanterns, lava and gold glow** (Modern graphics with Bloom): the glass of the pirates' lanterns and the yellow of lava are brighter
   than white, gold shines a little in the light (unbelievableflavour, #28).
+- **New: play as Ly** (Skin select; 64-bit version, every renderer): Ly with her own run, jump and somersault, floating in meditation
+  where Rayman uses his helicopter, and with her own voice. She is read from the levels of your own game, so nothing has to be
+  added. Controls and levels are Rayman's, and cutscenes keep showing him
+  (unbelievableflavour, #33).
+- **New: F2, or a click of the right stick, switches between the original look and your own** during play: Modern graphics, HD
+  textures, anisotropy, render scale, anti-aliasing, the skin, Smooth NPCs and 3D objects, all at once. A short "DEFAULT" or
+  "ENHANCED" in the game's own letters says which one you see, in the game's five languages. Your settings are kept, also when you
+  quit while the original look is on. The key and the gamepad's button can be changed in the menu's Control pages
+  (unbelievableflavour, #32).
+- **New: Keyboard page** under Options, Control: the keys to jump, shoot, look, turn the camera and strafe, and the one above, can
+  be changed as the gamepad's buttons can; `ubi.ini` keeps them (`KeyJump`, `KeyShoot`, `KeyLook`, `KeyCameraLeft`,
+  `KeyCameraRight`, `KeyStrafe`, `KeySwitchLook`). Gamepad buttons got a second page (NEXT, PREVIOUS) for its new line
+  (unbelievableflavour, #32).
 - **New: skin files** (64-bit version): a skin is a file with textures of its own, in the folder `Skins` beside the program or beside
   ubi.ini. `tools/skin_pack.py` makes one from PNG pictures
   (unbelievableflavour, #24).

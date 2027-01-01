@@ -196,10 +196,18 @@ void GLI_fn_vHwSetMorph(GEO_tdstGeometricObject *p_stMorph, GEO_tdstGeometricObj
                         GEO_tdstGeometricObject *p_stEnd, MTH_tdxReal xRatio, long bWaiting)
 {
     GLI_tdstHwMorph *p_stEntry;
+    long lMorph;
 
-    if ( GLI_gs_lHwNbMorphs == GLI_C_lHwMaxMorphs || p_stMorph == NULL || p_stStart == NULL || p_stEnd == NULL )
+    if ( p_stMorph == NULL || p_stStart == NULL || p_stEnd == NULL )
         return;
-    p_stEntry = &GLI_gs_a_stHwMorph[GLI_gs_lHwNbMorphs++];
+    /* a skin's body is posed again for every draw, the list is cleared once a step */
+    for ( lMorph = 0 ; lMorph < GLI_gs_lHwNbMorphs && GLI_gs_a_stHwMorph[lMorph].p_stMorph != p_stMorph ; lMorph++ )
+        ;
+    if ( lMorph == GLI_C_lHwMaxMorphs )
+        return;
+    if ( lMorph == GLI_gs_lHwNbMorphs )
+        GLI_gs_lHwNbMorphs++;
+    p_stEntry = &GLI_gs_a_stHwMorph[lMorph];
     p_stEntry->p_stMorph = p_stMorph;
     p_stEntry->p_stStart = p_stStart;
     p_stEntry->p_stEnd = p_stEnd;

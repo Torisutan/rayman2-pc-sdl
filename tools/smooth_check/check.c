@@ -1,18 +1,26 @@
 /* Smooth object check (tools/smooth_check.py): shapes made here through GLI/GLI_smooth.c, and
-   which objects GLI/GLI_skins.c puts one in the place of; a skin file through GLI/GLI_skinfile.c. The ball of GLI/GLI_ball.c. */
+   which objects GLI/GLI_skins.c puts one in the place of; skin files through GLI/GLI_skinfile.c, whole
+   and damaged: with a folder and a file, that one with textures; with an empty folder, files with pieces
+   and a body that are made here. The ball of GLI/GLI_ball.c. */
 #include "GLI/GLI_ball.h"
+#include "GLI/GLI_raymoves.h"
 #include "GLI/GLI_skins.h"
 #include "GLI/GLI_smooth.h"
 #include "GLI/GLI_skinfile.h"
+#include "GLI/GLI_skinbody.h"
+#include "GLI/GLI_ly.h"
+#include "FIL/Specif/PC_File.h"
 #include "GLI/GLI_Defn.h"
 #include "GLI/GLI_hwdrv.h"
 #include "GLI/mater_st.h"
 #include "GLI/Specif/textu_st.h"
 #include "GLI/Specif/PC_Globals.h"
 #include "GAM/GAM_userdir.h"
+#include "GMT/GmtProto.h"
 #include "GMT/GmtFunct.h"
 #include "TEX.H"
 
+#include <SDL3/SDL_filesystem.h>
 #include <SDL3/SDL_iostream.h>
 #include <SDL3/SDL_stdinc.h>
 #include <math.h>
@@ -254,24 +262,53 @@ long GLI_fn_bIsHeldAt(const MTH3D_tdstVector *p_stPlace, MTH_tdxReal xRadius)
     return gs_bHeld && fabsf(p_stPlace->xX - 5.0f) < 1e-4f && fabsf(p_stPlace->xZ - 1.8f) < 1e-4f && fabsf(xRadius - 1.84f) < 1e-4f;
 }
 
-void GLI_fn_vHwLoadSkin(GEO_tdstGeometricObject *p_stSkin, const unsigned char *d_bOwned, SNA_tdxWideAddress xSource)
-{
-    (void)p_stSkin; (void)d_bOwned; (void)xSource;
-}
-
-/* the frame's morphs, as GLI_hwdrv.c keeps them */
+/* the frame's morphs, as GLI_hwdrv.c keeps them: the last of each */
 static struct { const GEO_tdstGeometricObject *p_stMorph; GEO_tdstGeometricObject *p_stStart, *p_stEnd; float xRatio; } gs_a_stMorph[8];
 static int gs_iNbMorphs = 0;
+static const GEO_tdstGeometricObject *gs_p_stMorphed, *gs_a2_p_stEnd[2];
+static SNA_tdxWideAddress gs_xLoadedSource;
+static long gs_lNbTwins, gs_lNbForgotten;
+
+void GLI_fn_vHwLoadSkin(GEO_tdstGeometricObject *p_stSkin, const unsigned char *d_bOwned, SNA_tdxWideAddress xSource)
+{
+    (void)p_stSkin; (void)d_bOwned;
+    gs_xLoadedSource = xSource;
+    gs_lNbTwins++;
+}
+
+void GLI_fn_vHwForgetRange(SNA_tdxWideAddress xBase, unsigned long ulSize)
+{
+    M_CHECK(xBase == gs_xLoadedSource && ulSize == 1);
+    gs_lNbForgotten++;
+}
+
+void GLI_fn_vHwClearMorphs(void)
+{
+    gs_p_stMorphed = NULL;
+    gs_iNbMorphs = 0;
+}
+
+static float gs_xMorphRatio;
 
 void GLI_fn_vHwSetMorph(GEO_tdstGeometricObject *p_stMorph, GEO_tdstGeometricObject *p_stStart, GEO_tdstGeometricObject *p_stEnd, MTH_tdxReal xRatio,
                         long bWaiting)
 {
+    int i;
+
     (void)bWaiting;
-    M_CHECK(gs_iNbMorphs < 8);
-    gs_a_stMorph[gs_iNbMorphs].p_stMorph = p_stMorph;
-    gs_a_stMorph[gs_iNbMorphs].p_stStart = p_stStart;
-    gs_a_stMorph[gs_iNbMorphs].p_stEnd = p_stEnd;
-    gs_a_stMorph[gs_iNbMorphs++].xRatio = xRatio;
+    gs_p_stMorphed = p_stMorph;
+    gs_a2_p_stEnd[0] = p_stStart;
+    gs_a2_p_stEnd[1] = p_stEnd;
+    gs_xMorphRatio = xRatio;
+    for (i = 0; i < gs_iNbMorphs && gs_a_stMorph[i].p_stMorph != p_stMorph; i++)
+        ;
+    M_CHECK(i < 8);
+    if (i == gs_iNbMorphs)
+        gs_iNbMorphs++;
+    gs_a_stMorph[i].p_stMorph = p_stMorph;
+    gs_a_stMorph[i].p_stStart = p_stStart;
+    gs_a_stMorph[i].p_stEnd = p_stEnd;
+    gs_a_stMorph[i].xRatio = xRatio;
 }
 
 long GLI_fn_bHwGetMorph(const GEO_tdstGeometricObject *p_stMorph, GEO_tdstGeometricObject **p_p_stStart, GEO_tdstGeometricObject **p_p_stEnd,
@@ -295,6 +332,15 @@ FILE *LDR_fn_p_stOpenFile(const char *szName, const char *szMode)
     (void)szName; (void)szMode;
     return NULL;
 }
+
+/* no levels here: Ly is the body a check gives, or none (poses.c has the checks of Ly) */
+static GLI_tdstSkinFile *gs_p_stLy;
+static int gs_iNbLyMade, gs_bFromDisc;
+int GLI_fn_bIsPvrTexture(const struct GLI_tdstTexture_ *p_stTexture) { (void)p_stTexture; return gs_bFromDisc; }
+char *fn_szGetLevelsDataPath(void) { return ""; }
+char *fn_szGetSoundDataPath(void) { return ""; }
+GLI_tdstSkinFile *GLI_fn_p_stMakeLy(const char *_szLevels, const char *_szSounds) { (void)_szLevels; (void)_szSounds; gs_iNbLyMade++; return gs_p_stLy; }
+unsigned char *GLI_fn_d_ucLoadPicture(const char *_szName, long *_p_lWidth, long *_p_lHeight) { (void)_szName; (void)_p_lWidth; (void)_p_lHeight; return NULL; }
 
 /* how far the points of the copy's face iFace, of iPieces, are outside of the original's flat one, at most */
 static float fn_xFaceRise(const tdstShape *p_stShape, const GLI_tdstSmoothObject *p_stSmooth, int iFace, int iPieces)
@@ -1074,6 +1120,9 @@ GLI_tdstTexture *GLI_gs_aDEFTableOfTextureAlreadyRead[1024];
 unsigned long GLI_gs_aDEFTableOfTextureMemoryChannels[1024];
 static char *gs_szUserFolder;
 static long gs_lNbLoaded;       /* by the last load */
+static int gs_iNbPosted;         /* requests for the work between two frames */
+
+void GAM_PC_fn_vPostResumeAfterFocus(void) { gs_iNbPosted++; }
 
 void TEX_fn_vComputeLODForAllTextures(void)
 {
@@ -1236,13 +1285,18 @@ static void fn_vCheckTextures(tdstShape *p_stShape)
     GLI_fn_vSetRaymanSkin(GLI_C_lSkinOriginal);
     fn_vComputeTextures();
     M_CHECK(gs_lNbLoaded == 2);         /* the level's: no file's skin is chosen */
+    M_CHECK(gs_iNbPosted == 0);
 
     GLI_fn_vSetRaymanSkin(GLI_C_lSkinSmooth);
     M_CHECK(GLI_fn_p_stGetDrawnTexture(&s_stBody) == &s_stBody);
+    M_CHECK(gs_iNbPosted == 0);
     GLI_fn_vSetRaymanSkin(lSkin);
+    M_CHECK(gs_iNbPosted == 1);         /* without it the skin has the original's colours until the next level */
     M_CHECK(GLI_fn_p_stGetDrawnTexture(&s_stBody) == &s_stBody);
     gs_lNbLoaded = 0;
     GLI_fn_vLoadChosenSkin();
+    GLI_fn_vSetRaymanSkin(lSkin);
+    M_CHECK(gs_iNbPosted == 1);
     M_CHECK(gs_lNbLoaded == 1);         /* only the one the level has a use for */
     GLI_fn_vLoadChosenSkin();
     M_CHECK(gs_lNbLoaded == 1);
@@ -1280,6 +1334,1045 @@ static void fn_vCheckTextures(tdstShape *p_stShape)
     M_CHECK(GLI_fn_lGetRaymanSkin() == GLI_C_lSkinOriginal);
 }
 
+/* a skin file being made */
+typedef struct
+{
+    unsigned char a_ucData[8192];
+    size_t ulSize;
+} tdstFile;
+
+#define C_ulPartBytes   64
+
+static void fn_vPut(tdstFile *p_stFile, const void *p_vData, size_t ulSize)
+{
+    memcpy(&p_stFile->a_ucData[p_stFile->ulSize], p_vData, ulSize);
+    p_stFile->ulSize += ulSize;
+}
+
+static void fn_vPutLong(tdstFile *p_stFile, uint32_t ulValue)
+{
+    fn_vPut(p_stFile, &ulValue, 4);
+}
+
+static size_t fn_ulOpenSection(tdstFile *p_stFile, const char *szName)
+{
+    fn_vPut(p_stFile, szName, 4);
+    fn_vPutLong(p_stFile, 0);
+    return p_stFile->ulSize;
+}
+
+static void fn_vCloseSection(tdstFile *p_stFile, size_t ulStart)
+{
+    uint32_t ulSize = (uint32_t)(p_stFile->ulSize - ulStart);
+
+    memcpy(&p_stFile->a_ucData[ulStart - 4], &ulSize, 4);
+    while (p_stFile->ulSize % 4 != 0)
+        p_stFile->a_ucData[p_stFile->ulSize++] = 0;
+}
+
+static void fn_vSetLong(tdstFile *p_stFile, size_t ulAt, uint32_t ulValue)
+{
+    memcpy(&p_stFile->a_ucData[ulAt], &ulValue, 4);
+}
+
+/* the checksum of what is in it now: a test's change is then seen by the checks after it */
+static void fn_vSeal(tdstFile *p_stFile)
+{
+    if (p_stFile->ulSize >= C_ulFileHeader)
+        fn_vSetLong(p_stFile, 12, fn_ulCrc(&p_stFile->a_ucData[C_ulFileHeader], p_stFile->ulSize - C_ulFileHeader));
+}
+
+static void fn_vPutPart(tdstFile *p_stFile, uint32_t ulHash, int32_t lKind, int32_t lPiece, float xSize, float xMove)
+{
+    float a12_x[12] = { 0, -2, 0, 0, 2, 0, 0, 0, 0, 0, 2, 0 };      /* a quarter turn about z, twice as large */
+
+    a12_x[3] = xMove;
+    fn_vPutLong(p_stFile, ulHash);
+    fn_vPut(p_stFile, &lKind, 4);
+    fn_vPut(p_stFile, &lPiece, 4);
+    fn_vPut(p_stFile, &xSize, 4);
+    fn_vPut(p_stFile, a12_x, sizeof(a12_x));
+}
+
+/* where a test puts something wrong */
+static size_t gs_ulAtTexture, gs_ulAtPiece, gs_ulAtFaces, gs_ulAtParts;
+
+/* a tetrahedron, a texture of 8x8; the parts: any torso of about the size given, one object that stays, hands that stay */
+static void fn_vMakeFile(tdstFile *p_stFile, const char *szTitle, uint32_t ulKept, float xTorso)
+{
+    static const float s_a_xPoint[12] = { 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1 }, s_a_xNormal[12] = { -1, -1, -1, 1, 0, 0, 0, 1, 0, 0, 0, 1 };
+    static const float s_a_xUV[6] = { 0, 0, 1, 0, 0, 1 };
+    static const unsigned short s_a_uwFace[24] = { 0, 2, 1, 0, 1, 2, 0, 1, 3, 0, 1, 2, 0, 3, 2, 0, 1, 2, 1, 2, 3, 0, 1, 2 };
+    size_t ulStart;
+    int i;
+
+    memset(p_stFile, 0, sizeof(*p_stFile));
+    fn_vPut(p_stFile, "R2SK", 4);
+    fn_vPutLong(p_stFile, 1);
+    fn_vPutLong(p_stFile, 5);
+    fn_vPutLong(p_stFile, 0);
+    ulStart = fn_ulOpenSection(p_stFile, "NAME");
+    fn_vPut(p_stFile, szTitle, strlen(szTitle));
+    fn_vCloseSection(p_stFile, ulStart);
+    ulStart = fn_ulOpenSection(p_stFile, "WHAT");       /* of a later version */
+    fn_vPut(p_stFile, "abcde", 5);
+    fn_vCloseSection(p_stFile, ulStart);
+    ulStart = gs_ulAtTexture = fn_ulOpenSection(p_stFile, "TEXT");
+    fn_vPutLong(p_stFile, 1);
+    fn_vPutLong(p_stFile, 8);
+    fn_vPutLong(p_stFile, 8);
+    for (i = 0; i < 64; i++)
+        fn_vPutLong(p_stFile, 0xFF000000u + (uint32_t)i);
+    fn_vCloseSection(p_stFile, ulStart);
+    ulStart = gs_ulAtPiece = fn_ulOpenSection(p_stFile, "PIEC");
+    fn_vPutLong(p_stFile, 1);
+    fn_vPutLong(p_stFile, 4);
+    fn_vPutLong(p_stFile, 3);
+    fn_vPutLong(p_stFile, 4);
+    fn_vPutLong(p_stFile, 0);
+    fn_vPut(p_stFile, s_a_xPoint, sizeof(s_a_xPoint));
+    fn_vPut(p_stFile, s_a_xNormal, sizeof(s_a_xNormal));
+    fn_vPut(p_stFile, s_a_xUV, sizeof(s_a_xUV));
+    gs_ulAtFaces = p_stFile->ulSize;
+    fn_vPut(p_stFile, s_a_uwFace, sizeof(s_a_uwFace));
+    fn_vCloseSection(p_stFile, ulStart);
+    ulStart = gs_ulAtParts = fn_ulOpenSection(p_stFile, "PART");
+    fn_vPutLong(p_stFile, 3);
+    fn_vPutPart(p_stFile, 0, GLI_C_lSkinTorso, 0, xTorso, 5.0f);
+    fn_vPutPart(p_stFile, ulKept, GLI_C_lSkinTorso, -1, 0.0f, 0.0f);
+    fn_vPutPart(p_stFile, 0, GLI_C_lSkinHand, -1, 0.0f, 0.0f);
+    fn_vCloseSection(p_stFile, ulStart);
+    fn_vSeal(p_stFile);
+}
+
+static int fn_iIsRead(const tdstFile *p_stFile)
+{
+    GLI_tdstSkinFile *p_stSkin = GLI_fn_p_stReadSkinFile(p_stFile->a_ucData, p_stFile->ulSize);
+    int iRead = p_stSkin != NULL;
+
+    GLI_fn_vFreeSkinFile(p_stSkin);
+    return iRead;
+}
+
+/* a good file with one value changed and a checksum that is right */
+static int fn_iIsReadWith(const tdstFile *p_stGood, size_t ulAt, uint32_t ulValue)
+{
+    static tdstFile s_stChanged;
+
+    s_stChanged = *p_stGood;
+    fn_vSetLong(&s_stChanged, ulAt, ulValue);
+    fn_vSeal(&s_stChanged);
+    return fn_iIsRead(&s_stChanged);
+}
+
+static void fn_vCheckDamaged(const tdstFile *p_stGood)
+{
+    static tdstFile s_stBad;
+    size_t i, ulPart = gs_ulAtParts + 4;
+
+    M_CHECK(fn_iIsRead(p_stGood));
+    M_CHECK(GLI_fn_p_stReadSkinFile(NULL, 0) == NULL);
+    /* cut anywhere, with the checksum of what is left; and any bit changed */
+    for (i = 0; i < p_stGood->ulSize; i++)
+    {
+        s_stBad = *p_stGood;
+        s_stBad.ulSize = i;
+        if (i >= C_ulFileHeader)
+            fn_vSeal(&s_stBad);
+        M_CHECK(!fn_iIsRead(&s_stBad));
+        s_stBad = *p_stGood;
+        s_stBad.a_ucData[i] ^= (unsigned char)(1 << i % 8);
+        M_CHECK(!fn_iIsRead(&s_stBad) || (i >= 8 && i < 12));
+    }
+    /* every value of the file made huge, then below 0, behind a right checksum: refused or read, never out of its memory (the sanitizers) */
+    for (i = C_ulFileHeader; i + 4 <= p_stGood->ulSize; i += 4)
+    {
+        fn_iIsReadWith(p_stGood, i, 0x7FFFFFFFu);
+        fn_iIsReadWith(p_stGood, i, 0xFFFFFFFFu);
+    }
+    M_CHECK(!fn_iIsReadWith(p_stGood, 4, 2));                           /* a later version */
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtTexture + 4, 9));          /* no power of 2 */
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtTexture, 0));
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtPiece + 4, 2501));         /* more points than the engine has room for */
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtPiece + 16, 1));           /* a texture that is not there */
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtPiece + 20, 0x7FC00000u)); /* no number */
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtFaces, 4));                /* a point that is not there */
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtFaces + 8, 3));            /* a UV that is not there */
+    M_CHECK(!fn_iIsReadWith(p_stGood, ulPart + 8, 1));                  /* a piece that is not there */
+    M_CHECK(!fn_iIsReadWith(p_stGood, ulPart + 8, (uint32_t)-2));
+    M_CHECK(!fn_iIsReadWith(p_stGood, ulPart + 16, 0x7F800000u));
+}
+
+static void fn_vWriteFile(const char *szName, const tdstFile *p_stFile)
+{
+    char szPath[1024];
+
+    snprintf(szPath, sizeof(szPath), "%s/Skins/%s", gs_szUserFolder, szName);
+    M_CHECK(SDL_SaveFile(szPath, p_stFile->a_ucData, p_stFile->ulSize));
+}
+
+static long fn_lSlotOf(const GLI_tdstTexture *p_stTexture)
+{
+    long i, lFound = -1;
+
+    for (i = 0; i < 1024; i++)
+    {
+        if (GLI_gs_aDEFTableOfTextureAlreadyRead[i] == p_stTexture)
+        {
+            M_CHECK(lFound < 0);
+            lFound = i;
+        }
+    }
+    return lFound;
+}
+
+/* the skins' textures among a level's: kept over a level load, which writes the table */
+static void fn_vCheckTextureTable(void)
+{
+    static GLI_tdstTexture s_stLevels;
+    static uint32_t s_a_ulTexel[64 * 6];
+    GLI_tdstTexture *p_stTexture;
+    long i;
+
+    GLI_fn_vSetRaymanSkin(2);
+    for (i = 0; i < 1024; i++)
+        GLI_gs_aDEFTableOfTextureMemoryChannels[i] = GLI_TEXIsUnallocated;
+    GLI_gs_aDEFTableOfTextureAlreadyRead[1023] = &s_stLevels;
+    GLI_gs_aDEFTableOfTextureMemoryChannels[1023] = 3;
+    GLI_fn_vAddSkinTextures();
+    p_stTexture = GLI_gs_aDEFTableOfTextureAlreadyRead[1022];
+    M_CHECK(GLI_gs_aDEFTableOfTextureAlreadyRead[1023] == &s_stLevels && p_stTexture != NULL && GLI_gs_aDEFTableOfTextureAlreadyRead[1021] == NULL);
+    GLI_fn_vAddSkinTextures();
+    M_CHECK(fn_lSlotOf(p_stTexture) == 1022);
+    for (i = 0; i < 1024; i++)                          /* a level load that leaves the slots alone but writes all channels */
+        GLI_gs_aDEFTableOfTextureMemoryChannels[i] = GLI_TEXIsUnallocated;
+    GLI_fn_vAddSkinTextures();
+    M_CHECK(fn_lSlotOf(p_stTexture) == 1022 && GLI_gs_aDEFTableOfTextureMemoryChannels[1022] != GLI_TEXIsUnallocated);
+    M_CHECK(GLI_gs_aDEFTableOfTextureMemoryChannels[1022] > 255);       /* no channel the engine frees */
+    memset(GLI_gs_aDEFTableOfTextureAlreadyRead, 0, sizeof(GLI_gs_aDEFTableOfTextureAlreadyRead));
+    GLI_fn_vAddSkinTextures();
+    M_CHECK(fn_lSlotOf(p_stTexture) >= 0);
+
+    M_CHECK(!GLI_fn_bLoadSkinTexture(&s_stLevels, s_a_ulTexel));
+    M_CHECK(p_stTexture->uwWidth == 8 && p_stTexture->uwRealHeight == 8);
+    M_CHECK(GLI_fn_bLoadSkinTexture(p_stTexture, s_a_ulTexel) && s_a_ulTexel[0] == 0xFF000000u && s_a_ulTexel[63] == 0xFF00003Fu);
+}
+
+static void fn_vMakeBodyFile(tdstFile *p_stFile, const char *szTitle);
+
+static void fn_vCheckFiles(tdstShape *p_stShape)
+{
+    static tdstFile s_stGood, s_stBad;
+    static GLI_tdstTexture s_stTexture;
+    static GLI_tdstMaterial s_stMaterial;
+    static GMT_tdstGameMaterial s_stGameMaterial = { &s_stMaterial };
+    GEO_tdstGeometricObject *p_stObject = &p_stShape->stObject, *p_stSkin, stMorph;
+    char szFolder[1024];
+    float xSize = 2.0f * sqrtf(3.0f);                   /* of the ball's box, about */
+    long i;
+
+    snprintf(szFolder, sizeof(szFolder), "%s/Skins", gs_szUserFolder);
+    M_CHECK(SDL_CreateDirectory(szFolder));
+    fn_vBall(p_stShape, 10, 6, 1, 1);
+    fn_vMakeFile(&s_stGood, "TEST B", 1, xSize);
+    fn_vCheckDamaged(&s_stGood);
+    fn_vWriteFile("b_skin.r2skin", &s_stGood);
+    fn_vMakeFile(&s_stGood, "test", 1, xSize);          /* the menu's font has no small letters */
+    M_CHECK(!fn_iIsRead(&s_stGood));
+    fn_vMakeFile(&s_stGood, "TEST A", GLI_fn_ulHashPoints(p_stObject), xSize);
+    fn_vWriteFile("A.r2skin", &s_stGood);
+    fn_vWriteFile("not a name.r2skin", &s_stGood);
+    fn_vWriteFile("other.txt", &s_stGood);
+    s_stBad = s_stGood;
+    s_stBad.a_ucData[200] ^= 1;
+    fn_vWriteFile("damaged.r2skin", &s_stBad);
+    s_stBad.ulSize = 0;
+    fn_vWriteFile("empty.r2skin", &s_stBad);
+
+    fn_vMakeBodyFile(&s_stBad, "BODY");
+    fn_vWriteFile("c_body.r2skin", &s_stBad);
+
+    /* only the one that is asked for; then the good ones, by name, and the chosen one is still that one */
+    GLI_fn_vSetRaymanSkin(GLI_fn_lFindRaymanSkin("c_body"));
+    M_CHECK(GLI_fn_lGetNbRaymanSkins() == GLI_C_lSkinFirstFile + 1 && GLI_fn_lGetRaymanSkin() == 2 && gs_iNbLyMade == 0);
+    GLI_fn_vLoadRaymanSkins();
+    M_CHECK(GLI_fn_lGetRaymanSkin() == 4 && gs_iNbLyMade == 1);
+    M_CHECK(GLI_fn_lGetNbRaymanSkins() == GLI_C_lSkinFirstFile + 3);
+    M_CHECK(strcmp(GLI_fn_szGetRaymanSkinName(2), "A") == 0 && strcmp(GLI_fn_szGetRaymanSkinTitle(2), "TEST A") == 0);
+    M_CHECK(strcmp(GLI_fn_szGetRaymanSkinName(3), "b_skin") == 0 && strcmp(GLI_fn_szGetRaymanSkinTitle(3), "TEST B") == 0);
+    for (i = 0; i < GLI_fn_lGetNbRaymanSkins(); i++)
+        M_CHECK(GLI_fn_lFindRaymanSkin(GLI_fn_szGetRaymanSkinName(i)) == i);
+    M_CHECK(GLI_fn_lFindRaymanSkin("smooth") == GLI_C_lSkinSmooth);
+    M_CHECK(GLI_fn_lFindRaymanSkin("damaged") == GLI_C_lSkinOriginal && GLI_fn_lFindRaymanSkin("gone") == GLI_C_lSkinOriginal);
+    GLI_fn_vSetRaymanSkin(5);
+    M_CHECK(GLI_fn_lGetRaymanSkin() == GLI_C_lSkinOriginal);
+    GLI_fn_vSetRaymanSkin(-1);
+    M_CHECK(GLI_fn_lGetRaymanSkin() == GLI_C_lSkinOriginal);
+    fn_vCheckTextureTable();
+
+    p_stShape->a_stElement[0].hMaterial = &s_stGameMaterial;
+    s_stMaterial.p_stTexture = &s_stTexture;
+    s_stMaterial.xMaterialType = GLI_C_lIsNotGrided;
+    s_stMaterial.fAddU = 0.5f;
+    strcpy(s_stTexture.szFileName, "textures_personnages\\divers\\ray_rt_corp02.tga");
+    GLI_fn_vLoadSkinObject(p_stObject, 0x1000);
+    GLI_fn_vSetRaymanSkin(3);
+    /* until the driver has the texture the original is drawn */
+    M_CHECK(GLI_fn_p_stGetSkin(p_stObject) == p_stObject);
+    GLI_fn_vLoadChosenSkin();
+    p_stSkin = GLI_fn_p_stGetSkin(p_stObject);
+    M_CHECK(p_stSkin != p_stObject && GLI_fn_p_stGetSkinned(p_stSkin) == p_stObject);
+    if (p_stSkin != p_stObject)
+    {
+        const GEO_tdstElementIndexedTriangles *p_stElement = p_stSkin->d_stListOfElements[0];
+        const GLI_tdstMaterial *p_stMaterial = (const GLI_tdstMaterial *)((const GMT_tdstGameMaterial *)p_stElement->hMaterial)->hVisualMaterial;
+
+        M_CHECK(p_stSkin->xNbPoints == 4 && p_stSkin->xNbElements == 1 && p_stElement->xNbFaces == 4 && p_stElement->xNbElementUV == 3);
+        /* point 2 (0,1,0) turned, doubled and moved by 5 along x */
+        M_CHECK(fabsf(p_stSkin->d_stListOfPoints[2].xX - 3.0f) < 1e-5f && fabsf(p_stSkin->d_stListOfPoints[2].xY) < 1e-5f);
+        M_CHECK(fabsf(p_stSkin->d_stListOfPointsNormals[2].xX + 1.0f) < 1e-5f);
+        M_CHECK(fabsf(p_stElement->d_stListOfFacesNormals[0].xZ + 1.0f) < 1e-5f);
+        for (i = 0; i < 4; i++)
+        {
+            const MTH3D_tdstVector *p = &p_stSkin->d_stListOfPoints[i], *c = &p_stSkin->xBoudingSphereCenter;
+
+            M_CHECK(sqrtf((p->xX - c->xX) * (p->xX - c->xX) + (p->xY - c->xY) * (p->xY - c->xY) + (p->xZ - c->xZ) * (p->xZ - c->xZ))
+                    <= p_stSkin->xBoudingSphereRadius + 1e-4f);
+        }
+        M_CHECK(p_stMaterial != &s_stMaterial && p_stMaterial->p_stTexture != &s_stTexture && p_stMaterial->fAddU == 0.0f);
+        M_CHECK(p_stMaterial->xMaterialType == s_stMaterial.xMaterialType && fn_lSlotOf(p_stMaterial->p_stTexture) >= 0);
+    }
+    M_CHECK(s_stMaterial.p_stTexture == &s_stTexture && s_stMaterial.fAddU == 0.5f);    /* the original's material is not touched */
+    /* a morph: the skin of the part it is nearer to; of an unknown object none */
+    stMorph = *p_stObject;
+    GLI_fn_vHwSetMorph(&stMorph, p_stObject, &stMorph, 0.4f, 0);
+    M_CHECK(GLI_fn_p_stGetSkin(&stMorph) == p_stSkin);
+    GLI_fn_vHwSetMorph(&stMorph, &stMorph, p_stObject, 0.6f, 0);
+    M_CHECK(GLI_fn_p_stGetSkin(&stMorph) == p_stSkin);
+    GLI_fn_vHwClearMorphs();
+    M_CHECK(GLI_fn_p_stGetSkin(&stMorph) == &stMorph);
+    /* this object stays in the other skin, in the rounder one it has its own */
+    GLI_fn_vSetRaymanSkin(2);
+    M_CHECK(GLI_fn_p_stGetSkin(p_stObject) == p_stObject);
+    GLI_fn_vSetRaymanSkin(GLI_C_lSkinSmooth);
+    M_CHECK(GLI_fn_p_stGetSkin(p_stObject) != p_stObject && GLI_fn_p_stGetSkin(p_stObject) != p_stSkin);
+    GLI_fn_vSetRaymanSkin(3);
+    M_CHECK(GLI_fn_p_stGetSkin(p_stObject) == p_stSkin);
+    GLI_fn_vForgetSkinRange(0x1000, 0x10);
+
+    /* by kind: a hand has no piece, the propeller no kind; a torso far larger or smaller stays */
+    M_CHECK(fn_iIsPart(p_stShape, &s_stTexture, "textures_personnages\\divers\\ray_rt_corp02.tga"));
+    M_CHECK(!fn_iIsPart(p_stShape, &s_stTexture, "textures_personnages\\divers\\ray_main_paume01.tga"));
+    M_CHECK(!fn_iIsPart(p_stShape, &s_stTexture, "textures_personnages\\divers\\ray_helice.tga"));
+    for (i = 0; i < p_stObject->xNbPoints; i++)
+    {
+        p_stShape->a_stPoint[i].xX *= 1.5f;
+        p_stShape->a_stPoint[i].xY *= 1.5f;
+        p_stShape->a_stPoint[i].xZ *= 1.5f;
+    }
+    M_CHECK(!fn_iIsPart(p_stShape, &s_stTexture, "textures_personnages\\divers\\ray_rt_corp02.tga"));
+}
+
+static size_t gs_ulAtLooks, gs_ulAtBody, gs_ulAtWeights, gs_ulAtBodyFaces, gs_ulAtMoves, gs_ulAtMatrices, gs_ulAtStates, gs_ulAtSounds, gs_ulAtSoundEvents, gs_ulAtMoveSounds;
+
+/* A tetrahedron whose point 3 hangs on a bone, the others on the mesh. Moves of 10 frames a second: a walk
+   of 4 frames where the bone rises by 1 each frame, a jump of 3 where it is at 10 and up, one still frame.
+   Two sounds, of 2 and 4 samples, for one event, and silence for another; the second is heard in the walk */
+static void fn_vMakeBodyFile(tdstFile *p_stFile, const char *szTitle)
+{
+    static const float s_a_xPoint[12] = { 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1 }, s_a_xNormal[12] = { -1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1 };
+    static const float s_a_xUV[6] = { 0, 0, 1, 0, 0, 1 }, s_a3_xHeight[3] = { 0.0f, 0.5f, 0.0f };
+    static const unsigned short s_a_uwFace[24] = { 0, 2, 1, 0, 1, 2, 0, 1, 3, 0, 1, 2, 0, 3, 2, 0, 1, 2, 1, 2, 3, 0, 1, 2 };
+    static const struct { uint32_t ulNbFrames, ulFlags; float xRate, xSpeed, xFirst; } s_a3_stMove[3] =
+        { { 4, GLI_C_ulMoveLoops, 10, 2, 0 }, { 3, 0, 10, 0, 10 }, { 1, 0, 10, 0, 20 } };
+    size_t ulStart;
+    uint32_t i, j, k;
+
+    memset(p_stFile, 0, sizeof(*p_stFile));
+    fn_vPut(p_stFile, "R2SK", 4);
+    fn_vPutLong(p_stFile, 1);
+    fn_vPutLong(p_stFile, 9);
+    fn_vPutLong(p_stFile, 0);
+    ulStart = fn_ulOpenSection(p_stFile, "NAME");
+    fn_vPut(p_stFile, szTitle, strlen(szTitle));
+    fn_vCloseSection(p_stFile, ulStart);
+    ulStart = fn_ulOpenSection(p_stFile, "TEXT");
+    fn_vPutLong(p_stFile, 2);
+    for (i = 0; i < 2; i++)
+    {
+        fn_vPutLong(p_stFile, 8);
+        fn_vPutLong(p_stFile, 8);
+        for (j = 0; j < 64; j++)
+            fn_vPutLong(p_stFile, (i == 1 && j == 63 ? 0 : 0xFF000000u) + i);   /* the second has a hole */
+    }
+    fn_vCloseSection(p_stFile, ulStart);
+    ulStart = gs_ulAtLooks = fn_ulOpenSection(p_stFile, "LOOK");
+    fn_vPutLong(p_stFile, 2);
+    fn_vPut(p_stFile, "RED\0\0\0\0\0\0\0\0\0\0\0\0", 16);
+    fn_vPutLong(p_stFile, GLI_C_ulShapeOriginal);
+    fn_vPut(p_stFile, "BLUE\0\0\0\0\0\0\0\0\0\0\0", 16);
+    fn_vPutLong(p_stFile, GLI_C_ulShapeOriginal);
+    fn_vCloseSection(p_stFile, ulStart);
+    ulStart = gs_ulAtBody = fn_ulOpenSection(p_stFile, "BODY");
+    fn_vPutLong(p_stFile, 4);
+    fn_vPutLong(p_stFile, 3);
+    fn_vPutLong(p_stFile, 4);
+    fn_vPutLong(p_stFile, 2);
+    fn_vPut(p_stFile, s_a_xPoint, sizeof(s_a_xPoint));
+    fn_vPut(p_stFile, s_a_xNormal, sizeof(s_a_xNormal));
+    fn_vPut(p_stFile, s_a_xUV, sizeof(s_a_xUV));
+    gs_ulAtWeights = p_stFile->ulSize;
+    for (i = 0; i < 4; i++)
+    {
+        static const float s_a3_xWeight[3] = { 1.0f, 0.0f, 0.0f };
+
+        fn_vPutLong(p_stFile, i == 3 ? 1 : 0);
+        fn_vPut(p_stFile, s_a3_xWeight, sizeof(s_a3_xWeight));
+    }
+    gs_ulAtBodyFaces = p_stFile->ulSize;
+    fn_vPut(p_stFile, s_a_uwFace, sizeof(s_a_uwFace));
+    fn_vCloseSection(p_stFile, ulStart);
+    ulStart = gs_ulAtMoves = fn_ulOpenSection(p_stFile, "MOVE");
+    fn_vPutLong(p_stFile, 3);
+    for (i = 0; i < 3; i++)
+        fn_vPut(p_stFile, &s_a3_stMove[i], 16);
+    gs_ulAtMatrices = p_stFile->ulSize;
+    for (i = 0; i < 3; i++)
+    {
+        for (j = 0; j < s_a3_stMove[i].ulNbFrames; j++)
+        {
+            for (k = 0; k < 2; k++)
+            {
+                float a12_x[12] = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0 };
+
+                a12_x[11] = k == 1 ? s_a3_stMove[i].xFirst + (float)j : 0.0f;
+                fn_vPut(p_stFile, a12_x, sizeof(a12_x));
+            }
+        }
+    }
+    fn_vCloseSection(p_stFile, ulStart);
+    ulStart = gs_ulAtStates = fn_ulOpenSection(p_stFile, "STAT");
+    fn_vPutLong(p_stFile, 3);
+    for (i = 0; i < 3; i++)
+    {
+        fn_vPutLong(p_stFile, i);
+        fn_vPut(p_stFile, &s_a3_xHeight[i], 4);
+    }
+    fn_vCloseSection(p_stFile, ulStart);
+    ulStart = gs_ulAtSounds = fn_ulOpenSection(p_stFile, "SNDS");
+    fn_vPutLong(p_stFile, 2);
+    for (i = 0; i < 2; i++)
+    {
+        fn_vPutLong(p_stFile, 2 * (i + 1));
+        fn_vPutLong(p_stFile, i);
+        for (j = 0; j <= i; j++)
+            fn_vPutLong(p_stFile, 0x00010002u);
+    }
+    fn_vCloseSection(p_stFile, ulStart);
+    ulStart = gs_ulAtSoundEvents = fn_ulOpenSection(p_stFile, "SEVT");
+    fn_vPutLong(p_stFile, 2);
+    for (i = 0; i < 2; i++)
+    {
+        fn_vPutLong(p_stFile, 100 + i);
+        fn_vPutLong(p_stFile, 127 * (1 - i));
+        fn_vPutLong(p_stFile, 2 * (1 - i));
+        for (j = 0; j < GLI_C_lMaxSoundChoices; j++)
+            fn_vPutLong(p_stFile, j == 1 ? 1 : 0);
+    }
+    fn_vCloseSection(p_stFile, ulStart);
+    ulStart = gs_ulAtMoveSounds = fn_ulOpenSection(p_stFile, "MSND");
+    fn_vPutLong(p_stFile, 1);
+    fn_vPutLong(p_stFile, 0);
+    fn_vPutLong(p_stFile, 3);
+    fn_vPutLong(p_stFile, GLI_C_ulSoundOfFoot);
+    fn_vPutLong(p_stFile, 127);
+    fn_vPutLong(p_stFile, 1);
+    for (j = 0; j < GLI_C_lMaxSoundChoices; j++)
+        fn_vPutLong(p_stFile, j == 0 ? 1 : 0);
+    fn_vCloseSection(p_stFile, ulStart);
+    fn_vSeal(p_stFile);
+}
+
+static void fn_vCheckDamagedBody(const tdstFile *p_stGood)
+{
+    static tdstFile s_stBad;
+    const uint32_t ulNaN = 0x7FC00000u, ulHuge = 0x7FFFFFFFu;
+    size_t i, ulSwaps;
+
+    M_CHECK(fn_iIsRead(p_stGood));
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtLooks, 0) && !fn_iIsReadWith(p_stGood, gs_ulAtLooks, GLI_C_lMaxSkinTextures + 1));
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtLooks + 4, 0));                   /* no name */
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtLooks + 20, GLI_C_ulShapeSmooth));        /* of the parts only */
+    for (i = 0; i < 4; i++)
+        M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtBody + 4 * i, 0) && !fn_iIsReadWith(p_stGood, gs_ulAtBody + 4 * i, ulHuge));
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtBody + 16, ulNaN));
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtWeights, 2));                     /* a matrix there is not */
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtWeights + 4, ulNaN));
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtBodyFaces, 4) && !fn_iIsReadWith(p_stGood, gs_ulAtBodyFaces + 8, 3u << 16));
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtMoves, 0) && !fn_iIsReadWith(p_stGood, gs_ulAtMoves, ulHuge));
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtMoves + 4, 0) && !fn_iIsReadWith(p_stGood, gs_ulAtMoves + 4, ulHuge));
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtMoves + 12, 0) && !fn_iIsReadWith(p_stGood, gs_ulAtMoves + 16, ulNaN));
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtMoves + 12, 0x00800000u));        /* a rate next to nothing */
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtMatrices, ulNaN));
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtStates, 0) && !fn_iIsReadWith(p_stGood, gs_ulAtStates, 4));
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtStates + 4, 3) && !fn_iIsReadWith(p_stGood, gs_ulAtStates + 8, ulNaN));
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtSounds, 0) && !fn_iIsReadWith(p_stGood, gs_ulAtSounds, ulHuge));
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtSounds + 4, 0) && !fn_iIsReadWith(p_stGood, gs_ulAtSounds + 4, ulHuge));
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtSounds + 4, 1));                  /* an odd number of samples */
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtSounds + 8, 2));
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtSoundEvents, 0) && !fn_iIsReadWith(p_stGood, gs_ulAtSoundEvents, ulHuge));
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtSoundEvents + 8, 128));           /* too loud */
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtSoundEvents + 12, GLI_C_lMaxSoundChoices + 1));
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtSoundEvents + 20, 2));            /* a sound there is not */
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtSounds - 8, 0x3F3F3F3Fu));        /* events without the sounds */
+    M_CHECK(fn_iIsReadWith(p_stGood, gs_ulAtSoundEvents - 8, 0x3F3F3F3Fu));
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtMoveSounds, 0) && !fn_iIsReadWith(p_stGood, gs_ulAtMoveSounds, ulHuge));
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtMoveSounds + 4, 3) && !fn_iIsReadWith(p_stGood, gs_ulAtMoveSounds + 8, 4));
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtMoveSounds + 16, 128));
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtMoveSounds + 20, 0) && !fn_iIsReadWith(p_stGood, gs_ulAtMoveSounds + 20, GLI_C_lMaxSoundChoices + 1));
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtMoveSounds + 24, 2));
+    /* a body needs its moves and its states; it is no body when it has another name */
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtBody - 8, 0x3F3F3F3Fu));
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtMoves - 8, 0x3F3F3F3Fu));
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtStates - 8, 0x3F3F3F3Fu));
+    M_CHECK(fn_iIsReadWith(p_stGood, gs_ulAtLooks - 8, 0x3F3F3F3Fu));          /* without a list: the first texture */
+    /* textures for Rayman's parts beside the body: one of the two would never be drawn */
+    s_stBad = *p_stGood;
+    s_stBad.a_ucData[8]++;
+    ulSwaps = fn_ulOpenSection(&s_stBad, "SWAP");
+    fn_vPutLong(&s_stBad, 2);
+    for (i = 0; i < 2; i++)
+    {
+        fn_vPut(&s_stBad, i == 0 ? "ray_a\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0" : "ray_b\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0", 28);
+        fn_vPutLong(&s_stBad, (uint32_t)i);
+        fn_vPutLong(&s_stBad, 0);
+    }
+    fn_vCloseSection(&s_stBad, ulSwaps);
+    fn_vSeal(&s_stBad);
+    M_CHECK(!fn_iIsRead(&s_stBad));
+    fn_vSetLong(&s_stBad, ulSwaps - 8, 0x3F3F3F3Fu);
+    fn_vSeal(&s_stBad);
+    M_CHECK(fn_iIsRead(&s_stBad));
+    for (i = 0; i < p_stGood->ulSize; i++)
+    {
+        s_stBad = *p_stGood;
+        s_stBad.ulSize = i;
+        fn_vSeal(&s_stBad);
+        M_CHECK(!fn_iIsRead(&s_stBad));
+    }
+}
+
+/* Two bones: the mesh as the waist, with a loose foot on it; the first two states follow Rayman */
+static void fn_vAddBones(tdstFile *p_stFile, size_t *p_ulAtBones, size_t *p_ulAtFollowed)
+{
+    static const unsigned char s_a3_ucBone[2][4] = { { GLI_C_ucNoFather, GLI_C_ucTurnsAsTorso, 0, 0 }, { 0, GLI_C_ucTurnsAsFoot, 0, 0 } };
+    static const unsigned char s_a8_ucLimb[8] = { GLI_C_ucLimbLeg, 0, 1, 0, 1, 0, 0, 0 };
+    size_t ulStart;
+    int i, j;
+
+    p_stFile->a_ucData[8] += 2;
+    ulStart = *p_ulAtBones = fn_ulOpenSection(p_stFile, "BONE");
+    fn_vPutLong(p_stFile, 2);           /* rests in the still move */
+    fn_vPutLong(p_stFile, 1);
+    for (i = 0; i < 14; i++)
+        fn_vPutLong(p_stFile, 0x3F800000u);
+    for (i = 0; i < 2; i++)
+    {
+        fn_vPut(p_stFile, s_a3_ucBone[i], 4);
+        for (j = 0; j < 3; j++)
+            fn_vPutLong(p_stFile, 0);
+    }
+    fn_vPut(p_stFile, s_a8_ucLimb, 8);
+    fn_vCloseSection(p_stFile, ulStart);
+    ulStart = *p_ulAtFollowed = fn_ulOpenSection(p_stFile, "FOLW");
+    fn_vPutLong(p_stFile, 2);
+    fn_vPutLong(p_stFile, 0);
+    fn_vPutLong(p_stFile, 1);
+    fn_vCloseSection(p_stFile, ulStart);
+    fn_vSeal(p_stFile);
+}
+
+static uint32_t fn_ulBytes(int a, int b, int c, int d)
+{
+    return (uint32_t)a | (uint32_t)b << 8 | (uint32_t)c << 16 | (uint32_t)d << 24;
+}
+
+static void fn_vCheckBones(const tdstFile *p_stBody)
+{
+    static tdstFile s_stGood, s_stBad;
+    const uint32_t ulNaN = 0x7FC00000u, ulHuge = 0x7FFFFFFFu;
+    size_t ulBones, ulFollowed, ulBone, ulLimb, i;
+    GLI_tdstSkinFile *p_stFile;
+
+    s_stGood = *p_stBody;
+    fn_vAddBones(&s_stGood, &ulBones, &ulFollowed);
+    ulBone = ulBones + 8 + sizeof(GLI_tdstSkinSizes);
+    ulLimb = ulBone + 2 * sizeof(GLI_tdstSkinBone);
+    p_stFile = GLI_fn_p_stReadSkinFile(s_stGood.a_ucData, s_stGood.ulSize);
+    M_CHECK(p_stFile != NULL && p_stFile->lNbFollowed == 2 && p_stFile->stSkeleton.lNbBones == 2 && p_stFile->stSkeleton.lWaist == 0);
+    if (p_stFile != NULL)
+    {
+        /* without his levels it has its own moves, also when asked again */
+        for (i = 0; i < 2; i++)
+        {
+            GLI_fn_vFollowRayman(p_stFile, "");
+            M_CHECK(p_stFile->lNbMoves == 3 && p_stFile->d_stState[1].ulMove == 1);
+            GLI_fn_vNeedMove(p_stFile, 1);
+        }
+        GLI_fn_vFreeSkinFile(p_stFile);
+    }
+    M_CHECK(!fn_iIsReadWith(&s_stGood, ulBones, 3) && !fn_iIsReadWith(&s_stGood, ulBones, ulHuge));        /* a move there is not */
+    M_CHECK(!fn_iIsReadWith(&s_stGood, ulBones + 4, GLI_C_lMaxSkinLimbs + 1) && !fn_iIsReadWith(&s_stGood, ulBones + 4, ulHuge));
+    for (i = 0; i < 14; i++)
+        M_CHECK(!fn_iIsReadWith(&s_stGood, ulBones + 8 + 4 * i, ulNaN) && !fn_iIsReadWith(&s_stGood, ulBones + 8 + 4 * i, 0x7F000000u));
+    M_CHECK(!fn_iIsReadWith(&s_stGood, ulBone, fn_ulBytes(1, GLI_C_ucTurnsAsTorso, 0, 0)));                /* each on the other */
+    M_CHECK(!fn_iIsReadWith(&s_stGood, ulBone, fn_ulBytes(0, GLI_C_ucTurnsAsTorso, 0, 0)));                /* on itself */
+    M_CHECK(!fn_iIsReadWith(&s_stGood, ulBone, fn_ulBytes(GLI_C_ucNoFather, GLI_C_ucNbTurns, 0, 0)));
+    M_CHECK(!fn_iIsReadWith(&s_stGood, ulBone + 4, ulNaN) && !fn_iIsReadWith(&s_stGood, ulBone + 4, 0x7F000000u));
+    M_CHECK(!fn_iIsReadWith(&s_stGood, ulBone + 16, fn_ulBytes(2, GLI_C_ucTurnsAsFoot, 0, 0)));            /* on none there is */
+    M_CHECK(!fn_iIsReadWith(&s_stGood, ulBone + 16, fn_ulBytes(GLI_C_ucNoFather, GLI_C_ucTurnsAsFoot, 0, 0)));     /* two waists */
+    M_CHECK(!fn_iIsReadWith(&s_stGood, ulLimb, fn_ulBytes(GLI_C_ucLimbLeg + 1, 0, 1, 0)) && !fn_iIsReadWith(&s_stGood, ulLimb, fn_ulBytes(GLI_C_ucLimbLeg, 2, 1, 0)));
+    M_CHECK(!fn_iIsReadWith(&s_stGood, ulLimb, fn_ulBytes(GLI_C_ucLimbArm, 0, 1, 0)));                     /* a hand without an arm */
+    M_CHECK(!fn_iIsReadWith(&s_stGood, ulLimb, fn_ulBytes(GLI_C_ucLimbLeg, 0, 0, 0)) && !fn_iIsReadWith(&s_stGood, ulLimb, fn_ulBytes(GLI_C_ucLimbLeg, 0, 3, 0))
+            && !fn_iIsReadWith(&s_stGood, ulLimb, fn_ulBytes(GLI_C_ucLimbLeg, 0, 255, 0)));
+    M_CHECK(!fn_iIsReadWith(&s_stGood, ulLimb + 4, 0) && !fn_iIsReadWith(&s_stGood, ulLimb + 4, 2));       /* of the waist, of none */
+    M_CHECK(!fn_iIsReadWith(&s_stGood, ulFollowed, 0) && !fn_iIsReadWith(&s_stGood, ulFollowed, 3) && !fn_iIsReadWith(&s_stGood, ulFollowed, ulHuge));
+    M_CHECK(!fn_iIsReadWith(&s_stGood, ulFollowed + 4, 1) && !fn_iIsReadWith(&s_stGood, ulFollowed + 8, 3));       /* twice, none there is */
+    M_CHECK(!fn_iIsReadWith(&s_stGood, ulBones - 8, 0x3F3F3F3Fu));             /* follows him without bones */
+    M_CHECK(fn_iIsReadWith(&s_stGood, ulFollowed - 8, 0x3F3F3F3Fu));
+    for (i = ulBones - 8; i < s_stGood.ulSize; i++)
+    {
+        s_stBad = s_stGood;
+        s_stBad.ulSize = i;
+        fn_vSeal(&s_stBad);
+        M_CHECK(!fn_iIsRead(&s_stBad));
+    }
+}
+
+static int fn_iIsPose(const GLI_tdstBodyPose *p_stPose, long lMoveA, long lFrameA, long lMoveB, long lFrameB, float xRatio)
+{
+    return p_stPose->a2_lMove[0] == lMoveA && p_stPose->a2_lFrame[0] == lFrameA && p_stPose->a2_lMove[1] == lMoveB && p_stPose->a2_lFrame[1] == lFrameB
+           && fabsf(p_stPose->xRatio - xRatio) < 1e-3f;
+}
+
+static void fn_vCheckPlayer(const GLI_tdstSkinFile *p_stFile)
+{
+    GLI_tdstBodyPlayer stPlayer;
+    GLI_tdstBodyPose stPose, stNext;
+    int i;
+
+    memset(&stPlayer, 0, sizeof(stPlayer));
+    GLI_fn_vStepBodyPlayer(&stPlayer, p_stFile, 0, 0.0f, 1, 0.0f, 2.0f, 0.05f);
+    GLI_fn_vGetBodyPose(&stPlayer, p_stFile, 0.0f, &stPose);
+    M_CHECK(fn_iIsPose(&stPose, 0, 0, 0, 1, 0.0f));                            /* the first move fades in from nothing */
+    GLI_fn_vGetBodyPose(&stPlayer, p_stFile, 0.5f, &stPose);
+    M_CHECK(fn_iIsPose(&stPose, 0, 0, 0, 1, 0.25f));
+    /* a step ends where the next one starts, also where the walk goes round and in a fade */
+    for (i = 0; i < 40; i++)
+    {
+        GLI_fn_vGetBodyPose(&stPlayer, p_stFile, 1.0f, &stPose);
+        GLI_fn_vStepBodyPlayer(&stPlayer, p_stFile, 0, 0.0f, 0, 0.0f, 2.0f, 0.03f);
+        GLI_fn_vGetBodyPose(&stPlayer, p_stFile, 0.0f, &stNext);
+        M_CHECK(stPose.a2_lFrame[0] >= 0 && stPose.a2_lFrame[0] < 4 && stPose.a2_lFrame[1] == (stPose.a2_lFrame[0] + 1) % 4);
+        M_CHECK(fabsf(remainderf((float)stPose.a2_lFrame[0] + stPose.xRatio - (float)stNext.a2_lFrame[0] - stNext.xRatio, 4.0f)) < 1e-3f);
+    }
+    /* the walk follows the ground, between half and twice its speed */
+    for (i = 0; i < 4; i++)
+    {
+        static const float s_a4_xSpeed[4] = { 0.0f, 3.0f, 4.0f, 100.0f }, s_a4_xStep[4] = { 0.25f, 0.75f, 1.0f, 1.0f };
+
+        GLI_fn_vStepBodyPlayer(&stPlayer, p_stFile, 0, 0.0f, 0, 0.0f, s_a4_xSpeed[i], 0.05f);
+        M_CHECK(fabsf(stPlayer.xFrameStep - s_a4_xStep[i]) < 1e-4f);
+    }
+
+    /* another move: over a tenth of a second from the last frame shown to the new move, with its height */
+    memset(&stPlayer, 0, sizeof(stPlayer));
+    GLI_fn_vStepBodyPlayer(&stPlayer, p_stFile, 0, 0.0f, 1, 0.0f, 2.0f, 0.2f);
+    GLI_fn_vStepBodyPlayer(&stPlayer, p_stFile, 1, 0.5f, 1, 0.0f, 0.0f, 0.05f);
+    GLI_fn_vGetBodyPose(&stPlayer, p_stFile, 0.0f, &stPose);
+    M_CHECK(fn_iIsPose(&stPose, 0, 2, 1, 0, 0.0f) && stPose.xHeight == 0.0f);
+    GLI_fn_vGetBodyPose(&stPlayer, p_stFile, 1.0f, &stPose);
+    M_CHECK(fn_iIsPose(&stPose, 0, 2, 1, 1, 0.5f) && fabsf(stPose.xHeight - 0.25f) < 1e-4f);
+    GLI_fn_vStepBodyPlayer(&stPlayer, p_stFile, 1, 0.5f, 0, 0.0f, 0.0f, 0.05f);
+    GLI_fn_vGetBodyPose(&stPlayer, p_stFile, 1.0f, &stPose);
+    M_CHECK(fn_iIsPose(&stPose, 1, 1, 1, 2, 0.0f) && stPose.xHeight == 0.5f);
+    /* it waits in its last frame, goes on through a state of the same move, and starts again after its end */
+    GLI_fn_vStepBodyPlayer(&stPlayer, p_stFile, 1, 0.5f, 1, 0.0f, 0.0f, 0.05f);
+    M_CHECK(stPlayer.xFrame > 0.9f);
+    for (i = 0; i < 5; i++)
+        GLI_fn_vStepBodyPlayer(&stPlayer, p_stFile, 1, 0.5f, 0, 0.0f, 0.0f, 0.05f);
+    GLI_fn_vGetBodyPose(&stPlayer, p_stFile, 1.0f, &stPose);
+    M_CHECK(fn_iIsPose(&stPose, 1, 2, 1, 2, 0.0f));
+    GLI_fn_vStepBodyPlayer(&stPlayer, p_stFile, 1, 0.5f, 1, 0.0f, 0.0f, 0.05f);
+    GLI_fn_vGetBodyPose(&stPlayer, p_stFile, 0.0f, &stPose);
+    M_CHECK(fn_iIsPose(&stPose, 1, 2, 1, 0, 0.0f));
+    /* as long as the state it stands for (2 frames of 0.1 s), but no slower than 0.6 and no faster than 1.8 times */
+    for (i = 0; i < 4; i++)
+    {
+        static const float s_a4_xLength[4] = { 0.0f, 0.25f, 5.0f, 0.01f }, s_a4_xRate[4] = { 1.0f, 0.8f, 0.6f, 1.8f };
+
+        GLI_fn_vStepBodyPlayer(&stPlayer, p_stFile, 1, 0.5f, 0, s_a4_xLength[i], 0.0f, 0.01f);
+        M_CHECK(fabsf(stPlayer.xFrameStep - 0.1f * s_a4_xRate[i]) < 1e-4f);
+    }
+    /* a pause: what is shown stays */
+    GLI_fn_vGetBodyPose(&stPlayer, p_stFile, 1.0f, &stPose);
+    GLI_fn_vStepBodyPlayer(&stPlayer, p_stFile, 1, 0.5f, 0, 0.0f, 0.0f, 0.0f);
+    GLI_fn_vGetBodyPose(&stPlayer, p_stFile, 1.0f, &stNext);
+    M_CHECK(fn_iIsPose(&stNext, stPose.a2_lMove[0], stPose.a2_lFrame[0], stPose.a2_lMove[1], stPose.a2_lFrame[1], stPose.xRatio));
+    /* a move of one frame stands still, however often a state asks for it */
+    for (i = 0; i < 5; i++)
+        GLI_fn_vStepBodyPlayer(&stPlayer, p_stFile, 2, 0.0f, 1, 0.0f, 0.0f, 0.05f);
+    GLI_fn_vGetBodyPose(&stPlayer, p_stFile, 1.0f, &stPose);
+    M_CHECK(fn_iIsPose(&stPose, 2, 0, 2, 0, 0.0f));
+}
+
+static void fn_vCheckPoses(const GLI_tdstSkinFile *p_stFile)
+{
+    static const GLI_tdstBodyPose s_stPose = { { 0, 1 }, { 2, 1 }, 0.25f, 0.0f };
+    static GMT_tdstGameMaterial s_stMaterial;
+    GLI_tdstBody *p_stBody = GLI_fn_p_stMakeBody(p_stFile, &s_stMaterial);
+    const GEO_tdstGeometricObject *p_stShown, *p_stStart;
+    const GEO_tdstElementIndexedTriangles *p_stElement;
+
+    M_CHECK(p_stBody != NULL);
+    if (p_stBody == NULL)
+        return;
+    p_stShown = GLI_fn_p_stPoseBody(p_stBody, &s_stPose);
+    M_CHECK(p_stShown != NULL && p_stShown == gs_p_stMorphed && gs_xMorphRatio == 0.25f);
+    p_stStart = gs_a2_p_stEnd[0];
+    p_stElement = p_stShown->d_stListOfElements[0];
+    M_CHECK(p_stShown->xNbPoints == 4 && p_stShown->xNbElements == 1 && p_stElement->xNbFaces == 4 && p_stElement->xNumberOfIndexsUsed == 4);
+    M_CHECK(p_stElement->hMaterial == &s_stMaterial);
+    /* the bone's point: 1 + 2 in the one frame, 1 + 11 in the other; the mesh's stay */
+    M_CHECK(fabsf(p_stStart->d_stListOfPoints[3].xZ - 3.0f) < 1e-5f && fabsf(gs_a2_p_stEnd[1]->d_stListOfPoints[3].xZ - 12.0f) < 1e-5f);
+    M_CHECK(fabsf(p_stShown->d_stListOfPoints[3].xZ - 5.25f) < 1e-5f && p_stShown->d_stListOfPoints[1].xX == 1.0f);
+    M_CHECK(fabsf(p_stShown->d_stListOfPointsNormals[3].xZ - 1.0f) < 1e-5f);     /* a direction is not moved */
+    M_CHECK(fabsf(p_stElement->d_stListOfFacesNormals[0].xZ + 1.0f) < 1e-5f);
+    M_CHECK(p_stShown->xBoudingSphereRadius >= 2.625f && p_stShown->xBoudingSphereRadius < 3.0f);
+    /* twins hang on the elements: every frame has its own, the same one the next time */
+    M_CHECK(p_stStart->d_stListOfElements[0] != p_stShown->d_stListOfElements[0]
+            && p_stStart->d_stListOfElements[0] != gs_a2_p_stEnd[1]->d_stListOfElements[0]);
+    M_CHECK(GLI_fn_p_stPoseBody(p_stBody, &s_stPose) == p_stShown && gs_a2_p_stEnd[0] == p_stStart);
+    /* forgotten with their twins, once; the next pose makes them again */
+    gs_lNbTwins = gs_lNbForgotten = 0;
+    GLI_fn_vForgetBodyFrames(p_stBody);
+    GLI_fn_vForgetBodyFrames(p_stBody);
+    M_CHECK(gs_lNbForgotten == 1 && gs_p_stMorphed == NULL);
+    M_CHECK(GLI_fn_p_stPoseBody(p_stBody, &s_stPose) == p_stShown && gs_lNbTwins == 2 && fabsf(p_stShown->d_stListOfPoints[3].xZ - 5.25f) < 1e-5f);
+    GLI_fn_vFreeBody(p_stBody);
+    M_CHECK(gs_lNbForgotten == 2);
+}
+
+/* point 3 has two forms, of which it has the second in the second frame of the walk; while it carries, the second, too */
+static size_t fn_ulAddForms(tdstFile *p_stFile)
+{
+    static const unsigned char s_a8_ucKinds[8] = { GLI_C_ucNoForm, 0, GLI_C_ucNoForm, GLI_C_ucNoForm, GLI_C_ucNoForm, 1, GLI_C_ucNoForm, GLI_C_ucNoForm };
+    static const unsigned char s_a8_ucForm[8] = { 0, 1 };
+    static const float s_a_xPoint[6] = { 0, 0, 1, 0, 0, 5 }, s_a_xNormal[6] = { 0, 0, 1, 0, 0, -1 };
+    size_t ulStart;
+
+    p_stFile->a_ucData[8]++;
+    ulStart = fn_ulOpenSection(p_stFile, "FORM");
+    fn_vPutLong(p_stFile, 1);
+    fn_vPutLong(p_stFile, 3);
+    fn_vPutLong(p_stFile, 1);
+    fn_vPutLong(p_stFile, 2);
+    fn_vPut(p_stFile, s_a8_ucKinds, 8);
+    fn_vPut(p_stFile, s_a_xPoint, sizeof(s_a_xPoint));
+    fn_vPut(p_stFile, s_a_xNormal, sizeof(s_a_xNormal));
+    fn_vPut(p_stFile, s_a8_ucForm, 8);
+    fn_vCloseSection(p_stFile, ulStart);
+    fn_vSeal(p_stFile);
+    return ulStart;
+}
+
+static void fn_vCheckDamagedForms(const tdstFile *p_stGood, size_t ulForms)
+{
+    static tdstFile s_stBad;
+    const uint32_t ulNaN = 0x7FC00000u, ulHuge = 0x7FFFFFFFu;
+    size_t i;
+
+    M_CHECK(fn_iIsRead(p_stGood));
+    M_CHECK(!fn_iIsReadWith(p_stGood, ulForms, 0) && !fn_iIsReadWith(p_stGood, ulForms, 2) && !fn_iIsReadWith(p_stGood, ulForms, ulHuge));
+    M_CHECK(!fn_iIsReadWith(p_stGood, ulForms + 4, 4) && !fn_iIsReadWith(p_stGood, ulForms + 4, 0xFFFFFFFFu));      /* a point there is not */
+    M_CHECK(!fn_iIsReadWith(p_stGood, ulForms + 8, 0) && !fn_iIsReadWith(p_stGood, ulForms + 8, 2) && !fn_iIsReadWith(p_stGood, ulForms + 8, 0xFFFFFFFFu));
+    M_CHECK(!fn_iIsReadWith(p_stGood, ulForms + 12, 0) && !fn_iIsReadWith(p_stGood, ulForms + 12, 1) && !fn_iIsReadWith(p_stGood, ulForms + 12, 255)
+            && !fn_iIsReadWith(p_stGood, ulForms + 12, ulHuge));
+    M_CHECK(!fn_iIsReadWith(p_stGood, ulForms + 16, fn_ulBytes(2, 0, 255, 255)) && !fn_iIsReadWith(p_stGood, ulForms + 16, fn_ulBytes(255, 2, 255, 255)));
+    M_CHECK(!fn_iIsReadWith(p_stGood, ulForms + 16, fn_ulBytes(255, 0, 2, 255)) && !fn_iIsReadWith(p_stGood, ulForms + 20, fn_ulBytes(255, 1, 255, 2)));
+    for (i = 0; i < 12; i++)
+        M_CHECK(!fn_iIsReadWith(p_stGood, ulForms + 24 + 4 * i, ulNaN) && !fn_iIsReadWith(p_stGood, ulForms + 24 + 4 * i, 0x7F000000u));
+    M_CHECK(!fn_iIsReadWith(p_stGood, ulForms + 72, fn_ulBytes(0, 2, 0, 0)) && !fn_iIsReadWith(p_stGood, ulForms + 76, fn_ulBytes(0, 0, 0, 2)));
+    M_CHECK(!fn_iIsReadWith(p_stGood, gs_ulAtMoves - 8, 0x3F3F3F3Fu));
+    for (i = ulForms - 8; i < p_stGood->ulSize; i++)
+    {
+        s_stBad = *p_stGood;
+        s_stBad.ulSize = i;
+        fn_vSeal(&s_stBad);
+        M_CHECK(!fn_iIsRead(&s_stBad));
+    }
+    /* twice: the first ones would be lost */
+    s_stBad = *p_stGood;
+    fn_ulAddForms(&s_stBad);
+    M_CHECK(!fn_iIsRead(&s_stBad));
+}
+
+/* a part with more than one shape: the move says which one a frame has */
+static void fn_vCheckForms(const tdstFile *p_stBody)
+{
+    static tdstFile s_stFile;
+    static const GLI_tdstBodyPose s_stPose = { { 0, 0 }, { 0, 1 }, 0.5f, 0.0f };
+    static GMT_tdstGameMaterial s_stMaterial;
+    GLI_tdstSkinFile *p_stFile;
+    GLI_tdstBody *p_stDrawn;
+    float a2_xBefore[2];
+    int i;
+
+    s_stFile = *p_stBody;
+    for (i = 0; i < 2; i++)
+    {
+        if (i == 1)
+            fn_vCheckDamagedForms(&s_stFile, fn_ulAddForms(&s_stFile));
+        p_stFile = GLI_fn_p_stReadSkinFile(s_stFile.a_ucData, s_stFile.ulSize);
+        M_CHECK(p_stFile != NULL && p_stFile->lNbForms == i);
+        if (p_stFile == NULL)
+            return;
+        p_stDrawn = GLI_fn_p_stMakeBody(p_stFile, &s_stMaterial);
+        M_CHECK(p_stDrawn != NULL && GLI_fn_p_stPoseBody(p_stDrawn, &s_stPose) != NULL);
+        if (i == 0)
+        {
+            a2_xBefore[0] = gs_a2_p_stEnd[0]->d_stListOfPoints[3].xZ;
+            a2_xBefore[1] = gs_a2_p_stEnd[1]->d_stListOfPoints[3].xZ;
+        }
+        else
+        {
+            M_CHECK(fabsf(gs_a2_p_stEnd[0]->d_stListOfPoints[3].xZ - a2_xBefore[0]) < 1e-5f);
+            M_CHECK(fabsf(gs_a2_p_stEnd[1]->d_stListOfPoints[3].xZ - a2_xBefore[1] - 4.0f) < 1e-5f);
+            M_CHECK(gs_a2_p_stEnd[0]->d_stListOfPointsNormals[3].xZ > 0.99f && gs_a2_p_stEnd[1]->d_stListOfPointsNormals[3].xZ < -0.99f);
+        }
+        GLI_fn_vFreeBody(p_stDrawn);
+        GLI_fn_vFreeSkinFile(p_stFile);
+    }
+}
+
+/* the body among the installed skins: Rayman's parts give the material and stay until they are hidden */
+static void fn_vCheckBodySkin(tdstShape *p_stShape)
+{
+    static const GLI_tdstBodyPose s_stPose = { { 0, 0 }, { 0, 1 }, 0.5f, 0.0f };
+    static GLI_tdstTexture s_stTexture;
+    static GLI_tdstMaterial s_stMaterial;
+    static GMT_tdstGameMaterial s_stGameMaterial = { &s_stMaterial };
+    GEO_tdstGeometricObject *p_stPart = &p_stShape->stObject, *p_stShown;
+    const GLI_tdstMaterial *p_stWorn;
+    long lSkin = GLI_fn_lFindRaymanSkin("c_body");
+
+    M_CHECK(lSkin == 4 && GLI_fn_p_stGetBodySkin(lSkin) != NULL && GLI_fn_p_stGetBodySkin(3) == NULL && GLI_fn_p_stGetBodySkin(1) == NULL);
+    M_CHECK(GLI_fn_lGetNbSkinColors(lSkin) == 2 && GLI_fn_lGetNbSkinColors(3) == 1 && GLI_fn_lGetNbSkinColors(0) == 1);
+    M_CHECK(strcmp(GLI_fn_szGetSkinColorTitle(lSkin, 0), "RED") == 0 && strcmp(GLI_fn_szGetSkinColorTitle(lSkin, 1), "BLUE") == 0);
+    M_CHECK(GLI_fn_szGetSkinColorTitle(lSkin, 2)[0] == '\0' && GLI_fn_szGetSkinColorTitle(0, 0)[0] == '\0');
+    GLI_fn_vSetRaymanSkin(lSkin);
+    GLI_fn_vLoadChosenSkin();
+    M_CHECK(GLI_fn_p_stPoseSkin(lSkin, &s_stPose) == NULL);                    /* no part of Rayman, no material */
+    fn_vBall(p_stShape, 10, 6, 1, 1);
+    p_stShape->a_stElement[0].hMaterial = &s_stGameMaterial;
+    s_stMaterial.p_stTexture = &s_stTexture;
+    s_stMaterial.xMaterialType = GLI_C_lIsNotGrided;
+    strcpy(s_stTexture.szFileName, "textures_personnages\\divers\\ray_rt_corp02.tga");
+    GLI_fn_vLoadSkinObject(p_stPart, 0x1000);
+    p_stShown = GLI_fn_p_stPoseSkin(lSkin, &s_stPose);
+    M_CHECK(p_stShown != NULL);
+    M_CHECK(GLI_fn_p_stGetSkin(p_stPart) == p_stPart);
+    M_CHECK(GLI_fn_p_stGetWornBody() == GLI_fn_p_stGetBodySkin(lSkin));
+    /* a Dreamcast level's Rayman stays as he is, with his own sounds */
+    gs_bFromDisc = 1;
+    M_CHECK(GLI_fn_p_stGetWornBody() == NULL && GLI_fn_p_stPoseSkin(lSkin, &s_stPose) == NULL);
+    gs_bFromDisc = 0;
+    M_CHECK(GLI_fn_p_stPoseSkin(lSkin, &s_stPose) == p_stShown);
+    GLI_fn_vHideRaymanParts(1);
+    M_CHECK(GLI_fn_p_stGetSkin(p_stPart) == NULL);
+    if (p_stShown != NULL)
+    {
+        M_CHECK(GLI_fn_p_stGetSkin(p_stShown) == p_stShown);
+        p_stWorn = (const GLI_tdstMaterial *)((const GEO_tdstElementIndexedTriangles *)p_stShown->d_stListOfElements[0])->hMaterial->hVisualMaterial;
+        M_CHECK(p_stWorn != &s_stMaterial && p_stWorn->xMaterialType == GLI_C_lIsNotGrided);
+        s_stTexture = *p_stWorn->p_stTexture;
+        GLI_fn_vSetSkinColor(lSkin, 1);
+        M_CHECK(GLI_fn_lGetSkinColor(lSkin) == 1 && strcmp(p_stWorn->p_stTexture->szFileName, s_stTexture.szFileName) != 0);
+        GLI_fn_vSetSkinColor(lSkin, 2);
+        M_CHECK(GLI_fn_lGetSkinColor(lSkin) == 1);
+    }
+    GLI_fn_vHideRaymanParts(0);
+    /* with the level goes the part, and the material with it */
+    GLI_fn_vForgetSkinRange(0x1000, 0x10);
+    M_CHECK(GLI_fn_p_stPoseSkin(lSkin, &s_stPose) == NULL);
+    /* and the frames; in the next level they are made again */
+    strcpy(s_stTexture.szFileName, "textures_personnages\\divers\\ray_rt_corp02.tga");
+    gs_lNbTwins = 0;
+    GLI_fn_vLoadSkinObject(p_stPart, 0x1000);
+    M_CHECK(GLI_fn_p_stPoseSkin(lSkin, &s_stPose) == p_stShown && gs_lNbTwins == 2);
+    GLI_fn_vForgetSkinRange(0x1000, 0x10);
+}
+
+/* Dreamcast levels: no parts from a file */
+static void fn_vCheckDreamcast(tdstShape *p_stShape)
+{
+    static GLI_tdstTexture s_stTexture;
+    static GLI_tdstMaterial s_stMaterial;
+    static GMT_tdstGameMaterial s_stGameMaterial = { &s_stMaterial };
+    GEO_tdstGeometricObject *p_stPart = &p_stShape->stObject;
+    long lSkin;
+
+    for (gs_bFromDisc = 0; gs_bFromDisc < 2; gs_bFromDisc++)
+    {
+        for (lSkin = GLI_C_lSkinSmooth; lSkin <= 3; lSkin += 2)
+        {
+            fn_vBall(p_stShape, 10, 6, 1, 1);
+            p_stShape->a_stElement[0].hMaterial = &s_stGameMaterial;
+            s_stMaterial.p_stTexture = &s_stTexture;
+            s_stMaterial.xMaterialType = GLI_C_lIsNotGrided;
+            strcpy(s_stTexture.szFileName, "textures_personnages\\divers\\ray_rt_corp02.tga");
+            GLI_fn_vSetRaymanSkin(lSkin);
+            GLI_fn_vLoadSkinObject(p_stPart, 0x1000);
+            M_CHECK((GLI_fn_p_stGetSkin(p_stPart) == p_stPart) == (gs_bFromDisc && lSkin != GLI_C_lSkinSmooth));
+            GLI_fn_vForgetSkinRange(0x1000, 0x10);
+        }
+    }
+    gs_bFromDisc = 0;
+}
+
+/* the kind of a part by its textures, in any order, in any folder */
+static void fn_vCheckKinds(void)
+{
+    static const char *s_a_szTorso[2] = { "textures\\RAY_RT_FOULARD01.tga", "textures\\perso\\ray_rt_corp02.tga" };
+
+    M_CHECK(strcmp(GLI_fn_szWithoutFolder("a\\b/c.tga"), "c.tga") == 0 && strcmp(GLI_fn_szWithoutFolder("c.tga"), "c.tga") == 0);
+    M_CHECK(GLI_fn_lKindWithTexture(GLI_C_lSkinNone, s_a_szTorso[0]) == GLI_C_lSkinScarf);
+    M_CHECK(GLI_fn_lKindWithTexture(GLI_C_lSkinScarf, s_a_szTorso[1]) == GLI_C_lSkinTorso);
+    M_CHECK(GLI_fn_lKindWithTexture(GLI_C_lSkinTorso, s_a_szTorso[0]) == GLI_C_lSkinTorso);
+    M_CHECK(GLI_fn_lKindWithTexture(GLI_C_lSkinNone, "ray_rt_corp\\other.tga") == GLI_C_lSkinNone);
+    M_CHECK(GLI_fn_lKindWithTexture(GLI_C_lSkinHand, "") == GLI_C_lSkinHand);
+}
+
+static long fn_bPaint(GLI_tdpfnLoadPicture _p_fn_d_ucLoad, unsigned char *_p_ucTexel)
+{
+    (void)_p_fn_d_ucLoad;
+    _p_ucTexel[0] = 77;
+    return 1;
+}
+
+/* One skin was asked for by its name; the others are loaded as they are shown, once. One out of the game's own comes
+   before the files, so the chosen one gets another number, and its texture is painted when the driver asks for it */
+static void fn_vCheckAllLoaded(void)
+{
+    static tdstFile s_stFile;
+    static unsigned char s_a_ucTexel[256 * 256 * 4];
+    long lSkin = GLI_fn_lFindRaymanSkin("test"), i;
+
+    GLI_fn_vSetRaymanSkin(lSkin);
+    M_CHECK(gs_iNbLyMade == 0 && lSkin == 2 && GLI_fn_lGetNbRaymanSkins() == 3);
+    fn_vMakeBodyFile(&s_stFile, "LY");
+    gs_p_stLy = GLI_fn_p_stReadSkinFile(s_stFile.a_ucData, s_stFile.ulSize);
+    M_CHECK(gs_p_stLy != NULL);
+    if (gs_p_stLy == NULL)
+        return;
+    gs_p_stLy->a_stTexture[0].d_ucTexel = NULL;
+    gs_p_stLy->a_stTexture[0].p_fn_bPaint = fn_bPaint;
+    for (i = 0; i < 2; i++)
+    {
+        GLI_fn_vLoadRaymanSkins();
+        M_CHECK(gs_iNbLyMade == 1 && GLI_fn_lGetNbRaymanSkins() == 5);
+        M_CHECK(GLI_fn_lFindRaymanSkin("ly") == 2 && GLI_fn_lFindRaymanSkin("test") == 4 && GLI_fn_lGetRaymanSkin() == 4);
+        /* the user's is damaged: the one beside the program */
+        M_CHECK(GLI_fn_lFindRaymanSkin("mended") == 3 && GLI_fn_lFindRaymanSkin("damaged") == GLI_C_lSkinOriginal);
+    }
+    /* the one that is looked at gets its textures, too, and the one before it keeps them */
+    GLI_fn_vSetRaymanSkin(2);
+    gs_lNbLoaded = 0;
+    GLI_fn_vLoadChosenSkin();
+    M_CHECK(gs_lNbLoaded == 2);
+    GLI_fn_vSetRaymanSkin(4);
+    gs_lNbLoaded = 0;
+    GLI_fn_vLoadChosenSkin();
+    M_CHECK(gs_lNbLoaded == 0);
+    for (i = 0; i < 1024; i++)
+    {
+        GLI_tdstTexture *p_stTexture = GLI_gs_aDEFTableOfTextureAlreadyRead[i];
+
+        if (GLI_gs_aDEFTableOfTextureMemoryChannels[i] != GLI_TEXIsUnallocated && strcmp(p_stTexture->szFileName, "skins\\ly_0.tga") == 0)
+            break;
+    }
+    M_CHECK(i < 1024 && GLI_fn_bLoadSkinTexture(GLI_gs_aDEFTableOfTextureAlreadyRead[i], s_a_ucTexel) && s_a_ucTexel[0] == 77);
+}
+
+static void fn_vCheckBody(void)
+{
+    static tdstFile s_stGood;
+    GLI_tdstSkinFile *p_stFile;
+
+    fn_vMakeBodyFile(&s_stGood, "BODY");
+    fn_vCheckDamagedBody(&s_stGood);
+    fn_vCheckBones(&s_stGood);
+    p_stFile = GLI_fn_p_stReadSkinFile(s_stGood.a_ucData, s_stGood.ulSize);
+    M_CHECK(p_stFile != NULL);
+    if (p_stFile == NULL)
+        return;
+    M_CHECK(p_stFile->lNbLooks == 2 && strcmp(p_stFile->a_stLook[1].szName, "BLUE") == 0 && p_stFile->lNbMoves == 3 && p_stFile->lNbStates == 3);
+    M_CHECK(!p_stFile->a_stTexture[0].bCutOut && p_stFile->a_stTexture[1].bCutOut);
+    fn_vCheckPlayer(p_stFile);
+    fn_vCheckPoses(p_stFile);
+    GLI_fn_vFreeSkinFile(p_stFile);
+    fn_vCheckForms(&s_stGood);
+}
+
+/* under a body only Rayman's own parts are gone: what he holds, and whoever is drawn with him, stay */
+static void fn_vCheckHidden(tdstShape *p_stShape)
+{
+    static const struct { const char *szTexture; int bHidden; } s_a_stPart[] =
+    {
+        { "textures_personnages\\divers\\ray_rt_corp02.tga", 1 }, { "textures_personnages\\divers\\ray_helice.tga", 1 },
+        { "textures_personnages\\divers\\globo_peau_txy.tga", 0 }, { "textures_personnages\\divers\\ray_pirapetitete3.tga", 0 },
+        { "textures_metaux\\obus4.tga", 0 }, { "textures_vegetaux\\feuille_prunenz.tga", 0 }, { "textures_foret\\arbre.tga", 0 }
+    };
+    static GLI_tdstTexture s_stTexture;
+    static GLI_tdstMaterial s_stMaterial;
+    static GMT_tdstGameMaterial s_stGameMaterial = { &s_stMaterial };
+    GEO_tdstGeometricObject *p_stObject = &p_stShape->stObject, stMorph;
+    size_t i;
+    int bRounder;
+
+    for (bRounder = 0; bRounder < 2; bRounder++)
+    {
+        GLI_fn_vSetRaymanSkin(bRounder ? GLI_C_lSkinSmooth : GLI_C_lSkinOriginal);
+        GLI_fn_vSetSmoothNPCs(bRounder);
+        GLI_fn_vSetRoundObjects(bRounder);
+        for (i = 0; i < sizeof(s_a_stPart) / sizeof(s_a_stPart[0]); i++)
+        {
+            GEO_tdstGeometricObject *p_stBefore;
+
+            fn_vBall(p_stShape, 10, 6, 1, 1);
+            p_stShape->a_stElement[0].hMaterial = &s_stGameMaterial;
+            s_stMaterial.p_stTexture = &s_stTexture;
+            strcpy(s_stTexture.szFileName, s_a_stPart[i].szTexture);
+            GLI_fn_vLoadSkinObject(p_stObject, 0x1000);
+            stMorph = *p_stObject;
+            GLI_fn_vHwSetMorph(&stMorph, p_stObject, p_stObject, 0.3f, 0);
+            p_stBefore = GLI_fn_p_stGetSkin(p_stObject);
+            M_CHECK(p_stBefore != NULL && GLI_fn_p_stGetSkin(&stMorph) != NULL);
+            GLI_fn_vHideRaymanParts(1);
+            M_CHECK(GLI_fn_p_stGetSkin(p_stObject) == (s_a_stPart[i].bHidden ? NULL : p_stBefore));
+            M_CHECK((GLI_fn_p_stGetSkin(&stMorph) == NULL) == s_a_stPart[i].bHidden);
+            GLI_fn_vHideRaymanParts(0);
+            M_CHECK(GLI_fn_p_stGetSkin(p_stObject) == p_stBefore);
+            M_CHECK(GLI_fn_bIsRaymanTorso(p_stObject) == (i == 0));
+            GLI_fn_vForgetSkinRange(0x1000, 0x10);
+            GLI_fn_vHwClearMorphs();
+        }
+    }
+    GLI_fn_vSetRaymanSkin(GLI_C_lSkinOriginal);
+    GLI_fn_vSetSmoothNPCs(0);
+    GLI_fn_vSetRoundObjects(0);
+}
+
 int main(int argc, char **argv)
 {
     static tdstShape s_stShape;
@@ -1287,6 +2380,7 @@ int main(int argc, char **argv)
     GLI_tdstSmoothObject *p_stSmooth;
     int i, j;
 
+    fn_vCheckKinds();
     /* a ball stays closed and gets nearer to the true one, with and without a texture seam */
     for (i = 0; i < 2; i++)
     {
@@ -1398,9 +2492,21 @@ int main(int argc, char **argv)
     fn_vCheckShell(&s_stShape);
     fn_vCheckRim(&s_stShape);
     gs_szUserFolder = argv[1];
+    if (argc == 3)
+    {
+        fn_vCheckFile(argv[2]);
+        fn_vCheckTextures(&s_stShape);
+        fn_vCheckAllLoaded();
+    }
+    else
+    {
+        fn_vCheckFiles(&s_stShape);
+        fn_vCheckBody();
+        fn_vCheckBodySkin(&s_stShape);
+        fn_vCheckDreamcast(&s_stShape);
+    }
     fn_vCheckSkins(&s_stShape);
-    fn_vCheckFile(argv[2]);
-    fn_vCheckTextures(&s_stShape);
+    fn_vCheckHidden(&s_stShape);
     fn_vCheckBall();
     fn_vCheckLook("textures_vegetaux\\prune2_nz.tga", GLI_C_lPaintedOnPlum);
     fn_vCheckLook("textures_piratebastion\\boulet03_nz.tga", GLI_C_lPaintedOnIron);

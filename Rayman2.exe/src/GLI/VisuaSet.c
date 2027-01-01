@@ -142,7 +142,7 @@ long GLI_fn_bIsHeldAt(const MTH3D_tdstVector *_p_stPlace, MTH_tdxReal _xRadius)
 }
 #endif /* RAYMAN2_WIDE_LEVELS */
 
-/* What is drawn for a level of detail (GLI/GLI_skins.c) */
+/* What is drawn for a level of detail (GLI/GLI_skins.c); NULL: nothing */
 static GEO_tdstGeometricObject *GLI_fn_p_stDrawnLod(GEO_tdstVisualSet *_hVS, long _lLod)
 {
     return GLI_fn_p_stGetSkin(_hVS->d_p_stLodDefinitions[_lLod]);
@@ -214,6 +214,7 @@ void GLI_lSendVisualSetToViewportBV2(struct GLD_tdstViewportAttributes_ *_hVpt, 
     float fDistance;
     int   iIdx;
     GLI_tdstCamera *pCamera;
+    GEO_tdstGeometricObject *p_stDrawn;
 
     GLI_xSetRLIForNextObjectToDraw(NULL, NULL);
     if (_hVS->xNbLodDefinitions != 1 ||
@@ -239,8 +240,9 @@ void GLI_lSendVisualSetToViewportBV2(struct GLD_tdstViewportAttributes_ *_hVpt, 
     else {
         iIdx = 0;
     }
-    if (_hVS->d_p_stLodDefinitions[iIdx] != NULL) {
-        GLI_xSendObjectToViewportWithLights(_hVpt, GLI_fn_p_stDrawnLod(_hVS, iIdx), _lDrawMask);
+    p_stDrawn = GLI_fn_p_stDrawnLod(_hVS, iIdx);
+    if (p_stDrawn != NULL) {
+        GLI_xSendObjectToViewportWithLights(_hVpt, p_stDrawn, _lDrawMask);
     }
 }
 
@@ -249,6 +251,7 @@ void GLI_lSendVisualSetToViewport(struct GLD_tdstViewportAttributes_ *_hVpt, GEO
                                                 long _lDrawMask)
 {
     int    iIndex;
+    GEO_tdstGeometricObject *p_stDrawn;
 
     GLI_xSetRLIForNextObjectToDraw(NULL, NULL);
     for (iIndex = 0; iIndex < _hVS->xNbLodDefinitions - 1; iIndex++) {
@@ -256,8 +259,9 @@ void GLI_lSendVisualSetToViewport(struct GLD_tdstViewportAttributes_ *_hVpt, GEO
             break;
         }
     }
-    if (_hVS->d_p_stLodDefinitions[iIndex] != NULL) {
-        GLI_xSendObjectToViewportWithLights(_hVpt, GLI_fn_p_stDrawnLod(_hVS, iIndex), _lDrawMask);
+    p_stDrawn = GLI_fn_p_stDrawnLod(_hVS, iIndex);
+    if (p_stDrawn != NULL) {
+        GLI_xSendObjectToViewportWithLights(_hVpt, p_stDrawn, _lDrawMask);
     }
 }
 

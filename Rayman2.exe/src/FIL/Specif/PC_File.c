@@ -118,6 +118,7 @@ char *__cdecl fn_szGetLevelsDataPath(void)          { return FIL_PATH_BUFFER(4);
 
 /* 0x00492780 */
 void  __cdecl fn_vSetSoundDataPath(char *szDirectory) { strcpy(FIL_PATH_BUFFER(5), szDirectory); }
+char *__cdecl fn_szGetSoundDataPath(void)           { return FIL_PATH_BUFFER(5); }
 
 /* 0x004927b0 */
 void  __cdecl fn_vSetGraphicsClassesDataPath(char *szDirectory) { strcpy(FIL_PATH_BUFFER(6), szDirectory); }

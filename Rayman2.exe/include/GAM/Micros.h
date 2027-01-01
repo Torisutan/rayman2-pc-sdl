@@ -33,6 +33,9 @@ EXTERN SND_tdstBlockEvent	*ga_pstBlockEventSlotMemory[GAM_C_NBLOCKEVENTSLOTNUMBE
 
 void fn_lInitSoundForAnim();
 
+/* what a sound of an object is chosen by, for a SIF_eInfoTypeId: the sound material of the ground under it */
+long __cdecl RetObjetSonoreSwitchAnim(SND_tdxHandle indice, long toto);
+
 void GAM_fn_lSaveBlockEventSlotMemory(SND_tdstBlockEvent *_p_stBlockEvent,unsigned long _ulIndex);
 SND_tdstBlockEvent *GAM_p_stGetBlockEventSlotMemory(unsigned long _ulIndex);
 

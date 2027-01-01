@@ -266,7 +266,8 @@
         { "label": "Original", "set": { "Rayman2/RaymanSkin": "original" } },
         { "label": "Smooth", "set": { "Rayman2/RaymanSkin": "smooth" } },
         { "label": "Dark", "set": { "Rayman2/RaymanSkin": "darkrayman", "Rayman2/RaymanColor": "DARK" } },
-        { "label": "Dark Smooth", "set": { "Rayman2/RaymanSkin": "darkrayman", "Rayman2/RaymanColor": "DARK SMOOTH" } }
+        { "label": "Dark Smooth", "set": { "Rayman2/RaymanSkin": "darkrayman", "Rayman2/RaymanColor": "DARK SMOOTH" } },
+        { "label": "Ly", "set": { "Rayman2/RaymanSkin": "ly" } }
       ],
       "defaults": { "Rayman2/RaymanSkin": "original" }
     },

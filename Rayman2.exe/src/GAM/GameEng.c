@@ -2,6 +2,7 @@
 #include "SPO/HieExt.h"
 #include "GAM/Actions/StdGame.h"
 #include "SPO.h"
+#include "HIE/HieSkin.h"
 #include "HIE/HieSpObj.h"
 #include "POS.h"
 #include "MTH/MTH3D.h"
@@ -592,7 +593,10 @@ void fn_vEngine(void)
         HIE_tdstSuperObject *hCamCurrentSector;
 
         M_IfCanDoFullStep()
-        GEO_fn_vMorphAddInMainLoop();
+        {
+            HIE_fn_vStepSkin();
+            GEO_fn_vMorphAddInMainLoop();
+        }
         M_IfCannotDoDraw()
             return;
 
@@ -613,7 +617,10 @@ void fn_vEngine(void)
                 PRF_fn_vStartChrono(PRF_C_ulFctBlendAnim, PRF_C_pvMisc);
                 PLA_fn_vBlendAnimations(gp_stDynamicWorld, xBlendFactor);
                 PRF_fn_vStopChrono(PRF_C_ulFctBlendAnim, PRF_C_pvMisc);
+                HIE_fn_vSetSkinBlend(xBlendFactor);
             }
+            else
+                HIE_fn_vSetSkinBlend(MTH_C_ONE);
         }
 #ifdef RAYMAN2_MODERN
         GLM_fn_vBeginWorld();

@@ -655,6 +655,50 @@ static void fn_vLoadBlankPicture(struct GLI_tdstTexture_ *p_stTexture, FIL_tdstG
     memset(pBuffer, 0, GLI_C_uwBlankSide * GLI_C_uwBlankSide * sizeof(*pBuffer));
 }
 
+#ifdef RAYMAN2_WIDE_LEVELS
+/* a picture of the game's own container, whatever a pack has for it: its texels go where the plan of a skin's texture says */
+unsigned char *GLI_fn_d_ucLoadPicture(const char *_szName, long *_p_lWidth, long *_p_lHeight)
+{
+    char szFile[260];
+    unsigned long ulWidth, ulHeight, i;
+    unsigned char *d_ucTexel, *p_ucBitMap;
+    FIL_tdstGF stGF;
+
+    if (GLI_g_hConcatTexturesFile == NULL || strlen(_szName) >= sizeof(szFile) - 4 || strrchr(_szName, '.') == NULL)
+        return NULL;
+    strcpy(szFile, _szName);
+    strcpy(strrchr(szFile, '.'), ".gf");
+    if (!FIL_fn_bGetGFSizeInConcatFile(GLI_g_hConcatTexturesFile, szFile, &ulWidth, &ulHeight) || fn_bIsTooLarge(ulWidth, ulHeight) || ulWidth == 0 || ulHeight == 0)
+        return NULL;
+    d_ucTexel = (unsigned char *)malloc((size_t)ulWidth * ulHeight * 4);
+    if (d_ucTexel == NULL)
+        return NULL;
+    FIL_fn_vLoadGFFromConcatFileWithoutInvertPicture(GLI_g_hConcatTexturesFile, GLI_fn_szGetPathOfTexture(), szFile, &stGF);
+    p_ucBitMap = stGF.p_ucBitMap;
+    if (p_ucBitMap == NULL || (stGF.stFileHeader.ucBpp != 3 && stGF.stFileHeader.ucBpp != 4))
+    {
+        if (p_ucBitMap != NULL)
+            FIL_fn_vFreeBMP(&p_ucBitMap);
+        free(d_ucTexel);
+        return NULL;
+    }
+    for (i = 0; i < ulWidth * ulHeight; i++)
+    {
+        const unsigned char *p_uc = &p_ucBitMap[i * stGF.stFileHeader.ucBpp];
+
+        d_ucTexel[4 * i] = p_uc[2];
+        d_ucTexel[4 * i + 1] = p_uc[1];
+        d_ucTexel[4 * i + 2] = p_uc[0];
+        d_ucTexel[4 * i + 3] = stGF.stFileHeader.ucBpp == 4 ? p_uc[3] : 255;
+    }
+    FIL_fn_vFreeBMP(&p_ucBitMap);
+    *_p_lWidth = (long)ulWidth;
+    *_p_lHeight = (long)ulHeight;
+    return d_ucTexel;
+}
+
+#endif /* RAYMAN2_WIDE_LEVELS */
+
 void __cdecl GLI_xLoadTextureTGA(struct GLI_tdstTexture_ *p_stTexture, char *p_szFileName, uint32_t *pBuffer)
 {
     uint32_t *p_ulDst, *p_ulEnd;

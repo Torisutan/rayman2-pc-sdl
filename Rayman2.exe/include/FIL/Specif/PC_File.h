@@ -23,6 +23,7 @@ void  __cdecl fn_vSetGraphicsClassesDataPath(char *szDirectory);                
 
 void  __cdecl fn_vSetSoundDataPath(char *szDirectory);                                                    /* 0x4faff4 */
 
+    char *__cdecl fn_szGetSoundDataPath(void);
     char *__cdecl fn_szGetLevelsDataPath(void);    /* 0x4faef0 */
 
 void  __cdecl fn_vSetLevelsDataPath(char *szDirectory);
