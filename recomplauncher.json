@@ -261,7 +261,7 @@
       "id": "raymanskin",
       "label": "Rayman's Skin",
       "group": "Port Options",
-      "help": "Smooth: head, hair, body, hands and shoes rounder. Dark: grey, pink and blue, with angry yellow eyes. 64-bit version only.",
+      "help": "Smooth: head, hair, body, hands and shoes rounder. Dark: grey, pink and blue, with angry yellow eyes. Ly: with her own moves and voice, read from your game. 64-bit version only.",
       "choices": [
         { "label": "Original", "set": { "Rayman2/RaymanSkin": "original" } },
         { "label": "Smooth", "set": { "Rayman2/RaymanSkin": "smooth" } },

@@ -46,6 +46,8 @@ struct GLI_tdstBody_
     tdstFrame               **d_p_stFrame;  /* of all moves; NULL: not made yet */
     long                    *d_lFirstFrame; /* of a move */
     long                    bHasFrames;
+    const tdstFrame         *p_stStart, *p_stEnd;   /* stShown is between these by xRatio; NULL: not posed yet */
+    MTH_tdxReal             xRatio;
 };
 
 static long fn_bLoops(const GLI_tdstSkinMove *_p_stMove)
@@ -296,6 +298,7 @@ void GLI_fn_vForgetBodyFrames(GLI_tdstBody *_p_stBody)
         _p_stBody->d_p_stFrame[i] = NULL;
     }
     _p_stBody->bHasFrames = 0;
+    _p_stBody->p_stStart = _p_stBody->p_stEnd = NULL;
 }
 
 void GLI_fn_vFreeBody(GLI_tdstBody *_p_stBody)
@@ -434,6 +437,15 @@ GEO_tdstGeometricObject *GLI_fn_p_stPoseBody(GLI_tdstBody *_p_stBody, const GLI_
 
     if (p_stStart == NULL || p_stEnd == NULL)
         return NULL;
+    /* drawn again in the same picture (the scene, a mirror): only the morph is asked for again */
+    if (_p_stBody->p_stStart == p_stStart && _p_stBody->p_stEnd == p_stEnd && _p_stBody->xRatio == _p_stPose->xRatio)
+    {
+        GLI_fn_vHwSetMorph(p_stShown, &p_stStart->stObject, &p_stEnd->stObject, _p_stPose->xRatio, 0);
+        return p_stShown;
+    }
+    _p_stBody->p_stStart = p_stStart;
+    _p_stBody->p_stEnd = p_stEnd;
+    _p_stBody->xRatio = _p_stPose->xRatio;
     /* the engine lights the shown object's points itself where the driver does not */
     for (i = 0; i < p_stShown->xNbPoints; i++)
     {
