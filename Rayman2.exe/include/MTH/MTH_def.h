@@ -15,4 +15,11 @@
 
 #define MTH_CALL
 
+/* =========== SSE2 =============== */
+/* x86 whose floats are computed on SSE2: every x86 target of this fork (MTH/MTH3dopt.h,
+ * MTH/Specif/PC_Vector.c). The others take the C forms beside it. */
+#if defined(__SSE2__) || defined(_M_X64) || (defined(_M_IX86_FP) && (_M_IX86_FP >= 2))
+#define MTH_C_SSE2
+#endif
+
 #endif

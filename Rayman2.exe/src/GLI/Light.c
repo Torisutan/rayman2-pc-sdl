@@ -789,13 +789,10 @@ void __cdecl GLI_vSendObjectToAmbientLight(struct GLI_tdstLight_ *p_stLight, GEO
 void __cdecl GLI_vSendObjectToParallelLight(struct GLI_tdstLight_ *p_stLight, GEO_tdstGeometricObject *p_stVtxBlock,
                                                         float *p_xOut, GLI_tdstInternalGlobalValuesFor3dEngine *p_stGlobals)
 {
-    float axProj[2500];
     MTH3D_tdstVector stLine;
     MTH3D_tdstVector stDir;
     float *p_xCurrent;
-    float *p_xNormal;
-    float *p_xEnd;
-    float *p_xWrite;
+    unsigned int a4_ulChannel[4];
 
     p_xCurrent = &p_stLight->stMatrix.stRotationMatrixPriv.stCol_0.xZ;
     MTH3D_M_vSetVectorElements(&stLine, *p_xCurrent, *(p_xCurrent + 3), *(p_xCurrent + 6));
@@ -811,43 +808,11 @@ void __cdecl GLI_vSendObjectToParallelLight(struct GLI_tdstLight_ *p_stLight, GE
     stDir.xZ += stLine.xY * *p_xCurrent++;
     stDir.xZ += stLine.xZ * *p_xCurrent++;
 
-    p_xCurrent = axProj;
-    p_xEnd = p_xCurrent + p_stVtxBlock->xNbPoints;
-    p_xNormal = &p_stVtxBlock->d_stListOfPointsNormals->xX;
-    while (p_xCurrent < p_xEnd) {
-        *p_xCurrent = stDir.xX * *p_xNormal++;
-        *p_xCurrent += stDir.xY * *p_xNormal++;
-        *p_xCurrent += stDir.xZ * *p_xNormal++;
-        p_xCurrent++;
-    }
-
-    p_xWrite = p_xOut;
-    p_xEnd = p_xWrite + p_stVtxBlock->xNbPoints * 4;
-    p_xCurrent = axProj;
-    if (p_stLight->ucIsAlpha == 0) {
-        for (; p_xWrite < p_xEnd; p_xWrite += 4, p_xCurrent++) {
-            if (MTH_M_ulInterpretFloatAsLong(*p_xCurrent) & 0x80000000UL) {
-                p_xWrite[0] -= *p_xCurrent * p_stLight->stColor.xR;
-                p_xWrite[1] -= *p_xCurrent * p_stLight->stColor.xG;
-                p_xWrite[2] -= *p_xCurrent * p_stLight->stColor.xB;
-                p_xWrite[3] -= *p_xCurrent * p_stLight->stColor.xA;
-            }
-        }
-    } else if (p_stLight->ucIsAlpha == 1) {
-        for (; p_xWrite < p_xEnd; p_xWrite += 4, p_xCurrent++) {
-            if (MTH_M_ulInterpretFloatAsLong(*p_xCurrent) & 0x80000000UL) {
-                p_xWrite[3] -= *p_xCurrent * p_stLight->stColor.xA;
-            }
-        }
-    } else {
-        for (; p_xWrite < p_xEnd; p_xWrite += 4, p_xCurrent++) {
-            if (MTH_M_ulInterpretFloatAsLong(*p_xCurrent) & 0x80000000UL) {
-                p_xWrite[0] -= *p_xCurrent * p_stLight->stColor.xR;
-                p_xWrite[1] -= *p_xCurrent * p_stLight->stColor.xG;
-                p_xWrite[2] -= *p_xCurrent * p_stLight->stColor.xB;
-            }
-        }
-    }
+    /* all four channels, alpha alone (1) or the colour alone (2) */
+    a4_ulChannel[0] = a4_ulChannel[1] = a4_ulChannel[2] = p_stLight->ucIsAlpha != 1 ? 0xFFFFFFFFu : 0;
+    a4_ulChannel[3] = p_stLight->ucIsAlpha <= 1 ? 0xFFFFFFFFu : 0;
+    (*MTH_g_stVectorUnit.pfn_vAddParallelLight)(p_stVtxBlock->xNbPoints, p_stVtxBlock->d_stListOfPointsNormals, &stDir,
+                                                &p_stLight->stColor.xR, a4_ulChannel, p_xOut);
 }
 
 float __cdecl GLI_xGetParallelBoxCoefficient(float xValue, float xOuterLo, float xInnerLo,

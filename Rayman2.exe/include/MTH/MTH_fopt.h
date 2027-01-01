@@ -116,7 +116,8 @@ INLINE long  MTH_fn_fFloat2LongOpt  (double f)
     }
 }
 
-extern unsigned long MTH_g_a2048_fSquareRootTable[1024*2];
+/* 4-byte entries on every target (long has 8 bytes on x86_64 Linux): half the cache */
+extern unsigned int MTH_g_a2048_fSquareRootTable[1024*2];
 
 INLINE float MTH_CALL MTH_fn_fSquareRootOpt(float f)
 {
@@ -136,7 +137,7 @@ INLINE float MTH_CALL MTH_fn_fSquareRootOpt(float f)
   return (res_sqrt);
 }
 
-extern unsigned long MTH_g_a1024_fInverse[1024];
+extern unsigned int MTH_g_a1024_fInverse[1024];
 
 INLINE float MTH_CALL MTH_fn_fInverseOpt(float f)
 {
@@ -156,7 +157,7 @@ INLINE float MTH_CALL MTH_fn_fInverseOpt(float f)
   return (res_inv);
 }
 
-extern unsigned long MTH_g_a2048_fInvSquareRootTable[1024*2];
+extern unsigned int MTH_g_a2048_fInvSquareRootTable[1024*2];
 
 INLINE float MTH_CALL MTH_fn_fInvSquareRootOpt(float f)
 {

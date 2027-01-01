@@ -262,7 +262,7 @@ long GEO_lCullingBox(
 {
 
 	MTH3D_tdstVector				stMinWithCamera, stMaxWithCamera;
-	MTH_tdxReal						xCompute = 0.0f, xValue0, xValue1, xValue2, xValue3, xValue4, xValue5;
+	MTH_tdxReal						xCompute = 0.0f, xLeast, xGreatest;
 	GLI_tdxHandleToCamera			hCamera;
 	ACP_tdxBool						bComputed = FALSE;
 
@@ -275,21 +275,16 @@ long GEO_lCullingBox(
 
 	if ( !(_lCullingResult & GEO_C_lCullingNear) )
 	{
-		xValue0 = MTH_M_xMul(stMinWithCamera.xX, gs_stGlobalNormPlaneNear.xX);
-		xValue1 = MTH_M_xMul(stMinWithCamera.xY, gs_stGlobalNormPlaneNear.xY);
-		xValue2 = MTH_M_xMul(stMinWithCamera.xZ, gs_stGlobalNormPlaneNear.xZ);
-		xValue3 = MTH_M_xMul(stMaxWithCamera.xX, gs_stGlobalNormPlaneNear.xX);
-		xValue4 = MTH_M_xMul(stMaxWithCamera.xY, gs_stGlobalNormPlaneNear.xY);
-		xValue5 = MTH_M_xMul(stMaxWithCamera.xZ, gs_stGlobalNormPlaneNear.xZ);
+		MTH3D_M_vRangeOfBox(&stMinWithCamera, &stMaxWithCamera, &gs_stGlobalNormPlaneNear, &xLeast, &xGreatest);
 
-		xCompute = MTH_M_xMin(xValue0, xValue3) + MTH_M_xMin(xValue1, xValue4) + MTH_M_xMin(xValue2, xValue5);
+		xCompute = xLeast;
 
 		if ( MTH_M_bGreater(xCompute, (-(hCamera->xNear))))
 		{
 			return GEO_C_lCullingOut;
 		}
 
-		xCompute = MTH_M_xMax(xValue0, xValue3) + MTH_M_xMax(xValue1, xValue4) + MTH_M_xMax(xValue2, xValue5);
+		xCompute = xGreatest;
 		if ( MTH_M_bLess(xCompute, (-(hCamera->xNear))))
 		{
 			_lCullingResult |= GEO_C_lCullingNear;
@@ -303,14 +298,9 @@ long GEO_lCullingBox(
 		{
 			if ( !bComputed )
 			{
-				xValue0 = MTH_M_xMul(stMinWithCamera.xX, gs_stGlobalNormPlaneNear.xX);
-				xValue1 = MTH_M_xMul(stMinWithCamera.xY, gs_stGlobalNormPlaneNear.xY);
-				xValue2 = MTH_M_xMul(stMinWithCamera.xZ, gs_stGlobalNormPlaneNear.xZ);
-				xValue3 = MTH_M_xMul(stMaxWithCamera.xX, gs_stGlobalNormPlaneNear.xX);
-				xValue4 = MTH_M_xMul(stMaxWithCamera.xY, gs_stGlobalNormPlaneNear.xY);
-				xValue5 = MTH_M_xMul(stMaxWithCamera.xZ, gs_stGlobalNormPlaneNear.xZ);
+				MTH3D_M_vRangeOfBox(&stMinWithCamera, &stMaxWithCamera, &gs_stGlobalNormPlaneNear, &xLeast, &xGreatest);
 
-				xCompute = -(MTH_M_xMax(xValue0, xValue3) + MTH_M_xMax(xValue1, xValue4) + MTH_M_xMax(xValue2, xValue5));
+				xCompute = -(xGreatest);
 			}
 			else
 			{
@@ -346,21 +336,16 @@ long GEO_lCullingBox(
 
 	if ( !(_lCullingResult & GEO_C_lCullingLeft) )
 	{
-		xValue0 = MTH_M_xMul(stMinWithCamera.xX, gs_stGlobalNormPlaneLeft.xX);
-		xValue1 = MTH_M_xMul(stMinWithCamera.xY, gs_stGlobalNormPlaneLeft.xY);
-		xValue2 = MTH_M_xMul(stMinWithCamera.xZ, gs_stGlobalNormPlaneLeft.xZ);
-		xValue3 = MTH_M_xMul(stMaxWithCamera.xX, gs_stGlobalNormPlaneLeft.xX);
-		xValue4 = MTH_M_xMul(stMaxWithCamera.xY, gs_stGlobalNormPlaneLeft.xY);
-		xValue5 = MTH_M_xMul(stMaxWithCamera.xZ, gs_stGlobalNormPlaneLeft.xZ);
+		MTH3D_M_vRangeOfBox(&stMinWithCamera, &stMaxWithCamera, &gs_stGlobalNormPlaneLeft, &xLeast, &xGreatest);
 
-		xCompute = MTH_M_xMin(xValue0, xValue3) + MTH_M_xMin(xValue1, xValue4) + MTH_M_xMin(xValue2, xValue5);
+		xCompute = xLeast;
 		/* 0x41F72A */
 		if (MTH_M_bGreater(xCompute, hCamera->xDistPlaneLeft ))
 		{
 			return GEO_C_lCullingOut;
 		}
 
-		xCompute = MTH_M_xMax(xValue0, xValue3) + MTH_M_xMax(xValue1, xValue4) + MTH_M_xMax(xValue2, xValue5);
+		xCompute = xGreatest;
 		if (MTH_M_bLess(xCompute, hCamera->xDistPlaneLeft ))
 		{
 			_lCullingResult |= GEO_C_lCullingLeft;
@@ -369,20 +354,15 @@ long GEO_lCullingBox(
 
 	if ( !(_lCullingResult & GEO_C_lCullingRight) )
 	{
-		xValue0 = MTH_M_xMul(stMinWithCamera.xX, gs_stGlobalNormPlaneRight.xX);
-		xValue1 = MTH_M_xMul(stMinWithCamera.xY, gs_stGlobalNormPlaneRight.xY);
-		xValue2 = MTH_M_xMul(stMinWithCamera.xZ, gs_stGlobalNormPlaneRight.xZ);
-		xValue3 = MTH_M_xMul(stMaxWithCamera.xX, gs_stGlobalNormPlaneRight.xX);
-		xValue4 = MTH_M_xMul(stMaxWithCamera.xY, gs_stGlobalNormPlaneRight.xY);
-		xValue5 = MTH_M_xMul(stMaxWithCamera.xZ, gs_stGlobalNormPlaneRight.xZ);
+		MTH3D_M_vRangeOfBox(&stMinWithCamera, &stMaxWithCamera, &gs_stGlobalNormPlaneRight, &xLeast, &xGreatest);
 
-		xCompute = MTH_M_xMin(xValue0, xValue3) + MTH_M_xMin(xValue1, xValue4) + MTH_M_xMin(xValue2, xValue5);
+		xCompute = xLeast;
 		if (MTH_M_bGreater(xCompute, hCamera->xDistPlaneRight ))
 		{
 			return GEO_C_lCullingOut;
 		}
 
-		xCompute = MTH_M_xMax(xValue0, xValue3) + MTH_M_xMax(xValue1, xValue4) + MTH_M_xMax(xValue2, xValue5);
+		xCompute = xGreatest;
 		if (MTH_M_bLess(xCompute, hCamera->xDistPlaneRight ))
 		{
 			_lCullingResult |= GEO_C_lCullingRight;
@@ -391,20 +371,15 @@ long GEO_lCullingBox(
 
 	if ( !(_lCullingResult & GEO_C_lCullingUp) )
 	{
-		xValue0 = MTH_M_xMul(stMinWithCamera.xX, gs_stGlobalNormPlaneUp.xX);
-		xValue1 = MTH_M_xMul(stMinWithCamera.xY, gs_stGlobalNormPlaneUp.xY);
-		xValue2 = MTH_M_xMul(stMinWithCamera.xZ, gs_stGlobalNormPlaneUp.xZ);
-		xValue3 = MTH_M_xMul(stMaxWithCamera.xX, gs_stGlobalNormPlaneUp.xX);
-		xValue4 = MTH_M_xMul(stMaxWithCamera.xY, gs_stGlobalNormPlaneUp.xY);
-		xValue5 = MTH_M_xMul(stMaxWithCamera.xZ, gs_stGlobalNormPlaneUp.xZ);
+		MTH3D_M_vRangeOfBox(&stMinWithCamera, &stMaxWithCamera, &gs_stGlobalNormPlaneUp, &xLeast, &xGreatest);
 
-		xCompute = MTH_M_xMin(xValue0, xValue3) + MTH_M_xMin(xValue1, xValue4) + MTH_M_xMin(xValue2, xValue5);
+		xCompute = xLeast;
 		if (MTH_M_bGreater(xCompute, hCamera->xDistPlaneUp ))
 		{
 			return GEO_C_lCullingOut;
 		}
 
-		xCompute = MTH_M_xMax(xValue0, xValue3) + MTH_M_xMax(xValue1, xValue4) + MTH_M_xMax(xValue2, xValue5);
+		xCompute = xGreatest;
 		if (MTH_M_bLess(xCompute, hCamera->xDistPlaneUp ))
 		{
 			_lCullingResult |= GEO_C_lCullingUp;
@@ -413,20 +388,15 @@ long GEO_lCullingBox(
 
 	if ( !(_lCullingResult & GEO_C_lCullingDown) )
 	{
-		xValue0 = MTH_M_xMul(stMinWithCamera.xX, gs_stGlobalNormPlaneDown.xX);
-		xValue1 = MTH_M_xMul(stMinWithCamera.xY, gs_stGlobalNormPlaneDown.xY);
-		xValue2 = MTH_M_xMul(stMinWithCamera.xZ, gs_stGlobalNormPlaneDown.xZ);
-		xValue3 = MTH_M_xMul(stMaxWithCamera.xX, gs_stGlobalNormPlaneDown.xX);
-		xValue4 = MTH_M_xMul(stMaxWithCamera.xY, gs_stGlobalNormPlaneDown.xY);
-		xValue5 = MTH_M_xMul(stMaxWithCamera.xZ, gs_stGlobalNormPlaneDown.xZ);
+		MTH3D_M_vRangeOfBox(&stMinWithCamera, &stMaxWithCamera, &gs_stGlobalNormPlaneDown, &xLeast, &xGreatest);
 
-		xCompute = MTH_M_xMin(xValue0, xValue3) + MTH_M_xMin(xValue1, xValue4) + MTH_M_xMin(xValue2, xValue5);
+		xCompute = xLeast;
 		if (MTH_M_bGreater(xCompute, hCamera->xDistPlaneDown ))
 		{
 			return GEO_C_lCullingOut;
 		}
 
-		xCompute = MTH_M_xMax(xValue0, xValue3) + MTH_M_xMax(xValue1, xValue4) + MTH_M_xMax(xValue2, xValue5);
+		xCompute = xGreatest;
 		if (MTH_M_bLess(xCompute, hCamera->xDistPlaneDown ))
 		{
 			_lCullingResult |= GEO_C_lCullingDown;

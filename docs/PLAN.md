@@ -85,6 +85,10 @@ Inventory of what depends on size and byte order: [history/PORTABILITY.md](histo
 Rule: the same picture and the same game with less work per frame. `USE_PROFILER` builds send the
 original's `PRF` chronos to the Tracy profiler. Run-time speed decides open questions of form.
 
+The loops over an object's points and the matrix product are in `MTH/Specif/PC_Vector.c`, in C, SSE2 and AVX2, chosen
+at the start by what the processor has. A new form must give the bits of the original's loop:
+`tools/mth_vector_check` compares them (a minute, no game). Other targets use the C form or add their own.
+
 ## OpenGL driver
 
 `GliGL3vf.dll/`, OpenGL 3.3 core, linked into the program: the standard renderer, close to the original's

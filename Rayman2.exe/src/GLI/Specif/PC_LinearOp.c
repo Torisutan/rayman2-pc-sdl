@@ -43,49 +43,27 @@ void GLI_xSerialLinearOp ( long lNbOfVertex , MTH3D_tdstVector *p_stSource , GLI
     }
 }
 
+/* the object's points to camera and screen; lNear: points before it get the clip mark */
+static void GLI_fn_vProjectObject(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals, int lNear)
+{
+    struct GLI_tdstCamera_ *p_stCamera = p_stGlobals->p_stCurrentCamera;
+    MTH_tdstProjection stProj;
+
+    POS_fn_vGetTransformMatrix(&p_stGlobals->gs_st_CurrentMatrixMultiplyedWithCameraMatrix, &stProj.stMatrix.stCol_0,
+                               &stProj.stMatrix.stCol_1, &stProj.stMatrix.stCol_2);
+    POS_fn_vGetTranslationVector(&p_stGlobals->gs_st_CurrentMatrixMultiplyedWithCameraMatrix, &stProj.stTrans);
+    stProj.a2_xScale[0] = p_stCamera->stScale.xX * p_stCamera->xScreen;
+    stProj.a2_xScale[1] = p_stCamera->stScale.xY * p_stCamera->xScreen;
+    stProj.a2_xScreenTrans[0] = p_stCamera->stTrans.xX;
+    stProj.a2_xScreenTrans[1] = p_stCamera->stTrans.xY;
+    stProj.lNear = lNear;
+    (*MTH_g_stVectorUnit.pfn_vProjectPoints)(&stProj, p_stGlobals->p_stObj->xNbPoints, p_stGlobals->p_stObj->d_stListOfPoints,
+                                             &p_stGlobals->GLI_TurnedScaledDisplecedPoint[0].xX, &p_stGlobals->GLI_ScreenPoint[0].xX);
+}
+
 void __cdecl GLI_xNewSerialLinearProjOpZClip(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals)
 {
-    GLI_tdstAligned3DVector *p_stPoint, *p_stLast;
-    GLI_tdstAligned2DVector *p_stScreen;
-    MTH3D_tdstVector *p_stSrc;
-    MTH3D_tdstVector stI, stJ, stK, stT;
-    MTH_tdxReal xTemp;
-    MTH_tdxReal xScaleX, xScaleY;
-    MTH_tdxReal xInv;
-    MTH_tdxReal xClip;
-
-    xClip = 8000.0f;
-    xScaleX = p_stGlobals->p_stCurrentCamera->stScale.xX * p_stGlobals->p_stCurrentCamera->xScreen;
-    xScaleY = p_stGlobals->p_stCurrentCamera->stScale.xY * p_stGlobals->p_stCurrentCamera->xScreen;
-    POS_fn_vGetTransformMatrix(&p_stGlobals->gs_st_CurrentMatrixMultiplyedWithCameraMatrix, &stI, &stJ, &stK);
-    xTemp = stI.xY; stI.xY = stJ.xX; stJ.xX = xTemp;
-    xTemp = stI.xZ; stI.xZ = stK.xX; stK.xX = xTemp;
-    xTemp = stJ.xZ; stJ.xZ = stK.xY; stK.xY = xTemp;
-    POS_fn_vGetTranslationVector(&p_stGlobals->gs_st_CurrentMatrixMultiplyedWithCameraMatrix, &stT);
-
-    p_stPoint = p_stGlobals->GLI_TurnedScaledDisplecedPoint;
-    p_stScreen = p_stGlobals->GLI_ScreenPoint;
-    p_stSrc = p_stGlobals->p_stObj->d_stListOfPoints;
-    p_stLast = p_stPoint + p_stGlobals->p_stObj->xNbPoints;
-    for (; p_stPoint < p_stLast; p_stPoint++, p_stSrc++, p_stScreen++)
-    {
-        p_stPoint->xX = MTH3D_M_xDotProductVector(p_stSrc, &stI) + stT.xX;
-        p_stPoint->xY = MTH3D_M_xDotProductVector(p_stSrc, &stJ) + stT.xY;
-        p_stPoint->xZ = MTH3D_M_xDotProductVector(p_stSrc, &stK) + stT.xZ;
-        if (MTH_M_lInterpretFloatAsLong(p_stPoint->xZ) < MTH_M_lInterpretFloatAsLong(p_stGlobals->p_stCurrentCamera->xNear))
-        {
-            MTH_M_ulInterpretFloatAsLong(p_stScreen->xOoZ) |= 0x80000000;
-            MTH_M_ulInterpretFloatAsLong(p_stScreen->xX) = (~MTH_M_ulInterpretFloatAsLong(p_stPoint->xX) & 0x80000000) | MTH_M_ulInterpretFloatAsLong(xClip);
-            MTH_M_ulInterpretFloatAsLong(p_stScreen->xY) = (~MTH_M_ulInterpretFloatAsLong(p_stPoint->xY) & 0x80000000) | MTH_M_ulInterpretFloatAsLong(xClip);
-        }
-        else
-        {
-            xInv = MTH_M_xInvLow(p_stPoint->xZ);
-            p_stScreen->xX = p_stGlobals->p_stCurrentCamera->stTrans.xX + p_stPoint->xX * xScaleX * xInv;
-            p_stScreen->xY = p_stGlobals->p_stCurrentCamera->stTrans.xY + p_stPoint->xY * xScaleY * xInv;
-            p_stScreen->xOoZ = xInv * 0.25f;
-        }
-    }
+    GLI_fn_vProjectObject(p_stGlobals, MTH_M_lInterpretFloatAsLong(p_stGlobals->p_stCurrentCamera->xNear));
 }
 
 void __cdecl GLI_PC_fn_vTransformObjectVerticesSinusClipped(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals)
@@ -136,36 +114,7 @@ void __cdecl GLI_PC_fn_vTransformObjectVerticesSinusClipped(struct GLI_tdstInter
 
 void __cdecl GLI_xNewSerialLinearProjOpNoZClip(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals)
 {
-    GLI_tdstAligned3DVector *p_stPoint, *p_stLast;
-    GLI_tdstAligned2DVector *p_stScreen;
-    MTH3D_tdstVector *p_stSrc;
-    MTH3D_tdstVector stI, stJ, stK, stT;
-    MTH_tdxReal xTemp;
-    MTH_tdxReal xScaleX, xScaleY;
-    MTH_tdxReal xInv;
-
-    xScaleX = p_stGlobals->p_stCurrentCamera->stScale.xX * p_stGlobals->p_stCurrentCamera->xScreen;
-    xScaleY = p_stGlobals->p_stCurrentCamera->stScale.xY * p_stGlobals->p_stCurrentCamera->xScreen;
-    POS_fn_vGetTransformMatrix(&p_stGlobals->gs_st_CurrentMatrixMultiplyedWithCameraMatrix, &stI, &stJ, &stK);
-    xTemp = stI.xY; stI.xY = stJ.xX; stJ.xX = xTemp;
-    xTemp = stI.xZ; stI.xZ = stK.xX; stK.xX = xTemp;
-    xTemp = stJ.xZ; stJ.xZ = stK.xY; stK.xY = xTemp;
-    POS_fn_vGetTranslationVector(&p_stGlobals->gs_st_CurrentMatrixMultiplyedWithCameraMatrix, &stT);
-
-    p_stPoint = p_stGlobals->GLI_TurnedScaledDisplecedPoint;
-    p_stScreen = p_stGlobals->GLI_ScreenPoint;
-    p_stSrc = p_stGlobals->p_stObj->d_stListOfPoints;
-    p_stLast = p_stPoint + p_stGlobals->p_stObj->xNbPoints;
-    for (; p_stPoint < p_stLast; p_stPoint++, p_stSrc++, p_stScreen++)
-    {
-        p_stPoint->xZ = MTH3D_M_xDotProductVector(p_stSrc, &stK) + stT.xZ;
-        p_stPoint->xX = MTH3D_M_xDotProductVector(p_stSrc, &stI) + stT.xX;
-        p_stPoint->xY = MTH3D_M_xDotProductVector(p_stSrc, &stJ) + stT.xY;
-        xInv = MTH_M_xInvLow(p_stPoint->xZ);
-        p_stScreen->xX = p_stGlobals->p_stCurrentCamera->stTrans.xX + p_stPoint->xX * xScaleX * xInv;
-        p_stScreen->xY = p_stGlobals->p_stCurrentCamera->stTrans.xY + p_stPoint->xY * xScaleY * xInv;
-        p_stScreen->xOoZ = xInv * 0.25f;
-    }
+    GLI_fn_vProjectObject(p_stGlobals, MTH_C_lNoNear);
 }
 
 void __cdecl GLI_PC_fn_vTransformObjectVerticesSinus(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals)

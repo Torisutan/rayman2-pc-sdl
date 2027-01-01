@@ -2,10 +2,11 @@
 #include "acp_base.h"
 #include "MTH/MTH_def.h"
 #include "MTH/MTH_flt.h"
+#include "MTH/Specif/PC_Vector.h"
 
-unsigned long MTH_g_a2048_fInvSquareRootTable[2048];   /* 0x0050BB60 */
-unsigned long MTH_g_a2048_fSquareRootTable[1024*2];    /* 0x0050DB80 */
-unsigned long MTH_g_a1024_fInverse[1024];              /* 0x0050FBA0 */
+unsigned int MTH_g_a2048_fInvSquareRootTable[2048];   /* 0x0050BB60 */
+unsigned int MTH_g_a2048_fSquareRootTable[1024*2];    /* 0x0050DB80 */
+unsigned int MTH_g_a1024_fInverse[1024];              /* 0x0050FBA0 */
 double MTH_gs_dDecal;
 
 /* 0x4B72D8 */
@@ -56,6 +57,7 @@ void MTH_PC_vBuildInvSquareRootTable(void)
 /* 0x004b72d8 */
 void MTH_fn_vInit(void)
 {
+    MTH_fn_vInitVectorUnit();
 
     MTH_gs_dDecal = pow(2.0, 51.0) * 3.0;
 

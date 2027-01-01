@@ -98,17 +98,7 @@ void ISI_fn_vFreeISI(ACP_tdxHandleToRadiosity hRLI)
 /* 0x00431400 */
 void ISI_ColISIToGEO(float *pfDst, const short *psSrc, long lCount)
 {
-    float       *pf    = pfDst;
-    const short *ps    = psSrc;
-    float       *pfEnd = pf + lCount * 4;
-
-    while (pf < pfEnd)
-    {
-        *pf++ = (float)*ps++ * 0.00390625f;
-        *pf++ = (float)*ps++ * 0.00390625f;
-        *pf++ = (float)*ps++ * 0.00390625f;
-        *pf++ = (float)*ps++ * 0.00390625f;
-    }
+    (*MTH_g_stVectorUnit.pfn_vShortsToReals)(lCount * 4, psSrc, pfDst);
 }
 
 /* 0x00431490 */

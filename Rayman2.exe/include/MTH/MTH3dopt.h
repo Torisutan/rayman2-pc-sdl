@@ -2,6 +2,17 @@
 #define MTH_ASM_H
 #include "acp_base.h"
 
+#if defined(MTH_C_SSE2)
+#include <emmintrin.h>
+
+/* x and y of a vector in one register at 53 bits, z in another; rounded to float at the store */
+#define MTH_M_dLoadXY(p_stV)	_mm_cvtps_pd(_mm_castpd_ps(_mm_load_sd((const double *)&(p_stV)->xX)))
+#define MTH_M_dLoadZ(p_stV)		_mm_cvtss_sd(_mm_setzero_pd(), _mm_load_ss(&(p_stV)->xZ))
+#define MTH_M_vStoreXYZ(p_stV, dXY, dZ)										\
+	{	_mm_storel_pi((__m64 *)&(p_stV)->xX, _mm_cvtpd_ps(dXY));			\
+		_mm_store_ss(&(p_stV)->xZ, _mm_cvtsd_ss(_mm_setzero_ps(), dZ)); }
+#endif
+
 #define MTH3D_M_vAddVectorC MTH3D_M_vAddVectorORG
 
 #define MTH3D_M_vAddVectorORG( VectDest, VectA, VectB)                          \
@@ -109,8 +120,9 @@ INLINE void MTH3D_M_vCrossProductVectorWithoutBufferC(MTH3D_tdstVector *VectDest
 
 extern void MTH3D_M_fn_vMulMatrixMatrixWithoutBufferORG(MTH3D_tdstMatrix *MatDest, MTH3D_tdstMatrix *MatA, MTH3D_tdstMatrix *MatB);
 
+/* in the processor's fastest form (MTH/Specif/PC_Vector.h) */
 #define MTH3D_M_vMulMatrixMatrixWithoutBufferORG(MatDest, MatA, MatB)                   \
-	MTH3D_M_fn_vMulMatrixMatrixWithoutBufferORG(MatDest, MatA, MatB);
+	(*MTH_g_stVectorUnit.pfn_vMulMatrixMatrix)(MatDest, MatA, MatB);
 
 #define MTH3D_M_vMulMatrixMatrixC MTH3D_M_vMulMatrixMatrixORG
 
@@ -132,6 +144,17 @@ extern void MTH3D_M_fn_vMulMatrixMatrixWithoutBufferORG(MTH3D_tdstMatrix *MatDes
 
 INLINE void MTH3D_M_vMulMatrixVectorWithoutBufferC(MTH3D_tdstVector *VectDest, MTH3D_tdstMatrix *MatA, MTH3D_tdstVector *VectA)
 {
+#if defined(MTH_C_SSE2)
+	__m128d dX = _mm_cvtps_pd(_mm_load1_ps(&VectA->xX));
+	__m128d dY = _mm_cvtps_pd(_mm_load1_ps(&VectA->xY));
+	__m128d dZ = _mm_cvtps_pd(_mm_load1_ps(&VectA->xZ));
+	__m128d dXY = _mm_add_pd(_mm_add_pd(_mm_mul_pd(MTH_M_dLoadXY(&MatA->stCol_0), dX), _mm_mul_pd(MTH_M_dLoadXY(&MatA->stCol_1), dY)),
+	                         _mm_mul_pd(MTH_M_dLoadXY(&MatA->stCol_2), dZ));
+	__m128d dLast = _mm_add_sd(_mm_add_sd(_mm_mul_sd(MTH_M_dLoadZ(&MatA->stCol_0), dX), _mm_mul_sd(MTH_M_dLoadZ(&MatA->stCol_1), dY)),
+	                           _mm_mul_sd(MTH_M_dLoadZ(&MatA->stCol_2), dZ));
+
+	MTH_M_vStoreXYZ(VectDest, dXY, dLast);
+#else
 	double dX = (double)MatA->stCol_0.xX * VectA->xX + (double)MatA->stCol_1.xX * VectA->xY + (double)MatA->stCol_2.xX * VectA->xZ;
 	double dY = (double)MatA->stCol_0.xY * VectA->xX + (double)MatA->stCol_1.xY * VectA->xY + (double)MatA->stCol_2.xY * VectA->xZ;
 	double dZ = (double)MatA->stCol_0.xZ * VectA->xX + (double)MatA->stCol_1.xZ * VectA->xY + (double)MatA->stCol_2.xZ * VectA->xZ;
@@ -139,6 +162,7 @@ INLINE void MTH3D_M_vMulMatrixVectorWithoutBufferC(MTH3D_tdstVector *VectDest, M
 	VectDest->xX = (MTH_tdxReal)dX;
 	VectDest->xY = (MTH_tdxReal)dY;
 	VectDest->xZ = (MTH_tdxReal)dZ;
+#endif
 }
 
 #define MTH3D_M_vMulMatrixVectorC                          MTH3D_M_vMulMatrixVectorWithoutBufferC
@@ -172,6 +196,17 @@ INLINE void MTH3D_M_vInverMatrixC(MTH3D_tdstMatrix *MatDest, MTH3D_tdstMatrix *M
 
 INLINE void MTH3D_M_vTransformVectorWithoutBufferC(MTH3D_tdstVector *VectDest, MTH3D_tdstMatrix *MatA, MTH3D_tdstVector *VectA, MTH3D_tdstVector *VectB)
 {
+#if defined(MTH_C_SSE2)
+	__m128d dX = _mm_cvtps_pd(_mm_load1_ps(&VectA->xX));
+	__m128d dY = _mm_cvtps_pd(_mm_load1_ps(&VectA->xY));
+	__m128d dZ = _mm_cvtps_pd(_mm_load1_ps(&VectA->xZ));
+	__m128d dXY = _mm_add_pd(_mm_add_pd(_mm_add_pd(MTH_M_dLoadXY(VectB), _mm_mul_pd(MTH_M_dLoadXY(&MatA->stCol_0), dX)),
+	                                    _mm_mul_pd(MTH_M_dLoadXY(&MatA->stCol_1), dY)), _mm_mul_pd(MTH_M_dLoadXY(&MatA->stCol_2), dZ));
+	__m128d dLast = _mm_add_sd(_mm_add_sd(_mm_add_sd(MTH_M_dLoadZ(VectB), _mm_mul_sd(MTH_M_dLoadZ(&MatA->stCol_0), dX)),
+	                                      _mm_mul_sd(MTH_M_dLoadZ(&MatA->stCol_1), dY)), _mm_mul_sd(MTH_M_dLoadZ(&MatA->stCol_2), dZ));
+
+	MTH_M_vStoreXYZ(VectDest, dXY, dLast);
+#else
 	double dX = VectB->xX + (double)MatA->stCol_0.xX * VectA->xX + (double)MatA->stCol_1.xX * VectA->xY + (double)MatA->stCol_2.xX * VectA->xZ;
 	double dY = VectB->xY + (double)MatA->stCol_0.xY * VectA->xX + (double)MatA->stCol_1.xY * VectA->xY + (double)MatA->stCol_2.xY * VectA->xZ;
 	double dZ = VectB->xZ + (double)MatA->stCol_0.xZ * VectA->xX + (double)MatA->stCol_1.xZ * VectA->xY + (double)MatA->stCol_2.xZ * VectA->xZ;
@@ -179,6 +214,37 @@ INLINE void MTH3D_M_vTransformVectorWithoutBufferC(MTH3D_tdstVector *VectDest, M
 	VectDest->xX = (MTH_tdxReal)dX;
 	VectDest->xY = (MTH_tdxReal)dY;
 	VectDest->xZ = (MTH_tdxReal)dZ;
+#endif
 }
+
+/* The least and the greatest of the 8 corners' (corner . normal): the smaller and the larger product of each axis,
+ * summed x, y, z in float */
+INLINE void MTH3D_M_vRangeOfBox(MTH3D_tdstVector *p_stMin, MTH3D_tdstVector *p_stMax, MTH3D_tdstVector *p_stNormal, MTH_tdxReal *p_xLeast, MTH_tdxReal *p_xGreatest)
+{
+#if defined(MTH_C_SSE2)
+#define MTH_M_xLoad3(p_stV)	_mm_movelh_ps(_mm_castpd_ps(_mm_load_sd((const double *)&(p_stV)->xX)), _mm_load_ss(&(p_stV)->xZ))
+	__m128 xNormal = MTH_M_xLoad3(p_stNormal);
+	__m128 xA = _mm_mul_ps(MTH_M_xLoad3(p_stMin), xNormal), xB = _mm_mul_ps(MTH_M_xLoad3(p_stMax), xNormal);
+	__m128 xLeast = _mm_min_ps(xA, xB), xGreatest = _mm_max_ps(xA, xB);
+	__m128 xXY = _mm_unpacklo_ps(xLeast, xGreatest);
+	__m128 xSum = _mm_add_ps(_mm_add_ps(xXY, _mm_movehl_ps(xXY, xXY)), _mm_unpackhi_ps(xLeast, xGreatest));
+
+	_mm_store_ss(p_xLeast, xSum);
+	_mm_store_ss(p_xGreatest, _mm_shuffle_ps(xSum, xSum, 1));
+#undef MTH_M_xLoad3
+#else
+	MTH_tdxReal xValue0 = MTH_M_xMul(p_stMin->xX, p_stNormal->xX);
+	MTH_tdxReal xValue1 = MTH_M_xMul(p_stMin->xY, p_stNormal->xY);
+	MTH_tdxReal xValue2 = MTH_M_xMul(p_stMin->xZ, p_stNormal->xZ);
+	MTH_tdxReal xValue3 = MTH_M_xMul(p_stMax->xX, p_stNormal->xX);
+	MTH_tdxReal xValue4 = MTH_M_xMul(p_stMax->xY, p_stNormal->xY);
+	MTH_tdxReal xValue5 = MTH_M_xMul(p_stMax->xZ, p_stNormal->xZ);
+
+	*p_xLeast = MTH_M_xMin(xValue0, xValue3) + MTH_M_xMin(xValue1, xValue4) + MTH_M_xMin(xValue2, xValue5);
+	*p_xGreatest = MTH_M_xMax(xValue0, xValue3) + MTH_M_xMax(xValue1, xValue4) + MTH_M_xMax(xValue2, xValue5);
+#endif
+}
+
+#include "MTH/Specif/PC_Vector.h"
 
 #endif
