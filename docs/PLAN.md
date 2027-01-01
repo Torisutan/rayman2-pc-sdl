@@ -347,12 +347,13 @@ comes first and clears the target itself: ending a pass and going on with it cos
 
 ## Skins
 
-A body part's geometry is swapped as it is drawn; the engine's objects stay the original's, for
+A body part's geometry or its textures are swapped as it is drawn; the engine's objects stay the original's, for
 collisions, morphs and scripts. `GLI/GLI_skins.c` keeps the loaded objects that are parts of Rayman,
 found by their textures' names (`textures_personnages\divers\ray_...`: a level may have parts of its own), and answers what is drawn
 for an object. Two places ask it: the draw (`GLI/VisuaSet.c`) and the modern renderer's list
 (`SCT/SctScene.c`), so all renderers show the same. A skin is freed with the level block of the object it
-stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `original` (default) or `smooth`.
+stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `original` (default), `smooth`
+or a skin file without its ending; `RaymanColor` which of that file's entries.
 
 - **Smooth Rayman**: the part itself with curved triangles (PN triangles, `GLI/GLI_smooth.c`),
   16 for one, fewer pieces where that would be over 2500 points. The original's points keep their places and
@@ -365,19 +366,33 @@ stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `origin
   counted there after a hit (what is seen from behind is left out; all of them are some 11000), and at most 700 of a level's own
   in the first four seconds of 53 levels. The buffer they are drawn from holds 1000 and is now emptied when it is full
   (`GLI_CopyStagedBlock60`, `tools/list_check.py`).
-- **Select screen** (`GAM/GAM_skinscreen.c`): a list of the characters, then one of the skins of the chosen one (both from the table
-  in `GAM/GAM_characters.c`), with what is under the bar shown beside it. It lies over the Skin select page, whose scripts stay as they
+- **Skin files** (`GLI/GLI_skinfile.c`): a skin is a `.r2skin` with up to 32 textures, each for one of the original's by its name, and
+  the entries it has in the menu: a name, and whether the parts are the original's or the rounder ones. They are looked for in `Skins`
+  beside the program (a macOS app: in its Resources), then beside ubi.ini; one there takes the place of the program's of that name.
+  `tools/skin_pack.py` makes one from a folder of PNGs and describes the format; a reader skips sections it does not know, so a file can
+  hold more later (shapes, moves). Nothing in a file is believed: checksum, counts and indices are checked, and a damaged one is left out.
+  Its textures are loaded with every level, whichever skin is chosen, so that a change in the menu shows at once. They have the sizes
+  of the file and the holes and the tiling of the originals they stand for; one the level has no original for is not used.
+  The texture is chosen as it is selected (`GLI_vDoMaterialSelection`, `GLI_fn_vGetSceneMaterial`), not in the material: an eye's
+  material changes its texture while it is drawn. So a morph, a see-through Rayman and the Rayman of the cutscenes have the skin, too.
+  Not: the picture of him beside the life bar, and Dreamcast levels.
+- **Dark Rayman** (`Skins/darkrayman`): pictures drawn for the port, none from a game; the build makes the file from them. He has no
+  pupils: their texture is one hole. Under Modern his eyes glow (`glows` in skin.json, `C_ulLuminous` in `GLM_Scene.frag`): what is
+  yellow and red in their texture takes no light, and its red and green go above white, which the bloom spreads. Not in the other
+  renderers, and not on the select screen, which the scene's passes do not draw.
+- **Select screen** (`GAM/GAM_skinscreen.c`): a list of the characters, then one of the skins of the chosen one (both from
+  `GAM/GAM_characters.c`), with what is under the bar shown beside it. It lies over the Skin select page, whose scripts stay as they
   are. While the page's title is there it holds the menu's keys (`IPT/Specif/sdl_ipt.c`: the entries are read, then set to not
   pressed), writes its own lines and leaves out the menu's pointer. Only Enter writes ubi.ini. It closes the page with a rule of the
   page's own that does nothing until it is asked to (`fn_vAddCloseRule` in `GAM/GAM_advset.c`).
 - `HIE/HieShow.c` draws the character in the fixed view, between the scene and the texts, so every renderer shows it. Its
   idle (state 0) is played from the family's animation into matrices of its own: the Menu level has Rayman's family and
   parts too, but not him as its main actor. Without the family, or without room for the rule, the page is used as any other.
-- As the original's: a morph between two parts (a temporary copy, never loaded), elements with a see-through texture, sprites,
+- Smooth Rayman has as the original's: a morph between two parts (a temporary copy, never loaded), elements with a see-through texture, sprites,
   Dreamcast levels, 32-bit builds.
 - `R2_SKIN_REPORT=FILE` in the environment writes a line per part when it is first drawn: points and triangles
   before and after, textures. `python3 tools/smooth_check.py` checks the copies without the game (closed, original
-  points kept, limits) and which objects get one, `python3 tools/skin_screen_check.py` the select screen, and the keys and
+  points kept, limits) and which objects get one, the skin files and which textures they replace, `python3 tools/skin_screen_check.py` the select screen, and the keys and
   gamepad buttons it is steered with.
 
 ## Dreamcast render effects

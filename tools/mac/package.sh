@@ -30,6 +30,8 @@ cp "$BUILD/Release/Rayman2" "$APP/Contents/MacOS/Rayman2"
 cp -L "$SDL3" "$APP/Contents/Frameworks/libSDL3.0.dylib"
 strip -x "$APP/Contents/MacOS/Rayman2"
 cp "$SRC/tools/linux/copyright" "$APP/Contents/Resources/copyright.txt"
+mkdir "$APP/Contents/Resources/Skins"
+cp "$BUILD/Release/Skins/darkrayman.r2skin" "$APP/Contents/Resources/Skins/"     # an app's SDL_GetBasePath
 python3 "$SRC/tools/make_icon.py" "$APP/Contents/Resources/Rayman2.icns"
 # CFBundleVersion takes numbers only: 0.9.0+git12.g1234567 -> 0.9.0
 sed -e "s/@VERSION@/$VERSION/" -e "s/@NUMBER@/${VERSION%%+*}/" "$SRC/tools/mac/Info.plist.in" > "$APP/Contents/Info.plist"

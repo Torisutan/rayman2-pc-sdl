@@ -44,6 +44,7 @@ layout(location = 9) flat in float v_Scale;
 layout(location = 0) out vec4 o_Color;
 const float C_xShallow = 0.4;   /* units of water that show it whole */
 const float C_xMirror = 0.45;   /* of what is mirrored, along the water */
+const vec3  C_v_Luminous = vec3(2.2, 1.6, 1.0);  /* yellow goes above white, where the bloom takes it */
 const int   C_lMirrorSteps = 12;
 vec3 g_stShine = vec3(0.0);     /* what the lights shine back, before the texture */
 vec3 g_stBlue = vec3(0.0);      /* the light of what glows blue, before the texture */
@@ -254,6 +255,8 @@ void main()
         /* wood, earth and leaves have next to no blue: they would swallow a blue light. They throw it back as they do their own colour */
         if ( C_bGlow && !(C_bBlended && (v_Draw.x & C_ulAdditive) != 0u) )
             stColor.rgb = min(stColor.rgb + g_stBlue * (max(t.r, max(t.g, t.b)) - t.rgb) * C_xBlue, 1.0);
+        if ( (v_Draw.x & C_ulLuminous) != 0u )
+            stColor.rgb = mix(stColor.rgb, t.rgb * C_v_Luminous, smoothstep(0.1, 0.4, t.r - t.b));
         stColor.a *= t.a;
         /* metal colours it, on water and stone it keeps the light's colour; the texture's dark parts are rough */
         g_stShine *= (v_Draw.x & C_ulMetal) != 0u ? 2.0 * t.rgb : vec3(0.15 + 0.35 * max(t.r, max(t.g, t.b)));

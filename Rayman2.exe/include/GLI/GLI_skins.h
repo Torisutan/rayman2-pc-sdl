@@ -2,23 +2,51 @@
 /*
  =======================================================================================
   Name        : GLI_skins.h
-  Description : Another geometry for a body part, put in its place as it is drawn (GLI/GLI_skins.c)
+  Description : Another geometry or other textures for Rayman's parts, put in their place as they are drawn
+                (GLI/GLI_skins.c)
  =======================================================================================
  */
 #include "GEO.h"
 
 struct ISI_tdstColor_;
+struct GLI_tdstTexture_;
 
 #ifdef RAYMAN2_WIDE_LEVELS
 #include "MMG/SNA_wide.h"
 
-/* what Rayman's parts are drawn as: the original's (the default), or those rounder */
-#define GLI_C_lSkinOriginal     0
-#define GLI_C_lSkinSmooth       1
-#define GLI_C_lNbSkins          2
-
+/* what Rayman is drawn as; from GLI_C_lSkinFirstFile on the skin files: those of the folder Skins beside
+   the program, then those of the user folder's, in the order of their names. One of the user folder's takes
+   the place of the program's of that name */
+#define GLI_C_lSkinOriginal     0       /* default */
+#define GLI_C_lSkinSmooth       1       /* his parts, rounder */
+#define GLI_C_lSkinFirstFile    2
 long GLI_fn_lGetRaymanSkin(void);
 void GLI_fn_vSetRaymanSkin(long _lSkin);
+long GLI_fn_lGetNbRaymanSkins(void);
+
+/* A skin's name in ubi.ini: "original", "smooth" or the file's without its ending; and the skin of a
+   name, the original when there is none (a file that is gone or damaged) */
+const char *GLI_fn_szGetRaymanSkinName(long _lSkin);
+long GLI_fn_lFindRaymanSkin(const char *_szName);
+
+/* A skin file's entries in the menu, at least one; the one it has now, at first the first */
+long GLI_fn_lGetNbSkinColors(long _lSkin);
+const char *GLI_fn_szGetSkinColorTitle(long _lSkin, long _lColor);
+long GLI_fn_lGetSkinColor(long _lSkin);
+void GLI_fn_vSetSkinColor(long _lSkin, long _lColor);
+
+/**********************************************************************************************/
+/* Name: GLI_fn_vAddSkinTextures, GLI_fn_bLoadSkinTexture */
+/* Goal: The skin files' textures in the engine's table, before the driver takes it (again after */
+/*       every level load, which empties the table); and their texels, 0 for any other texture */
+/**********************************************************************************************/
+void GLI_fn_vAddSkinTextures(void);
+long GLI_fn_bLoadSkinTexture(struct GLI_tdstTexture_ *_p_stTexture, void *_p_vBuffer);
+
+/* What is drawn in the place of a texture: the one a skin has for it, or the texture itself; and whether
+   what is yellow and red in a texture gives light, in the modern renderer */
+struct GLI_tdstTexture_ *GLI_fn_p_stGetDrawnTexture(struct GLI_tdstTexture_ *_p_stTexture);
+long GLI_fn_bIsGlowingTexture(const struct GLI_tdstTexture_ *_p_stTexture);
 
 /**********************************************************************************************/
 /* Name: GLI_fn_vLoadSkinObject */
@@ -52,4 +80,6 @@ void GLI_fn_vSetSkinColors(struct ISI_tdstColor_ *_d_stDest, const struct ISI_td
 #define GLI_fn_p_stGetSkin(_p_stObject)             (_p_stObject)
 #define GLI_fn_p_stGetSkinned(_p_stObject)          (_p_stObject)
 #define GLI_M_bIsSkin(_p_stObject)                  0
+#define GLI_fn_p_stGetDrawnTexture(_p_stTexture)    (_p_stTexture)
+#define GLI_fn_bIsGlowingTexture(_p_stTexture)      0
 #endif /* RAYMAN2_WIDE_LEVELS */

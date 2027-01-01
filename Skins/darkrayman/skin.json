@@ -1,0 +1,8 @@
+{
+  "name": "DARK",
+  "entries": [
+    { "name": "DARK", "shape": "original" },
+    { "name": "DARK SMOOTH", "shape": "smooth" }
+  ],
+  "glows": ["ray_oeil0w", "ray_oeildub", "ray_oeil_clos"]
+}

@@ -14,13 +14,14 @@
 #include <string.h>
 
 #define C_szTitle       "/C:SKIN SELECT"
+#define C_lSkinDark     GLI_C_lSkinFirstFile
 
 static int gs_iFailed = 0, gs_iChecks = 0;
 
 #define M_CHECK(bCond) \
     do { gs_iChecks++; if (!(bCond)) { gs_iFailed++; printf("FAILED line %d: %s\n", __LINE__, #bCond); } } while (0)
 
-static long gs_lSkin, gs_lKeptCharacter, gs_lKeptNumber, gs_lNbKept, gs_lNbCloses, gs_lNbShown, gs_lNbLines;
+static long gs_lSkin, gs_lColor, gs_lKeptCharacter, gs_lKeptNumber, gs_lNbKept, gs_lNbCloses, gs_lNbShown, gs_lNbLines;
 static MTH_tdxReal gs_xShownTurn;
 static char gs_a_szLine[32][80];
 static unsigned long gs_ulKeys;
@@ -31,6 +32,12 @@ tdst_JFFTXT g_JFFTXT[MAX_JFFTXT];
 
 long GLI_fn_lGetRaymanSkin(void) { return gs_lSkin; }
 void GLI_fn_vSetRaymanSkin(long _lSkin) { gs_lSkin = _lSkin; }
+/* original, smooth and a file with two entries */
+long GLI_fn_lGetNbRaymanSkins(void) { return C_lSkinDark + 1; }
+long GLI_fn_lGetNbSkinColors(long _lSkin) { return _lSkin == C_lSkinDark ? 2 : 1; }
+const char *GLI_fn_szGetSkinColorTitle(long _lSkin, long _lColor) { return _lSkin != C_lSkinDark ? "" : _lColor == 0 ? "DARK" : "DARK SMOOTH"; }
+long GLI_fn_lGetSkinColor(long _lSkin) { return _lSkin == C_lSkinDark ? gs_lColor : 0; }
+void GLI_fn_vSetSkinColor(long _lSkin, long _lColor) { if (_lSkin == C_lSkinDark) gs_lColor = _lColor; }
 const char *GAM_fn_szGetSkinPageTitle(void) { return gs_bPageCloses ? C_szTitle : NULL; }
 void GAM_fn_vCloseSkinPage(void) { gs_lNbCloses++; }
 long HIE_fn_bCanShowRayman(void) { return gs_bCanShow; }
@@ -110,17 +117,19 @@ static void fn_vCheckCharacters(void)
         M_CHECK(GAM_fn_lGetNbCharacterSkins(lCharacter) > 0);
         for (lNumber = 0; lNumber < GAM_fn_lGetNbCharacterSkins(lCharacter); lNumber++, lTotal++)
         {
-            gs_lSkin = GAM_fn_lGetSkinOfCharacter(lCharacter, lNumber);
+            GAM_tdstCharacterSkin stSkin = GAM_fn_stGetCharacterSkin(lCharacter, lNumber);
+
+            gs_lSkin = stSkin.lSkin;
+            GLI_fn_vSetSkinColor(stSkin.lSkin, stSkin.lColor);
             M_CHECK(GAM_fn_lGetCharacter() == lCharacter && GAM_fn_lGetCharacterSkin() == lNumber);
-            M_CHECK(GAM_fn_lFindSkin(GAM_fn_szGetSkinName(gs_lSkin)) == gs_lSkin);
         }
     }
-    M_CHECK(lTotal == GLI_C_lNbSkins);
+    M_CHECK(lTotal == 4);
     M_CHECK(strcmp(GAM_fn_szGetCharacterTitle(0), "RAYMAN") == 0);
     M_CHECK(strcmp(GAM_fn_szGetCharacterSkinTitle(0, 1, 1), "ARRONDI") == 0 && strcmp(GAM_fn_szGetCharacterSkinTitle(0, 1, 77), "SMOOTH") == 0);
-    M_CHECK(GAM_fn_lFindSkin("") == GLI_C_lSkinOriginal && GAM_fn_lFindSkin("none such") == GLI_C_lSkinOriginal);
-    M_CHECK(GAM_fn_lFindSkin("Smooth") == GLI_C_lSkinSmooth);
-    M_CHECK(GAM_fn_lGetSkinOfCharacter(0, 99) == GLI_C_lSkinOriginal && GAM_fn_lGetSkinOfCharacter(99, -1) == GLI_C_lSkinOriginal);
+    M_CHECK(strcmp(GAM_fn_szGetCharacterSkinTitle(0, 2, 4), "DARK") == 0 && strcmp(GAM_fn_szGetCharacterSkinTitle(0, 3, 0), "DARK SMOOTH") == 0);
+    M_CHECK(GAM_fn_stGetCharacterSkin(0, 99).lSkin == GLI_C_lSkinOriginal && GAM_fn_stGetCharacterSkin(0, 4).lSkin == GLI_C_lSkinOriginal);
+    M_CHECK(GAM_fn_stGetCharacterSkin(99, 2).lSkin == GLI_C_lSkinOriginal && GAM_fn_stGetCharacterSkin(0, -1).lSkin == GLI_C_lSkinOriginal);
 }
 
 static void fn_vCheckBrowse(void)
@@ -143,9 +152,13 @@ static void fn_vCheckBrowse(void)
     fn_vPress(IPT_C_ulMenuDown);
     M_CHECK(gs_lSkin == GLI_C_lSkinSmooth);
     fn_vPress(IPT_C_ulMenuDown);
+    M_CHECK(gs_lSkin == C_lSkinDark && gs_lColor == 0);
+    fn_vPress(IPT_C_ulMenuDown);
+    M_CHECK(gs_lSkin == C_lSkinDark && gs_lColor == 1);
+    fn_vPress(IPT_C_ulMenuDown);
     M_CHECK(gs_lSkin == GLI_C_lSkinOriginal);
     fn_vPress(IPT_C_ulMenuUp);
-    M_CHECK(gs_lSkin == GLI_C_lSkinSmooth);
+    M_CHECK(gs_lSkin == C_lSkinDark && gs_lColor == 1);
     fn_vPress(IPT_C_ulMenuBack);
     M_CHECK(gs_lSkin == GLI_C_lSkinOriginal && gs_lNbCloses == 0 && gs_lNbKept == 0);   /* a skin that was only looked at */
 }
@@ -173,7 +186,7 @@ static void fn_vCheckCancel(void)
     fn_vShowPage(C_szTitle);
     fn_vPress(IPT_C_ulMenuConfirm);
     fn_vPress(IPT_C_ulMenuDown);
-    M_CHECK(gs_lSkin == GLI_C_lSkinOriginal);           /* opened on what he had */
+    M_CHECK(gs_lSkin == C_lSkinDark);                   /* opened on what he had */
     fn_vPress(IPT_C_ulMenuBack);
     M_CHECK(gs_lSkin == GLI_C_lSkinSmooth && gs_lNbCloses == 0);
     fn_vPress(IPT_C_ulMenuBack | IPT_C_ulMenuConfirm);
@@ -211,15 +224,15 @@ static void fn_vCheckTexts(void)
     M_CHECK(gs_lNbLines == 3 && fn_bHasLine("/O0:CHARACTER") && fn_bHasLine("/O400:RAYMAN") && fn_bHasLine("/O400:-"));
     fn_vPress(IPT_C_ulMenuConfirm);
     fn_vWrite();
-    M_CHECK(gs_lNbLines == 4 && fn_bHasLine("/O0:RAYMAN") && fn_bHasLine("/O0:ORIGINAL") && fn_bHasLine("/O400:SMOOTH") && fn_bHasLine("/O400:-"));
+    M_CHECK(gs_lNbLines == 6 && fn_bHasLine("/O0:RAYMAN") && fn_bHasLine("/O0:ORIGINAL") && fn_bHasLine("/O0:DARK") && fn_bHasLine("/O0:DARK SMOOTH") && fn_bHasLine("/O400:SMOOTH") && fn_bHasLine("/O400:-"));
     fn_vPress(IPT_C_ulMenuUp);
     fn_vWrite();
-    M_CHECK(gs_lNbLines == 4 && fn_bHasLine("/O400:ORIGINAL") && fn_bHasLine("/O0:SMOOTH") && fn_bHasLine("/O0:-"));
+    M_CHECK(gs_lNbLines == 6 && fn_bHasLine("/O400:ORIGINAL") && fn_bHasLine("/O0:SMOOTH") && fn_bHasLine("/O0:-"));
     for (lLanguage = 0; lLanguage < 8; lLanguage++)
     {
         g_stEngineStructure.ucCurrentLanguage = (unsigned char)lLanguage;
         fn_vWrite();
-        M_CHECK(gs_lNbLines == 4);
+        M_CHECK(gs_lNbLines == 6);
     }
 }
 

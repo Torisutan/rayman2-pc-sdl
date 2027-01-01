@@ -18,6 +18,7 @@
 #include "GLD/GLD_Pub.h"
 #include "SCT/Sector.h"
 #include "GLI/GLI_BigGlobals.h"
+#include "GLI/GLI_skins.h"
 #include "GEO.h"
 #include "GLI/light_st.h"
 #ifdef RAYMAN2_WIDE_LEVELS
@@ -110,7 +111,7 @@ void __cdecl GLI_vDoMaterialSelection(
     }
     p_stGlobals->lCurrentDrawMask = p_stGlobals->lHierachDrawMask & (long)p_stGlobals->hCurrentMaterial->xMaterialType;
     GLI_xRefreshAnimatedTexture(p_stGlobals->hCurrentMaterial);
-    p_stGlobals->p_stCurrentTexture = p_stGlobals->hCurrentMaterial->p_stTexture;
+    p_stGlobals->p_stCurrentTexture = GLI_fn_p_stGetDrawnTexture(p_stGlobals->hCurrentMaterial->p_stTexture);
     GLI_DRV_g_vDoOpaqueTextureSelection(p_stGlobals);
     if ((p_stGlobals->lCurrentDrawMask & GLI_C_lIsNotChromed) == 0)
     {

@@ -107,6 +107,11 @@ int GLI_fn_bGetPvrTextureSize(const struct GLI_tdstTexture_ *p_stTexture, unsign
     return 1;
 }
 
+int GLI_fn_bIsPvrTexture(const struct GLI_tdstTexture_ *p_stTexture)
+{
+    return fn_p_stPvrOfTexture(p_stTexture) != NULL;
+}
+
 int GLI_fn_bLoadPvrTexture(struct GLI_tdstTexture_ *p_stTexture, uint32_t *p_ulBuffer)
 {
     tdstPvrTexture *p_stPvr;
