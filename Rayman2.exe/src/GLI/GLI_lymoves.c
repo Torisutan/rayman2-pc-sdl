@@ -64,12 +64,13 @@ static const tdstStates gs_a_stStates[] =
     { 163, 166, GLI_C_lLyFall }, { 262, 262, GLI_C_lLyFall },
     { 3, 3, GLI_C_lLyLand }, { 9, 9, GLI_C_lLyLand }, { 97, 97, GLI_C_lLyLand }, { 139, 139, GLI_C_lLyLand }, { 147, 147, GLI_C_lLyLand },
     { 294, 294, GLI_C_lLyLand },
-    { 88, 88, GLI_C_lLySomersault }, { 109, 109, GLI_C_lLySomersault }, { 144, 144, GLI_C_lLySomersault }, { 282, 283, GLI_C_lLySomersault },
-    { 22, 22, GLI_C_lLyFlyStart }, { 25, 25, GLI_C_lLyFlyStart }, { 89, 89, GLI_C_lLyFlyStart },
-    { 23, 23, GLI_C_lLyFly }, { 26, 26, GLI_C_lLyFly }, { 91, 91, GLI_C_lLyFly }, { 263, 263, GLI_C_lLyFly },
+    { 88, 88, GLI_C_lLySomersault }, { 90, 90, GLI_C_lLySomersault }, { 109, 109, GLI_C_lLySomersault }, { 144, 144, GLI_C_lLySomersault },
+    { 282, 283, GLI_C_lLySomersault },
+    { 22, 22, GLI_C_lLyFlyStart }, { 25, 25, GLI_C_lLyFlyStart },
+    { 23, 23, GLI_C_lLyFly }, { 26, 26, GLI_C_lLyFly },
     /* he appears in a level */
     { 118, 118, GLI_C_lLyFly }, { 141, 141, GLI_C_lLyFly }, { 148, 148, GLI_C_lLyFly },
-    { 24, 24, GLI_C_lLyFlyEnd }, { 27, 27, GLI_C_lLyFlyEnd }, { 90, 90, GLI_C_lLyFlyEnd }
+    { 24, 24, GLI_C_lLyFlyEnd }, { 27, 27, GLI_C_lLyFlyEnd }
 };
 
 #define M_Hangs(father)        { father, GLI_C_ucTurnsAlong, 0, 0, { 0.0f, 0.0f, 0.0f } }

@@ -727,6 +727,19 @@ static float fn_xBoneAt(const GLI_tdstSkinFile *p_stFile, long lMove, long lFram
     return p_stFile->d_p_xMatrix[lMove][12 * (GLI_C_lNbBones * lFrame + lBone) + 4 * lAxis + 3];
 }
 
+/* he jumps with a somersault, or off a wall, without his helicopter: she does not float there */
+static void fn_vCheckJumps(const GLI_tdstSkinFile *p_stFile)
+{
+    static const long s_a_lFollows[] = { 89, 91, 263 }, s_a_lFloats[] = { 22, 23, 24, 25, 26, 27 };
+    size_t i;
+
+    for (i = 0; i < sizeof(s_a_lFollows) / sizeof(s_a_lFollows[0]); i++)
+        M_CHECK(p_stFile->d_stState[s_a_lFollows[i]].ulMove >= GLI_C_lNbLyMoves);
+    M_CHECK(p_stFile->d_stState[90].ulMove == GLI_C_lLySomersault);
+    for (i = 0; i < sizeof(s_a_lFloats) / sizeof(s_a_lFloats[0]); i++)
+        M_CHECK(p_stFile->d_stState[s_a_lFloats[i]].ulMove == GLI_C_lLyFlyStart + i % 3);
+}
+
 /* he has the barrel on his back and on his hands, 1.1 long: she is behind it with a hand on each side, and not in it */
 static void fn_vCheckBarrel(const GLI_tdstSkinFile *p_stFile)
 {
@@ -1084,6 +1097,7 @@ static void fn_vCheckGame(const char *szLevels, const char *szSounds)
     fn_vCheckFeet(p_stFile);
     fn_vCheckWalls(p_stFile);
     fn_vCheckBarrel(p_stFile);
+    fn_vCheckJumps(p_stFile);
     /* she appears in a level as she floats */
     M_CHECK(p_stFile->d_stState[118].ulMove == GLI_C_lLyFly && p_stFile->d_stState[141].ulMove == GLI_C_lLyFly && p_stFile->d_stState[148].ulMove == GLI_C_lLyFly);
     printf("%ld points, %ld faces, %ld moves of %zu frames, %ld sounds\n", p_stFile->stBody.lNbPoints, p_stFile->stBody.lNbFaces, p_stFile->lNbMoves, ulNbFrames, p_stFile->lNbSounds);

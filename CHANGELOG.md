@@ -6,6 +6,9 @@ not listed here.
 
 ## Unreleased
 
+- **Fixed: Ly no longer floats in a jump with a somersault** or as she jumps off a wall: there Rayman jumps without his
+  helicopter, and now so does she (64-bit version, every renderer).
+
 ## v0.11.0 (2027-01-01)
 
 The Dreamcast version's levels, from your own disc, in the PC game. And from unbelievableflavour: play as Ly or as a dark Rayman,
