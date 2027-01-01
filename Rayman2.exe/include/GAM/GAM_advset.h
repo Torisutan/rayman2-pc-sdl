@@ -57,7 +57,9 @@
 #define GAM_C_hFullscreen                   19052   /* "Fullscreen" with its value */
 #define GAM_C_hShapesTitle                  19053   /* Display entry and page title: what is drawn rounder */
 #define GAM_C_hRaymanCharacter              19054   /* "Character" with who he is drawn as (GAM/GAM_characters.c) */
-#define GAM_C_lNbAdvancedSettingsTexts      55
+#define GAM_C_hModernWater                  19055   /* "Water detail" with its value */
+#define GAM_C_hWaterTitle                   19056   /* Modern graphics entry and page title: the water's settings */
+#define GAM_C_lNbAdvancedSettingsTexts      57
 
 /* ubi.ini key beside the original's Language, in its section: 0 or 1 */
 #define GAM_C_szIniDreamcastLevels          "DreamcastLevels"
@@ -94,6 +96,7 @@
 #define GAM_C_szIniModernTAA                "ModernTAA"
 /* ubi.ini key in the same section: 1 water mirrors what is on the screen, 0 (default) not */
 #define GAM_C_szIniModernMirror             "ModernMirror"
+#define GAM_C_szIniModernWater              "ModernWater"   /* 0, 1 or 2 */
 /* ubi.ini key in the same section: grass on the ground, 0 (default) none, 1 moderate, 2 lush */
 #define GAM_C_szIniModernGrass              "ModernGrass"
 /* ubi.ini key in the same section: 1 depth in planks and carved stones, 0 (default) not */

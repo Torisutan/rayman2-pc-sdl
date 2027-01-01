@@ -229,12 +229,13 @@ vec4 GLM_fn_vFlow(uint _ulSampler)
     vec2  stWay = stEddy * ((g_stWater.bStill ? 0.08 : 0.16) * g_stWater.xLevel);
     vec2  stStir = g_stWater.v_Slope * (g_stWater.bStill ? 0.004 : 0.02);     /* still water keeps its picture sharp */
     vec2  stAside = _ulSampler == 0u && !bStreams ? vec2(0.37, 0.61) : vec2(0.0);      /* another part of it; not where it has an edge */
+    vec2  stFirstAt = v_UV + (bStreams ? vec2(0.0) : stWay * (xFirst - 0.5)) + stStir;     /* here: older glslc wants no choice inside a reading */
     vec4  t = vec4(0.0);
 
     /* Each of these two is the dear kind of reading (the texture's own, anisotropic), and most of the time only one of them shows.
        A stream has no more than one: it is taken along by the game already */
     if ( bStreams || xShare < 1.0 )
-        t = textureGrad(sampler2D(M_u_Texture, u_a_Sampler[nonuniformEXT(_ulSampler)]), v_UV + (bStreams ? vec2(0.0) : stWay * (xFirst - 0.5)) + stStir, stDx, stDy);
+        t = textureGrad(sampler2D(M_u_Texture, u_a_Sampler[nonuniformEXT(_ulSampler)]), stFirstAt, stDx, stDy);
     if ( !bStreams && xShare > 0.0 )
         t = mix(t, textureGrad(sampler2D(M_u_Texture, u_a_Sampler[nonuniformEXT(_ulSampler)]), v_UV + stAside * g_stWater.xLevel + stWay * (xSecond - 0.5) + stStir, stDx, stDy), xShare);
     g_stWater.v_Mean = textureLod(sampler2D(M_u_Texture, u_a_Sampler[nonuniformEXT(_ulSampler)]), v_UV, 12.0).rgb;

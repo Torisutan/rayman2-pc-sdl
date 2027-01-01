@@ -190,6 +190,16 @@ static char *const gs_a_szModernTitle[] =
     "/C:GRAFICA MODERNA",
     "/C:MODERNE GRAFIK"
 };
+/* the water page: its entry on the Modern graphics page and its title */
+static char gs_szActionWater[] = "R2:AdvancedSettings:Water";
+static char *const gs_a_szWaterTitle[] =
+{
+    "/C:WATER",
+    "/C:EAU",
+    "/C:AGUA",
+    "/C:ACQUA",
+    "/C:WASSER"
+};
 #endif /* RAYMAN2_MODERN */
 #endif /* GRAPHICS_PAGE */
 #ifdef RAYMAN2_WIDE_LEVELS
@@ -511,6 +521,22 @@ static void fn_vGrassText(char *szValue, long lValue, long lLanguage)
         strcpy(szValue, gs_a_a_szGrass[lValue - 1][lLanguage]);
 }
 static const long gs_a_lGrass[] = { 0, 1, 2 };
+
+/* off: the original's water; low: the light kind; medium: all of it. Higher ones are for what comes to lie in it */
+static char *const gs_a_a_szWater[2][C_lNbLanguages] =
+{
+    { "LOW", "BAS", "BAJO", "BASSO", "NIEDRIG" },
+    { "MEDIUM", "MOYEN", "MEDIO", "MEDIO", "MITTEL" }
+};
+
+static void fn_vWaterText(char *szValue, long lValue, long lLanguage)
+{
+    if (lValue == 0)
+        fn_vOnOffText(szValue, lValue, lLanguage);
+    else
+        strcpy(szValue, gs_a_a_szWater[lValue - 1][lLanguage]);
+}
+static const long gs_a_lWater[] = { 0, 1, 2 };
 #endif /* RAYMAN2_MODERN */
 
 static const long gs_a_lOnOff[] = { 0, 1 };
@@ -553,6 +579,8 @@ static const tdstSettingKind gs_stKindModern =
     { gs_a_lOnOff, M_lNbOf(gs_a_lOnOff), 0, TRUE, fn_lReadListed, NULL, fn_vOnOffText };
 static const tdstSettingKind gs_stKindGrass =
     { gs_a_lGrass, M_lNbOf(gs_a_lGrass), 0, FALSE, fn_lReadListed, NULL, fn_vGrassText };
+static const tdstSettingKind gs_stKindWater =
+    { gs_a_lWater, M_lNbOf(gs_a_lWater), 2, FALSE, fn_lReadListed, NULL, fn_vWaterText };
 static const tdstSettingKind gs_stKindPreset =
     { gs_a_lPresets, M_lNbOf(gs_a_lPresets), 1, FALSE, NULL, NULL, fn_vPresetText };
 #endif /* RAYMAN2_MODERN */
@@ -873,6 +901,7 @@ static const struct { long hText; long a_lValue[C_lNbPresets]; } gs_a_stPresetSe
     { GAM_C_hModernGlows,          {   0,   1,   1,   1 } },
     { GAM_C_hModernBloom,          {   0,   1,   1,   1 } },
     { GAM_C_hModernMirror,         {   0,   0,   0,   1 } },
+    { GAM_C_hModernWater,          {   0,   1,   2,   2 } },
     { GAM_C_hGraphicsAnisotropy,   {   1,   1,   8,  16 } },
     { GAM_C_hGraphicsRenderScale,  { 100, 100, 100, 150 } },
     { GAM_C_hGraphicsAntiAliasing, {   1,   1,   4,   8 } }
@@ -997,8 +1026,11 @@ static tdstSetting gs_a_stSettings[] =
       &gs_stKindOn, fn_bModernOn, GLD_PC_C_lQualityBloom, NULL, NULL,
       { "/C:BLOOM - %s", "/C:BLOOM - %s", "/C:BLOOM - %s", "/C:BLOOM - %s", "/C:BLOOM - %s" } },
     { GAM_C_hModernMirror, "R2:AdvancedSettings:ModernMirror", GAM_C_szIniModernMirror,
-      &gs_stKindOn, fn_bModernOn, GLD_PC_C_lQualityMirror, NULL, NULL,
+      &gs_stKindOff, fn_bModernOn, GLD_PC_C_lQualityMirror, NULL, NULL,
       { "/C:WATER REFLECTIONS - %s", "/C:REFLETS SUR EAU - %s", "/C:REFLEJOS EN AGUA - %s", "/C:RIFLESSI IN ACQUA - %s", "/C:WASSERSPIEGELUNG - %s" } },
+    { GAM_C_hModernWater, "R2:AdvancedSettings:ModernWater", GAM_C_szIniModernWater,
+      &gs_stKindWater, fn_bModernOn, GLD_PC_C_lQualityWater, NULL, NULL,
+      { "/C:WATER DETAIL - %s", "/C:D\xE9TAIL EAU - %s", "/C:DETALLE AGUA - %s", "/C:DETTAGLIO ACQUA - %s", "/C:WASSERDETAIL - %s" } },
     { GAM_C_hModernGrass, "R2:AdvancedSettings:ModernGrass", GAM_C_szIniModernGrass,
       &gs_stKindGrass, fn_bModernOn, GLD_PC_C_lQualityGrass, NULL, NULL,
       { "/C:GRASS - %s", "/C:HERBE - %s", "/C:HIERBA - %s", "/C:ERBA - %s", "/C:GRAS - %s" } },
@@ -1384,6 +1416,15 @@ static tdstPage gs_stGraphics = { gs_a_stGraphicsEntries, M_lNbOf(gs_a_stGraphic
 #endif /* GRAPHICS_PAGE */
 
 #ifdef RAYMAN2_MODERN
+/* The water page, opened from the Modern graphics page: how it moves and what it mirrors */
+static const tdstPageEntry gs_a_stWaterEntries[] =
+{
+    { GAM_C_hModernWater, NULL, NULL },
+    { GAM_C_hModernMirror, NULL, NULL }
+};
+_Static_assert(GAM_C_hWaterTitle < GAM_C_hFirstAdvancedSettingsText + GAM_C_lNbAdvancedSettingsTexts, "the water page's texts are not looked up here");
+static tdstPage gs_stWater = { gs_a_stWaterEntries, M_lNbOf(gs_a_stWaterEntries), GAM_C_hWaterTitle, TRUE };
+
 /* The Modern graphics page: the modern renderer (docs/PLAN.md "Modern renderer"), its children after it */
 static const tdstPageEntry gs_a_stModernEntries[] =
 {
@@ -1392,7 +1433,7 @@ static const tdstPageEntry gs_a_stModernEntries[] =
     { GAM_C_hModernShadows, NULL, NULL },
     { GAM_C_hModernGlows, NULL, NULL },
     { GAM_C_hModernBloom, NULL, NULL },
-    { GAM_C_hModernMirror, NULL, NULL },
+    { GAM_C_hWaterTitle, gs_szActionWater, &gs_stWater },     /* a page: this one is full */
     { GAM_C_hModernTAA, NULL, NULL }
 };
 static tdstPage gs_stModern = { gs_a_stModernEntries, M_lNbOf(gs_a_stModernEntries), GAM_C_hModernTitle, TRUE };
@@ -1536,6 +1577,8 @@ char *GAM_fn_szGetAdvancedSettingsText(long hText)
 #ifdef RAYMAN2_MODERN
     if (hText == GAM_C_hModernTitle)
         return gs_a_szModernTitle[lLanguage];
+    if (hText == GAM_C_hWaterTitle)
+        return gs_a_szWaterTitle[lLanguage];
 #endif /* RAYMAN2_MODERN */
 #ifdef RAYMAN2_WIDE_LEVELS
     if (hText == GAM_C_hSkinTitle)
@@ -1581,7 +1624,7 @@ char *GAM_fn_szGetAdvancedSettingsText(long hText)
 /* Whether the text is the title of one of the pages */
 ACP_tdxBool GAM_fn_bIsAdvancedSettingsTitle(const char *szText)
 {
-    static const long s_a_hTitle[] = { GAM_C_hAdvancedSettingsTitle, GAM_C_hDisplayTitle, GAM_C_hGraphicsTitle, GAM_C_hModernTitle, GAM_C_hSkinTitle, GAM_C_hShapesTitle,
+    static const long s_a_hTitle[] = { GAM_C_hAdvancedSettingsTitle, GAM_C_hDisplayTitle, GAM_C_hGraphicsTitle, GAM_C_hModernTitle, GAM_C_hWaterTitle, GAM_C_hSkinTitle, GAM_C_hShapesTitle,
 #ifdef PS4
                                        GAM_C_hControllerTitle,
 #endif /* PS4 */

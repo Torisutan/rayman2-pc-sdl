@@ -31,14 +31,14 @@ long GLM_fn_bNaturalWater(void)
 
         GLM_gs_lNatural = szValue == NULL || szValue[0] < '0' || szValue[0] > '2' ? C_lFromSetting : szValue[0] - '0';
     }
-    return GLM_gs_lNatural != 0;
+    return GLM_gs_lNatural == C_lFromSetting ? GLD_PC_lGetQuality(GLD_PC_C_lQualityWater) != 0 : GLM_gs_lNatural != 0;
 }
 
 /* The ground out of focus, the net of light on it and eddies. Who has no time for reflections has none for these: the quality
    levels below ultra are without both */
 long GLM_fn_bRichWater(void)
 {
-    return GLM_fn_bNaturalWater() && (GLM_gs_lNatural == C_lFromSetting ? GLD_PC_lGetQuality(GLD_PC_C_lQualityMirror) != 0 : GLM_gs_lNatural == 2);
+    return GLM_fn_bNaturalWater() && (GLM_gs_lNatural == C_lFromSetting ? GLD_PC_lGetQuality(GLD_PC_C_lQualityWater) == 2 : GLM_gs_lNatural == 2);
 }
 
 /* Ly's walks are high up in mist, with nothing under it: its texture is one of the forest's waters, so the level tells */
