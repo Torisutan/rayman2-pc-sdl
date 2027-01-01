@@ -170,6 +170,10 @@ int main(int argc, char **argv)
     d_xRelief = fn_d_xMake("textures_piratebastion\\pirates_trappetxynz.tga", NULL);
     fn_vCheck(d_xRelief != NULL && d_xRelief[C_lSeam] < 0.4f && d_xRelief[20] > 0.95f, "the faint grain of a hatch is deep, its wood is not");
     free(d_xRelief);
+    d_xRelief = fn_d_xMake("textures_piratebastion\\grottdoc_contrescalier01.tga", NULL);
+    fn_vCheck(gs_stRelief.bOut && d_xRelief != NULL && d_xRelief[61 * C_lSize + 28] > 0.95f && d_xRelief[67 * C_lSize + 75] > 0.95f && d_xRelief[65 * C_lSize + 113] > 0.95f, "the diamonds come out of a hatch's frame");
+    fn_vCheck(d_xRelief != NULL && SDL_fabsf(d_xRelief[10 * C_lSize + 28] - 0.5f) < 0.01f && SDL_fabsf(d_xRelief[61 * C_lSize + 51] - 0.5f) < 0.01f, "its wood stays flat");
+    free(d_xRelief);
     for ( i = 0 ; i < (long)SDL_arraysize(s_a_szTemple) ; i++ )
     {
         d_xRelief = fn_d_xMake(s_a_szTemple[i], NULL);
