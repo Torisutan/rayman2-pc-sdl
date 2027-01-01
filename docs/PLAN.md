@@ -324,7 +324,24 @@ comes first and clears the target itself: ending a pass and going on with it cos
   difference from a picture with 4 samples at 200 %, eight pictures in motion: at 50 % 0.5 to 1.6 where plain stretching has 0.9 to 2.2, at 75 % 0.4 to 1.3 (0.6 to 1.5), at
   100 % 0.3 to 1.0. FSR 1 as published took 3.4 ms (its sharpening 0.8 of it) for 1 % less difference; the curve alone 0.86, but slanted outlines get small steps.
   `R2_FSR=0` in the environment: the driver's plain stretching, for comparisons.
-- Level water mirrors what is on the screen (31.12.2026, "Water reflections", off by default, on with quality ultra): the scene without its blended triangles at half size, 12 steps
+- Natural water (1.1.2027; "Water detail" on the Modern graphics page's Water page, `ModernWater`: off the water as before, low the light kind, medium all of it, the default;
+  of the quality levels low has it off, medium low; `R2_RIPPLE` in the environment says it for a run: 0, 1 or 2): see-through water ripples, bends what is under it, gets darker with its depth and has foam along its edge
+  (`GLM_Water.glsl`, `GLM_water.c`). Only its look: the surface stays where the game has it. The ripples are a picture that is drawn anew each frame (`GLM_Ripple.frag`) and lie on the water's
+  texture, so the game's scrolling takes them along. The kinds come from the texture's name, the object's size and its scrolling (`GLM_fn_ulWaterKind`):
+  - a river goes along with its texture, glitters, and has a net of light on its ground;
+  - a sea is large and scrolls slowly: waves roll in from the north, which is right for the beach of Whale_05, and run up the sand, drawn on a strip around the surface (`GLM_fn_vAddSwash`);
+  - what does not scroll stands (lakes, ponds, the main menu): sparks, rings, a line that laps at the banks, a colour of its own below, and it mirrors waterfalls, too;
+  - a swamp (`marais_eau`) is murky and slow, with bubbles; a waterfall gets a second sheet, and foam and waves where it lands (`GLM_fn_bAddFall`, 8 at most): the middle of its lowest edges,
+    each by its length, and the foam is a disc around it;
+  - Ly's walks (`Ly_10`, `Ly_20`) are high up in mist with nothing under it, drawn with a forest water's texture: the level's name tells (`GLM_fn_bMistLevel`). It stays as the game
+    has it, without ripples or reflections, but thicker and thinner in slow billows (`GLM_fn_xMist`).
+  From under water the surface bends what is above it and is a dark pane where it is looked along (`GLM_fn_vFromBelow`: the menu's Delete). On low the water is the light
+  kind (`GLM_fn_bRichWater`): no out-of-focus ground, no net of light, no eddies, a shorter search for the edge.
+  Acid and lava are as the game has them. GPU ms a frame on an M1 Pro, a window of 1280x720 on a 1080p screen, MSAA 4x, median of three, river (Learn_10) / sea (Whale_05) / lake (Ly_20).
+  Without reflections, the water as before: 1.9 / 2.1 / 2.0, the light kind: 2.6 / 3.8 / 2.8. With reflections, the water as before: 2.7 / 3.7 / 3.1, all of it: 3.4 / 5.2 / 4.4. Of the sea's
+  the reflections are 1.4, bending and colouring the ground 0.6, the search for the edge with its foam 0.6; its ground is not out of focus, which cost 0.5 and showed nothing; the tile of ripples is 0.1 to 0.3. A level without water (Earth_30) costs the same as before. The numbers
+  depend on what else the machine does: only runs of one series compare. Not measured on the slow cards.
+- Level water mirrors what is on the screen (31.12.2026, "Water reflections", on the Water page, of the quality levels ultra only): the scene without its blended triangles at half size, 12 steps
   along the reflection's way through the depth, a weak share that grows towards the horizon; what the screen does not show is not mirrored. Full HD, GPU ms a frame on the MX130:
   Whale_05 1.1 to 2.7 more (0.2 of it the half-size picture), Learn_30 0.4 to 0.8, levels without such water nothing; on the Intel UHD about 6 in Whale_05 (30.12.2026). Fewer steps or
   only the flattest angles did not bring it near 0.5, therefore ultra only. `R2_MIRROR=0` or `1` in the environment goes before the setting.

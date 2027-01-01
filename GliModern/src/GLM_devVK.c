@@ -36,7 +36,8 @@ static const struct
     M_stCode(GLM_gs_a_ulMovedVertex), M_stCode(GLM_gs_a_ulMovedFragment),
     M_stCode(GLM_gs_a_ulRestlessVertex), M_stCode(GLM_gs_a_ulRestlessFragment),
     M_stCode(GLM_gs_a_ulGrassVertex), M_stCode(GLM_gs_a_ulGrassFragment),
-    M_stCode(GLM_gs_a_ulPrintVertex), M_stCode(GLM_gs_a_ulPrintFragment)
+    M_stCode(GLM_gs_a_ulPrintVertex), M_stCode(GLM_gs_a_ulPrintFragment),
+    M_stCode(GLM_gs_a_ulRippleFragment)
 };
 static VkShaderModule GLM_gs_a_hShader[GLM_C_lNbShaders];       /* until GLM_fn_vPipelinesMade */
 static long GLM_gs_bShaders = 0;        /* there are some */
@@ -780,14 +781,14 @@ void GLM_fn_vDrawWhole(GLM_tdxHandleToPipeline _hPipeline, const long *_a3_lImag
 /* the set of each frame in flight: its buffer, the samplers, every texture, the shadow map and the glows */
 long GLM_fn_bMakeSceneData(const GLM_tdstSceneRoom *_p_stRoom)
 {
-    static const VkDescriptorType a_eType[10] = { VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,
+    static const VkDescriptorType a_eType[12] = { VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,
                                                  VK_DESCRIPTOR_TYPE_SAMPLER, VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE,
                                                  VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
                                                  VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
-                                                 VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER };
-    static const uint32_t a_ulCount[10] = { 1, 1, C_lVKNbAddressModes, C_lVKNbTextureSlots, 1, 2, 1, 1, 1, 1 };
-    VkDescriptorSetLayoutBinding a_stBinding[10];
-    VkDescriptorBindingFlags a_ulFlags[10];
+                                                 VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER };
+    static const uint32_t a_ulCount[12] = { 1, 1, C_lVKNbAddressModes, C_lVKNbTextureSlots, 1, 2, 1, 1, 1, 1, 1, 1 };
+    VkDescriptorSetLayoutBinding a_stBinding[12];
+    VkDescriptorBindingFlags a_ulFlags[12];
     VkDescriptorSetLayoutBindingFlagsCreateInfo stFlags;
     VkDescriptorSetLayoutCreateInfo stSetLayout;
     VkDescriptorPoolSize a_stSize[5];
@@ -805,7 +806,7 @@ long GLM_fn_bMakeSceneData(const GLM_tdstSceneRoom *_p_stRoom)
         return 0;       /* 48 KB; every card of a PC takes 64 */
     }
     memset(a_stBinding, 0, sizeof(a_stBinding));
-    for ( i = 0 ; i < 10 ; i++ )
+    for ( i = 0 ; i < 12 ; i++ )
     {
         a_stBinding[i].binding = (uint32_t)i;
         a_stBinding[i].descriptorType = a_eType[i];
@@ -817,26 +818,26 @@ long GLM_fn_bMakeSceneData(const GLM_tdstSceneRoom *_p_stRoom)
     }
     memset(&stFlags, 0, sizeof(stFlags));
     stFlags.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_BINDING_FLAGS_CREATE_INFO;
-    stFlags.bindingCount = 10;
+    stFlags.bindingCount = 12;
     stFlags.pBindingFlags = a_ulFlags;
     memset(&stSetLayout, 0, sizeof(stSetLayout));
     stSetLayout.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
     stSetLayout.pNext = &stFlags;
     stSetLayout.flags = VK_DESCRIPTOR_SET_LAYOUT_CREATE_UPDATE_AFTER_BIND_POOL_BIT;
-    stSetLayout.bindingCount = 10;
+    stSetLayout.bindingCount = 12;
     stSetLayout.pBindings = a_stBinding;
     a_stSize[0].type = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
     a_stSize[0].descriptorCount = 2 * C_lVKNbFrames;
     a_stSize[1].type = VK_DESCRIPTOR_TYPE_SAMPLER;
     a_stSize[1].descriptorCount = C_lVKNbAddressModes * C_lVKNbFrames;
     a_stSize[2].type = VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE;
-    a_stSize[2].descriptorCount = (C_lVKNbTextureSlots + 1) * C_lVKNbFrames;
+    a_stSize[2].descriptorCount = (C_lVKNbTextureSlots + 2) * C_lVKNbFrames;
     memset(&stPool, 0, sizeof(stPool));
     stPool.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
     stPool.flags = VK_DESCRIPTOR_POOL_CREATE_UPDATE_AFTER_BIND_BIT;
     stPool.maxSets = C_lVKNbFrames;
     a_stSize[3].type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-    a_stSize[3].descriptorCount = 4 * C_lVKNbFrames;
+    a_stSize[3].descriptorCount = 5 * C_lVKNbFrames;
     a_stSize[4].type = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
     a_stSize[4].descriptorCount = 2 * C_lVKNbFrames;
     stPool.poolSizeCount = 5;
@@ -956,6 +957,8 @@ long GLM_fn_bSetSceneMaps(void)
                            GLM_fn_hGetView(GLM_C_lImageGlow), VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
         GLM_fn_vWriteImage(GLM_gs_a_stScene[i].hSet, 5, 1, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, GLM_gs_hImageSampler,
                            GLM_fn_hGetView(GLM_C_lImageGlowWay), VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+        GLM_fn_vWriteImage(GLM_gs_a_stScene[i].hSet, 10, 0, VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, VK_NULL_HANDLE,
+                           GLM_fn_hGetView(GLM_C_lImageRipple), VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
     }
     return 1;
 }
@@ -997,13 +1000,18 @@ long GLM_fn_lSetSceneTexture(long _lFrame, const struct GLI_tdstTexture_ *_p_stT
     return p_stVK->lSlot;
 }
 
-void GLM_fn_vSetSceneDepth(long _lFrame, long _lDepth, long _lMirror)
+void GLM_fn_vSetSceneDepth(long _lFrame, long _lDepth, long _lMirror, long _lBelow)
 {
     GLM_fn_vWriteImage(GLM_gs_a_stScene[_lFrame].hSet, 6, 0, VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, VK_NULL_HANDLE, GLM_fn_hGetView(_lDepth),
                        _lDepth == GLM_C_lImageDepth ? VK_IMAGE_LAYOUT_DEPTH_READ_ONLY_OPTIMAL : VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
     if ( _lMirror != GLM_C_lNoImage )
     {
         GLM_fn_vWriteImage(GLM_gs_a_stScene[_lFrame].hSet, 9, 0, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, GLM_gs_hImageSampler, GLM_fn_hGetView(_lMirror),
+                           VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+    }
+    if ( _lBelow != GLM_C_lNoImage )
+    {
+        GLM_fn_vWriteImage(GLM_gs_a_stScene[_lFrame].hSet, 11, 0, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, GLM_gs_hImageSampler, GLM_fn_hGetView(_lBelow),
                            VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
     }
 }

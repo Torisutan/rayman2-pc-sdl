@@ -35,6 +35,8 @@ static const struct
     { GLM_C_lShaderSteadyFragment, 0, GLM_C_lMixNone },
     { GLM_C_lShaderEnlargeFragment, 0, GLM_C_lMixNone },
     { GLM_C_lShaderBloomFragment, 1, GLM_C_lMixNone },
+    { GLM_C_lShaderRippleFragment, 0, GLM_C_lMixNone },
+    { GLM_C_lShaderImageFragment, 0, GLM_C_lMixNone },
 };
 
 /* the passes' times (R2_VK_PASSTIMES=FILE): a line every C_lNbTimedFrames frames */

@@ -165,6 +165,19 @@
       "when": { "Rayman2/ModernGraphics": "1" }
     },
     {
+      "id": "modernwater",
+      "label": "Water Detail",
+      "group": "Modern Graphics",
+      "help": "Water ripples, flows and has a depth, with foam along its edge. Low is a lighter kind for slow cards, Off the original water. With Modern Graphics only.",
+      "choices": [
+        { "label": "Medium", "set": { "Rayman2/ModernWater": "2" } },
+        { "label": "Low", "set": { "Rayman2/ModernWater": "1" } },
+        { "label": "Off", "set": { "Rayman2/ModernWater": "0" } }
+      ],
+      "defaults": { "Rayman2/ModernWater": "2" },
+      "when": { "Rayman2/ModernGraphics": "1" }
+    },
+    {
       "id": "moderngrass",
       "label": "Grass",
       "group": "Modern Graphics",

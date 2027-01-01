@@ -70,6 +70,20 @@
 #define C_ulReliefOut    0x400000ul
 #define C_ulBright       0x800000ul
 #define C_ulLuminous     (C_ulBright | C_ulReliefOut)     /* never both otherwise: no lamp has a relief */
+#define C_ulNatural      0xE00000ul  /* C_ulBright and both ends: nothing else has all three */
+#define C_ulSwamp        0x1000000ul
+#define C_ulMist         0x1000000ul /* C_ulSwamp's, without C_ulNatural */
+#define C_ulFall         0x2000000ul
+#define C_ulStreams      0x4000000ul
+#define C_lRippleShift   27
+#define C_ulSea          0x80000000ul
+#define C_lMaxSeaFaces   128
+#define C_xSwashWide     10.0f       /* GLM_Water.glsl's */
+#define C_ulSwash        (C_ulSea | C_ulFall)
+#define C_xSeaSize       120.0f      /* units both ways: no river or pond of the game is as large */
+#define C_xStreamSpeed   0.0025f     /* of its texture a step: what is slower only stirs */
+#define C_xSeaSpeed      0.004f      /* of its texture a step: most rivers' goes faster */
+#define C_xRippleTile    14.0f       /* units of the world the ripples go into once, about */
 #define C_lReliefShift   24
 #define C_xReliefSteps   512.0f
 #define C_ulReliefWide   191u        /* the most steps; over it each is C_ulReliefWideStep: GLM_Scene.glsl */
@@ -102,7 +116,8 @@ typedef struct GLM_tdstView_
     float a4_xUp[4];
     float a4_xTarget[4];
     GLM_tdstGrassView stGrass;
-    float a4_xUnused[4];        /* the lights begin at 512: a uniform buffer's offset */
+    float a4_xEast[4];
+    float a16_a4_xFall[16][4];  /* the lights begin at 768: a uniform buffer's offset */
 } GLM_tdstView;
 
 /* a light of the scene, in camera space; its colour is 0 in the channels it does not light */
@@ -211,6 +226,8 @@ static long                  GLM_gs_bAboveWhite = 0;       /* something in the f
 static long                  GLM_gs_bRestless = 0;         /* see-through triangles with a scrolled texture */
 static long                  GLM_gs_bMirror = 0;           /* water that mirrors */
 static long                  GLM_gs_bWideRelief = 0;       /* the frame's reliefs are C_lWide's */
+static long                  GLM_gs_bRipples = 0;          /* anything with GLM_Ripple.frag's picture on it */
+static long                  GLM_gs_bNatural = 0;          /* water that ripples and bends what is under it */
 static long                  GLM_gs_bReadsDepth = 0;       /* the frame has soft sprites or water, which read the depth */
 
 static void GLM_fn_vDropPipelines(void)
@@ -312,7 +329,7 @@ static long GLM_fn_bMirror(void)
 static void GLM_fn_vWriteDepth(const GLM_tdstHandOver *_p_stFrame)
 {
     GLM_fn_vSetSceneDepth(_p_stFrame->lFrame, _p_stFrame->lSamples != 1 ? GLM_C_lImageDepthOne : GLM_C_lImageDepth,
-                          GLM_gs_bMirror ? GLM_C_lImageMirror : GLM_C_lNoImage);
+                          GLM_gs_bMirror ? GLM_C_lImageMirror : GLM_C_lNoImage, GLM_gs_bNatural ? GLM_C_lImageBelow : GLM_C_lNoImage);
 }
 
 static GLM_tdstExtent GLM_fn_stMirrorExtent(const GLM_tdstHandOver *_p_stFrame)
@@ -331,6 +348,10 @@ static long GLM_fn_bMakeImages(const GLM_tdstHandOver *_p_stFrame)
          && (!GLM_fn_bMakeImage(GLM_C_lImageMirror, C_lSceneColorFormat, GLM_C_ulUseColor | GLM_C_ulUseRead,
                                 GLM_fn_stMirrorExtent(_p_stFrame), 1)
              || !GLM_fn_bMakeImagePipeline(GLM_C_lTargetMirror, C_lSceneColorFormat, GLM_C_lFormatNone, 1)) )
+    {
+        return 0;
+    }
+    if ( GLM_fn_bNaturalWater() && !GLM_fn_bMakeBelow(C_lSceneColorFormat, _p_stFrame->stExtent) )
     {
         return 0;
     }
@@ -908,7 +929,7 @@ static uint32_t GLM_fn_ulMaterialFlags(GLM_tdstFrame *_p_stData, const GLI_tdstS
     {
         long lSurface = M_p_stLookOfTexture(_p_stMaterial->p_stTexture)->lSurface;
 
-        ulFlags |= lSurface == GLI_C_lSurfaceMetal ? C_ulMetal : lSurface == GLI_C_lSurfaceWet || lSurface == GLI_C_lSurfaceWater ? C_ulWet : 0;
+        ulFlags |= lSurface == GLI_C_lSurfaceMetal ? C_ulMetal : lSurface == GLI_C_lSurfaceWet || M_bSurfaceIsWater(lSurface) ? C_ulWet : 0;
     }
     if ( (ulFlags & (C_ulTexture | C_ulAdditive)) == C_ulTexture && GLI_fn_bIsGlowingTexture(_p_stMaterial->p_stTexture) ) ulFlags |= C_ulLuminous;
     return ulFlags;
@@ -953,6 +974,90 @@ static GLM_tdstBlended *GLM_fn_p_stNewBlended(float _xInverse, long _bNoZTest, l
     p_stBlended->bHides = _bHides != 0;
     GLM_gs_lNbBlended++;
     return p_stBlended;
+}
+
+/* how often the ripples go into the element's texture, from its first triangles */
+static uint32_t GLM_fn_ulRipplesOf(const float (*_a_a3_xCamera)[3], const GEO_tdstElementIndexedTriangles *_p_stElement)
+{
+    float xWorld = 0.0f, xPicture = 0.0f;
+    long lFace, k;
+
+    if ( _p_stElement->xNbElementUV <= 0 || _p_stElement->d_stListOfFacesTripledIndexUV == NULL || _p_stElement->d_stListOfElementUV == NULL )
+    {
+        return 1;
+    }
+    for ( lFace = 0 ; lFace < _p_stElement->xNbFaces && lFace < 32 ; lFace++ )
+    {
+        const ACP_tdxIndex *a3_xIndex = _p_stElement->d_stListOfFacesTripled[lFace].a3_xIndex, *a3_xUV = _p_stElement->d_stListOfFacesTripledIndexUV[lFace].a3_xIndex;
+        const ACP_tdst2DUVValues *p_stA = &_p_stElement->d_stListOfElementUV[a3_xUV[0]], *p_stB = &_p_stElement->d_stListOfElementUV[a3_xUV[1]],
+                                 *p_stC = &_p_stElement->d_stListOfElementUV[a3_xUV[2]];
+        float a3_xB[3], a3_xC[3], xX, xY, xZ;
+
+        for ( k = 0 ; k < 3 ; k++ )
+        {
+            a3_xB[k] = _a_a3_xCamera[a3_xIndex[1]][k] - _a_a3_xCamera[a3_xIndex[0]][k];
+            a3_xC[k] = _a_a3_xCamera[a3_xIndex[2]][k] - _a_a3_xCamera[a3_xIndex[0]][k];
+        }
+        xX = a3_xB[1] * a3_xC[2] - a3_xB[2] * a3_xC[1];
+        xY = a3_xB[2] * a3_xC[0] - a3_xB[0] * a3_xC[2];
+        xZ = a3_xB[0] * a3_xC[1] - a3_xB[1] * a3_xC[0];
+        xWorld += sqrtf(xX * xX + xY * xY + xZ * xZ);
+        xPicture += fabsf((p_stB->xU - p_stA->xU) * (p_stC->xV - p_stA->xV) - (p_stB->xV - p_stA->xV) * (p_stC->xU - p_stA->xU));
+    }
+    /* not in the middle between two whole numbers where a texture is a round size: a float's last digits would turn it over */
+    return xPicture > 0.0f ? (uint32_t)SDL_clamp(sqrtf(xWorld / xPicture) / C_xRippleTile + 0.47f, 1.0f, 15.0f) : 1;
+}
+
+/* A waterfall is higher than it is wide. Its foot lies in the water it falls into, which has the depth there already. A sea is
+   large and its texture moves slowly; the caves' large pools stand still */
+static uint32_t GLM_fn_ulWaterKind(const SCT_tdstSceneObject *_p_stObject, const GLI_tdstSceneMaterial *_p_stMaterial)
+{
+    const GLI_tdstMaterial *p_stGame = _p_stMaterial->hMaterial;
+    float xU = p_stGame->lIncrementIsEnable == 1 ? fabsf(p_stGame->fConstantAddU) : 0.0f, xV = p_stGame->lIncrementIsEnable == 1 ? fabsf(p_stGame->fConstantAddV) : 0.0f;
+    const float *a16_xMatrix = _p_stObject->stMatrix.a16_xValue;
+    float a3_xMin[3] = { 1e30f, 1e30f, 1e30f }, a3_xMax[3] = { -1e30f, -1e30f, -1e30f };
+    float xHeight, xEast, xNorth;
+    long i, k;
+
+    for ( i = 0 ; i < _p_stObject->p_stGeo->xNbPoints ; i++ )
+    {
+        const MTH3D_tdstVector *p_stPoint = &_p_stObject->p_stGeo->d_stListOfPoints[i];
+
+        for ( k = 0 ; k < 3 ; k++ )
+        {
+            float xAt = a16_xMatrix[k] * p_stPoint->xX + a16_xMatrix[4 + k] * p_stPoint->xY + a16_xMatrix[8 + k] * p_stPoint->xZ;
+
+            a3_xMin[k] = SDL_min(a3_xMin[k], xAt);
+            a3_xMax[k] = SDL_max(a3_xMax[k], xAt);
+        }
+    }
+    xHeight = a3_xMax[2] - a3_xMin[2];
+    xEast = a3_xMax[0] - a3_xMin[0];
+    xNorth = a3_xMax[1] - a3_xMin[1];
+    if ( xHeight > xEast && xHeight > xNorth )
+    {
+        return C_ulFall | (xU + xV > 0.0f ? C_ulStreams : 0);
+    }
+    if ( xEast > C_xSeaSize && xNorth > C_xSeaSize && xU + xV > 0.0f && xU + xV < C_xSeaSpeed )
+    {
+        return C_ulSea;
+    }
+    return xU + xV > C_xStreamSpeed ? C_ulStreams : 0;
+}
+
+/* the flags of a texture that ripples and flows, 0: of another */
+static uint32_t GLM_fn_ulLiquid(const SCT_tdstSceneObject *_p_stObject, const GLI_tdstSceneMaterial *_p_stMaterial, const float (*_a_a3_xPoint)[3],
+                                const GEO_tdstElementIndexedTriangles *_p_stElement)
+{
+    long lSurface = M_p_stLookOfTexture(_p_stMaterial->p_stTexture)->lSurface;
+
+    /* asked of every opaque element: most are none */
+    if ( !M_bSurfaceIsWater(lSurface) )
+    {
+        return 0;
+    }
+    return C_ulNatural | GLM_fn_ulRipplesOf(_a_a3_xPoint, _p_stElement) << C_lRippleShift
+           | (lSurface == GLI_C_lSurfaceSwamp ? C_ulSwamp : GLM_fn_ulWaterKind(_p_stObject, _p_stMaterial));
 }
 
 /* a blended element's triangles */
@@ -1010,6 +1115,121 @@ static void GLM_fn_vAddBlended(const GEO_tdstGeometricObject *_p_stGeo, const GE
                 p_stCorner->a2_xUV[1] = p_stUV->xV;
             }
             p_stCorner->ulPoint = (uint32_t)lPoint;
+            p_stCorner->ulDraw = _ulDraw;
+        }
+    }
+}
+
+/* which way a face's edge looks, away from its third corner and along the face; 0: it is a side of another face too */
+static long GLM_fn_bShoreEdge(float *_a3_xOut, const GEO_tdstElementIndexedTriangles *_p_stElement, const float (*_a_a3_xCamera)[3], long _lFace, long _lSide)
+{
+    const ACP_tdxIndex *a3_xIndex = _p_stElement->d_stListOfFacesTripled[_lFace].a3_xIndex;
+    ACP_tdxIndex xFrom = a3_xIndex[_lSide], xTo = a3_xIndex[(_lSide + 1) % 3];
+    const float *p_xFrom = _a_a3_xCamera[xFrom], *p_xTo = _a_a3_xCamera[xTo], *p_xThird = _a_a3_xCamera[a3_xIndex[(_lSide + 2) % 3]];
+    float a3_xAlong[3], xLong = 0.0f, xDot = 0.0f, xOut = 0.0f;
+    long lFace, lSide, k;
+
+    for ( lFace = 0 ; lFace < _p_stElement->xNbFaces ; lFace++ )
+    {
+        const ACP_tdxIndex *a3_xOther = _p_stElement->d_stListOfFacesTripled[lFace].a3_xIndex;
+
+        for ( lSide = 0 ; lSide < 3 && lFace != _lFace ; lSide++ )
+        {
+            ACP_tdxIndex xA = a3_xOther[lSide], xB = a3_xOther[(lSide + 1) % 3];
+
+            if ( (xA == xFrom && xB == xTo) || (xA == xTo && xB == xFrom) )
+            {
+                return 0;
+            }
+        }
+    }
+    for ( k = 0 ; k < 3 ; k++ )
+    {
+        a3_xAlong[k] = p_xTo[k] - p_xFrom[k];
+        xLong += a3_xAlong[k] * a3_xAlong[k];
+        xDot += a3_xAlong[k] * (p_xFrom[k] - p_xThird[k]);
+    }
+    for ( k = 0 ; k < 3 ; k++ )
+    {
+        _a3_xOut[k] = p_xFrom[k] - p_xThird[k] - a3_xAlong[k] * xDot / SDL_max(xLong, 1e-12f);
+        xOut += _a3_xOut[k] * _a3_xOut[k];
+    }
+    if ( xOut < 1e-12f )
+    {
+        return 0;
+    }
+    for ( k = 0 ; k < 3 ; k++ )
+    {
+        _a3_xOut[k] /= sqrtf(xOut);
+    }
+    return 1;
+}
+
+/* A sea's surface ends at the beach. What runs up the sand needs something to be drawn on: a strip around it, its u from 0 at the sea to 1 */
+static void GLM_fn_vAddSwash(const GEO_tdstElementIndexedTriangles *_p_stElement, const float (*_a_a3_xCamera)[3], float _xNear, uint32_t _ulDraw)
+{
+    static struct { float a3_xOut[3]; ACP_tdxIndex a2_xPoint[2]; } s_a_stEdge[3 * C_lMaxSeaFaces];
+    static const unsigned char s_a6_ucCorner[6] = { 0, 1, 2, 2, 1, 3 };
+    long lNbEdges = 0, lFace, lSide, lEdge, lOther, lEnd, i, k;
+
+    for ( lFace = 0 ; lFace < _p_stElement->xNbFaces && _p_stElement->xNbFaces <= C_lMaxSeaFaces ; lFace++ )
+    {
+        for ( lSide = 0 ; lSide < 3 ; lSide++ )
+        {
+            if ( GLM_fn_bShoreEdge(s_a_stEdge[lNbEdges].a3_xOut, _p_stElement, _a_a3_xCamera, lFace, lSide) )
+            {
+                s_a_stEdge[lNbEdges].a2_xPoint[0] = _p_stElement->d_stListOfFacesTripled[lFace].a3_xIndex[lSide];
+                s_a_stEdge[lNbEdges++].a2_xPoint[1] = _p_stElement->d_stListOfFacesTripled[lFace].a3_xIndex[(lSide + 1) % 3];
+            }
+        }
+    }
+    for ( lEdge = 0 ; lEdge < lNbEdges ; lEdge++ )
+    {
+        GLM_tdstBlended *p_stBlended = NULL;
+        float a4_a3_xAt[4][3], xFar = 0.0f;     /* both ends, then both farther out */
+
+        for ( lEnd = 0 ; lEnd < 2 ; lEnd++ )
+        {
+            ACP_tdxIndex xPoint = s_a_stEdge[lEdge].a2_xPoint[lEnd];
+            const float *a3_xOut = s_a_stEdge[lEdge].a3_xOut, *a3_xNext = a3_xOut;
+            float xTurn = 0.0f;
+
+            /* at a corner the strips of both edges meet halfway */
+            for ( lOther = 0 ; lOther < lNbEdges ; lOther++ )
+            {
+                if ( lOther != lEdge && (s_a_stEdge[lOther].a2_xPoint[0] == xPoint || s_a_stEdge[lOther].a2_xPoint[1] == xPoint) )
+                {
+                    a3_xNext = s_a_stEdge[lOther].a3_xOut;
+                }
+            }
+            for ( k = 0 ; k < 3 ; k++ )
+            {
+                xTurn += a3_xOut[k] * a3_xNext[k];
+            }
+            for ( k = 0 ; k < 3 ; k++ )
+            {
+                a4_a3_xAt[lEnd][k] = _a_a3_xCamera[xPoint][k];
+                a4_a3_xAt[2 + lEnd][k] = a4_a3_xAt[lEnd][k] + C_xSwashWide * (a3_xOut[k] + a3_xNext[k]) / SDL_max(1.0f + xTurn, 0.4f);
+            }
+            xFar = SDL_max(xFar, SDL_max(a4_a3_xAt[lEnd][2], a4_a3_xAt[2 + lEnd][2]));
+        }
+        if ( !(xFar > _xNear) )
+        {
+            continue;
+        }
+        for ( i = 0 ; i < 6 ; i++ )
+        {
+            GLM_tdstCorner *p_stCorner;
+
+            if ( i % 3 == 0 && (p_stBlended = GLM_fn_p_stNewBlended(0.25f / xFar, 1, 0, 0)) == NULL )
+            {
+                return;
+            }
+            p_stCorner = &p_stBlended->a3_stCorner[i % 3];
+            memset(p_stCorner, 0, sizeof(*p_stCorner));
+            memcpy(p_stCorner->a3_xPosition, a4_a3_xAt[s_a6_ucCorner[i]], sizeof(p_stCorner->a3_xPosition));
+            p_stCorner->a2_xUV[0] = s_a6_ucCorner[i] >= 2 ? 1.0f : 0.0f;
+            p_stCorner->ulPoint = s_a_stEdge[lEdge].a2_xPoint[s_a6_ucCorner[i] & 1];
             p_stCorner->ulDraw = _ulDraw;
         }
     }
@@ -1201,6 +1421,89 @@ static void GLM_fn_vAddSky(GLM_tdstFrame *_p_stData, const SCT_tdstSceneSky *_p_
     memcpy(_p_stData->p_ucMapped + C_ulCornerOffset + 3 * C_lMaxBlended * sizeof(GLM_tdstCorner), a6_stCorner, sizeof(a6_stCorner));
 }
 
+#define C_lMaxFalls     8           /* GLM_Water.glsl's */
+#define C_xFallHigh     4.0f        /* units: less is a flat sheet of foam */
+
+static float GLM_gs_a16_a4_xFall[16][4];
+static long  GLM_gs_lNbFalls = 0;
+
+/* where a waterfall lands: the middle of its lowest points. 0: it is none */
+static long GLM_fn_bAddFall(const GEO_tdstGeometricObject *_p_stGeo, const GEO_tdstElementIndexedTriangles *_p_stElement, const float (*_a_a3_xCamera)[3], const float *_a3_xUp)
+{
+    float xLow = 1e30f, xHigh = -1e30f, a3_xFoot[3] = { 0.0f, 0.0f, 0.0f }, xLong = 0.0f, xWide = 0.0f;
+    long i, k, lPass;
+
+    /* its height, the middle of its lowest edges, and how far from there they are. Each edge by its length: a sheet has more points on one
+       side than on the other, and a few of them far out */
+    for ( lPass = 0 ; lPass < 3 ; lPass++ )
+    {
+        for ( i = 0 ; i < 3 * _p_stElement->xNbFaces ; i++ )
+        {
+            const float *a3_xAt = _a_a3_xCamera[_p_stElement->d_stListOfFacesTripled[i / 3].a3_xIndex[i % 3]];
+            const float *a3_xNext = _a_a3_xCamera[_p_stElement->d_stListOfFacesTripled[i / 3].a3_xIndex[(i + 1) % 3]];
+            float xUp = a3_xAt[0] * _a3_xUp[0] + a3_xAt[1] * _a3_xUp[1] + a3_xAt[2] * _a3_xUp[2];
+            float xNextUp = a3_xNext[0] * _a3_xUp[0] + a3_xNext[1] * _a3_xUp[1] + a3_xNext[2] * _a3_xUp[2];
+
+            if ( lPass == 0 )
+            {
+                xLow = SDL_min(xLow, xUp);
+                xHigh = SDL_max(xHigh, xUp);
+            }
+            else if ( SDL_max(xUp, xNextUp) < xLow + 0.1f * (xHigh - xLow) )
+            {
+                float xEdge2 = 0.0f, xFar2 = 0.0f, xEdge;
+
+                for ( k = 0 ; k < 3 ; k++ )
+                {
+                    float xMiddle = 0.5f * (a3_xAt[k] + a3_xNext[k]);
+
+                    xEdge2 += (a3_xNext[k] - a3_xAt[k]) * (a3_xNext[k] - a3_xAt[k]);
+                    xFar2 += (xMiddle - a3_xFoot[k]) * (xMiddle - a3_xFoot[k]);
+                }
+                xEdge = SDL_sqrtf(xEdge2);
+                if ( lPass == 2 )
+                {
+                    xWide += SDL_sqrtf(xFar2) * xEdge;
+                    continue;
+                }
+                for ( k = 0 ; k < 3 ; k++ )
+                {
+                    a3_xFoot[k] += 0.5f * (a3_xAt[k] + a3_xNext[k]) * xEdge;
+                }
+                xLong += xEdge;
+            }
+        }
+        if ( xHigh - xLow < C_xFallHigh || (lPass == 1 && xLong <= 0.0f) )
+        {
+            return 0;
+        }
+        for ( k = 0 ; lPass == 1 && k < 3 ; k++ )
+        {
+            a3_xFoot[k] /= xLong;
+        }
+    }
+    for ( i = 0 ; i < GLM_gs_lNbFalls ; i++ )
+    {
+        float *a4_xFall = GLM_gs_a16_a4_xFall[i];
+        float a3_xWay[3] = { a4_xFall[0] - a3_xFoot[0], a4_xFall[1] - a3_xFoot[1], a4_xFall[2] - a3_xFoot[2] };
+
+        /* most falls are two sheets in one place */
+        if ( a3_xWay[0] * a3_xWay[0] + a3_xWay[1] * a3_xWay[1] + a3_xWay[2] * a3_xWay[2] < 4.0f )
+        {
+            return 1;
+        }
+    }
+    if ( GLM_gs_lNbFalls < C_lMaxFalls )
+    {
+        float *a4_xFall = GLM_gs_a16_a4_xFall[GLM_gs_lNbFalls++];
+
+        memcpy(a4_xFall, a3_xFoot, sizeof(a3_xFoot));
+        a4_xFall[3] = SDL_clamp(xWide / xLong, 0.5f, 12.0f);
+        a4_xFall[4 * C_lMaxFalls] = xHigh - xLow;
+    }
+    return 1;
+}
+
 /* the records of the scene's elements into the frame's buffer, the opaque ones' draws into GLM_gs_a_stCall */
 static long GLM_fn_lCollect(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_stScene, const GLM_tdstView *_p_stView,
                             struct GLD_tdstViewportAttributes_ *_p_stVpt)
@@ -1208,6 +1511,7 @@ static long GLM_fn_lCollect(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_st
     static ISI_tdstColor s_a_stColor[C_lMaxPoints];
     static float s_a_a3_xCamera[C_lMaxPoints][3];       /* the object's points, when it has blended elements */
     static const uint32_t s_ulInFront = C_ulInFrontBits;
+    const long bMist = GLM_fn_bNaturalWater() && GLM_fn_bMistLevel();
     GLM_tdstDraw *d_stOut = (GLM_tdstDraw *)(_p_stData->p_ucMapped + C_ulDrawOffset);
     unsigned char *d_ucColor = _p_stData->p_ucMapped + C_ulColorOffset;
     float a4_a3_xPlane[4][3], xInFront;
@@ -1235,7 +1539,7 @@ static long GLM_fn_lCollect(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_st
         const SCT_tdstSceneElement *d_stElement = &_p_stScene->d_stElement[p_stObject->lFirstElement];
         GEO_tdstColor stAmbient;
         float a4_xSphere[4];
-        long bPrepared = 0, bMorph = 0, bPoints = 0, bSeen, lPainted = -1;
+        long bPrepared = 0, bMorph = 0, bPoints = 0, bRelief, bSeen, lPainted = -1;
         float xFlatDepth = 0.0f, xHandOffset = 0.0f;
         uint32_t ulObjectFlags = 0, ulShadows = 0, ulOwnShadows;
 
@@ -1400,20 +1704,48 @@ static long GLM_fn_lCollect(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_st
                 bPoints = 1;
                 stDraw.xMorphRatio = 0.0f;      /* a morph's copy has its points moved already */
                 if ( (stDraw.ulFlags & C_ulTexture) && stDraw.xDepthOffset == 0.0f && !(p_stMaterial->ulFlags & GLI_C_ulSceneNoZTest) && GLM_fn_bWater()
-                     && M_p_stLookOfTexture(p_stMaterial->p_stTexture)->lSurface == GLI_C_lSurfaceWater )
+                     && M_bSurfaceIsWater(M_p_stLookOfTexture(p_stMaterial->p_stTexture)->lSurface) )
                 {
                     stDraw.ulFlags |= C_ulWater;
-                    if ( GLM_fn_bMirror() )
+                    if ( bMist )
+                    {
+                        stDraw.ulFlags |= C_ulMist;
+                        GLM_gs_bRipples = 1;
+                    }
+                    else if ( GLM_fn_bNaturalWater() && !(stDraw.ulFlags & (C_ulAdditive | C_ulChrome)) )
+                    {
+                        stDraw.ulFlags |= GLM_fn_ulLiquid(p_stObject, p_stMaterial, (const float (*)[3])s_a_a3_xCamera,
+                                                          (const GEO_tdstElementIndexedTriangles *)p_stObject->p_stGeo->d_stListOfElements[p_stElement->wIndex]);
+                        GLM_gs_bNatural = GLM_gs_bRipples = 1;
+                    }
+                    if ( !bMist && GLM_fn_bMirror() )
                     {
                         stDraw.ulFlags |= C_ulMirror;
                         GLM_gs_bMirror = 1;
                     }
                     GLM_gs_bReadsDepth = 1;
                 }
+                if ( (stDraw.ulFlags & (C_ulTexture | C_ulChrome)) == C_ulTexture && GLM_fn_bNaturalWater()
+                     && M_p_stLookOfTexture(p_stMaterial->p_stTexture)->lSurface == GLI_C_lSurfaceFall
+                     && GLM_fn_bAddFall(p_stObject->p_stGeo, (const GEO_tdstElementIndexedTriangles *)p_stObject->p_stGeo->d_stListOfElements[p_stElement->wIndex],
+                                        (const float (*)[3])s_a_a3_xCamera, _p_stView->a4_xUp) )
+                {
+                    stDraw.ulFlags |= C_ulNatural | C_ulFall | C_ulStreams | 1ul << C_lRippleShift;
+                    GLM_gs_bRipples = 1;
+                }
                 GLM_fn_vAddBlended(p_stObject->p_stGeo, (const GEO_tdstElementIndexedTriangles *)p_stObject->p_stGeo->d_stListOfElements[p_stElement->wIndex],
                                    (const float (*)[3])s_a_a3_xCamera, _p_stView, p_stMaterial->lCull, stDraw.xDepthOffset, (uint32_t)lNbDraws,
                                    (p_stMaterial->ulFlags & GLI_C_ulSceneNoZTest) != 0, stDraw.ulFlags);
                 memcpy(&d_stOut[lNbDraws++], &stDraw, sizeof(stDraw));
+                if ( (stDraw.ulFlags & C_ulSea) && lNbDraws < C_lMaxDraws - 1 )
+                {
+                    stDraw.ulFlags |= C_ulSwash;
+                    stDraw.a4_xUV[0] = stDraw.a4_xUV[1] = 0.0f;
+                    stDraw.a4_xUV[2] = stDraw.a4_xUV[3] = 1.0f;
+                    GLM_fn_vAddSwash((const GEO_tdstElementIndexedTriangles *)p_stObject->p_stGeo->d_stListOfElements[p_stElement->wIndex],
+                                     (const float (*)[3])s_a_a3_xCamera, _p_stView->a4_xScreen[2], (uint32_t)lNbDraws);
+                    memcpy(&d_stOut[lNbDraws++], &stDraw, sizeof(stDraw));
+                }
                 continue;
             }
             stDraw.xMorphRatio = 0.0f;
@@ -1422,11 +1754,25 @@ static long GLM_fn_lCollect(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_st
                 stDraw.xMorphRatio = p_stElement->xRatio;
                 stDraw.ulFlags |= C_ulMorph;
             }
+            bRelief = stDraw.ulFlags >> C_lReliefShift != 0;
+            if ( !bRelief && !bMist && (stDraw.ulFlags & (C_ulTexture | C_ulChrome)) == C_ulTexture && GLM_fn_bNaturalWater() )
+            {
+                uint32_t ulLiquid = GLM_fn_ulLiquid(p_stObject, p_stMaterial, (const float (*)[3])p_stObject->p_stGeo->d_stListOfPoints,
+                                                    (const GEO_tdstElementIndexedTriangles *)p_stObject->p_stGeo->d_stListOfElements[p_stElement->wIndex]);
+
+                /* nothing is seen through it: no depth, and no beach. But the game moves it: it does not stand */
+                if ( ulLiquid & C_ulSea )
+                {
+                    ulLiquid = (ulLiquid & ~(uint32_t)C_ulSea) | C_ulStreams;
+                }
+                stDraw.ulFlags |= ulLiquid;
+                GLM_gs_bRipples |= ulLiquid != 0;
+            }
             memcpy(&d_stOut[lNbDraws], &stDraw, sizeof(stDraw));    /* mapped: written, never read */
             p_stCall->xKey = a4_xSphere[0] * a4_xSphere[0] + a4_xSphere[1] * a4_xSphere[1] + a4_xSphere[2] * a4_xSphere[2];
             p_stCall->ulIndex = (uint32_t)lNbDraws++;
             p_stCall->ucPipeline = (unsigned char)(((stDraw.ulFlags & C_ulTexture) != 0 && (stDraw.ulFlags & (C_ulColourKey | C_ulAlphaTest)) != 0 ? C_lCutOut : C_lOpaque) + ((stDraw.ulFlags & C_ulGlow) ? C_lGlow : 0)
-                                                   + (stDraw.ulFlags >> C_lReliefShift ? C_lRelief : 0));
+                                                   + (bRelief ? C_lRelief : 0));
             p_stCall->bNoZTest = (p_stMaterial->ulFlags & GLI_C_ulSceneNoZTest) != 0;
             p_stCall->bNoZWrite = (p_stMaterial->ulFlags & GLI_C_ulSceneNoZWrite) != 0;
             p_stCall->bLate = p_stCall->bNoZTest || p_stCall->bNoZWrite;
@@ -1762,7 +2108,7 @@ static void GLM_fn_vRecordPartOfScene(const GLM_tdstHandOver *_p_stFrame, long _
     stRendering.lLoad = _bFirst ? GLM_C_lLoadClear : GLM_C_lLoadKeep;
     memcpy(stRendering.a4_xClear, _p_stFrame->a4_xClearColor, sizeof(stRendering.a4_xClear));
     stRendering.bDropColor = bSamples && _bLast;
-    if ( bSamples && (_bLast || GLM_gs_bMirror) )
+    if ( bSamples && (_bLast || GLM_gs_bMirror || GLM_gs_bNatural) )
     {
         stRendering.lResolve = GLM_C_lImageScene;
     }
@@ -1813,6 +2159,18 @@ static void GLM_fn_vRecordMirrorPass(const GLM_tdstHandOver *_p_stFrame)
     GLM_fn_vBeginRendering(&stRendering);
     GLM_fn_vDrawOver(GLM_C_lTargetMirror, GLM_C_lImageScene, -1, stRendering.stExtent, 1.0f, 0.0f);
     GLM_fn_vEndRendering();
+}
+
+static long GLM_fn_bIsRippleWanted(const GLM_tdstHandOver *_p_stFrame)
+{
+    (void)_p_stFrame;
+    return GLM_gs_bRipples;
+}
+
+static long GLM_fn_bIsNaturalWanted(const GLM_tdstHandOver *_p_stFrame)
+{
+    (void)_p_stFrame;
+    return GLM_gs_bNatural;
 }
 
 static long GLM_fn_bIsBlendedWanted(const GLM_tdstHandOver *_p_stFrame)
@@ -1900,10 +2258,12 @@ static const GLM_tdstPass GLM_gs_a_stPass[] =
     { "behind", 0, C_ulBit(GLM_C_lImageBehind), 0, 1, GLM_fn_bIsBehindWanted, GLM_fn_vRecordBehindPass },
     { "shadow", 0, C_ulBit(GLM_C_lImageShadow), 0, 0, GLM_fn_bIsShadowWanted, GLM_fn_vRecordShadows },
     { "glow", 0, C_ulBit(GLM_C_lImageGlow) | C_ulBit(GLM_C_lImageGlowWay), 0, 0, GLM_fn_bIsGlowWanted, GLM_fn_vRecordGlows },
-    { "scene", C_ulBit(GLM_C_lImageBehind) | C_ulLights, C_ulScene | C_ulDepths, 0, 0, NULL, GLM_fn_vRecordScenePass },
+    { "ripple", 0, C_ulBit(GLM_C_lImageRipple), 0, 0, GLM_fn_bIsRippleWanted, GLM_fn_vRecordRipples },
+    { "scene", C_ulBit(GLM_C_lImageBehind) | C_ulLights | C_ulBit(GLM_C_lImageRipple), C_ulScene | C_ulDepths, 0, 0, NULL, GLM_fn_vRecordScenePass },
     { "motion", C_ulBit(GLM_C_lImageDepth), C_ulBit(GLM_C_lImageMotion), 0, 0, GLM_fn_bIsMotionWanted, GLM_fn_vRecordMotionPass },
     { "mirror", C_ulBit(GLM_C_lImageScene), C_ulBit(GLM_C_lImageMirror), 0, 0, GLM_fn_bIsMirrorWanted, GLM_fn_vRecordMirrorPass },
-    { "blended", C_ulLights | C_ulDepths | C_ulBit(GLM_C_lImageMirror), C_ulScene, C_ulScene, 0, GLM_fn_bIsBlendedWanted, GLM_fn_vRecordBlendedPass },
+    { "below", C_ulBit(GLM_C_lImageScene), C_ulBit(GLM_C_lImageBelow), 0, 0, GLM_fn_bIsNaturalWanted, GLM_fn_vRecordBelow },
+    { "blended", C_ulLights | C_ulDepths | C_ulBit(GLM_C_lImageMirror) | C_ulBit(GLM_C_lImageRipple) | C_ulBit(GLM_C_lImageBelow), C_ulScene, C_ulScene, 0, GLM_fn_bIsBlendedWanted, GLM_fn_vRecordBlendedPass },
     { "steady", C_ulBit(GLM_C_lImageScene) | C_ulBit(GLM_C_lImageMotion) | C_ulBit(GLM_C_lImageDepth), 0, 0, 0, GLM_fn_bIsSteadyWanted, GLM_fn_vRecordSteady },  /* its own two images, by turns */
     { "bloom", C_ulBit(GLM_C_lImageScene), 0, 0, 0, GLM_fn_bIsBloomWanted, GLM_fn_vRecordBloomPass },    /* its own images: between its steps */
     { "output", C_ulBit(GLM_C_lImageScene) | C_ulBit(GLM_C_lImageShadow) | C_ulBit(GLM_C_lImageBloom) | C_ulMotions, 0, 0, 0, NULL, GLM_fn_vRecordOutputPass },
@@ -1919,7 +2279,7 @@ long GLM_fn_bMakeScene(const GLM_tdstHandOver *_p_stFrame)
         return 0;
     }
     if ( !GLM_fn_bMakeData() || !GLM_fn_bOpenImages() || !GLM_fn_bMakeImages(_p_stFrame) || !GLM_fn_bMakePipelines(_p_stFrame)
-         || !GLM_fn_bMakeShadows() || !GLM_fn_bMakeGlows() || !GLM_fn_bSetSceneMaps()
+         || !GLM_fn_bMakeShadows() || !GLM_fn_bMakeGlows() || !GLM_fn_bMakeRipples() || !GLM_fn_bSetSceneMaps()
          || !GLM_fn_bMakeMotion(_p_stFrame, C_lSceneColorFormat, C_lSceneDepthFormat)
          || !GLM_fn_bMakeSteady(_p_stFrame) )
     {
@@ -1939,6 +2299,7 @@ long GLM_fn_bDrawScene(const GLM_tdstHandOver *_p_stFrame, struct GLD_tdstViewpo
     const SCT_tdstScene *p_stScene = SCT_fn_p_stGetScene();
     GLM_tdstFrame *p_stData = &GLM_gs_a_stFrame[_p_stFrame->lFrame];
     GLM_tdstView stView;
+    float xNorth = 0.0f;
     float a2_xAside[2];
 
     if ( !GLM_fn_bMakeScene(_p_stFrame) )
@@ -1964,14 +2325,20 @@ long GLM_fn_bDrawScene(const GLM_tdstHandOver *_p_stFrame, struct GLD_tdstViewpo
         stView.a4_xUp[1] = stTop.xY - stOrigin.xY;
         stView.a4_xUp[2] = stTop.xZ - stOrigin.xZ;
         stView.a4_xUp[3] = -(stView.a4_xUp[0] * stOrigin.xX + stView.a4_xUp[1] * stOrigin.xY + stView.a4_xUp[2] * stOrigin.xZ);
+        GLM_fn_vPlaceWater(stView.a4_xEast, &xNorth, &stView.a4_xWaveAmplitude[3], p_stScene, stView.a4_xUp);
     }
     stView.a4_xTarget[0] = _p_stFrame->stViewport.xWidth / _p_stFrame->xScreenWidth;
     stView.a4_xTarget[1] = _p_stFrame->stViewport.xHeight / _p_stFrame->xScreenHeight;
     stView.a4_xTarget[2] = _p_stFrame->stViewport.xLeft;
     stView.a4_xTarget[3] = _p_stFrame->stViewport.xTop;
     memcpy(p_stData->p_ucMapped, &stView, sizeof(stView));
-    GLM_gs_bReadsDepth = GLM_gs_bAboveWhite = GLM_gs_bRestless = GLM_gs_bMirror = 0;
+    GLM_gs_bReadsDepth = GLM_gs_bAboveWhite = GLM_gs_bRestless = GLM_gs_bMirror = GLM_gs_bNatural = GLM_gs_bRipples = 0;
+    memset(GLM_gs_a16_a4_xFall, 0, sizeof(GLM_gs_a16_a4_xFall));
+    GLM_gs_a16_a4_xFall[C_lMaxFalls][1] = (float)GLM_fn_bRichWater();
+    GLM_gs_a16_a4_xFall[C_lMaxFalls][2] = xNorth;
+    GLM_gs_lNbFalls = 0;
     GLM_gs_lNbCalls = p_stScene != NULL ? GLM_fn_lCollect(p_stData, p_stScene, &stView, _p_stVpt) : 0;
+    memcpy(((GLM_tdstView *)p_stData->p_ucMapped)->a16_a4_xFall, GLM_gs_a16_a4_xFall, sizeof(GLM_gs_a16_a4_xFall));
     SDL_qsort(GLM_gs_a_stCall, (size_t)GLM_gs_lNbCalls, sizeof(GLM_gs_a_stCall[0]), GLM_fn_iCompareCalls);
     if ( p_stScene != NULL )
     {
@@ -1985,6 +2352,7 @@ long GLM_fn_bDrawScene(const GLM_tdstHandOver *_p_stFrame, struct GLD_tdstViewpo
     }
     GLM_gs_bReadsDepth = GLM_gs_bReadsDepth && GLM_gs_lNbBlended != 0;
     GLM_gs_bMirror = GLM_gs_bMirror && GLM_gs_bReadsDepth;
+    GLM_gs_bNatural = GLM_gs_bNatural && GLM_gs_bReadsDepth;
     if ( GLM_gs_bReadsDepth || GLM_fn_bIsMotionWanted(_p_stFrame) )
     {
         GLM_fn_vWriteDepth(_p_stFrame);

@@ -24,6 +24,9 @@ struct GLI_tdstTexture_;
 #define GLI_C_lSurfaceAutumn    9       /* GLI_C_lSurfaceGrass, all of it, but brown */
 #define GLI_C_lSurfaceSand      10      /* dry ground that keeps footprints */
 #define GLI_C_lSurfaceMud       11
+#define GLI_C_lSurfaceSwamp     12      /* GLI_C_lSurfaceWater, slow and murky */
+#define GLI_C_lSurfaceFall      13      /* a waterfall's sheets */
+#define M_bSurfaceIsWater(l)    ((l) == GLI_C_lSurfaceWater || (l) == GLI_C_lSurfaceSwamp)
 #define M_bSurfaceGrows(l)      ((l) == GLI_C_lSurfaceGrass || ((l) >= GLI_C_lSurfaceMoss && (l) <= GLI_C_lSurfaceAutumn))
 
 /* the heights in its alpha */

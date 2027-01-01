@@ -241,7 +241,7 @@ static long GLM_fn_lKindOfFaces(const GLI_tdstSceneMaterial *_p_stMaterial)
     const GLI_tdstTextureLook *p_stLook = GLM_fn_p_stGrassTexture(_p_stMaterial);
 
     /* GLI_C_lSurfaceWet is stone: a temple's wall that leans over the ground does not drown it */
-    if ( p_stLook != NULL && p_stLook->lSurface == GLI_C_lSurfaceWater )
+    if ( p_stLook != NULL && M_bSurfaceIsWater(p_stLook->lSurface) )
     {
         return C_lFaceWater;
     }

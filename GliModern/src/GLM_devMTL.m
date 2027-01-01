@@ -32,13 +32,16 @@ SDL_COMPILE_TIME_ASSERT(GLM_frames, GLM_C_lNbFrames == C_lMTLNbFrames);
 #define C_lPlaceDepth       7
 #define C_lPlaceMirror      8
 #define C_lPlaceShadow      9
-#define C_lPlaceWhole       10      /* three: GLM_fn_vDrawWhole's */
-#define C_lPlaceSamplers    13      /* samplers: four, the driver's */
-#define C_lPlaceGlowSampler 14      /* two */
-#define C_lPlaceMirrorSampler 15
-#define C_lPlaceShadowSampler 16
-#define C_lPlaceLinear      17
-#define C_lNbPlaces         18
+#define C_lPlaceRipple      10
+#define C_lPlaceBelow       11
+#define C_lPlaceWhole       12      /* three: GLM_fn_vDrawWhole's */
+#define C_lPlaceSamplers    15      /* samplers: four, the driver's */
+#define C_lPlaceGlowSampler 16      /* two */
+#define C_lPlaceMirrorSampler 17
+#define C_lPlaceShadowSampler 18
+#define C_lPlaceLinear      19
+#define C_lPlaceBelowSampler 20
+#define C_lNbPlaces         21
 
 static const struct
 {
@@ -50,10 +53,11 @@ static const struct
     { "& w [[buffer(", C_lPlaceConstants }, { "& m [[buffer(", C_lPlaceConstants }, { "& t [[buffer(", C_lPlaceConstants }, { "& p [[buffer(", C_lPlaceConstants },
     { " u_Texture [[texture(", C_lPlaceTexture }, { " u_a_Glow [[texture(", C_lPlaceGlows }, { " u_Depth [[texture(", C_lPlaceDepth },
     { " u_Mirror [[texture(", C_lPlaceMirror }, { " u_ShadowMap [[texture(", C_lPlaceShadow },
+    { " u_Ripple [[texture(", C_lPlaceRipple }, { " u_Below [[texture(", C_lPlaceBelow },
     { " u_Image [[texture(", C_lPlaceWhole }, { " u_Scene [[texture(", C_lPlaceWhole },
     { " u_Motion [[texture(", C_lPlaceWhole + 1 }, { " u_Bloom [[texture(", C_lPlaceWhole + 1 }, { " u_Last [[texture(", C_lPlaceWhole + 2 },
     { " u_a_Sampler [[sampler(", C_lPlaceSamplers }, { " u_a_GlowSmplr [[sampler(", C_lPlaceGlowSampler }, { " u_MirrorSmplr [[sampler(", C_lPlaceMirrorSampler },
-    { " u_ShadowMapSmplr [[sampler(", C_lPlaceShadowSampler }, { " u_Linear [[sampler(", C_lPlaceLinear }
+    { " u_ShadowMapSmplr [[sampler(", C_lPlaceShadowSampler }, { " u_Linear [[sampler(", C_lPlaceLinear }, { " u_BelowSmplr [[sampler(", C_lPlaceBelowSampler }
 };
 
 static const char *const GLM_gs_a_szShader[GLM_C_lNbShaders] =
@@ -62,7 +66,8 @@ static const char *const GLM_gs_a_szShader[GLM_C_lNbShaders] =
     GLM_gs_a_cImageVertex, GLM_gs_a_cGlowFragment, GLM_gs_a_cImageVertex, GLM_gs_a_cImageFragment, GLM_gs_a_cToneFragment, GLM_gs_a_cBloomFragment,
     GLM_gs_a_cShowFragment, GLM_gs_a_cSteadyFragment, GLM_gs_a_cEnlargeFragment, GLM_gs_a_cImageVertex, GLM_gs_a_cStillFragment,
     GLM_gs_a_cMovedVertex, GLM_gs_a_cMovedFragment, GLM_gs_a_cRestlessVertex, GLM_gs_a_cRestlessFragment, GLM_gs_a_cGrassVertex, GLM_gs_a_cGrassFragment,
-    GLM_gs_a_cPrintVertex, GLM_gs_a_cPrintFragment
+    GLM_gs_a_cPrintVertex, GLM_gs_a_cPrintFragment,
+    GLM_gs_a_cRippleFragment
 };
 
 typedef struct GLM_tdstShader_
@@ -113,7 +118,7 @@ static GLM_tdstSceneRoom        GLM_gs_stRoom;
 static id<MTLBuffer>            GLM_gs_a_hScene[C_lMTLNbFrames];
 static id<MTLTexture>           GLM_gs_a_hTexture[C_lNbSlots];  /* this frame's, not retained: the engine's own */
 static long                     GLM_gs_lFirstSampler = 0;
-static long                     GLM_gs_lSceneDepth = GLM_C_lNoImage, GLM_gs_lSceneMirror = GLM_C_lNoImage;
+static long                     GLM_gs_lSceneDepth = GLM_C_lNoImage, GLM_gs_lSceneMirror = GLM_C_lNoImage, GLM_gs_lSceneBelow = GLM_C_lNoImage;
 
 /* written by the CPU, not sent yet (GLM_fn_p_vFillBuffer) */
 static id<MTLBuffer>            GLM_gs_hFilled = nil;
@@ -766,6 +771,8 @@ static void GLM_fn_vSendScene(GLM_tdxHandleToPipeline _hPipeline)
     GLM_fn_vSendTexture(a_lIndex, C_lPlaceGlows, GLM_fn_hGetImage(GLM_C_lImageGlowWay), 1);
     GLM_fn_vSendTexture(a_lIndex, C_lPlaceDepth, GLM_fn_hGetImage(GLM_gs_lSceneDepth), 0);
     GLM_fn_vSendTexture(a_lIndex, C_lPlaceMirror, GLM_fn_hGetImage(GLM_gs_lSceneMirror), 0);
+    GLM_fn_vSendTexture(a_lIndex, C_lPlaceRipple, GLM_fn_hGetImage(GLM_C_lImageRipple), 0);
+    GLM_fn_vSendTexture(a_lIndex, C_lPlaceBelow, GLM_fn_hGetImage(GLM_gs_lSceneBelow), 0);
     GLM_fn_vSendTexture(a_lIndex, C_lPlaceShadow, GLM_fn_hGetImage(GLM_C_lImageShadow), 0);
     for ( i = 0 ; i < 3 ; i++ )
     {
@@ -780,6 +787,7 @@ static void GLM_fn_vSendScene(GLM_tdxHandleToPipeline _hPipeline)
     GLM_fn_vSendSampler(a_lIndex, C_lPlaceMirrorSampler, GLM_gs_hImageSampler, 0);
     GLM_fn_vSendSampler(a_lIndex, C_lPlaceShadowSampler, GLM_gs_hShadowSampler, 0);
     GLM_fn_vSendSampler(a_lIndex, C_lPlaceLinear, GLM_gs_hImageSampler, 0);
+    GLM_fn_vSendSampler(a_lIndex, C_lPlaceBelowSampler, GLM_gs_hImageSampler, 0);
 }
 
 static void GLM_fn_vPrepareDraw(void)
@@ -918,11 +926,12 @@ long GLM_fn_lSetSceneTexture(long _lFrame, const struct GLI_tdstTexture_ *_p_stT
     return p_stMTL->lSlot;
 }
 
-void GLM_fn_vSetSceneDepth(long _lFrame, long _lDepth, long _lMirror)
+void GLM_fn_vSetSceneDepth(long _lFrame, long _lDepth, long _lMirror, long _lBelow)
 {
     (void)_lFrame;
     GLM_gs_lSceneDepth = _lDepth;
     GLM_gs_lSceneMirror = _lMirror;
+    GLM_gs_lSceneBelow = _lBelow;
 }
 
 void GLM_fn_vCloseSceneData(void)
@@ -935,7 +944,7 @@ void GLM_fn_vCloseSceneData(void)
         GLM_gs_a_hScene[i] = nil;
     }
     memset(GLM_gs_a_hTexture, 0, sizeof(GLM_gs_a_hTexture));
-    GLM_gs_lSceneDepth = GLM_gs_lSceneMirror = GLM_C_lNoImage;
+    GLM_gs_lSceneDepth = GLM_gs_lSceneMirror = GLM_gs_lSceneBelow = GLM_C_lNoImage;
 }
 
 /*----------------------------------------------------------------------------------------*/
