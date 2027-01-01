@@ -116,7 +116,8 @@ def decode(t):
     data = t[o + 16:o + 16 + size - 8]
     if fmt == 4:
         cb = np.frombuffer(data[:2048], dtype="<u2").reshape(256, 4)
-        idx = np.frombuffer(data[len(data) - (w // 2) * (h // 2):], dtype=np.uint8)
+        o = 2048 + 1 + ((w // 2) * (h // 2) - 1) // 3          # behind the smaller levels; 10 more bytes follow
+        idx = np.frombuffer(data[o:o + (w // 2) * (h // 2)], dtype=np.uint8)
         e = idx[twiddle(w // 2, h // 2)]                       # (h/2, w/2) codebook entries
         k = twiddle(2, 2)                                      # texel of a 2x2 entry
         v = cb[np.repeat(np.repeat(e, 2, 0), 2, 1), np.tile(k, (h // 2, w // 2))]
