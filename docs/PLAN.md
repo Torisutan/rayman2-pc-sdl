@@ -361,8 +361,9 @@ comes first and clears the target itself: ending a pass and going on with it cos
 ## Skins
 
 A body part's geometry is swapped as it is drawn; the engine's objects stay the original's, for
-collisions, morphs and scripts. `GLI/GLI_skins.c` keeps the loaded objects that are parts of Rayman,
-found by their textures' names (`textures_personnages\divers\ray_...`: a level may have parts of its own), and answers what is drawn
+collisions, morphs and scripts. `GLI/GLI_skins.c` keeps the loaded objects that are parts of a character,
+found by their textures' names (`textures_personnages\divers\...`, Rayman's `ray_...`: a level may have
+parts of its own), and answers what is drawn
 for an object. Two places ask it: the draw (`GLI/VisuaSet.c`) and the modern renderer's list
 (`SCT/SctScene.c`), so all renderers show the same. A skin is freed with the level block of the object it
 stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `original` (default) or `smooth`.
@@ -371,6 +372,22 @@ stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `origin
   16 for one, fewer pieces where that would be over 2500 points. The original's points keep their places and
   their numbers; baked light, normals and UVs run straight between them (the curved normals of PN triangles made
   spots on Rayman's brow and soles).
+- **Smooth NPCs** (`SmoothNPCs` in ubi.ini, 0 by default; Port Options, Display): the same for everyone else but the robots:
+  the objects with a texture of the folder `textures_personnages\divers`, unless one is a robot's by the start of its name (the pirates,
+  Razorbeard, his machine, the walking one, the barrels with a gun), and some others': the crystal arms of the guardian Axel, Murfy's head
+  (his eyes are another object that stands on it, and a rounder one hid the pupils), and the head of the bonus level's fairy (a rounder one came
+  through the hat), and what is flat: the butterflies, and the wings and tail of the bird. Their heads asked for two things more, which Rayman's
+  parts are made without, so his are the same as before. Nothing rises over an element with holes or a see-through one that lies close
+  on the part (the eyes of a Globox's child, Ly's ears): the triangles under it stay flat. And points nearer to each
+  other than a hundredth of the part's radius bend their edges alike: the lips of a shut mouth are two edges that almost touch. An edge with the same normal at both ends stays straight (a flat sheet).
+  The crab's back is open below: that rim is a curve through its points (`GLI_C_ucSmoothRim`), but for sharp corners. It is asked for the crab only:
+  elsewhere another part meets the rim.
+  A morph's copy (the whale's body swims by them, Uglette's talks) has a skin that is moved between the two parts': the end is made again
+  with the start's triangles, so both have the same points. Rayman's morphs are still drawn as the original's.
+- **The shell** (on legs and as the rocket, `textures_metaux\obus...`), with the same switch: PN triangles keep its six corners, so it is
+  turned instead (`GLI_fn_p_stMakeShellObject`, 64 triangles for one). Its points are two rings and a nose; round about, each
+  point goes from the hexagon to the circle through its corners, and lengthwise the radius follows a curve through the three. A
+  part that is not built that way (its feet) gets curved triangles as the others.
 - An element of a copy has 768 triangles at most: the clipping of the original renderer has room for about 1000
   and does not look.
 - He stays rounder while he is see-through (after a hit). The lists such triangles are sorted in have 16384 places for it, the

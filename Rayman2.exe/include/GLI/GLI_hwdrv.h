@@ -114,5 +114,9 @@ void GLI_fn_vHwMatrixOfPosition(GLI_tdstHwMatrix *p_stMatrix, struct POS_stCompl
 void GLI_fn_vHwClearMorphs(void);
 void GLI_fn_vHwSetMorph(GEO_tdstGeometricObject *p_stMorph, GEO_tdstGeometricObject *p_stStart,
                         GEO_tdstGeometricObject *p_stEnd, MTH_tdxReal xRatio, long bWaiting);
+
+/* What a morph copy is made from in this frame; 0: the object is none */
+long GLI_fn_bHwGetMorph(const GEO_tdstGeometricObject *p_stMorph, GEO_tdstGeometricObject **p_p_stStart,
+                        GEO_tdstGeometricObject **p_p_stEnd, MTH_tdxReal *p_xRatio);
 #endif /* RAYMAN2_WIDE_LEVELS */
 

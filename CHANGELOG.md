@@ -17,6 +17,10 @@ not listed here.
   (unbelievableflavour).
 - **New: Footprints** (Port Options; needs Modern graphics; off by default): Rayman's feet leave prints in sand and in the mud of the
   marshes, a shallow dent for each step. They fade within 30 seconds in sand and 20 in mud. It can be switched during play.
+- **New: Smooth NPCs** (Port Options, Display; 64-bit version, every renderer; off by default): Ly, Globox and the other friends, people and
+  animals get rounder parts, made from the original's as the game runs. The robots keep their plates, the guardian Axel his crystal arms, Murfy and the bonus fairy their faces;
+  the walking shell and the rocket Rayman rides get a round body. It is apart from Rayman's skin and can be switched during
+  play (unbelievableflavour).
 
 ## v0.10.0 (2027-01-01)
 

@@ -10,6 +10,9 @@
   No cracks: the points on an edge depend on the edge's two ends only, taken in one order, and
   points of the original at the same place count as one there, with the sum of their normals.
   Where that sum is short (the two sides of a sheet, a sharp fold) the edge stays straight.
+  So do the edges of a triangle whose patch would rise over an element that is to stay in sight
+  (GLI_C_ucSmoothInSight) and lies close above it: the eyes on a Globox's head, the ear on Ly's hair.
+  A shell is turned instead (GLI_fn_p_stMakeShellObject): round about a circle, lengthwise a curve.
  =======================================================================================
  */
 
@@ -23,6 +26,27 @@
 #define C_xMaxBend          0.5f    /* how far an end's normal may lean along the edge */
 #define C_xMinRise          0.002f  /* of the object's radius: a copy that rises less is not worth it */
 
+#define C_xMinParallel      0.9999f /* the cosine between the normals of an edge that does not turn */
+
+#define C_xMinRimTurn       0.25f   /* the cosine of the turn of a rim at a point: less is a corner that stays */
+
+#define C_lCoverSteps       8       /* a face to be kept in sight is looked at in the points of a grid of so many pieces, 45 */
+#define C_lMinCovered       12      /* so many of them: fewer are the root of something that stands on the surface */
+
+#define C_lMinShellSides    5
+#define C_xShellBack        1.8f    /* how late the line of a shell falls off to its tail, and to its nose: 1 is a cone, */
+#define C_xShellNose        1.45f   /* and both more than 1, so there is no fold at its thickest place */
+#define C_xShellOff         0.03f   /* of the object's radius: how far its points may be from where they belong */
+
+/* A shell lies along z: two rings of points, the tail's and the thickest, and the point of its nose */
+typedef struct tdstShell_
+{
+    MTH_tdxReal xX, xY;             /* its axis */
+    MTH_tdxReal xTail, xThick, xNose;                   /* their places along z */
+    MTH_tdxReal xTailRadius, xThickRadius;
+    MTH_tdxReal xFirstAngle, xStep;                     /* of the rings' points */
+} tdstShell;
+
 /* an edge that is cut: its points follow lFirst, from a2_xEnd[0] to a2_xEnd[1] */
 typedef struct tdstCutEdge_
 {
@@ -35,10 +59,15 @@ typedef struct tdstWork_
     const GEO_tdstGeometricObject *p_stFrom;
     GLI_tdstSmoothObject *p_stTo;
     long                  lSegments;
+    const tdstShell       *p_stShell;   /* NULL: the normals bend the copy; else it is turned round */
+    MTH_tdxReal           xNear;        /* points so near to each other have one normal to bend by */
     ACP_tdxIndex          *d_xPlace;    /* the first point at the same place */
     MTH3D_tdstVector      *d_stBend;    /* the normal there, 0: none */
     tdstCutEdge           *d_stStraight; /* edges of the kept elements, by place: they are not bent */
     long                  lNbStraight;
+    MTH3D_tdstVector      *d_stRim;     /* by place, GLI_C_ucSmoothRim: the way a rim runs there, 0: none, or a corner */
+    tdstCutEdge           *d_stRimEdge; /* the rim's edges, by place */
+    long                  lNbRimEdges;
     tdstCutEdge           *d_stEdge;    /* the edges that are cut, by point */
     long                  lNbEdges;
     long                  lNbPoints;
@@ -86,6 +115,24 @@ static tdstCutEdge *fn_p_stFindEdge(tdstCutEdge *_d_stEdge, long _lNb, ACP_tdxIn
     return NULL;
 }
 
+/* How far the object's points are from the centre of its sphere, at most */
+static MTH_tdxReal fn_xGetRadius(const GEO_tdstGeometricObject *_p_stObject)
+{
+    MTH_tdxReal xRadius2 = 0.0f, xDistance2;
+    long i;
+
+    for (i = 0; i < _p_stObject->xNbPoints; i++)
+    {
+        MTH3D_tdstVector stOffset = _p_stObject->d_stListOfPoints[i];
+
+        fn_vAddScaled(&stOffset, -1.0f, &_p_stObject->xBoudingSphereCenter);
+        xDistance2 = fn_xDot(&stOffset, &stOffset);
+        if (xDistance2 > xRadius2)
+            xRadius2 = xDistance2;
+    }
+    return sqrtf(xRadius2);
+}
+
 /* The points at one place, and the normal its edges bend by */
 static void fn_vFindPlaces(tdstWork *_p_stWork)
 {
@@ -112,11 +159,12 @@ static void fn_vFindPlaces(tdstWork *_p_stWork)
 
         if (_p_stWork->d_xPlace[i] != i)
             continue;
-        for (j = i; j < p_stFrom->xNbPoints; j++)
+        for (j = _p_stWork->xNear > 0.0f ? 0 : i; j < p_stFrom->xNbPoints; j++)
         {
-            MTH3D_tdstVector stNormal = p_stFrom->d_stListOfPointsNormals[j];
+            MTH3D_tdstVector stNormal = p_stFrom->d_stListOfPointsNormals[j], stOffset = p_stFrom->d_stListOfPoints[j];
 
-            if (_p_stWork->d_xPlace[j] != i || !fn_bNormalize(&stNormal))
+            fn_vAddScaled(&stOffset, -1.0f, &p_stFrom->d_stListOfPoints[i]);
+            if ((_p_stWork->d_xPlace[j] != i && !(fn_xDot(&stOffset, &stOffset) < _p_stWork->xNear * _p_stWork->xNear)) || !fn_bNormalize(&stNormal))
                 continue;
             fn_vAddScaled(&stSum, 1.0f, &stNormal);
             lNb++;
@@ -138,10 +186,84 @@ static void fn_vEdgeControl(const tdstWork *_p_stWork, ACP_tdxIndex _xA, ACP_tdx
     fn_vAddScaled(_p_stControl, 1.0f / 3.0f, &stEdge);
     if (fn_p_stFindEdge(_p_stWork->d_stStraight, _p_stWork->lNbStraight, _xA, _xB) != NULL)
         return;
+    if (fn_xDot(&_p_stWork->d_stRim[_xA], &_p_stWork->d_stRim[_xA]) > 0.0f
+     && fn_p_stFindEdge(_p_stWork->d_stRimEdge, _p_stWork->lNbRimEdges, _xA, _xB) != NULL)
+    {
+        /* along the rim, and still bent by the normal there */
+        MTH3D_tdstVector stWay = _p_stWork->d_stRim[_xA];
+
+        fn_vAddScaled(&stWay, -fn_xDot(&stWay, &_p_stWork->d_stBend[_xA]), &_p_stWork->d_stBend[_xA]);
+        if (fn_bNormalize(&stWay))
+        {
+            *_p_stControl = *p_stA;
+            fn_vAddScaled(_p_stControl, (fn_xDot(&stWay, &stEdge) < 0.0f ? -1.0f : 1.0f) / 3.0f * sqrtf(fn_xDot(&stEdge, &stEdge)), &stWay);
+            return;
+        }
+    }
+    /* one normal at both ends, and not across the edge: it would bend to one side and back to the other */
+    if (_p_stWork->xNear > 0.0f && fn_xDot(&_p_stWork->d_stBend[_xA], &_p_stWork->d_stBend[_xB]) > C_xMinParallel)
+        return;
     xLean = fn_xDot(&stEdge, &_p_stWork->d_stBend[_xA]);
     xLimit = C_xMaxBend * sqrtf(fn_xDot(&stEdge, &stEdge));
     xLean = xLean > xLimit ? xLimit : xLean < -xLimit ? -xLimit : xLean;
     fn_vAddScaled(_p_stControl, -xLean / 3.0f, &_p_stWork->d_stBend[_xA]);
+}
+
+static long fn_bIsTailNormal(const MTH3D_tdstVector *_p_stNormal)
+{
+    return _p_stNormal->xZ < -C_xMinParallel;
+}
+
+/* The radius of a shell at a place along z, and how fast it grows there */
+static MTH_tdxReal fn_xShellRadius(const tdstShell *_p_stShell, MTH_tdxReal _xZ, MTH_tdxReal *_p_xGrowth)
+{
+    long bNose = _xZ > _p_stShell->xThick;
+    MTH_tdxReal xLength = bNose ? _p_stShell->xNose - _p_stShell->xThick : _p_stShell->xThick - _p_stShell->xTail;
+    MTH_tdxReal xFall = bNose ? _p_stShell->xThickRadius : _p_stShell->xThickRadius - _p_stShell->xTailRadius;
+    MTH_tdxReal xPower = bNose ? C_xShellNose : C_xShellBack;
+    MTH_tdxReal xAway = fabsf(_xZ - _p_stShell->xThick) / xLength;
+
+    xAway = xAway > 1.0f ? 1.0f : xAway;
+    *_p_xGrowth = (bNose ? -1.0f : 1.0f) * xFall * xPower * powf(xAway, xPower - 1.0f) / xLength;
+    return _p_stShell->xThickRadius - xFall * powf(xAway, xPower);
+}
+
+/* From a point on a flat side or on the flat tail to the round shell; a side's normal _p_stNormal becomes the round one's */
+static void fn_vTurnPoint(const tdstShell *_p_stShell, MTH3D_tdstVector *_p_stPoint, MTH3D_tdstVector *_p_stNormal)
+{
+    MTH_tdxReal xX = _p_stPoint->xX - _p_stShell->xX, xY = _p_stPoint->xY - _p_stShell->xY, xFlat = sqrtf(xX * xX + xY * xY);
+    MTH_tdxReal xAngle, xEdge, xStraight, xRound, xGrowth, xT;
+
+    if (xFlat < 1e-6f)
+        return;
+    xAngle = atan2f(xY, xX) - _p_stShell->xFirstAngle;
+    xAngle -= _p_stShell->xStep * floorf(xAngle / _p_stShell->xStep);
+    xEdge = cosf(0.5f * _p_stShell->xStep) / cosf(xAngle - 0.5f * _p_stShell->xStep);
+    if (_p_stPoint->xZ > _p_stShell->xThick)
+        xStraight = _p_stShell->xThickRadius * (_p_stShell->xNose - _p_stPoint->xZ) / (_p_stShell->xNose - _p_stShell->xThick);
+    else
+    {
+        xT = (_p_stPoint->xZ - _p_stShell->xTail) / (_p_stShell->xThick - _p_stShell->xTail);
+        xStraight = (1.0f - xT) * _p_stShell->xTailRadius + xT * _p_stShell->xThickRadius;
+    }
+    if (!(xStraight > 0.0f))
+        return;
+    xRound = fn_xShellRadius(_p_stShell, _p_stPoint->xZ, &xGrowth) / (xStraight * xEdge);
+    if (fn_bIsTailNormal(_p_stNormal))
+    {
+        /* only the rim moves out: the round flame painted in the middle stays round */
+        xT = xFlat / (xStraight * xEdge);
+        if (xT < C_xMinParallel)    /* the rim itself as the side has it, to the last bit */
+            xRound = 1.0f + (xRound - 1.0f) * powf(xT, 8.0f);
+    }
+    _p_stPoint->xX = _p_stShell->xX + xX * xRound;
+    _p_stPoint->xY = _p_stShell->xY + xY * xRound;
+    if (fn_bIsTailNormal(_p_stNormal))
+        return;
+    _p_stNormal->xX = xX / xFlat;
+    _p_stNormal->xY = xY / xFlat;
+    _p_stNormal->xZ = -xGrowth;
+    fn_bNormalize(_p_stNormal);
 }
 
 /* A new point of the copy from the corners' weights: its place _p_stPoint. Its normal runs straight
@@ -153,7 +275,7 @@ static void fn_vSetPoint(tdstWork *_p_stWork, long _lPoint, const ACP_tdxIndex *
     const GEO_tdstGeometricObject *p_stFrom = _p_stWork->p_stFrom;
     GEO_tdstGeometricObject *p_stTo = &_p_stWork->p_stTo->stObject;
     GLI_tdstSmoothSource *p_stSource = &_p_stWork->p_stTo->d_stSource[_lPoint];
-    MTH3D_tdstVector stNormal = { 0.0f, 0.0f, 0.0f }, stFlat = { 0.0f, 0.0f, 0.0f };
+    MTH3D_tdstVector stNormal = { 0.0f, 0.0f, 0.0f }, stFlat = { 0.0f, 0.0f, 0.0f }, stPoint = *_p_stPoint;
     MTH_tdxReal xRise;
     long i;
 
@@ -169,9 +291,14 @@ static void fn_vSetPoint(tdstWork *_p_stWork, long _lPoint, const ACP_tdxIndex *
     }
     if (!fn_bNormalize(&stNormal))
         stNormal = p_stFrom->d_stListOfPointsNormals[_a3_xCorner[0]];
-    p_stTo->d_stListOfPoints[_lPoint] = *_p_stPoint;
+    if (_p_stWork->p_stShell != NULL)
+    {
+        stPoint = stFlat;
+        fn_vTurnPoint(_p_stWork->p_stShell, &stPoint, &stNormal);
+    }
+    p_stTo->d_stListOfPoints[_lPoint] = stPoint;
     p_stTo->d_stListOfPointsNormals[_lPoint] = stNormal;
-    fn_vAddScaled(&stFlat, -1.0f, _p_stPoint);
+    fn_vAddScaled(&stFlat, -1.0f, &stPoint);
     xRise = sqrtf(fn_xDot(&stFlat, &stFlat));
     if (xRise > _p_stWork->xRise)
         _p_stWork->xRise = xRise;
@@ -224,43 +351,66 @@ static ACP_tdxIndex fn_xEdgePoint(tdstWork *_p_stWork, ACP_tdxIndex _xA, ACP_tdx
     return (ACP_tdxIndex)(p_stEdge->lFirst + (p_stEdge->a2_xEnd[0] == _xA ? _lStep : _p_stWork->lSegments - _lStep) - 1);
 }
 
-/* The points inside a triangle's patch; the first one's index, the others follow row by row */
-static long fn_lMakeInside(tdstWork *_p_stWork, const ACP_tdxIndex *_a3_xCorner)
+/* A triangle's patch: the control points of its edges, and the middle one */
+typedef struct tdstPatch_
 {
-    const MTH3D_tdstVector *d_stPoint = _p_stWork->p_stFrom->d_stListOfPoints;
-    MTH3D_tdstVector a3_a2_stControl[3][2], stMiddle = { 0.0f, 0.0f, 0.0f };
-    MTH_tdxReal xN = (MTH_tdxReal)_p_stWork->lSegments;
-    long lFirst = _p_stWork->lNbPoints, i, j, lCorner;
+    MTH3D_tdstVector a3_stCorner[3], a3_a2_stControl[3][2], stMiddle;
+} tdstPatch;
 
+static void fn_vMakePatch(const tdstWork *_p_stWork, const ACP_tdxIndex *_a3_xCorner, tdstPatch *_p_stPatch)
+{
+    long i;
+
+    memset(&_p_stPatch->stMiddle, 0, sizeof(_p_stPatch->stMiddle));
     for (i = 0; i < 3; i++)
     {
         ACP_tdxIndex xA = _p_stWork->d_xPlace[_a3_xCorner[i]], xB = _p_stWork->d_xPlace[_a3_xCorner[(i + 1) % 3]];
 
-        fn_vEdgeControl(_p_stWork, xA, xB, &a3_a2_stControl[i][0]);
-        fn_vEdgeControl(_p_stWork, xB, xA, &a3_a2_stControl[i][1]);
-        fn_vAddScaled(&stMiddle, 0.25f, &a3_a2_stControl[i][0]);
-        fn_vAddScaled(&stMiddle, 0.25f, &a3_a2_stControl[i][1]);
-        fn_vAddScaled(&stMiddle, -1.0f / 6.0f, &d_stPoint[_a3_xCorner[i]]);
+        _p_stPatch->a3_stCorner[i] = _p_stWork->p_stFrom->d_stListOfPoints[_a3_xCorner[i]];
+        fn_vEdgeControl(_p_stWork, xA, xB, &_p_stPatch->a3_a2_stControl[i][0]);
+        fn_vEdgeControl(_p_stWork, xB, xA, &_p_stPatch->a3_a2_stControl[i][1]);
+        fn_vAddScaled(&_p_stPatch->stMiddle, 0.25f, &_p_stPatch->a3_a2_stControl[i][0]);
+        fn_vAddScaled(&_p_stPatch->stMiddle, 0.25f, &_p_stPatch->a3_a2_stControl[i][1]);
+        fn_vAddScaled(&_p_stPatch->stMiddle, -1.0f / 6.0f, &_p_stPatch->a3_stCorner[i]);
     }
+}
+
+static MTH3D_tdstVector fn_stPatchPoint(const tdstPatch *_p_stPatch, const MTH_tdxReal *_a3_xWeight)
+{
+    MTH3D_tdstVector stPoint = { 0.0f, 0.0f, 0.0f };
+    long lCorner;
+
+    for (lCorner = 0; lCorner < 3; lCorner++)
+    {
+        MTH_tdxReal xA = _a3_xWeight[lCorner], xB = _a3_xWeight[(lCorner + 1) % 3];
+
+        fn_vAddScaled(&stPoint, xA * xA * xA, &_p_stPatch->a3_stCorner[lCorner]);
+        fn_vAddScaled(&stPoint, 3.0f * xA * xA * xB, &_p_stPatch->a3_a2_stControl[lCorner][0]);
+        fn_vAddScaled(&stPoint, 3.0f * xA * xB * xB, &_p_stPatch->a3_a2_stControl[lCorner][1]);
+    }
+    fn_vAddScaled(&stPoint, 6.0f * _a3_xWeight[0] * _a3_xWeight[1] * _a3_xWeight[2], &_p_stPatch->stMiddle);
+    return stPoint;
+}
+
+/* The points inside a triangle's patch; the first one's index, the others follow row by row */
+static long fn_lMakeInside(tdstWork *_p_stWork, const ACP_tdxIndex *_a3_xCorner)
+{
+    tdstPatch stPatch;
+    MTH_tdxReal xN = (MTH_tdxReal)_p_stWork->lSegments;
+    long lFirst = _p_stWork->lNbPoints, i, j;
+
+    fn_vMakePatch(_p_stWork, _a3_xCorner, &stPatch);
     for (j = 1; j < _p_stWork->lSegments; j++)
     {
         for (i = 1; i + j < _p_stWork->lSegments; i++)
         {
             MTH_tdxReal a3_xWeight[3];
-            MTH3D_tdstVector stPoint = { 0.0f, 0.0f, 0.0f };
+            MTH3D_tdstVector stPoint;
 
             a3_xWeight[1] = (MTH_tdxReal)i / xN;
             a3_xWeight[2] = (MTH_tdxReal)j / xN;
             a3_xWeight[0] = (MTH_tdxReal)(_p_stWork->lSegments - i - j) / xN;
-            for (lCorner = 0; lCorner < 3; lCorner++)
-            {
-                MTH_tdxReal xA = a3_xWeight[lCorner], xB = a3_xWeight[(lCorner + 1) % 3];
-
-                fn_vAddScaled(&stPoint, xA * xA * xA, &d_stPoint[_a3_xCorner[lCorner]]);
-                fn_vAddScaled(&stPoint, 3.0f * xA * xA * xB, &a3_a2_stControl[lCorner][0]);
-                fn_vAddScaled(&stPoint, 3.0f * xA * xB * xB, &a3_a2_stControl[lCorner][1]);
-            }
-            fn_vAddScaled(&stPoint, 6.0f * a3_xWeight[0] * a3_xWeight[1] * a3_xWeight[2], &stMiddle);
+            stPoint = fn_stPatchPoint(&stPatch, a3_xWeight);
             fn_vSetPoint(_p_stWork, _p_stWork->lNbPoints++, _a3_xCorner, a3_xWeight, &stPoint);
         }
     }
@@ -278,7 +428,7 @@ static long fn_lInside(long _lSegments, long _lI, long _lJ)
 }
 
 /* A triangle's small triangles from the indices of its grid, turned as it is */
-static void fn_vCutFace(GEO_tdstTripledIndex *_d_stFace, const ACP_tdxIndex _a_a_xGrid[GLI_C_lSmoothSegments + 1][GLI_C_lSmoothSegments + 1], long _lSegments)
+static void fn_vCutFace(GEO_tdstTripledIndex *_d_stFace, const ACP_tdxIndex _a_a_xGrid[GLI_C_lShellSegments + 1][GLI_C_lShellSegments + 1], long _lSegments)
 {
     long i, j;
 
@@ -299,7 +449,7 @@ static void fn_vCutFace(GEO_tdstTripledIndex *_d_stFace, const ACP_tdxIndex _a_a
 }
 
 /* The UVs of a triangle's grid: straight between its corners', one list entry for an edge two triangles share */
-static void fn_vCutUV(ACP_tdxIndex _a_a_xGrid[GLI_C_lSmoothSegments + 1][GLI_C_lSmoothSegments + 1], const ACP_tdxIndex *_a3_xUV,
+static void fn_vCutUV(ACP_tdxIndex _a_a_xGrid[GLI_C_lShellSegments + 1][GLI_C_lShellSegments + 1], const ACP_tdxIndex *_a3_xUV,
                       ACP_tdst2DUVValues *_d_stUV, long *_p_lNbUV, tdstCutEdge *_d_stEdge, long *_p_lNbEdges, long _lSegments)
 {
     long i, j, lEdge;
@@ -407,7 +557,7 @@ static GEO_tdstElementIndexedTriangles *fn_p_stCutElement(tdstWork *_p_stWork, c
     for (lFace = 0; lFace < _lNbFaces; lFace++)
     {
         const ACP_tdxIndex *a3_xCorner = _p_stFrom->d_stListOfFacesTripled[_lFirstFace + lFace].a3_xIndex;
-        ACP_tdxIndex a_a_xGrid[GLI_C_lSmoothSegments + 1][GLI_C_lSmoothSegments + 1];
+        ACP_tdxIndex a_a_xGrid[GLI_C_lShellSegments + 1][GLI_C_lShellSegments + 1];
         long lFirstInside;
 
         for (j = 0; j <= lSegments; j++)
@@ -481,9 +631,68 @@ static long fn_bIsSound(const GEO_tdstGeometricObject *_p_stFrom, const GEO_tdst
     return 1;
 }
 
-static long fn_bIsCut(const GEO_tdstGeometricObject *_p_stFrom, const unsigned char *_d_bKeep, long _lElement)
+/* The edges with one triangle only, and how they run through their ends; 0: no memory */
+static long fn_bFindRim(tdstWork *_p_stWork)
 {
-    return _p_stFrom->d_xListOfElementsTypes[_lElement] == GEO_C_xElementIndexedTriangles && (_d_bKeep == NULL || !_d_bKeep[_lElement])
+    const GEO_tdstGeometricObject *p_stFrom = _p_stWork->p_stFrom;
+    long *d_lNbWays = (long *)calloc((size_t)p_stFrom->xNbPoints, sizeof(long));
+    long lElement, lFace, i, j, lNb = 0;
+
+    if (d_lNbWays == NULL)
+        return 0;
+    for (lElement = 0; lElement < p_stFrom->xNbElements; lElement++)
+    {
+        const GEO_tdstElementIndexedTriangles *p_stElement = (const GEO_tdstElementIndexedTriangles *)p_stFrom->d_stListOfElements[lElement];
+
+        if (p_stFrom->d_xListOfElementsTypes[lElement] != GEO_C_xElementIndexedTriangles || !fn_bIsSound(p_stFrom, p_stElement))
+            continue;
+        for (lFace = 0; lFace < p_stElement->xNbFaces; lFace++)
+        {
+            for (i = 0; i < 3; i++)
+            {
+                ACP_tdxIndex xA = _p_stWork->d_xPlace[p_stElement->d_stListOfFacesTripled[lFace].a3_xIndex[i]];
+                ACP_tdxIndex xB = _p_stWork->d_xPlace[p_stElement->d_stListOfFacesTripled[lFace].a3_xIndex[(i + 1) % 3]];
+                tdstCutEdge *p_stMet = fn_p_stFindEdge(_p_stWork->d_stRimEdge, lNb, xA, xB);
+
+                if (p_stMet == NULL)
+                {
+                    p_stMet = &_p_stWork->d_stRimEdge[lNb++];
+                    p_stMet->a2_xEnd[0] = xA;
+                    p_stMet->a2_xEnd[1] = xB;
+                }
+                p_stMet->lFirst++;      /* its triangles */
+            }
+        }
+    }
+    for (i = 0; i < lNb; i++)
+    {
+        tdstCutEdge *p_stEdge = &_p_stWork->d_stRimEdge[i];
+        MTH3D_tdstVector stWay = p_stFrom->d_stListOfPoints[p_stEdge->a2_xEnd[1]];
+
+        fn_vAddScaled(&stWay, -1.0f, &p_stFrom->d_stListOfPoints[p_stEdge->a2_xEnd[0]]);
+        if (p_stEdge->lFirst != 1 || !fn_bNormalize(&stWay))
+            continue;
+        for (j = 0; j < 2; j++)
+        {
+            fn_vAddScaled(&_p_stWork->d_stRim[p_stEdge->a2_xEnd[j]], 1.0f, &stWay);
+            d_lNbWays[p_stEdge->a2_xEnd[j]]++;
+        }
+        _p_stWork->d_stRimEdge[_p_stWork->lNbRimEdges++] = *p_stEdge;
+    }
+    /* the way to a point and the way on from it: the longer their sum, the less the rim turns */
+    for (i = 0; i < p_stFrom->xNbPoints; i++)
+    {
+        if (d_lNbWays[i] != 2 || fn_xDot(&_p_stWork->d_stRim[i], &_p_stWork->d_stRim[i]) < 2.0f + 2.0f * C_xMinRimTurn)
+            memset(&_p_stWork->d_stRim[i], 0, sizeof(MTH3D_tdstVector));
+        fn_bNormalize(&_p_stWork->d_stRim[i]);
+    }
+    free(d_lNbWays);
+    return 1;
+}
+
+static long fn_bIsCut(const GEO_tdstGeometricObject *_p_stFrom, const unsigned char *_d_ucHow, long _lElement)
+{
+    return _p_stFrom->d_xListOfElementsTypes[_lElement] == GEO_C_xElementIndexedTriangles && (_d_ucHow == NULL || !(_d_ucHow[_lElement] & GLI_C_ucSmoothKeep))
            && fn_bIsSound(_p_stFrom, (const GEO_tdstElementIndexedTriangles *)_p_stFrom->d_stListOfElements[_lElement]);
 }
 
@@ -508,7 +717,7 @@ void GLI_fn_vFreeSmoothObject(GLI_tdstSmoothObject *_p_stSmooth)
 }
 
 /* The different edges of the elements that are cut, and their faces; the places' pairs of the others' edges */
-static long fn_lCountEdges(tdstWork *_p_stWork, const unsigned char *_d_bKeep, long *_p_lNbFaces)
+static long fn_lCountEdges(tdstWork *_p_stWork, const unsigned char *_d_ucHow, long *_p_lNbFaces)
 {
     const GEO_tdstGeometricObject *p_stFrom = _p_stWork->p_stFrom;
     long lElement, lFace, i, lNbEdges = 0;
@@ -517,7 +726,7 @@ static long fn_lCountEdges(tdstWork *_p_stWork, const unsigned char *_d_bKeep, l
     for (lElement = 0; lElement < p_stFrom->xNbElements; lElement++)
     {
         const GEO_tdstElementIndexedTriangles *p_stElement = (const GEO_tdstElementIndexedTriangles *)p_stFrom->d_stListOfElements[lElement];
-        long bCut = fn_bIsCut(p_stFrom, _d_bKeep, lElement);
+        long bCut = fn_bIsCut(p_stFrom, _d_ucHow, lElement);
 
         if (p_stFrom->d_xListOfElementsTypes[lElement] != GEO_C_xElementIndexedTriangles || !fn_bIsSound(p_stFrom, p_stElement))
             continue;
@@ -547,6 +756,150 @@ static long fn_lCountEdges(tdstWork *_p_stWork, const unsigned char *_d_bKeep, l
             *_p_lNbFaces += p_stElement->xNbFaces;
     }
     return lNbEdges;
+}
+
+static MTH3D_tdstVector fn_stCross(const MTH3D_tdstVector *_p_stA, const MTH3D_tdstVector *_p_stB)
+{
+    MTH3D_tdstVector stCross;
+
+    stCross.xX = _p_stA->xY * _p_stB->xZ - _p_stA->xZ * _p_stB->xY;
+    stCross.xY = _p_stA->xZ * _p_stB->xX - _p_stA->xX * _p_stB->xZ;
+    stCross.xZ = _p_stA->xX * _p_stB->xY - _p_stA->xY * _p_stB->xX;
+    return stCross;
+}
+
+/* 1: the point is outside of the flat triangle, straight over it, and inside of its patch */
+static long fn_bIsCovered(const tdstWork *_p_stWork, const ACP_tdxIndex *_a3_xCorner, const MTH3D_tdstVector *_p_stPoint)
+{
+    const GEO_tdstGeometricObject *p_stFrom = _p_stWork->p_stFrom;
+    MTH3D_tdstVector a2_stSide[2], stNormal, stOffset = *_p_stPoint, stCross, stRise;
+    MTH_tdxReal a3_xWeight[3], xArea2, xHeight, xOut = 0.0f;
+    tdstPatch stPatch;
+    long i;
+
+    for (i = 0; i < 2; i++)
+    {
+        a2_stSide[i] = p_stFrom->d_stListOfPoints[_a3_xCorner[i + 1]];
+        fn_vAddScaled(&a2_stSide[i], -1.0f, &p_stFrom->d_stListOfPoints[_a3_xCorner[0]]);
+    }
+    stNormal = fn_stCross(&a2_stSide[0], &a2_stSide[1]);
+    xArea2 = fn_xDot(&stNormal, &stNormal);
+    if (!(xArea2 > 1e-20f))
+        return 0;
+    fn_vAddScaled(&stOffset, -1.0f, &p_stFrom->d_stListOfPoints[_a3_xCorner[0]]);
+    stCross = fn_stCross(&stOffset, &a2_stSide[1]);
+    a3_xWeight[1] = fn_xDot(&stCross, &stNormal) / xArea2;
+    stCross = fn_stCross(&a2_stSide[0], &stOffset);
+    a3_xWeight[2] = fn_xDot(&stCross, &stNormal) / xArea2;
+    a3_xWeight[0] = 1.0f - a3_xWeight[1] - a3_xWeight[2];
+    if (a3_xWeight[0] < 0.0f || a3_xWeight[1] < 0.0f || a3_xWeight[2] < 0.0f)
+        return 0;
+    /* out is where the corners' normals point, however the triangle is turned */
+    for (i = 0; i < 3; i++)
+        xOut += fn_xDot(&stNormal, &p_stFrom->d_stListOfPointsNormals[_a3_xCorner[i]]);
+    xOut = xOut < 0.0f ? -1.0f : 1.0f;
+    xHeight = xOut * fn_xDot(&stOffset, &stNormal);
+    if (xHeight < -1e-3f * xArea2)
+        return 0;
+    fn_vMakePatch(_p_stWork, _a3_xCorner, &stPatch);
+    stRise = fn_stPatchPoint(&stPatch, a3_xWeight);
+    fn_vAddScaled(&stRise, -1.0f, &p_stFrom->d_stListOfPoints[_a3_xCorner[0]]);
+    return xOut * fn_xDot(&stRise, &stNormal) > xHeight;
+}
+
+/* The faces of the other elements whose patch rises over a point of the element _lOf; with _d_bFlat they are marked there */
+static long fn_bFindCover(const tdstWork *_p_stWork, const unsigned char *_d_ucHow, long _lOf, const MTH3D_tdstVector *_p_stPoint, unsigned char *_d_bFlat)
+{
+    const GEO_tdstGeometricObject *p_stFrom = _p_stWork->p_stFrom;
+    long lElement, lFace, lIndex = 0, bCovered = 0;
+
+    for (lElement = 0; lElement < p_stFrom->xNbElements; lElement++)
+    {
+        const GEO_tdstElementIndexedTriangles *p_stElement = (const GEO_tdstElementIndexedTriangles *)p_stFrom->d_stListOfElements[lElement];
+
+        if (!fn_bIsCut(p_stFrom, _d_ucHow, lElement))
+            continue;
+        for (lFace = 0; lFace < p_stElement->xNbFaces; lFace++, lIndex++)
+        {
+            if (lElement == _lOf || !fn_bIsCovered(_p_stWork, p_stElement->d_stListOfFacesTripled[lFace].a3_xIndex, _p_stPoint))
+                continue;
+            if (_d_bFlat == NULL)
+                return 1;
+            _d_bFlat[lIndex] = 1;
+            bCovered = 1;
+        }
+    }
+    return bCovered;
+}
+
+/* Marks what rises over a face of the element _lOf, when it covers more than its root */
+static void fn_vFindCoverOfFace(const tdstWork *_p_stWork, const unsigned char *_d_ucHow, long _lOf, const ACP_tdxIndex *_a3_xCorner, unsigned char *_d_bFlat)
+{
+    const MTH3D_tdstVector *d_stPoint = _p_stWork->p_stFrom->d_stListOfPoints;
+    long lPass, i, j, lNbCovered = 0;
+
+    for (lPass = 0; lPass < 2; lPass++)
+    {
+        for (j = 0; j <= C_lCoverSteps; j++)
+        {
+            for (i = 0; i + j <= C_lCoverSteps; i++)
+            {
+                MTH3D_tdstVector stPoint = { 0.0f, 0.0f, 0.0f };
+
+                fn_vAddScaled(&stPoint, (MTH_tdxReal)(C_lCoverSteps - i - j) / C_lCoverSteps, &d_stPoint[_a3_xCorner[0]]);
+                fn_vAddScaled(&stPoint, (MTH_tdxReal)i / C_lCoverSteps, &d_stPoint[_a3_xCorner[1]]);
+                fn_vAddScaled(&stPoint, (MTH_tdxReal)j / C_lCoverSteps, &d_stPoint[_a3_xCorner[2]]);
+                lNbCovered += fn_bFindCover(_p_stWork, _d_ucHow, _lOf, &stPoint, lPass == 0 ? NULL : _d_bFlat);
+            }
+        }
+        if (lNbCovered < C_lMinCovered)
+            return;
+    }
+}
+
+/* The edges of the faces that would hide an element to be kept in sight are not bent; 0: no memory */
+static long fn_bKeepInSight(tdstWork *_p_stWork, const unsigned char *_d_ucHow, long _lNbFaces)
+{
+    const GEO_tdstGeometricObject *p_stFrom = _p_stWork->p_stFrom;
+    unsigned char *d_bFlat;
+    long lElement, lFace, i, lIndex = 0;
+
+    for (lElement = 0; _d_ucHow != NULL && lElement < p_stFrom->xNbElements && !(_d_ucHow[lElement] & GLI_C_ucSmoothInSight); lElement++)
+        ;
+    if (_d_ucHow == NULL || lElement == p_stFrom->xNbElements || _lNbFaces == 0)
+        return 1;
+    d_bFlat = (unsigned char *)calloc((size_t)_lNbFaces, 1);
+    if (d_bFlat == NULL)
+        return 0;
+    for (lElement = 0; lElement < p_stFrom->xNbElements; lElement++)
+    {
+        const GEO_tdstElementIndexedTriangles *p_stElement = (const GEO_tdstElementIndexedTriangles *)p_stFrom->d_stListOfElements[lElement];
+
+        if (p_stFrom->d_xListOfElementsTypes[lElement] != GEO_C_xElementIndexedTriangles || !fn_bIsSound(p_stFrom, p_stElement)
+         || !(_d_ucHow[lElement] & GLI_C_ucSmoothInSight))
+            continue;
+        for (lFace = 0; lFace < p_stElement->xNbFaces; lFace++)
+            fn_vFindCoverOfFace(_p_stWork, _d_ucHow, lElement, p_stElement->d_stListOfFacesTripled[lFace].a3_xIndex, d_bFlat);
+    }
+    for (lElement = 0; lElement < p_stFrom->xNbElements; lElement++)
+    {
+        const GEO_tdstElementIndexedTriangles *p_stElement = (const GEO_tdstElementIndexedTriangles *)p_stFrom->d_stListOfElements[lElement];
+
+        if (!fn_bIsCut(p_stFrom, _d_ucHow, lElement))
+            continue;
+        for (lFace = 0; lFace < p_stElement->xNbFaces; lFace++, lIndex++)
+        {
+            for (i = 0; i < 3 && d_bFlat[lIndex]; i++)
+            {
+                tdstCutEdge *p_stEdge = &_p_stWork->d_stStraight[_p_stWork->lNbStraight++];
+
+                p_stEdge->a2_xEnd[0] = _p_stWork->d_xPlace[p_stElement->d_stListOfFacesTripled[lFace].a3_xIndex[i]];
+                p_stEdge->a2_xEnd[1] = _p_stWork->d_xPlace[p_stElement->d_stListOfFacesTripled[lFace].a3_xIndex[(i + 1) % 3]];
+            }
+        }
+    }
+    free(d_bFlat);
+    return 1;
 }
 
 /* The copy's lists for _lNbPoints points and _lNbElements elements, the original's points in them; 0: no memory */
@@ -582,7 +935,7 @@ static long fn_bAllocLists(GLI_tdstSmoothObject *_p_stTo, const GEO_tdstGeometri
 }
 
 /* The elements in the original's order; 0: no memory */
-static long fn_bMakeElements(tdstWork *_p_stWork, const unsigned char *_d_bKeep)
+static long fn_bMakeElements(tdstWork *_p_stWork, const unsigned char *_d_ucHow)
 {
     const GEO_tdstGeometricObject *p_stFrom = _p_stWork->p_stFrom;
     GLI_tdstSmoothObject *p_stTo = _p_stWork->p_stTo;
@@ -591,7 +944,7 @@ static long fn_bMakeElements(tdstWork *_p_stWork, const unsigned char *_d_bKeep)
     for (lElement = 0; lElement < p_stFrom->xNbElements; lElement++)
     {
         GEO_tdstElementIndexedTriangles *p_stElement = (GEO_tdstElementIndexedTriangles *)p_stFrom->d_stListOfElements[lElement];
-        long bCut = fn_bIsCut(p_stFrom, _d_bKeep, lElement);
+        long bCut = fn_bIsCut(p_stFrom, _d_ucHow, lElement);
         long lNbFaces = bCut ? p_stElement->xNbFaces : 1;
 
         for (lFace = 0; lFace < lNbFaces; lFace += lMaxFaces)
@@ -617,15 +970,18 @@ static long fn_bMakeElements(tdstWork *_p_stWork, const unsigned char *_d_bKeep)
     return 1;
 }
 
-static GLI_tdstSmoothObject *fn_p_stMakeCopy(tdstWork *_p_stWork, const unsigned char *_d_bKeep, long _lSegments)
+static GLI_tdstSmoothObject *fn_p_stMakeCopy(tdstWork *_p_stWork, const unsigned char *_d_ucHow, long _lSegments)
 {
     const GEO_tdstGeometricObject *p_stFrom = _p_stWork->p_stFrom;
-    MTH_tdxReal xSize2 = 0.0f, xRadius2 = 0.0f, xDistance2;
-    MTH3D_tdstVector stOffset;
+    MTH_tdxReal xRadius;
     long lNbFaces, lNbEdges, lNbPoints = 0, lSegments, i;
 
     fn_vFindPlaces(_p_stWork);
-    lNbEdges = fn_lCountEdges(_p_stWork, _d_bKeep, &lNbFaces);
+    for (i = 0; _d_ucHow != NULL && i < p_stFrom->xNbElements && !(_d_ucHow[i] & GLI_C_ucSmoothRim); i++)
+        ;
+    if (_d_ucHow != NULL && i < p_stFrom->xNbElements && !fn_bFindRim(_p_stWork))
+        return NULL;
+    lNbEdges = fn_lCountEdges(_p_stWork, _d_ucHow, &lNbFaces);
     for (lSegments = _lSegments; lSegments > 1; lSegments--)
     {
         lNbPoints = p_stFrom->xNbPoints + lNbEdges * (lSegments - 1) + lNbFaces * (lSegments - 1) * (lSegments - 2) / 2;
@@ -634,39 +990,96 @@ static GLI_tdstSmoothObject *fn_p_stMakeCopy(tdstWork *_p_stWork, const unsigned
     }
     if (lSegments <= 1 || lNbFaces == 0)
         return NULL;
+    if (!fn_bKeepInSight(_p_stWork, _d_ucHow, lNbFaces))
+        return NULL;
     _p_stWork->p_stTo = (GLI_tdstSmoothObject *)calloc(1, sizeof(GLI_tdstSmoothObject));
     if (_p_stWork->p_stTo == NULL)
         return NULL;
     _p_stWork->lSegments = _p_stWork->p_stTo->lSegments = lSegments;
     _p_stWork->lNbEdges = 0;
     _p_stWork->lNbPoints = p_stFrom->xNbPoints;
-    if (!fn_bAllocLists(_p_stWork->p_stTo, p_stFrom, lNbPoints, p_stFrom->xNbElements + lNbFaces) || !fn_bMakeElements(_p_stWork, _d_bKeep))
+    if (!fn_bAllocLists(_p_stWork->p_stTo, p_stFrom, lNbPoints, p_stFrom->xNbElements + lNbFaces) || !fn_bMakeElements(_p_stWork, _d_ucHow))
     {
         GLI_fn_vFreeSmoothObject(_p_stWork->p_stTo);
         return NULL;
     }
-    for (i = 0; i < lNbPoints; i++)
+    for (i = 0; _p_stWork->p_stShell != NULL && i < p_stFrom->xNbPoints; i++)
     {
-        stOffset = _p_stWork->p_stTo->stObject.d_stListOfPoints[i];
-        fn_vAddScaled(&stOffset, -1.0f, &p_stFrom->xBoudingSphereCenter);
-        xDistance2 = fn_xDot(&stOffset, &stOffset);
-        if (xDistance2 > xRadius2)
-            xRadius2 = xDistance2;
-        if (i < p_stFrom->xNbPoints)
-            xSize2 = xRadius2;
+        MTH3D_tdstVector stPoint = p_stFrom->d_stListOfPoints[i];
+
+        fn_vTurnPoint(_p_stWork->p_stShell, &stPoint, &_p_stWork->p_stTo->stObject.d_stListOfPointsNormals[i]);
     }
-    if (_p_stWork->xRise <= C_xMinRise * sqrtf(xSize2))
+    if (_p_stWork->xRise <= C_xMinRise * fn_xGetRadius(p_stFrom))
     {
         GLI_fn_vFreeSmoothObject(_p_stWork->p_stTo);
         return NULL;
     }
-    if (sqrtf(xRadius2) > _p_stWork->p_stTo->stObject.xBoudingSphereRadius)
-        _p_stWork->p_stTo->stObject.xBoudingSphereRadius = sqrtf(xRadius2);
+    xRadius = fn_xGetRadius(&_p_stWork->p_stTo->stObject);
+    if (xRadius > _p_stWork->p_stTo->stObject.xBoudingSphereRadius)
+        _p_stWork->p_stTo->stObject.xBoudingSphereRadius = xRadius;
     return _p_stWork->p_stTo;
 }
 
-GLI_tdstSmoothObject *GLI_fn_p_stMakeSmoothObject(const GEO_tdstGeometricObject *_p_stFrom, const unsigned char *_d_bKeep, long _lSegments)
+/* 1: the object's points are a shell's, and where they are */
+static long fn_bFindShell(const GEO_tdstGeometricObject *_p_stFrom, tdstShell *_p_stShell)
 {
+    const MTH3D_tdstVector *d_stPoint = _p_stFrom->d_stListOfPoints;
+    MTH_tdxReal xOff = C_xShellOff * fn_xGetRadius(_p_stFrom), a2_xRadius[2] = { 0.0f, 0.0f };
+    long a2_lNb[2] = { 0, 0 }, i, lNose = 0, lThick = -1, lNbTail = 0;
+
+    memset(_p_stShell, 0, sizeof(*_p_stShell));
+    _p_stShell->xTail = d_stPoint[0].xZ;
+    for (i = 1; i < _p_stFrom->xNbPoints; i++)
+    {
+        lNose = d_stPoint[i].xZ > d_stPoint[lNose].xZ ? i : lNose;
+        _p_stShell->xTail = d_stPoint[i].xZ < _p_stShell->xTail ? d_stPoint[i].xZ : _p_stShell->xTail;
+    }
+    _p_stShell->xX = d_stPoint[lNose].xX;
+    _p_stShell->xY = d_stPoint[lNose].xY;
+    _p_stShell->xNose = d_stPoint[lNose].xZ;
+    for (i = 0; i < _p_stFrom->xNbPoints; i++)
+    {
+        long bThick = d_stPoint[i].xZ > _p_stShell->xTail + xOff;
+        MTH_tdxReal xX = d_stPoint[i].xX - _p_stShell->xX, xY = d_stPoint[i].xY - _p_stShell->xY;
+
+        if (i == lNose)
+            continue;
+        if (bThick && lThick < 0)
+        {
+            lThick = i;
+            _p_stShell->xThick = d_stPoint[i].xZ;
+            _p_stShell->xFirstAngle = atan2f(xY, xX);
+        }
+        if (bThick && fabsf(d_stPoint[i].xZ - _p_stShell->xThick) > xOff)
+            return 0;
+        /* the tail's points are there twice, for its flat end */
+        if (!bThick && fn_bIsTailNormal(&_p_stFrom->d_stListOfPointsNormals[i]))
+            lNbTail++;
+        else
+            a2_lNb[bThick]++;
+        a2_xRadius[bThick] += sqrtf(xX * xX + xY * xY);
+    }
+    if (a2_lNb[1] < C_lMinShellSides || a2_lNb[0] != a2_lNb[1] || (lNbTail != 0 && lNbTail != a2_lNb[0]) || !(_p_stShell->xNose > _p_stShell->xThick + xOff))
+        return 0;
+    _p_stShell->xTailRadius = a2_xRadius[0] / (MTH_tdxReal)(a2_lNb[0] + lNbTail);
+    _p_stShell->xThickRadius = a2_xRadius[1] / (MTH_tdxReal)a2_lNb[1];
+    _p_stShell->xStep = 2.0f * 3.14159265f / (MTH_tdxReal)a2_lNb[1];
+    for (i = 0; i < _p_stFrom->xNbPoints; i++)
+    {
+        MTH_tdxReal xX = d_stPoint[i].xX - _p_stShell->xX, xY = d_stPoint[i].xY - _p_stShell->xY;
+        MTH_tdxReal xRadius = d_stPoint[i].xZ > _p_stShell->xTail + xOff ? _p_stShell->xThickRadius : _p_stShell->xTailRadius;
+        MTH_tdxReal xTurn = (atan2f(xY, xX) - _p_stShell->xFirstAngle) / _p_stShell->xStep;
+
+        if (i != lNose && (fabsf(sqrtf(xX * xX + xY * xY) - xRadius) > xOff || fabsf(xTurn - floorf(xTurn + 0.5f)) * _p_stShell->xStep * xRadius > xOff))
+            return 0;
+    }
+    return _p_stShell->xThickRadius > _p_stShell->xTailRadius;
+}
+
+static GLI_tdstSmoothObject *fn_p_stMake(const GEO_tdstGeometricObject *_p_stFrom, const unsigned char *_d_ucHow, long _lSegments, MTH_tdxReal _xNear,
+                                         long _bShell)
+{
+    tdstShell stShell;
     GLI_tdstSmoothObject *p_stSmooth = NULL;
     tdstWork stWork;
     size_t ulNbEdges = 0;
@@ -681,21 +1094,38 @@ GLI_tdstSmoothObject *GLI_fn_p_stMakeSmoothObject(const GEO_tdstGeometricObject 
          && ((const GEO_tdstElementIndexedTriangles *)_p_stFrom->d_stListOfElements[i])->xNbFaces > 0)
             ulNbEdges += 3 * (size_t)((const GEO_tdstElementIndexedTriangles *)_p_stFrom->d_stListOfElements[i])->xNbFaces;
     }
-    if (ulNbEdges == 0)
+    if (ulNbEdges == 0 || (_bShell && !fn_bFindShell(_p_stFrom, &stShell)))
         return NULL;
-    if (_lSegments > GLI_C_lSmoothSegments)
-        _lSegments = GLI_C_lSmoothSegments;
+    if (_lSegments > (_bShell ? GLI_C_lShellSegments : GLI_C_lSmoothSegments))
+        _lSegments = _bShell ? GLI_C_lShellSegments : GLI_C_lSmoothSegments;
     memset(&stWork, 0, sizeof(stWork));
     stWork.p_stFrom = _p_stFrom;
+    stWork.p_stShell = _bShell ? &stShell : NULL;
+    stWork.xNear = _xNear * fn_xGetRadius(_p_stFrom);
     stWork.d_xPlace = (ACP_tdxIndex *)malloc((size_t)_p_stFrom->xNbPoints * sizeof(ACP_tdxIndex));
     stWork.d_stBend = (MTH3D_tdstVector *)calloc((size_t)_p_stFrom->xNbPoints, sizeof(MTH3D_tdstVector));
     stWork.d_stEdge = (tdstCutEdge *)calloc(ulNbEdges, sizeof(tdstCutEdge));
     stWork.d_stStraight = (tdstCutEdge *)calloc(ulNbEdges, sizeof(tdstCutEdge));
-    if (stWork.d_xPlace != NULL && stWork.d_stBend != NULL && stWork.d_stEdge != NULL && stWork.d_stStraight != NULL)
-        p_stSmooth = fn_p_stMakeCopy(&stWork, _d_bKeep, _lSegments);
+    stWork.d_stRim = (MTH3D_tdstVector *)calloc((size_t)_p_stFrom->xNbPoints, sizeof(MTH3D_tdstVector));
+    stWork.d_stRimEdge = (tdstCutEdge *)calloc(ulNbEdges, sizeof(tdstCutEdge));
+    if (stWork.d_xPlace != NULL && stWork.d_stBend != NULL && stWork.d_stRim != NULL && stWork.d_stRimEdge != NULL && stWork.d_stEdge != NULL && stWork.d_stStraight != NULL)
+        p_stSmooth = fn_p_stMakeCopy(&stWork, _d_ucHow, _lSegments);
     free(stWork.d_xPlace);
     free(stWork.d_stBend);
     free(stWork.d_stEdge);
     free(stWork.d_stStraight);
+    free(stWork.d_stRim);
+    free(stWork.d_stRimEdge);
     return p_stSmooth;
+}
+
+GLI_tdstSmoothObject *GLI_fn_p_stMakeSmoothObject(const GEO_tdstGeometricObject *_p_stFrom, const unsigned char *_d_ucHow, long _lSegments,
+                                                  MTH_tdxReal _xNear)
+{
+    return fn_p_stMake(_p_stFrom, _d_ucHow, _lSegments, _xNear, 0);
+}
+
+GLI_tdstSmoothObject *GLI_fn_p_stMakeShellObject(const GEO_tdstGeometricObject *_p_stFrom, long _lSegments)
+{
+    return fn_p_stMake(_p_stFrom, NULL, _lSegments, 0.0f, 1);
 }

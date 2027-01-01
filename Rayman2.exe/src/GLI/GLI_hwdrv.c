@@ -181,7 +181,7 @@ typedef struct GLI_tdstHwMorph_
     long                    bWaiting;   /* at its end: the copy is not made again */
 } GLI_tdstHwMorph;
 
-#define GLI_C_lHwMaxMorphs  256l    /* the morph tasks (MOR_C_NbMorphTasks) by their levels of detail */
+#define GLI_C_lHwMaxMorphs  512l    /* the morph tasks (MOR_C_NbMorphTasks) by their levels of detail, and their skins */
 
 static GLI_tdstHwMorph GLI_gs_a_stHwMorph[GLI_C_lHwMaxMorphs];
 static long GLI_gs_lHwNbMorphs = 0;
@@ -204,6 +204,25 @@ void GLI_fn_vHwSetMorph(GEO_tdstGeometricObject *p_stMorph, GEO_tdstGeometricObj
     p_stEntry->p_stEnd = p_stEnd;
     p_stEntry->xRatio = xRatio;
     p_stEntry->bWaiting = bWaiting;
+}
+
+long GLI_fn_bHwGetMorph(const GEO_tdstGeometricObject *p_stMorph, GEO_tdstGeometricObject **p_p_stStart,
+                        GEO_tdstGeometricObject **p_p_stEnd, MTH_tdxReal *p_xRatio)
+{
+    long lMorph;
+
+    for ( lMorph = 0 ; lMorph < GLI_gs_lHwNbMorphs ; lMorph++ )
+    {
+        const GLI_tdstHwMorph *p_stEntry = &GLI_gs_a_stHwMorph[lMorph];
+
+        if ( p_stEntry->p_stMorph != p_stMorph )
+            continue;
+        *p_p_stStart = p_stEntry->p_stStart;
+        *p_p_stEnd = p_stEntry->p_stEnd;
+        *p_xRatio = p_stEntry->xRatio;
+        return 1;
+    }
+    return 0;
 }
 
 /* two elements whose twins have the same vertices in the same order (GLI_fn_hLoadHwElement:
