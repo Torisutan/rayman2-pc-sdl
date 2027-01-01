@@ -380,6 +380,20 @@ static void fn_vDCSetFixTextures(void)
     memcpy(GLI_gs_aDEFTableOfTextureAlreadyRead, gs_a_p_stPCFixTexture, sizeof(gs_a_p_stPCFixTexture));
     memcpy(GLI_gs_aDEFTableOfTextureMemoryChannels, gs_a_ulPCFixChannel, sizeof(gs_a_ulPCFixChannel));
 }
+
+/* The PC level's textures leave the driver, before the table forgets them: the Modern renderer has room for no more than
+   the table's. The PC fix's stay, out of the table: the letters are drawn with them. */
+static void fn_vDCUnloadPCLevelTextures(void)
+{
+    long lSlot;
+
+    for (lSlot = 0; lSlot < C_lDCNbTextureSlots; lSlot++)
+    {
+        if (gs_a_p_stPCFixTexture[lSlot] != NULL && GLI_gs_aDEFTableOfTextureAlreadyRead[lSlot] == gs_a_p_stPCFixTexture[lSlot])
+            GLI_gs_aDEFTableOfTextureAlreadyRead[lSlot] = NULL;
+    }
+    GLI_vUnloadTexture();
+}
 #endif /* RAYMAN2_WIDE_LEVELS */
 
 static void fn_vDCFreeTextures(void)
@@ -1000,6 +1014,7 @@ void fn_vDCLoadLevel(void)
     if (gs_bDCNativeLevel)
     {
         /* the PC level's textures go */
+        fn_vDCUnloadPCLevelTextures();
         fn_vDCFreeTextures();
         fn_vDCTextures(szLevel);
         return;
