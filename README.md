@@ -48,6 +48,10 @@ You need your own copy of the game. This repository contains no game data and no
 - Reading the Dreamcast level files, released in v0.11.0
 - PlayStation 4 (OpenOrbis), by SoftwareRat: build it yourself, released in v0.11.0
 
+**New since v0.11.0** (in the next release):
+
+- Fixed: Skin select shows the skin under the bar
+
 **In progress:**
 
 - Windows (32- and 64-bit) and Linux: builds released; all play identically (2026-12-25)

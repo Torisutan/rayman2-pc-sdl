@@ -1074,6 +1074,9 @@ GLI_tdstTexture *GLI_gs_aDEFTableOfTextureAlreadyRead[1024];
 unsigned long GLI_gs_aDEFTableOfTextureMemoryChannels[1024];
 static char *gs_szUserFolder;
 static long gs_lNbLoaded;       /* by the last load */
+static int gs_iNbPosted;         /* requests for the work between two frames */
+
+void GAM_PC_fn_vPostResumeAfterFocus(void) { gs_iNbPosted++; }
 
 void TEX_fn_vComputeLODForAllTextures(void)
 {
@@ -1236,13 +1239,18 @@ static void fn_vCheckTextures(tdstShape *p_stShape)
     GLI_fn_vSetRaymanSkin(GLI_C_lSkinOriginal);
     fn_vComputeTextures();
     M_CHECK(gs_lNbLoaded == 2);         /* the level's: no file's skin is chosen */
+    M_CHECK(gs_iNbPosted == 0);
 
     GLI_fn_vSetRaymanSkin(GLI_C_lSkinSmooth);
     M_CHECK(GLI_fn_p_stGetDrawnTexture(&s_stBody) == &s_stBody);
+    M_CHECK(gs_iNbPosted == 0);
     GLI_fn_vSetRaymanSkin(lSkin);
+    M_CHECK(gs_iNbPosted == 1);         /* without it the skin has the original's colours until the next level */
     M_CHECK(GLI_fn_p_stGetDrawnTexture(&s_stBody) == &s_stBody);
     gs_lNbLoaded = 0;
     GLI_fn_vLoadChosenSkin();
+    GLI_fn_vSetRaymanSkin(lSkin);
+    M_CHECK(gs_iNbPosted == 1);
     M_CHECK(gs_lNbLoaded == 1);         /* only the one the level has a use for */
     GLI_fn_vLoadChosenSkin();
     M_CHECK(gs_lNbLoaded == 1);

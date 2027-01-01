@@ -34,6 +34,7 @@
 #include "GLI/Specif/PC_Globals.h"
 #include "GLI/Specif/PC_Texture.h"
 #include "GAM/GAM_userdir.h"
+#include "GAM/Specif/PC_WinMain.h"
 #include "GMT/GmtFunct.h"
 #include "TEX.H"
 #include "cpa_std.h"
@@ -362,10 +363,21 @@ long GLI_fn_lGetRaymanSkin(void)
     return gs_lRaymanSkin;
 }
 
+static tdstInstalled *fn_p_stInstalledSkin(long _lSkin)
+{
+    return _lSkin >= GLI_C_lSkinFirstFile && _lSkin < GLI_fn_lGetNbRaymanSkins() ? &gs_a_stInstalled[_lSkin - GLI_C_lSkinFirstFile] : NULL;
+}
+
 void GLI_fn_vSetRaymanSkin(long _lSkin)
 {
+    const tdstInstalled *p_stInstalled;
+
     gs_lRaymanSkin = _lSkin >= 0 && _lSkin < GLI_fn_lGetNbRaymanSkins() ? _lSkin : GLI_C_lSkinOriginal;
     gs_stSwaps.bStale = 1;
+    p_stInstalled = fn_p_stInstalledSkin(gs_lRaymanSkin);
+    /* the next frame starts with GLI_fn_vLoadChosenSkin, but only when it is asked for */
+    if (p_stInstalled != NULL && !p_stInstalled->bLoaded && gs_bLevelTextures)
+        GAM_PC_fn_vPostResumeAfterFocus();
 }
 
 const char *GLI_fn_szGetRaymanSkinName(long _lSkin)
@@ -385,11 +397,6 @@ long GLI_fn_lFindRaymanSkin(const char *_szName)
             break;
     }
     return lSkin;
-}
-
-static tdstInstalled *fn_p_stInstalledSkin(long _lSkin)
-{
-    return _lSkin >= GLI_C_lSkinFirstFile && _lSkin < GLI_fn_lGetNbRaymanSkins() ? &gs_a_stInstalled[_lSkin - GLI_C_lSkinFirstFile] : NULL;
 }
 
 long GLI_fn_lGetNbSkinColors(long _lSkin)

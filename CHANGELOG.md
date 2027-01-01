@@ -6,6 +6,9 @@ not listed here.
 
 ## Unreleased
 
+- **Fixed: Skin select shows the skin under the bar**, and a skin that is chosen during play is worn at once (64-bit version, every
+  renderer). Dark Rayman kept the original's colours until the next level was loaded.
+
 ## v0.11.0 (2027-01-01)
 
 The Dreamcast version's levels, from your own disc, in the PC game. And from unbelievableflavour: a dark Rayman, rounder friends and
