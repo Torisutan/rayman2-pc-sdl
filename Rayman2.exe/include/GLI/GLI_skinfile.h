@@ -4,8 +4,8 @@
   Name        : GLI_skinfile.h
   Description : A skin for Rayman from a file (GLI/GLI_skinfile.c): textures, and what wears them: the
                 original's parts (each texture stands for one of theirs), pieces that take the place
-                of parts, or one body with bones and moves of its own. The textures are packed by
-                tools/skin_pack.py, which describes the file. A skin the game makes itself
+                of parts, or one body with bones and moves of its own. Made by tools/skin_pack.py and
+                tools/skin_file.py, which describe the file. A skin the game makes itself
                 (GLI/GLI_ly.c) has the same form
  =======================================================================================
  */

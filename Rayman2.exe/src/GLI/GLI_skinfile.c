@@ -2,7 +2,7 @@
  =======================================================================================
   Name        : GLI_skinfile.c
   Description : Reads a skin for Rayman and makes its pieces into objects the engine draws
-                (docs/PLAN.md "Skins"; the file: tools/skin_pack.py)
+                (docs/PLAN.md "Skins"; the file: tools/skin_pack.py, tools/skin_file.py)
 
   A skin file comes from outside, so nothing in it is believed: its checksum first, then every
   count against the bytes there are and every index against its list. A section this version
