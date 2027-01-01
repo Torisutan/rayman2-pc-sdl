@@ -14,6 +14,8 @@
  */
 #include "GLM_priv.h"
 #include "SCT/SctScene.h"
+#include "GAM.h"
+#include "GAM/Basic.h"
 #include "GLI/GLD.h"
 #include "GLI/Vpt3D.h"
 #include "GLI/GLI_skins.h"
@@ -70,6 +72,10 @@
 #define C_ulLuminous     (C_ulBright | C_ulReliefOut)     /* never both otherwise: no lamp has a relief */
 #define C_lReliefShift   24
 #define C_xReliefSteps   512.0f
+#define C_ulReliefWide   191u        /* the most steps; over it each is C_ulReliefWideStep: GLM_Scene.glsl */
+#define C_ulReliefWideStep  4u
+#define C_ulReliefFromAbove 32u     /* added to those: GLM_fn_bFromAbove */
+#define C_szWideLevel    "Menu"      /* its rocks are large and far from the camera */
 #define C_xSoftShare     0.25f       /* of half a sprite's size: so far before a wall it starts to fade */
 #define C_xSoftMax       0.5f
 #define C_xFlatDraw      -1.0f       /* as in GLM_Place.glsl */
@@ -789,6 +795,67 @@ static long GLM_fn_bBright(void)
     return s_bBright;
 }
 
+/* 1: the texture lies on the element as seen from straight above, which draws it out into stripes down a steep side:
+   U and V follow X and Y alone. One rock of the menu has it */
+static long GLM_fn_bFromAbove(const GEO_tdstGeometricObject *_p_stGeo, long _lElement)
+{
+    const GEO_tdstElementIndexedTriangles *p_stTriangles = (const GEO_tdstElementIndexedTriangles *)_p_stGeo->d_stListOfElements[_lElement];
+    const float C_xMost = 0.02f;            /* of the texture */
+    float a2_a3_xPlane[2][3] = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f } }, xLargest = 1.0f;
+    long lFace, i, bFound = 0;
+
+    if ( _p_stGeo->d_xListOfElementsTypes[_lElement] != GEO_C_xElementIndexedTriangles || p_stTriangles->d_stListOfElementUV == NULL
+      || p_stTriangles->d_stListOfFacesTripledIndexUV == NULL || p_stTriangles->xNbFaces < 8 )
+    {
+        return 0;
+    }
+    /* the plane of U, and of V, over the face that is largest from above; then every corner has to lie in it */
+    for ( lFace = 0 ; lFace < 2 * p_stTriangles->xNbFaces ; lFace++ )
+    {
+        const GEO_tdstTripledIndex *p_stPoints = &p_stTriangles->d_stListOfFacesTripled[lFace % p_stTriangles->xNbFaces];
+        const GEO_tdstTripledIndex *p_stUVs = &p_stTriangles->d_stListOfFacesTripledIndexUV[lFace % p_stTriangles->xNbFaces];
+        const MTH3D_tdstVector *a3_p_stAt[3];
+        const ACP_tdst2DUVValues *a3_p_stUV[3];
+
+        for ( i = 0 ; i < 3 ; i++ )
+        {
+            a3_p_stAt[i] = &_p_stGeo->d_stListOfPoints[p_stPoints->a3_xIndex[i]];
+            a3_p_stUV[i] = &p_stTriangles->d_stListOfElementUV[p_stUVs->a3_xIndex[i]];
+        }
+        if ( lFace < p_stTriangles->xNbFaces )
+        {
+            float xX1 = a3_p_stAt[1]->xX - a3_p_stAt[0]->xX, xY1 = a3_p_stAt[1]->xY - a3_p_stAt[0]->xY;
+            float xX2 = a3_p_stAt[2]->xX - a3_p_stAt[0]->xX, xY2 = a3_p_stAt[2]->xY - a3_p_stAt[0]->xY;
+            float xArea = xX1 * xY2 - xX2 * xY1;
+
+            if ( fabsf(xArea) <= xLargest )
+            {
+                continue;
+            }
+            xLargest = fabsf(xArea);
+            bFound = 1;
+            for ( i = 0 ; i < 2 ; i++ )
+            {
+                float x0 = i == 0 ? a3_p_stUV[0]->xU : a3_p_stUV[0]->xV;
+                float x1 = (i == 0 ? a3_p_stUV[1]->xU : a3_p_stUV[1]->xV) - x0, x2 = (i == 0 ? a3_p_stUV[2]->xU : a3_p_stUV[2]->xV) - x0;
+
+                a2_a3_xPlane[i][0] = (x1 * xY2 - x2 * xY1) / xArea;
+                a2_a3_xPlane[i][1] = (x2 * xX1 - x1 * xX2) / xArea;
+                a2_a3_xPlane[i][2] = x0 - a2_a3_xPlane[i][0] * a3_p_stAt[0]->xX - a2_a3_xPlane[i][1] * a3_p_stAt[0]->xY;
+            }
+            continue;
+        }
+        for ( i = 0 ; i < 3 && bFound ; i++ )
+        {
+            float xU = a2_a3_xPlane[0][0] * a3_p_stAt[i]->xX + a2_a3_xPlane[0][1] * a3_p_stAt[i]->xY + a2_a3_xPlane[0][2];
+            float xV = a2_a3_xPlane[1][0] * a3_p_stAt[i]->xX + a2_a3_xPlane[1][1] * a3_p_stAt[i]->xY + a2_a3_xPlane[1][2];
+
+            bFound = fabsf(a3_p_stUV[i]->xU - xU) <= C_xMost && fabsf(a3_p_stUV[i]->xV - xV) <= C_xMost;
+        }
+    }
+    return bFound;
+}
+
 /* what the shader does with a material, its texture's place in the set */
 static uint32_t GLM_fn_ulMaterialFlags(GLM_tdstFrame *_p_stData, const GLI_tdstSceneMaterial *_p_stMaterial, uint32_t *_p_ulSlot)
 {
@@ -1108,6 +1175,7 @@ static long GLM_fn_lCollect(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_st
     GLI_tdstHwMatrix stCamera;
     GLM_tdstDraw stDraw;
     long lObject, lElement, lNbCalls = 0, lNbDraws = 0, lSprite = 0, lNbLights = 0;
+    long bWideRelief = SDL_strcasecmp(fn_p_szGetLevelName(), C_szWideLevel) == 0;
     size_t ulNbColors = 0;
 
     GLM_gs_lNbBlended = 0;
@@ -1247,11 +1315,16 @@ static long GLM_fn_lCollect(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_st
             if ( lPainted < 0 && !bBlended && GLM_gs_a_hPipeline[C_lRelief] != NULL && (stDraw.ulFlags & (C_ulTexture | C_ulChrome)) == C_ulTexture )
             {
                 const GLI_tdstRelief *p_stRelief = &M_p_stLookOfTexture(p_stMaterial->p_stTexture)->stRelief;
-                float xSteps = p_stRelief->xDepth * C_xReliefSteps;
+                uint32_t ulSteps = (uint32_t)SDL_min(p_stRelief->xDepth * C_xReliefSteps + 0.5f, (float)C_ulReliefWide);
 
+                if ( bWideRelief && ulSteps != 0 )
+                {
+                    ulSteps = C_ulReliefWide + SDL_min((ulSteps + C_ulReliefWideStep - 1u) / C_ulReliefWideStep, C_ulReliefFromAbove);
+                    if ( GLM_fn_bFromAbove(p_stObject->p_stGeo, p_stElement->wIndex) ) ulSteps += C_ulReliefFromAbove;
+                }
                 if ( p_stRelief->bEnds ) stDraw.ulFlags |= C_ulReliefEnds;
                 if ( p_stRelief->bOut ) stDraw.ulFlags |= C_ulReliefOut;
-                stDraw.ulFlags |= (uint32_t)SDL_min(xSteps + 0.5f, 255.0f) << C_lReliefShift;
+                stDraw.ulFlags |= ulSteps << C_lReliefShift;
             }
             /* without the bloom it would only be paler */
             /* no ball: with that flag C_lPaintedShift's bits say something else (C_ulLuminous) */
@@ -1851,6 +1924,7 @@ long GLM_fn_bDrawScene(const GLM_tdstHandOver *_p_stFrame, struct GLD_tdstViewpo
         stView.a4_xUp[0] = stTop.xX - stOrigin.xX;
         stView.a4_xUp[1] = stTop.xY - stOrigin.xY;
         stView.a4_xUp[2] = stTop.xZ - stOrigin.xZ;
+        stView.a4_xUp[3] = -(stView.a4_xUp[0] * stOrigin.xX + stView.a4_xUp[1] * stOrigin.xY + stView.a4_xUp[2] * stOrigin.xZ);
     }
     stView.a4_xTarget[0] = _p_stFrame->stViewport.xWidth / _p_stFrame->xScreenWidth;
     stView.a4_xTarget[1] = _p_stFrame->stViewport.xHeight / _p_stFrame->xScreenHeight;

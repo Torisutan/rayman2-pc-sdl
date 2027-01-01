@@ -61,7 +61,8 @@ int main(int argc, char **argv)
     static const char *const s_a_szTemple[] = { "temple_terre_motif01_txy.tga", "temple_terre_passerelle_txy.tga", "templ_feu_mur03txy.tga", "eau_sol_txy.tga", "temple_del_mur01.tga" };
     static const char *const s_a_szGrain[] = { "textures_beach\\roc01_txy.tga", "textures_grotte\\grott_sol01txy.tga", "textures_beach\\sable2_txy.tga", "textures_marais\\marais_tree1_txy.tga",
         "textures_piratebastion\\pirates_mas01txy.tga", "textures_bato_amiral\\poutretxy.tga", "textures_marais\\arb_champ_trc1.tga", "textures_morbide\\morbide_mur01txy.tga", "textures_pierre\\idole_tete01txy.tga",
-        "textures_volcan\\varabones_txy.tga", "textures_piratebastion\\pirates_fer01txy.tga" };
+        "textures_volcan\\varabones_txy.tga", "textures_piratebastion\\pirates_fer01txy.tga",
+        "textures_petibois\\basic02b.tga", "textures_petibois\\sol_mous_cheminb_txy.tga", "textures_objets\\divers\\mat_drapeau_ray.tga" };
     static const unsigned char s_a_ucKey[3] = { 20, 20, 20 };
     float *d_xRelief;
     long i, lLow = 0, lBad = 0;
@@ -190,6 +191,9 @@ int main(int argc, char **argv)
         fn_vCheck(d_xRelief != NULL && d_xRelief[50 * C_lSize + C_lSeam] < 0.5f && d_xRelief[50 * C_lSize + 20] > 0.95f, s_a_szGrain[i]);
         free(d_xRelief);
     }
+    d_xRelief = fn_d_xMake("textures_piratebastion\\pirates_porte01txy.tga", NULL);
+    fn_vCheck(d_xRelief != NULL && gs_stRelief.xDepth * 512.0f <= 191.0f, "the deepest one fits the steps of a draw (GLM_scene.c, C_ulReliefWide)");
+    free(d_xRelief);
     d_xRelief = fn_d_xMake("textures_piratebastion\\grottdoc_contrescalier01.tga", NULL);
     fn_vCheck(gs_stRelief.bOut && d_xRelief != NULL && d_xRelief[61 * C_lSize + 28] > 0.95f && d_xRelief[67 * C_lSize + 75] > 0.95f && d_xRelief[65 * C_lSize + 113] > 0.95f, "the diamonds come out of a hatch's frame");
     fn_vCheck(d_xRelief != NULL && SDL_fabsf(d_xRelief[10 * C_lSize + 28] - 0.5f) < 0.01f && SDL_fabsf(d_xRelief[61 * C_lSize + 51] - 0.5f) < 0.01f, "its wood stays flat");
