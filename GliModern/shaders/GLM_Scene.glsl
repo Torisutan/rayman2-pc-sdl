@@ -31,6 +31,9 @@
 #define C_ulLuminous     (C_ulBright | C_ulReliefOut)     /* never both otherwise, no lamp has a relief: what is yellow and red in its texture gives light (GLI/GLI_skins.c) */
 #define C_ulReliefShift  24         /* the upper byte: how deep the texture's relief is, 0: none */
 const float C_xReliefSteps = 512.0; /* to a unit of the world */
+#define C_ulReliefWide   191u       /* more than this: the rest, each of four steps, in a level of large pieces, seen from afar */
+#define C_ulReliefWideStep  4u
+#define C_ulReliefFromAbove 32u     /* added to those: the texture was laid on from straight above */
 
 
 #define C_ulLightParallel   1u

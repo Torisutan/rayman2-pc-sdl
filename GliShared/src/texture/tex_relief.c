@@ -97,6 +97,8 @@ static const tdstReliefKind gs_a_stKind[] =
     { "foret_rive_",            0.25f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },
     { "foret_rive02",           0.25f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },
     { "roche0",                 0.25f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },
+    { "basic0",                 0.15f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },    /* overgrown, as in the main menu, */
+    { "roche_haut",             0.15f, 0.15f, 0.02f, 0.18f, 1, NULL, 1 },
     { "grott_paroi0",           0.25f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },    /* and of the caves */
     { "grott_paroi11",          0.25f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },
     { "grott_par_sol",          0.20f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },
@@ -104,6 +106,7 @@ static const tdstReliefKind gs_a_stKind[] =
     { "grott_sol0",             0.10f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },
     { "sable2",                 0.10f, 0.08f, 0.00f, 0.08f, 0, NULL, 1 },    /* ripples in the sand */
     { "beach_sable",            0.10f, 0.08f, 0.00f, 0.08f, 0, NULL, 1 },
+    { "sol_mous_chemin",        0.06f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },    /* the trodden path through the moss */
     { "cime_big_tree",          0.20f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },    /* bark */
     { "cime_branche",           0.15f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
     { "foret_bigtree",          0.12f, 0.09f, 0.01f, 0.10f, 1, NULL, 1 },
@@ -113,6 +116,7 @@ static const tdstReliefKind gs_a_stKind[] =
     { "pirates_mas01txy",       0.12f, 0.05f, 0.00f, 0.06f, 0, NULL, 1 },    /* masts and beams */
     { "pirates_mas03",          0.15f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
     { "pirates_mas04",          0.15f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "mat_drapeau_ray",        0.05f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },    /* the flag's, with its ropes */
     { "poutretxy",              0.12f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
     { "bar_txy",                0.08f, 0.05f, 0.00f, 0.06f, 0, NULL, 1 },
     { "pirate_trappe_forgee",   0.10f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },

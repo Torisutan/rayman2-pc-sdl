@@ -6,6 +6,9 @@
  */
 const float C_xReliefNear = 25.0;       /* units before the camera from which it fades */
 const float C_xReliefFar = 45.0;
+const float C_xReliefOnce = 30.0;       /* C_ulReliefWide, for a camera that stands still: it does not fade, but gets deeper with the square of the distance, here once, */
+const float C_xReliefMost = 8.0;        /* up to so many times */
+const vec2  C_stReliefDown = vec2(-0.0412, 0.0243);   /* C_ulReliefFromAbove: so much further in the texture per unit down the side the menu's camera sees */
 const float C_xReliefSlant = 0.25;      /* the least slant it is followed at: along the surface it would swim */
 const float C_xReliefShade = 0.45;      /* how much a slope towards the sky or away from it changes the painted light */
 const float C_xReliefDark = 0.30;       /* less light at the bottom */
@@ -13,6 +16,7 @@ const float C_xReliefDark = 0.30;       /* less light at the bottom */
 vec3 g_stTilt = vec3(0.0);              /* what the relief adds to the normal */
 float g_xReliefLight = 1.0;
 
+vec2  g_stReliefUV;         /* v_UV, or the place it should have been given */
 vec2  g_stReliefSize;       /* the texture's, in texels */
 float g_xReliefLod;         /* its smaller picture the heights are read from */
 
@@ -26,6 +30,14 @@ vec2 GLM_fn_vInside(vec2 _stUV)
 
         _stUV.y = xRow + clamp(1.0 - abs(1.0 - xIn), xHalf, 1.0 - xHalf);
     }
+    if ( (v_Draw.x >> C_ulReliefShift) > C_ulReliefWide )
+    {
+        /* the menu's rocks go on past their texture, and the game draws its last row on and on: in turn mirrored it stays rock */
+        uint ulEnds = v_Draw.x >> C_ulSampler;
+
+        if ( (ulEnds & 2u) != 0u ) _stUV.x = 1.0 - abs(1.0 - mod(_stUV.x, 2.0));
+        if ( (ulEnds & 1u) != 0u ) _stUV.y = 1.0 - abs(1.0 - mod(_stUV.y, 2.0));
+    }
     return _stUV;
 }
 
@@ -37,16 +49,30 @@ float GLM_fn_xHeight(vec2 _stUV)
     return clamp((xAlpha * 255.0 - 195.0) / 60.0, 0.0, 1.0);
 }
 
+/* a texture laid on from above goes on down the sides, where it was drawn out into stripes */
+void GLM_fn_vLayRelief()
+{
+    g_stReliefUV = v_UV;
+    if ( (v_Draw.x >> C_ulReliefShift) > C_ulReliefWide + C_ulReliefFromAbove )
+        g_stReliefUV -= C_stReliefDown * dot(f.v_Up.xyz, v_Position);
+}
+
 /* the texture's place that is seen here */
 vec2 GLM_fn_vRelief(vec2 _stDx, vec2 _stDy)
 {
-    float xDepth = float(v_Draw.x >> C_ulReliefShift) / C_xReliefSteps * (1.0 - smoothstep(C_xReliefNear, C_xReliefFar, v_Position.z));
+    uint  ulSteps = v_Draw.x >> C_ulReliefShift;
+
+    if ( ulSteps > C_ulReliefWide + C_ulReliefFromAbove )
+        ulSteps -= C_ulReliefFromAbove;
+    float xDepth = ulSteps > C_ulReliefWide
+                   ? float((ulSteps - C_ulReliefWide) * C_ulReliefWideStep) / C_xReliefSteps * min(v_Position.z * v_Position.z / (C_xReliefOnce * C_xReliefOnce), C_xReliefMost)
+                   : float(ulSteps) / C_xReliefSteps * (1.0 - smoothstep(C_xReliefNear, C_xReliefFar, v_Position.z));
     vec3  stPx = dFdx(v_Position), stPy = dFdy(v_Position);
     vec3  stFace = cross(stPx, stPy);
     float xFace2 = dot(stFace, stFace);
 
     if ( xDepth <= 0.0 || xFace2 < 1e-24 )
-        return v_UV;
+        return g_stReliefUV;
 
     vec3  stEye = normalize(v_Position), stOut = stFace * inversesqrt(xFace2);
     if ( dot(stOut, stEye) > 0.0 )
@@ -66,7 +92,7 @@ vec2 GLM_fn_vRelief(vec2 _stDx, vec2 _stDy)
     /* close enough together not to step over a seam: it would show twice */
     int   lSteps = int(clamp(length(stWay * g_stReliefSize) / 3.0, 8.0, 48.0));
     float xFlat = (v_Draw.x & C_ulReliefOut) != 0u ? 0.5 : 0.0;     /* so far down lies the triangle itself */
-    vec2  stTop = v_UV - stWay * xFlat;
+    vec2  stTop = g_stReliefUV - stWay * xFlat;
     float xStep = 1.0 / float(lSteps), xAt = 0.0, xAbove = 1.0 - GLM_fn_xHeight(stTop);
 
     /* most of a surface is its top: found by the first look */

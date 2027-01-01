@@ -35,6 +35,9 @@ not listed here.
 - **New: PlayStation 4** (by SoftwareRat; build it yourself, for consoles that run homebrew: `docs/PS4.md`): the original picture in
   1080p, sound, DualShock 4 with rumble, light bar and its own button signs, saves in the console's own save data.
 - **Fixed:** the end of a sound could overwrite memory that is not the sound's, which could crash the game.
+- **Surface depth in the main menu**: its rocks, path and flagpole have depth, and the rock at the left is rock all the way down; the
+  game draws its texture out into stripes there
+  (unbelievableflavour).
 
 ## v0.10.0 (2027-01-01)
 
