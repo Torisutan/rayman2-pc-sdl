@@ -1018,11 +1018,14 @@ void __cdecl GLI_vComputeTextures(void)
 {
 #ifdef RAYMAN2_WIDE_LEVELS
     /* before the unload, which gives back what the driver still has of them */
-    GLI_fn_vAddSkinTextures();
+    GLI_fn_vMarkSkinTextures();
 #endif /* RAYMAN2_WIDE_LEVELS */
     GLI_fn_vBeforeTexturesLoad();
     fn_vSyncTextureSizes();
     GLI_vUnloadTexture();       /* 0x004269a0 */
+#ifdef RAYMAN2_WIDE_LEVELS
+    GLI_fn_vAddSkinTextures();
+#endif /* RAYMAN2_WIDE_LEVELS */
     GLI_vUnCompressExistantTexture();
     TEX_lComputeCompression(); /* 0x0042d270 */
     TEX_fn_vComputeLODForAllTextures();        /* 0x00426940 */

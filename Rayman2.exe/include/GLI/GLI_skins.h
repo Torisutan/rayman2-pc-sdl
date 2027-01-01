@@ -36,12 +36,17 @@ long GLI_fn_lGetSkinColor(long _lSkin);
 void GLI_fn_vSetSkinColor(long _lSkin, long _lColor);
 
 /**********************************************************************************************/
-/* Name: GLI_fn_vAddSkinTextures, GLI_fn_bLoadSkinTexture */
-/* Goal: The skin files' textures in the engine's table, before the driver takes it (again after */
-/*       every level load, which empties the table); and their texels, 0 for any other texture */
+/* Name: GLI_fn_vMarkSkinTextures, GLI_fn_vAddSkinTextures, GLI_fn_bLoadSkinTexture */
+/* Goal: The chosen skin file's textures in the engine's table, before the driver takes it (again */
+/*       after every level load, which empties the table); before that, while the driver unloads, */
+/*       those that were in it. And their texels, 0 for any other texture */
 /**********************************************************************************************/
+void GLI_fn_vMarkSkinTextures(void);
 void GLI_fn_vAddSkinTextures(void);
 long GLI_fn_bLoadSkinTexture(struct GLI_tdstTexture_ *_p_stTexture, void *_p_vBuffer);
+
+/* Before a frame: a skin chosen since the level's load gets its textures loaded, only those */
+void GLI_fn_vLoadChosenSkin(void);
 
 /* What is drawn in the place of a texture: the one a skin has for it, or the texture itself; and whether
    what is yellow and red in a texture gives light, in the modern renderer */

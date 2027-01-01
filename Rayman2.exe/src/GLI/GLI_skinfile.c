@@ -41,16 +41,18 @@ static const void *fn_p_vTake(tdstBytes *_p_stBytes, size_t _ulSize)
 
 static uint32_t fn_ulCrc32(const unsigned char *_p_ucData, size_t _ulSize)
 {
-    uint32_t ulCrc = 0xFFFFFFFFu;
+    uint32_t a256_ulOfByte[256], ulCrc = 0xFFFFFFFFu;
     size_t i;
     int iBit;
 
-    for (i = 0; i < _ulSize; i++)
+    for (i = 0; i < 256; i++)
     {
-        ulCrc ^= _p_ucData[i];
+        a256_ulOfByte[i] = (uint32_t)i;
         for (iBit = 0; iBit < 8; iBit++)
-            ulCrc = (ulCrc >> 1) ^ (0xEDB88320u & (0u - (ulCrc & 1u)));
+            a256_ulOfByte[i] = (a256_ulOfByte[i] >> 1) ^ (0xEDB88320u & (0u - (a256_ulOfByte[i] & 1u)));
     }
+    for (i = 0; i < _ulSize; i++)
+        ulCrc = (ulCrc >> 8) ^ a256_ulOfByte[(ulCrc ^ _p_ucData[i]) & 0xFF];
     return ~ulCrc;
 }
 

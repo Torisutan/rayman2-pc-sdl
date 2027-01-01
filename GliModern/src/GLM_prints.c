@@ -87,9 +87,17 @@ typedef struct GLM_tdstPrintPush_
 
 static GLM_tdstPrintFace *GLM_gs_d_stPrintFace = NULL;
 static long               GLM_gs_lNbPrintFaces, GLM_gs_lMaxPrintFaces;
+/* the faces in rows of C_lFacesInRow, as they lie in their objects: near to each other; where each row is on the ground plan */
+#define C_lFacesInRow   32
+typedef struct GLM_tdstPrintRow_
+{
+    float a2_xMin[2], a2_xMax[2];
+} GLM_tdstPrintRow;
+static GLM_tdstPrintRow  *GLM_gs_d_stPrintRow = NULL;
 static long               GLM_gs_bPrintFaces = 0;      /* gathered for this level */
 static GLM_tdstPrint      GLM_gs_a_stPrint[C_lMaxPrints];
 static long               GLM_gs_lNextPrint = 0;
+static long               GLM_gs_a_lLive[C_lMaxPrints], GLM_gs_lNbLive = 0;     /* this frame's prints that are not gone */
 static struct
 {
     long  bUp;                      /* it has left the ground since its last print */
@@ -217,6 +225,46 @@ static void GLM_fn_vGatherElement(const SCT_tdstScene *_p_stLevel, const SCT_tds
     }
 }
 
+static void GLM_fn_vMakeRows(void)
+{
+    long lNbRows = (GLM_gs_lNbPrintFaces + C_lFacesInRow - 1) / C_lFacesInRow, i, k;
+
+    GLM_gs_d_stPrintRow = lNbRows != 0 ? (GLM_tdstPrintRow *)malloc((size_t)lNbRows * sizeof(GLM_tdstPrintRow)) : NULL;
+    if ( GLM_gs_d_stPrintRow == NULL )
+    {
+        GLM_gs_lNbPrintFaces = 0;
+        return;
+    }
+    for ( i = 0 ; i < GLM_gs_lNbPrintFaces ; i++ )
+    {
+        const GLM_tdstPrintFace *p_stFace = &GLM_gs_d_stPrintFace[i];
+        GLM_tdstPrintRow *p_stRow = &GLM_gs_d_stPrintRow[i / C_lFacesInRow];
+
+        for ( k = 0 ; k < 2 ; k++ )
+        {
+            p_stRow->a2_xMin[k] = i % C_lFacesInRow != 0 ? SDL_min(p_stRow->a2_xMin[k], p_stFace->a2_xMin[k]) : p_stFace->a2_xMin[k];
+            p_stRow->a2_xMax[k] = i % C_lFacesInRow != 0 ? SDL_max(p_stRow->a2_xMax[k], p_stFace->a2_xMax[k]) : p_stFace->a2_xMax[k];
+        }
+    }
+}
+
+/* the next face from _lFace on whose row is so near to a place of the ground plan; GLM_gs_lNbPrintFaces: none */
+static long GLM_fn_lNextFace(long _lFace, const float *_a2_xAt, float _xReach)
+{
+    while ( _lFace < GLM_gs_lNbPrintFaces && _lFace % C_lFacesInRow == 0 )
+    {
+        const GLM_tdstPrintRow *p_stRow = &GLM_gs_d_stPrintRow[_lFace / C_lFacesInRow];
+
+        if ( p_stRow->a2_xMin[0] <= _a2_xAt[0] + _xReach && p_stRow->a2_xMax[0] >= _a2_xAt[0] - _xReach
+             && p_stRow->a2_xMin[1] <= _a2_xAt[1] + _xReach && p_stRow->a2_xMax[1] >= _a2_xAt[1] - _xReach )
+        {
+            break;
+        }
+        _lFace += C_lFacesInRow;
+    }
+    return SDL_min(_lFace, GLM_gs_lNbPrintFaces);
+}
+
 static void GLM_fn_vGatherPrintFaces(void)
 {
     const SCT_tdstScene *p_stLevel = SCT_fn_p_stBuildLevelScenery();
@@ -242,6 +290,7 @@ static void GLM_fn_vGatherPrintFaces(void)
             }
         }
     }
+    GLM_fn_vMakeRows();
     SDL_Log("GliModern: %ld faces of sand, mud and water for footprints", GLM_gs_lNbPrintFaces);
 }
 
@@ -285,7 +334,7 @@ static const GLM_tdstPrintFace *GLM_fn_p_stGroundUnder(float *_p_xZ, const float
     float xZ, xWater = -1e30f;
     long i;
 
-    for ( i = 0 ; i < GLM_gs_lNbPrintFaces ; i++ )
+    for ( i = GLM_fn_lNextFace(0, _a3_xSole, 0.0f) ; i < GLM_gs_lNbPrintFaces ; i = GLM_fn_lNextFace(i + 1, _a3_xSole, 0.0f) )
     {
         const GLM_tdstPrintFace *p_stFace = &GLM_gs_d_stPrintFace[i];
 
@@ -493,7 +542,7 @@ static void GLM_fn_vAddPrint(const GLM_tdstFoot *_p_stFoot, const GLM_tdstPrintF
     p_stPrint->lKind = _p_stGround->lKind;
     p_stPrint->ulNbCorners = 0;
     p_stPrint->ulDraw = C_ulNoDraw;
-    for ( i = 0 ; i < GLM_gs_lNbPrintFaces ; i++ )
+    for ( i = GLM_fn_lNextFace(0, _p_stFoot->a3_xSole, xReach) ; i < GLM_gs_lNbPrintFaces ; i = GLM_fn_lNextFace(i + 1, _p_stFoot->a3_xSole, xReach) )
     {
         const GLM_tdstPrintFace *p_stFace = &GLM_gs_d_stPrintFace[i];
 
@@ -604,6 +653,7 @@ static void GLM_fn_vWalk(const SCT_tdstScene *_p_stScene)
 static void GLM_fn_vDropPrints(void)
 {
     memset(GLM_gs_a_stPrint, 0, sizeof(GLM_gs_a_stPrint));
+    GLM_gs_lNbLive = 0;
     memset(GLM_gs_a2_stStep, 0, sizeof(GLM_gs_a2_stStep));
     GLM_gs_a2_stStep[0].bUp = GLM_gs_a2_stStep[1].bUp = 1;
     GLM_gs_ulStepTime = 0;
@@ -612,12 +662,9 @@ static void GLM_fn_vDropPrints(void)
 /* the steps since the last frame, and what each print has left. 0: the frame has none */
 long GLM_fn_bStartPrints(const SCT_tdstScene *_p_stScene)
 {
-    long bAny = 0, i;
+    long i;
 
-    for ( i = 0 ; i < C_lMaxPrints ; i++ )
-    {
-        GLM_gs_a_stPrint[i].ulDraw = C_ulNoDraw;
-    }
+    GLM_gs_lNbLive = 0;
     if ( !GLM_fn_bPrints() || GLM_gs_hPrintPipeline == NULL || !GLM_fn_bHasBuffer(&GLM_gs_stPrintBuffer) )
     {
         return 0;
@@ -649,9 +696,10 @@ long GLM_fn_bStartPrints(const SCT_tdstScene *_p_stScene)
             continue;
         }
         p_stPrint->xStrength = SDL_min((1.0f - xAge) / (1.0f - C_xWhole), 1.0f);
-        bAny = 1;
+        p_stPrint->ulDraw = C_ulNoDraw;
+        GLM_gs_a_lLive[GLM_gs_lNbLive++] = i;
     }
-    return bAny;
+    return GLM_gs_lNbLive != 0;
 }
 
 /* the prints in a sector are drawn with the record _ulDraw, whose matrix is world to camera; how many */
@@ -659,11 +707,13 @@ long GLM_fn_lChoosePrints(const void *_hSector, uint32_t _ulDraw)
 {
     long lNb = 0, i;
 
-    for ( i = 0 ; i < C_lMaxPrints ; i++ )
+    for ( i = 0 ; i < GLM_gs_lNbLive ; i++ )
     {
-        if ( GLM_gs_a_stPrint[i].ulNbCorners != 0 && GLM_gs_a_stPrint[i].hSector == _hSector )
+        GLM_tdstPrint *p_stPrint = &GLM_gs_a_stPrint[GLM_gs_a_lLive[i]];
+
+        if ( p_stPrint->hSector == _hSector )
         {
-            GLM_gs_a_stPrint[i].ulDraw = _ulDraw;
+            p_stPrint->ulDraw = _ulDraw;
             lNb++;
         }
     }
@@ -675,9 +725,9 @@ void GLM_fn_vRecordPrints(void)
 {
     long bBound = 0, i;
 
-    for ( i = 0 ; i < C_lMaxPrints ; i++ )
+    for ( i = 0 ; i < GLM_gs_lNbLive ; i++ )
     {
-        GLM_tdstPrint *p_stPrint = &GLM_gs_a_stPrint[i];
+        GLM_tdstPrint *p_stPrint = &GLM_gs_a_stPrint[GLM_gs_a_lLive[i]];
         GLM_tdstPrintPush stPush;
 
         if ( p_stPrint->ulNbCorners == 0 || p_stPrint->ulDraw == C_ulNoDraw )
@@ -695,7 +745,7 @@ void GLM_fn_vRecordPrints(void)
         stPush.xDark = p_stPrint->lKind == C_lKindMud ? 0.44f : 0.36f;
         stPush.xRim = p_stPrint->lKind == C_lKindMud ? 0.40f : 0.24f;
         GLM_fn_vSetConstants(&stPush, sizeof(stPush));
-        GLM_fn_vDraw((uint32_t)(i * C_lMaxCorners), p_stPrint->ulNbCorners);
+        GLM_fn_vDraw((uint32_t)(GLM_gs_a_lLive[i] * C_lMaxCorners), p_stPrint->ulNbCorners);
         p_stPrint->ulDraw = C_ulNoDraw;     /* chosen anew each frame, and by none without a scene */
     }
 }
@@ -709,6 +759,8 @@ void GLM_fn_vForgetPrints(void)
     free(GLM_gs_d_stPrintFace);
     GLM_gs_d_stPrintFace = NULL;
     GLM_gs_lNbPrintFaces = GLM_gs_lMaxPrintFaces = 0;
+    free(GLM_gs_d_stPrintRow);
+    GLM_gs_d_stPrintRow = NULL;
     GLM_gs_bPrintFaces = 0;
     GLM_fn_vDropPrints();
 }

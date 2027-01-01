@@ -56,6 +56,9 @@ static const unsigned long GLI_K_xOneOver100_bits = 0x3C23D70Au;
 #include <stdio.h>
 #include "FIL/Specif/PC_Ini.h"
 #include "GAM/GAM_userdir.h"
+#ifdef RAYMAN2_WIDE_LEVELS
+#include "GLI/GLI_skins.h"
+#endif /* RAYMAN2_WIDE_LEVELS */
 
 /* 0x00428f00 */
 typedef struct GLI_PC_tdstStandardDisplayMode_
@@ -264,6 +267,9 @@ long __cdecl GLI_PC_fn_bApplyDeferredMode(void)
 
     GLI_gs_p_stRequestedDriver = NULL;
     GLI_gs_bTexturesReloadRequested = 0;
+#ifdef RAYMAN2_WIDE_LEVELS
+    GLI_fn_vLoadChosenSkin();
+#endif /* RAYMAN2_WIDE_LEVELS */
     if (idx == -1 || idx > 2 || a3_xThreeModesArray[idx].ucEnabled == 0) {
         if (p_stDriver == NULL) {
             if (bReload)
