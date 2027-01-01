@@ -132,6 +132,13 @@ static const tdstReliefKind gs_a_stKind[] =
     { "idole_pierre",           0.10f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
     { "idole_jupe",             0.10f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
     { "stelle0",                0.03f, 0.15f, 0.02f, 0.18f, 1, NULL, 1 },
+    { "lomortel",               0.05f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },    /* what else is of wood: the warning boards, the lamps' planks, the mill, the toy ship, bamboo */
+    { "lupiotte_",              0.05f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "foret_moul_",            0.06f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "machines_petigalion",    0.06f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "tmpl_part2",             0.12f, 0.05f, 0.00f, 0.06f, 0, NULL, 1 },
+    { "bambou1.",               0.06f, 0.09f, 0.01f, 0.10f, 1, NULL, 1 },
+    { "bambou1_plat",           0.06f, 0.09f, 0.01f, 0.10f, 1, NULL, 1 },
     { "petittonneau_boum",     0.06f, 0.05f, 0.005f, 0.05f, 0, NULL, 1, 1 },    /* the powder keg, with its skull */
     { "tnt_tonneaux2",         0.15f, 0.49f, 0.02f, 0.25f, 0, NULL, 1 },    /* kegs in a crate */
     { "temple_terre_motif",    0.20f, 0.09f, 0.03f, 0.20f, 1, NULL, 1 },    /* the temples: of leaves, */
