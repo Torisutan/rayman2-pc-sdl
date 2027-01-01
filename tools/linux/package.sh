@@ -10,6 +10,7 @@
 # The installed tree, in OUT_DIR/root:
 #   usr/bin/rayman2-pc-sdl                      launcher (tools/linux/rayman2-pc-sdl.sh)
 #   usr/lib/rayman2-pc-sdl/Rayman2              engine
+#   usr/lib/rayman2-pc-sdl/Skins                Rayman's skins (64-bit)
 #   usr/share/{applications,metainfo,icons}     desktop entry, AppStream metadata, icon
 # deb: needs dpkg-deb. appimage: needs $APPIMAGETOOL (appimagetool) and $APPIMAGE_RUNTIME (the
 # type2 runtime of ARCH) and $SDL3_LIB: the libSDL3.so.0 of ARCH it bundles (most 64-bit systems
@@ -48,6 +49,7 @@ rm -rf "$ROOT"
 install -D -m 755 "$SRC/tools/linux/$ME.sh" "$ROOT/usr/bin/$ME"
 install -D -m 755 "$BUILD/Release/Rayman2" "$ROOT/usr/lib/$ME/Rayman2"
 strip --strip-unneeded "$ROOT/usr/lib/$ME/Rayman2"
+[ "$ARCH" = i686 ] || install -D -m 644 "$BUILD/Release/Skins/darkrayman.r2skin" "$ROOT/usr/lib/$ME/Skins/darkrayman.r2skin"
 install -D -m 644 "$SRC/tools/linux/$ID.desktop" "$ROOT/usr/share/applications/$ID.desktop"
 install -D -m 644 "$SRC/tools/linux/$ID.metainfo.xml" "$ROOT/usr/share/metainfo/$ID.metainfo.xml"
 mkdir -p "$ROOT/usr/share/icons/hicolor/256x256/apps"

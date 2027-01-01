@@ -26,5 +26,7 @@ extern int GLI_fn_bLoadPvrTexture(struct GLI_tdstTexture_ *p_stTexture, uint32_t
    other texture. */
 extern int GLI_fn_bGetPvrTextureSize(const struct GLI_tdstTexture_ *p_stTexture, unsigned long *p_ulWidth,
                                      unsigned long *p_ulHeight);
+/* Whether the texture was added above */
+extern int GLI_fn_bIsPvrTexture(const struct GLI_tdstTexture_ *p_stTexture);
 
 #endif /* __GLI_PVRTEX_H__ */

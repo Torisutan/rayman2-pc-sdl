@@ -261,10 +261,12 @@
       "id": "raymanskin",
       "label": "Rayman's Skin",
       "group": "Port Options",
-      "help": "Smooth: head, hair, body, hands and shoes rounder. 64-bit version only.",
+      "help": "Smooth: head, hair, body, hands and shoes rounder. Dark: grey, pink and blue, with angry yellow eyes. 64-bit version only.",
       "choices": [
         { "label": "Original", "set": { "Rayman2/RaymanSkin": "original" } },
-        { "label": "Smooth", "set": { "Rayman2/RaymanSkin": "smooth" } }
+        { "label": "Smooth", "set": { "Rayman2/RaymanSkin": "smooth" } },
+        { "label": "Dark", "set": { "Rayman2/RaymanSkin": "darkrayman", "Rayman2/RaymanColor": "DARK" } },
+        { "label": "Dark Smooth", "set": { "Rayman2/RaymanSkin": "darkrayman", "Rayman2/RaymanColor": "DARK SMOOTH" } }
       ],
       "defaults": { "Rayman2/RaymanSkin": "original" }
     },

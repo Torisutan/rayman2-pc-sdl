@@ -155,6 +155,17 @@ endif()
 if(R2_WIDE_LEVELS OR CMAKE_SIZEOF_VOID_P EQUAL 8)
   target_sources(Rayman2 PRIVATE ${R2_WIDE_SOURCES})
   target_compile_definitions(Rayman2 PRIVATE RAYMAN2_WIDE_LEVELS)
+  # Rayman's skins, made from the pictures in Skins into the folder the program looks in
+  find_package(Python3 REQUIRED COMPONENTS Interpreter)
+  set(R2_SKIN ${CMAKE_BINARY_DIR}/$<CONFIG>/Skins/darkrayman.r2skin)
+  file(GLOB R2_SKIN_FILES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/Skins/darkrayman/*)
+  add_custom_command(OUTPUT ${R2_SKIN}
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/skin_pack.py ${CMAKE_SOURCE_DIR}/Skins/darkrayman ${R2_SKIN}
+    DEPENDS ${CMAKE_SOURCE_DIR}/tools/skin_pack.py ${R2_SKIN_FILES}
+    COMMENT "Generating darkrayman.r2skin"
+    VERBATIM)
+  add_custom_target(Skins ALL DEPENDS ${R2_SKIN})
+  add_dependencies(Rayman2 Skins)
 endif()
 if(R2_DREAMCAST_LEVELS)
   target_sources(Rayman2 PRIVATE ${R2_DREAMCAST_SOURCES})

@@ -8,6 +8,7 @@
 #include "GLI/MatScene.h"
 #include "GLI.h"
 #include "GLI/GLI_Defn.h"
+#include "GLI/GLI_skins.h"
 #include "GLI/Init_Gli.h"
 #include "GLI/Texture.h"
 #include "GLI/Specif/PC_DevInfo.h"
@@ -97,6 +98,7 @@ void GLI_fn_vGetSceneMaterial(GLI_tdstSceneMaterial *_p_stScene, ACP_tdxHandleOf
     lMask = _lDrawMask & (long)_hMaterial->xMaterialType;
 
     GLI_fn_vGetSceneTexture(_p_stScene, _hMaterial);
+    _p_stScene->p_stTexture = GLI_fn_p_stGetDrawnTexture(_p_stScene->p_stTexture);
     if (_p_stScene->p_stTexture != NULL && !_p_stScene->p_stTexture->bIsAvailable)
         _p_stScene->p_stTexture = NULL;
     if (_p_stScene->p_stTexture != NULL)

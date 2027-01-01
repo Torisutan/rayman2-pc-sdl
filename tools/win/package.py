@@ -3,7 +3,7 @@
   python tools/win/package.py VERSION BUILD_DIR [--out dist] [--config Release]
 
 BUILD_DIR is a Windows build, x86 (-A Win32) or x64 (-A x64); the exe's PE header tells which. Writes
-OUT/rayman2-pc-sdl-vVERSION-win32.zip or -win64.zip with Rayman2.exe, SDL3.dll,
+OUT/rayman2-pc-sdl-vVERSION-win32.zip or -win64.zip with Rayman2.exe, SDL3.dll, Skins (64-bit),
 recomplauncher.json (RecompLauncher reads it at the top) and README.txt
 (tools/win/README.txt, CRLF), and prints each file's SHA-256 for the release notes.
 """
@@ -48,6 +48,11 @@ def main():
     if m not in KINDS or machine(files[1][1]) != m:
         sys.exit("package.py: Rayman2.exe and SDL3.dll must be both x86 or both x64")
     kind = KINDS[m]
+    if kind["tag"] == "win64":
+        skin = os.path.join(rel, "Skins", "darkrayman.r2skin")
+        if not os.path.isfile(skin):
+            sys.exit("package.py: %s not found (build first)" % skin)
+        files.append(("Skins/darkrayman.r2skin", skin))
     text = open(os.path.join(ROOT, "tools", "win", "README.txt"), encoding="utf-8").read()
     text = text.format(version="v" + a.version, **kind).replace("\r\n", "\n").replace("\n", "\r\n")
     os.makedirs(a.out, exist_ok=True)

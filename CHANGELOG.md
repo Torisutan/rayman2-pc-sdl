@@ -21,6 +21,11 @@ not listed here.
   animals get rounder parts, made from the original's as the game runs. The robots keep their plates, the guardian Axel his crystal arms, Murfy and the bonus fairy their faces;
   the walking shell and the rocket Rayman rides get a round body. It is apart from Rayman's skin and can be switched during
   play (unbelievableflavour).
+- **New: dark Rayman** (Skin select; 64-bit version, every renderer): grey, pink and blue, with angry yellow eyes without pupils. His
+  textures are drawn for this port; with Modern graphics and bloom the eyes glow. As "Dark smooth" he has the rounder parts of smooth
+  Rayman, too.
+- **New: skin files** (64-bit version): a skin is a file with textures of its own, in the folder `Skins` beside the program or beside
+  ubi.ini. `tools/skin_pack.py` makes one from PNG pictures.
 
 ## v0.10.0 (2027-01-01)
 

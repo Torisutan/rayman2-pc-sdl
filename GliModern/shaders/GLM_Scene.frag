@@ -47,6 +47,7 @@ const float C_xBright = 0.9;    /* the light of a lamp and of lava beside their 
 const float C_xRed = 0.35;      /* of it, where lava is red */
 const float C_xGold = 0.25;
 const float C_xMirror = 0.45;   /* of what is mirrored, along the water */
+const vec3  C_v_Luminous = vec3(2.2, 1.6, 1.0);  /* yellow goes above white, where the bloom takes it */
 const int   C_lMirrorSteps = 12;
 vec3 g_stShine = vec3(0.0);     /* what the lights shine back, before the texture */
 vec3 g_stBlue = vec3(0.0);      /* the light of what glows blue, before the texture */
@@ -260,7 +261,9 @@ void main()
             stColor.rgb = min(stColor.rgb + g_stBlue * (max(t.r, max(t.g, t.b)) - t.rgb) * C_xBlue, 1.0);
         stColor.a *= t.a;
         /* a lamp's glass, not its frame; in lava the yellow whole, the red less, the crust not. Gold has no light of its own */
-        if ( (v_Draw.x & C_ulBright) != 0u )
+        if ( (v_Draw.x & C_ulLuminous) == C_ulLuminous )
+            stColor.rgb = mix(stColor.rgb, t.rgb * C_v_Luminous, smoothstep(0.1, 0.4, t.r - t.b));
+        else if ( (v_Draw.x & C_ulBright) != 0u )
         {
             bool bGold = (v_Draw.x & C_ulMetal) != 0u;
             vec3 stFrom = bGold ? stColor.rgb : t.rgb;

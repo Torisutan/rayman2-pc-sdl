@@ -94,6 +94,11 @@ static tdstPvrTexture *fn_p_stPvrOfTexture(const struct GLI_tdstTexture_ *p_stTe
     return NULL;
 }
 
+int GLI_fn_bIsPvrTexture(const struct GLI_tdstTexture_ *p_stTexture)
+{
+    return fn_p_stPvrOfTexture(p_stTexture) != NULL;
+}
+
 int GLI_fn_bGetPvrTextureSize(const struct GLI_tdstTexture_ *p_stTexture, unsigned long *p_ulWidth,
                               unsigned long *p_ulHeight)
 {

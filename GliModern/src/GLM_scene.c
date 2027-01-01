@@ -16,6 +16,7 @@
 #include "SCT/SctScene.h"
 #include "GLI/GLD.h"
 #include "GLI/Vpt3D.h"
+#include "GLI/GLI_skins.h"
 #include "GLI/Specif/textu_st.h"
 #include "GLI/Specif/PC_Globals.h"
 #include "GLI/Specif/PC_WatrPlan.h"
@@ -64,6 +65,7 @@
 #define C_ulReliefEnds   0x200000ul
 #define C_ulReliefOut    0x400000ul
 #define C_ulBright       0x800000ul
+#define C_ulLuminous     (C_ulBright | C_ulReliefOut)     /* never both otherwise: no lamp has a relief */
 #define C_lReliefShift   24
 #define C_xReliefSteps   512.0f
 #define C_xSoftShare     0.25f       /* of half a sprite's size: so far before a wall it starts to fade */
@@ -799,6 +801,7 @@ static uint32_t GLM_fn_ulMaterialFlags(GLM_tdstFrame *_p_stData, const GLI_tdstS
 
         ulFlags |= lSurface == GLI_C_lSurfaceMetal ? C_ulMetal : lSurface == GLI_C_lSurfaceWet || lSurface == GLI_C_lSurfaceWater ? C_ulWet : 0;
     }
+    if ( (ulFlags & (C_ulTexture | C_ulAdditive)) == C_ulTexture && GLI_fn_bIsGlowingTexture(_p_stMaterial->p_stTexture) ) ulFlags |= C_ulLuminous;
     return ulFlags;
 }
 
@@ -1246,7 +1249,7 @@ static long GLM_fn_lCollect(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_st
             {
                 stDraw.ulFlags &= ~(uint32_t)C_ulGlow;      /* no light changes it */
             }
-            if ( (bBlended && (stDraw.ulFlags & C_ulAdditive))
+            if ( (bBlended && (stDraw.ulFlags & C_ulAdditive)) || (bSeen && (stDraw.ulFlags & C_ulLuminous) == C_ulLuminous)
                  || (bSeen && (stDraw.ulFlags & (C_ulMetal | C_ulWet)) && (stDraw.ulNbLights != 0 || (stDraw.ulFlags & C_ulGlow))) )
             {
                 GLM_gs_bAboveWhite = 1;

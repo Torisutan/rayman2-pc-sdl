@@ -1,13 +1,16 @@
 /*
  =======================================================================================
   Name        : GLI_skins.c
-  Description : Another geometry for a body part, put in its place as it is drawn
+  Description : Another geometry or other textures for Rayman's parts, put in their place as they are drawn
                 (docs/PLAN.md "Skins")
 
   The engine's objects are never changed: collisions, morphs and scripts keep the original's.
   Only the two places that choose a visual set's geometry ask here, the draw (GLI/VisuaSet.c)
-  and the modern renderer's list (SCT/SctScene.c). The one skin there is: the part itself,
+  and the modern renderer's list (SCT/SctScene.c). The one other shape there is: the part itself,
   rounder (GLI/GLI_smooth.c), made when it is first drawn.
+  A skin from a file (GLI/GLI_skinfile.c) has textures, each for one of the original's by its name.
+  They are in the engine's table, so that the driver loads them as any other, and are put in place as
+  a texture is selected, not in the material: an eye's material changes its texture while it is drawn.
   A part is Rayman's or someone else's (friends, enemies, animals): each of the two has a
   switch of its own.
   The parts are loose objects without bones. A morph between two of them is a temporary copy, which
@@ -18,13 +21,21 @@
 
 #include "GLI/GLI_skins.h"
 #include "GLI/GLI_smooth.h"
+#include "GLI/GLI_skinfile.h"
 #include "GLI/GLI_hwdrv.h"
+#include "GLI/GLI_pvrtex.h"
 #include "GLI/GLI_Defn.h"
 #include "GLI/mater_st.h"
 #include "GLI/Specif/textu_st.h"
 #include "GLI/Texture.h"
+#include "GLI/Specif/PC_Globals.h"
+#include "GAM/GAM_userdir.h"
 #include "GMT/GmtFunct.h"
+#include "TEX.H"
+#include "cpa_std.h"
 
+#include <SDL3/SDL_filesystem.h>
+#include <SDL3/SDL_iostream.h>
 #include <SDL3/SDL_stdinc.h>
 #include <SDL3/SDL_log.h>
 #include <stdio.h>
@@ -43,6 +54,28 @@
 
 /* of a part's radius: a mouth that is shut has lips so far from each other, they have to bend alike */
 #define C_xNearOthers       0.01f
+/* the files with skins: in the folder of ubi.ini, and beside the program */
+#define C_szSkinFolder      "/Skins"
+#define C_szProgramSkins    "Skins"
+#define C_szSkinPattern     "*.r2skin"
+#define C_lMaxSkinFiles     32
+#define C_lMaxFileName      32
+#define C_lMaxPath          1024        /* a system path; LDR_C_lMaxPath is for LDR_fn_szSystemPath only (1 on Windows) */
+/* no memory channel of the engine's: it frees a level's textures by their channel, a byte */
+#define C_ulSkinChannel     0x534B494EUL
+#define C_lNbTextureSlots   1024        /* GLI_gs_aDEFTableOfTextureAlreadyRead */
+
+typedef struct tdstInstalled_
+{
+    char             szFile[C_lMaxFileName];    /* without its ending */
+    GLI_tdstSkinFile *p_stFile;
+    GLI_tdstTexture  a_stTexture[GLI_C_lMaxSkinTextures];
+    long             a_bUsed[GLI_C_lMaxSkinTextures];   /* the level has the original it stands for */
+    long             lColor;
+} tdstInstalled;
+
+static tdstInstalled gs_a_stInstalled[C_lMaxSkinFiles];
+static long          gs_lNbInstalled = -1;      /* -1: the folders were not looked at yet */
 
 typedef struct tdstSkin_
 {
@@ -97,6 +130,118 @@ static long     gs_lNbSkins = 0, gs_lMaxSkins = 0;
 static long     gs_lRaymanSkin = GLI_C_lSkinOriginal;
 static long     gs_bSmoothNPCs = 0;
 
+/* a skin that is named in ubi.ini and in the engine's paths: no more than letters, digits, - and _ */
+static long fn_bIsFileName(const char *_szName, size_t _ulLength)
+{
+    size_t i;
+
+    if (_ulLength == 0 || _ulLength >= C_lMaxFileName)
+        return 0;
+    for (i = 0; i < _ulLength; i++)
+    {
+        if (!SDL_isalnum((unsigned char)_szName[i]) && _szName[i] != '-' && _szName[i] != '_')
+            return 0;
+    }
+    return 1;
+}
+
+static void fn_vPrepareTexture(GLI_tdstTexture *_p_stTexture, const GLI_tdstSkinTexture *_p_stSource, const char *_szSkin, long _lNumber)
+{
+    memset(_p_stTexture, 0, sizeof(*_p_stTexture));
+    _p_stTexture->ulTextureCaps = GLI_C_lTGATexture;
+    _p_stTexture->uwWidth = _p_stTexture->uwRealWidth = (unsigned short)_p_stSource->lWidth;
+    _p_stTexture->uwHeight = _p_stTexture->uwRealHeight = (unsigned short)_p_stSource->lHeight;
+    _p_stTexture->lNumberOfLod = 1;     /* with mip levels: TEX_fn_vComputeLODForAllTextures counts them */
+    _p_stTexture->ucCyclingMode = GLI_C_lCylingUV;
+    snprintf(_p_stTexture->szFileName, sizeof(_p_stTexture->szFileName), "skins\\%.*s_%ld.tga", C_lMaxFileName - 1, _szSkin, _lNumber);
+}
+
+static void fn_vInstallSkin(const char *_szFolder, const char *_szFile)
+{
+    tdstInstalled *p_stInstalled;
+    GLI_tdstSkinFile *p_stFile;
+    char szPath[C_lMaxPath];
+    const char *szEnd = strrchr(_szFile, '.');
+    size_t ulLength = szEnd != NULL ? (size_t)(szEnd - _szFile) : 0, ulSize = 0;
+    void *d_vData;
+    long i;
+
+    if (!fn_bIsFileName(_szFile, ulLength))
+    {
+        SDL_Log("GLI: the skin %s has a name that cannot be used", _szFile);
+        return;
+    }
+    snprintf(szPath, sizeof(szPath), "%s/%s", _szFolder, _szFile);
+    d_vData = SDL_LoadFile(szPath, &ulSize);
+    p_stFile = GLI_fn_p_stReadSkinFile(d_vData, ulSize);
+    SDL_free(d_vData);
+    if (p_stFile == NULL)
+    {
+        SDL_Log("GLI: the skin %s cannot be read or is damaged, it is not used", szPath);
+        return;
+    }
+    /* one of the same name takes the earlier one's place */
+    for (i = 0; i < gs_lNbInstalled && (SDL_strncasecmp(gs_a_stInstalled[i].szFile, _szFile, ulLength) != 0 || gs_a_stInstalled[i].szFile[ulLength] != 0); i++)
+        ;
+    if (i == C_lMaxSkinFiles)
+    {
+        SDL_Log("GLI: more than %d skins, %s is not used", C_lMaxSkinFiles, szPath);
+        GLI_fn_vFreeSkinFile(p_stFile);
+        return;
+    }
+    p_stInstalled = &gs_a_stInstalled[i];
+    GLI_fn_vFreeSkinFile(p_stInstalled->p_stFile);
+    p_stInstalled->p_stFile = p_stFile;
+    memcpy(p_stInstalled->szFile, _szFile, ulLength);
+    p_stInstalled->szFile[ulLength] = 0;
+    for (i = 0; i < p_stInstalled->p_stFile->lNbTextures; i++)
+        fn_vPrepareTexture(&p_stInstalled->a_stTexture[i], &p_stInstalled->p_stFile->a_stTexture[i], p_stInstalled->szFile, i);
+    if (p_stInstalled == &gs_a_stInstalled[gs_lNbInstalled])
+        gs_lNbInstalled++;
+}
+
+static int SDLCALL fn_iCompareNames(const void *_p_vA, const void *_p_vB)
+{
+    return SDL_strcasecmp(*(char *const *)_p_vA, *(char *const *)_p_vB);
+}
+
+static void fn_vInstallFolder(const char *_szFolder)
+{
+    char **d_szFile;
+    int iNbFiles = 0, i;
+
+    d_szFile = SDL_GlobDirectory(_szFolder, C_szSkinPattern, SDL_GLOB_CASEINSENSITIVE, &iNbFiles);
+    if (d_szFile == NULL)
+        return;     /* no such folder: no skins */
+    SDL_qsort(d_szFile, (size_t)iNbFiles, sizeof(char *), fn_iCompareNames);
+    for (i = 0; i < iNbFiles; i++)
+        fn_vInstallSkin(_szFolder, d_szFile[i]);
+    SDL_free(d_szFile);
+}
+
+/* once: the engine's texture table points into what is loaded here for as long as the game runs */
+static void fn_vInstallSkins(void)
+{
+    char szEngine[GAM_C_lMaxUserFolder + sizeof(C_szSkinFolder)], szSystem[LDR_C_lMaxPath], szProgram[C_lMaxPath];
+
+    if (gs_lNbInstalled >= 0)
+        return;
+    gs_lNbInstalled = 0;
+    if (SDL_GetBasePath() != NULL)
+    {
+        snprintf(szProgram, sizeof(szProgram), "%s%s", SDL_GetBasePath(), C_szProgramSkins);
+        fn_vInstallFolder(szProgram);
+    }
+    snprintf(szEngine, sizeof(szEngine), "%s%s", GAM_fn_szGetUserFolder(GAM_C_lUserIni), C_szSkinFolder);
+    fn_vInstallFolder(LDR_fn_szSystemPath(szEngine, szSystem));
+}
+
+long GLI_fn_lGetNbRaymanSkins(void)
+{
+    fn_vInstallSkins();
+    return GLI_C_lSkinFirstFile + gs_lNbInstalled;
+}
+
 long GLI_fn_lGetRaymanSkin(void)
 {
     return gs_lRaymanSkin;
@@ -104,7 +249,197 @@ long GLI_fn_lGetRaymanSkin(void)
 
 void GLI_fn_vSetRaymanSkin(long _lSkin)
 {
-    gs_lRaymanSkin = _lSkin >= 0 && _lSkin < GLI_C_lNbSkins ? _lSkin : GLI_C_lSkinOriginal;
+    gs_lRaymanSkin = _lSkin >= 0 && _lSkin < GLI_fn_lGetNbRaymanSkins() ? _lSkin : GLI_C_lSkinOriginal;
+}
+
+const char *GLI_fn_szGetRaymanSkinName(long _lSkin)
+{
+    if (_lSkin >= GLI_C_lSkinFirstFile && _lSkin < GLI_fn_lGetNbRaymanSkins())
+        return gs_a_stInstalled[_lSkin - GLI_C_lSkinFirstFile].szFile;
+    return _lSkin == GLI_C_lSkinSmooth ? "smooth" : "original";
+}
+
+long GLI_fn_lFindRaymanSkin(const char *_szName)
+{
+    long lSkin;
+
+    for (lSkin = GLI_fn_lGetNbRaymanSkins() - 1; lSkin > GLI_C_lSkinOriginal; lSkin--)
+    {
+        if (SDL_strcasecmp(GLI_fn_szGetRaymanSkinName(lSkin), _szName) == 0)
+            break;
+    }
+    return lSkin;
+}
+
+static tdstInstalled *fn_p_stInstalledSkin(long _lSkin)
+{
+    return _lSkin >= GLI_C_lSkinFirstFile && _lSkin < GLI_fn_lGetNbRaymanSkins() ? &gs_a_stInstalled[_lSkin - GLI_C_lSkinFirstFile] : NULL;
+}
+
+long GLI_fn_lGetNbSkinColors(long _lSkin)
+{
+    const tdstInstalled *p_stInstalled = fn_p_stInstalledSkin(_lSkin);
+
+    return p_stInstalled != NULL ? p_stInstalled->p_stFile->lNbLooks : 1;
+}
+
+const char *GLI_fn_szGetSkinColorTitle(long _lSkin, long _lColor)
+{
+    const tdstInstalled *p_stInstalled = fn_p_stInstalledSkin(_lSkin);
+
+    return p_stInstalled != NULL && _lColor >= 0 && _lColor < p_stInstalled->p_stFile->lNbLooks ? p_stInstalled->p_stFile->a_stLook[_lColor].szName : "";
+}
+
+long GLI_fn_lGetSkinColor(long _lSkin)
+{
+    const tdstInstalled *p_stInstalled = fn_p_stInstalledSkin(_lSkin);
+
+    return p_stInstalled != NULL ? p_stInstalled->lColor : 0;
+}
+
+void GLI_fn_vSetSkinColor(long _lSkin, long _lColor)
+{
+    tdstInstalled *p_stInstalled = fn_p_stInstalledSkin(_lSkin);
+
+    if (p_stInstalled != NULL && _lColor >= 0 && _lColor < p_stInstalled->p_stFile->lNbLooks)
+        p_stInstalled->lColor = _lColor;
+}
+
+/* whether his parts are the rounder ones */
+static long fn_bIsSmooth(void)
+{
+    const tdstInstalled *p_stInstalled = fn_p_stInstalledSkin(gs_lRaymanSkin);
+
+    if (p_stInstalled != NULL)
+        return p_stInstalled->p_stFile->a_stLook[p_stInstalled->lColor].ulShape == GLI_C_ulShapeSmooth;
+    return gs_lRaymanSkin == GLI_C_lSkinSmooth;
+}
+
+/* from the table's end, where no level's textures come: a level's fill it from its start */
+static void fn_vAddTexture(GLI_tdstTexture *_p_stTexture)
+{
+    long lSlot, lFree = -1;
+
+    for (lSlot = C_lNbTextureSlots - 1; lSlot >= 0; lSlot--)
+    {
+        if (GLI_gs_aDEFTableOfTextureAlreadyRead[lSlot] == _p_stTexture)
+        {
+            /* a level load writes every channel, also of the slots it leaves alone */
+            GLI_gs_aDEFTableOfTextureMemoryChannels[lSlot] = C_ulSkinChannel;
+            return;
+        }
+        if (lFree < 0 && GLI_gs_aDEFTableOfTextureMemoryChannels[lSlot] == GLI_TEXIsUnallocated)
+            lFree = lSlot;
+    }
+    if (lFree < 0)
+        return;     /* not available to the driver: the original stays */
+    GLI_gs_aDEFTableOfTextureAlreadyRead[lFree] = _p_stTexture;
+    GLI_gs_aDEFTableOfTextureMemoryChannels[lFree] = C_ulSkinChannel;
+}
+
+static long fn_bIsSwapOf(const GLI_tdstSkinSwap *_p_stSwap, const GLI_tdstTexture *_p_stTexture)
+{
+    const char *szName = _p_stTexture->szFileName, *szEnd = strrchr(szName, '.');
+    size_t ulName = szEnd != NULL ? (size_t)(szEnd - szName) : strlen(szName), ulSwap = strlen(_p_stSwap->szName);
+
+    return ulName > ulSwap && szName[ulName - ulSwap - 1] == '\\' && SDL_strncasecmp(&szName[ulName - ulSwap], _p_stSwap->szName, ulSwap) == 0;
+}
+
+/* A texture that stands for one of the level's: its holes, its way of being added and its tiling are that
+   one's, so a level without the original has no use for it */
+static long fn_bTakeAfterOriginal(GLI_tdstTexture *_p_stTexture, const GLI_tdstSkinSwap *_p_stSwap)
+{
+    long lSlot;
+
+    for (lSlot = 0; lSlot < C_lNbTextureSlots; lSlot++)
+    {
+        const GLI_tdstTexture *p_stFrom = GLI_gs_aDEFTableOfTextureAlreadyRead[lSlot];
+
+        if (GLI_gs_aDEFTableOfTextureMemoryChannels[lSlot] == GLI_TEXIsUnallocated || p_stFrom == NULL || !fn_bIsSwapOf(_p_stSwap, p_stFrom))
+            continue;
+#ifdef RAYMAN2_DREAMCAST_LEVELS
+        if (GLI_fn_bIsPvrTexture(p_stFrom))
+            continue;
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
+        _p_stTexture->ulTextureCaps = p_stFrom->ulTextureCaps;
+        _p_stTexture->ulChromakeyColorRGBA = p_stFrom->ulChromakeyColorRGBA;
+        _p_stTexture->ucCyclingMode = p_stFrom->ucCyclingMode;
+        return 1;
+    }
+    return 0;
+}
+
+void GLI_fn_vAddSkinTextures(void)
+{
+    long i, j;
+
+    fn_vInstallSkins();
+    for (i = 0; i < gs_lNbInstalled; i++)
+    {
+        for (j = 0; j < gs_a_stInstalled[i].p_stFile->lNbTextures; j++)
+        {
+            gs_a_stInstalled[i].a_bUsed[j] = fn_bTakeAfterOriginal(&gs_a_stInstalled[i].a_stTexture[j], &gs_a_stInstalled[i].p_stFile->d_stSwap[j]);
+            fn_vAddTexture(&gs_a_stInstalled[i].a_stTexture[j]);
+        }
+    }
+}
+
+long GLI_fn_bLoadSkinTexture(struct GLI_tdstTexture_ *_p_stTexture, void *_p_vBuffer)
+{
+    long i, j;
+
+    for (i = 0; i < gs_lNbInstalled; i++)
+    {
+        for (j = 0; j < gs_a_stInstalled[i].p_stFile->lNbTextures; j++)
+        {
+            const GLI_tdstSkinTexture *p_stSource = &gs_a_stInstalled[i].p_stFile->a_stTexture[j];
+
+            if (_p_stTexture != &gs_a_stInstalled[i].a_stTexture[j])
+                continue;
+            _p_stTexture->uwRealWidth = (unsigned short)p_stSource->lWidth;
+            _p_stTexture->uwRealHeight = (unsigned short)p_stSource->lHeight;
+            /* the texel field holds 0xAABBGGRR: red is the first byte, as in the file */
+            memcpy(_p_vBuffer, p_stSource->d_ucTexel, (size_t)p_stSource->lWidth * (size_t)p_stSource->lHeight * 4);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+GLI_tdstTexture *GLI_fn_p_stGetDrawnTexture(GLI_tdstTexture *_p_stTexture)
+{
+    tdstInstalled *p_stInstalled = fn_p_stInstalledSkin(gs_lRaymanSkin);
+    long i;
+
+    if (p_stInstalled == NULL || _p_stTexture == NULL)
+        return _p_stTexture;
+    for (i = 0; i < p_stInstalled->p_stFile->lNbSwaps; i++)
+    {
+        GLI_tdstTexture *p_stSwapped = &p_stInstalled->a_stTexture[i];
+
+        if (!fn_bIsSwapOf(&p_stInstalled->p_stFile->d_stSwap[i], _p_stTexture))
+            continue;
+        if (!p_stInstalled->a_bUsed[i] || !p_stSwapped->bIsAvailable)
+            return _p_stTexture;
+        p_stSwapped->xAddU = _p_stTexture->xAddU;
+        p_stSwapped->xAddV = _p_stTexture->xAddV;
+        p_stSwapped->lIncrementIsEnable = _p_stTexture->lIncrementIsEnable;
+        return p_stSwapped;
+    }
+    return _p_stTexture;
+}
+
+long GLI_fn_bIsGlowingTexture(const GLI_tdstTexture *_p_stTexture)
+{
+    const tdstInstalled *p_stInstalled = fn_p_stInstalledSkin(gs_lRaymanSkin);
+    long i;
+
+    for (i = 0; p_stInstalled != NULL && i < p_stInstalled->p_stFile->lNbSwaps; i++)
+    {
+        if (&p_stInstalled->a_stTexture[i] == _p_stTexture)
+            return (p_stInstalled->p_stFile->d_stSwap[i].ulFlags & GLI_C_ulSwapGlows) != 0;
+    }
+    return 0;
 }
 
 long GLI_fn_lGetSmoothNPCs(void)
@@ -119,7 +454,7 @@ void GLI_fn_vSetSmoothNPCs(long _bSmooth)
 
 static long fn_bIsDrawnSmooth(const tdstSkin *_p_stSkin)
 {
-    return _p_stSkin->bRayman ? gs_lRaymanSkin == GLI_C_lSkinSmooth : gs_bSmoothNPCs;
+    return _p_stSkin->bRayman ? fn_bIsSmooth() : gs_bSmoothNPCs;
 }
 
 static ACP_tdxHandleOfMaterial fn_hMaterialOfElement(const GEO_tdstGeometricObject *_p_stObject, long _lElement)
@@ -539,7 +874,7 @@ GEO_tdstGeometricObject *GLI_fn_p_stGetSkin(GEO_tdstGeometricObject *_p_stObject
 {
     tdstSkin *p_stSkin;
 
-    if ((gs_lRaymanSkin != GLI_C_lSkinSmooth && !gs_bSmoothNPCs) || _p_stObject == NULL)
+    if ((!fn_bIsSmooth() && !gs_bSmoothNPCs) || _p_stObject == NULL)
         return _p_stObject;
     p_stSkin = fn_p_stFindPart(_p_stObject);
     if (p_stSkin == NULL)
@@ -554,9 +889,9 @@ static const tdstSkin *fn_p_stFindSkin(const GEO_tdstGeometricObject *_p_stSkin)
 {
     const tdstMorphPair *p_stPair;
     const tdstMorphSkin *p_stMorph;
-    long i;
+    long bSmooth = gs_bSmoothNPCs || fn_bIsSmooth(), i;
 
-    for (i = 0; (gs_lRaymanSkin == GLI_C_lSkinSmooth || gs_bSmoothNPCs) && i < gs_lNbSkins; i++)
+    for (i = 0; bSmooth && i < gs_lNbSkins; i++)
     {
         if (gs_d_stSkin[i].p_stSmooth != NULL && &gs_d_stSkin[i].p_stSmooth->stObject == _p_stSkin)
             return &gs_d_stSkin[i];
