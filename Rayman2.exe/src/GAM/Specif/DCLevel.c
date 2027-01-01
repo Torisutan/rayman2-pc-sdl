@@ -331,10 +331,83 @@ static unsigned char fn_bDCLoadTextures(const char *szPath, GLI_tdstTexture **d_
     return bOk;
 }
 
+/* The name in a line of a TEXTURE_*.LOG, "0xADDRESS<tab>: FOLDER\NAME.PVR 0xADDRESS  -> DONE" (measured: every
+   line of all 79 files but the last, which holds the sum; some names have blanks). Its length, 0: no texture's line */
+static unsigned long fn_ulDCNameInLine(const char *p_cLine, const char *p_cEnd, const char **p_p_cName)
+{
+    const char *p_cName;
+
+    if (p_cEnd - p_cLine < 2 || memcmp(p_cLine, "0x", 2) != 0)
+        return 0;
+    for (p_cName = p_cLine; p_cEnd - p_cName >= 3 && memcmp(p_cName, "\t: ", 3) != 0; p_cName++)
+        ;
+    if (p_cEnd - p_cName < 3)
+        return 0;
+    p_cName += 3;
+    *p_p_cName = p_cName;
+    for (p_cLine = p_cName; p_cEnd - p_cLine >= 3; p_cLine++)
+    {
+        if (memcmp(p_cLine, " 0x", 3) == 0)
+            return (unsigned long)(p_cLine - p_cName);
+    }
+    return 0;
+}
+
+/* The textures in the text; with a list they get their names */
+static unsigned long fn_ulDCReadTextureNames(const char *p_cText, unsigned long ulSize, GLI_tdstTexture **d_p_stTexture)
+{
+    const char *p_cEnd = p_cText + ulSize;
+    const char *p_cLineEnd;
+    const char *p_cName;
+    unsigned long ulLength;
+    unsigned long ulCount = 0;
+
+    for (; p_cText < p_cEnd; p_cText = p_cLineEnd + 1)
+    {
+        p_cLineEnd = (const char *)memchr(p_cText, '\n', (size_t)(p_cEnd - p_cText));
+        if (p_cLineEnd == NULL)
+            p_cLineEnd = p_cEnd;
+        ulLength = fn_ulDCNameInLine(p_cText, p_cLineEnd, &p_cName);
+        if (ulLength == 0)
+            continue;
+        if (d_p_stTexture != NULL && d_p_stTexture[ulCount] != NULL && ulLength < sizeof(d_p_stTexture[ulCount]->szFileName))
+        {
+            memcpy(d_p_stTexture[ulCount]->szFileName, p_cName, ulLength);
+            d_p_stTexture[ulCount]->szFileName[ulLength] = '\0';
+        }
+        ulCount++;
+    }
+    return ulCount;
+}
+
+/* The list's textures get the names of the disc's list szPath, which has them in the same order: most are the PC's
+   names but for the ending, and the renderers know grass, water, metal by them. Without that file, or when it has another
+   number of textures, they stay without names. How many got one. */
+static unsigned long fn_ulDCNameTextures(const char *szPath, GLI_tdstTexture **d_p_stTexture, unsigned long ulCount)
+{
+    unsigned char *p_ucText;
+    unsigned long ulSize;
+    unsigned long ulNames = 0;
+
+    p_ucText = fn_p_ucDCReadFile(szPath, 1, &ulSize);
+    if (p_ucText != NULL && d_p_stTexture != NULL)
+        ulNames = fn_ulDCReadTextureNames((const char *)p_ucText, ulSize, NULL);
+    if (ulNames != 0 && ulNames == ulCount)
+        fn_ulDCReadTextureNames((const char *)p_ucText, ulSize, d_p_stTexture);
+    else
+    {
+        SDL_Log("DCLoad: %s: %lu names for %lu textures, not used", szPath, ulNames, ulCount);
+        ulNames = 0;
+    }
+    fn_vDCFree(p_ucText);
+    return ulNames;
+}
+
 static void fn_vDCTextures(const char *szLevel)
 {
-    char szPath[2 * _MAX_NAME_LEVEL + 16];
+    char szPath[2 * _MAX_NAME_LEVEL + 32];
     long lSlot = 0;
+    unsigned long ulNames;
     unsigned char bOk;
 
     bOk = fn_bDCLoadTextures(C_szDCFolder "/FIX.TEX", (GLI_tdstTexture **)fn_p_vDCHeader(GAM_C_lDCFix, 38),
@@ -343,7 +416,11 @@ static void fn_vDCTextures(const char *szLevel)
     bOk = fn_bDCLoadTextures(szPath, (GLI_tdstTexture **)fn_p_vDCHeader(GAM_C_lDCLevel, 36),
                              fn_ulDCHeaderValue(GAM_C_lDCLevel, 35), C_ulDCLevelChannel, &gs_a_p_ucDCTextures[1],
                              &lSlot) && bOk;
-    SDL_Log("DCLoad: %s: %ld textures%s", szLevel, lSlot, bOk ? "" : " (not all)");
+    ulNames = fn_ulDCNameTextures(C_szDCFolder "/TEXTURE_FIX.LOG", (GLI_tdstTexture **)fn_p_vDCHeader(GAM_C_lDCFix, 38),
+                                  fn_ulDCHeaderValue(GAM_C_lDCFix, 37));
+    sprintf(szPath, C_szDCFolder "/%s/TEXTURE_%s.LOG", szLevel, szLevel);
+    ulNames += fn_ulDCNameTextures(szPath, (GLI_tdstTexture **)fn_p_vDCHeader(GAM_C_lDCLevel, 36), fn_ulDCHeaderValue(GAM_C_lDCLevel, 35));
+    SDL_Log("DCLoad: %s: %ld textures%s, %lu with a name", szLevel, lSlot, bOk ? "" : " (not all)", ulNames);
     GLI_gs_lNumberOfTextureToCreate = lSlot;
     GLI_vComputeTextures();
 }

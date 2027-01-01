@@ -971,6 +971,10 @@ static void fn_vSyncTextureSizes(void)
         p_stTexture = GLI_gs_aDEFTableOfTextureAlreadyRead[lIdx];
         if (GLI_gs_aDEFTableOfTextureMemoryChannels[lIdx] == GLI_TEXIsUnallocated || p_stTexture == NULL)
             continue;
+#ifdef RAYMAN2_DREAMCAST_LEVELS
+        if (GLI_fn_bIsPvrTexture(p_stTexture))
+            continue;
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
         if (!(p_stTexture->ulTextureCaps & (GLI_C_lTGATexture | GLI_C_lBMPTexture)))
             continue;
         strcpy(szFile, p_stTexture->szFileName);
