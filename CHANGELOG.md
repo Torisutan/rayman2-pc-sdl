@@ -6,6 +6,9 @@ not listed here.
 
 ## Unreleased
 
+- **New: play as Ly** (Skin select; 64-bit version, every renderer): Ly with her own run, jump and somersault, floating in meditation
+  where Rayman uses his helicopter, and with her own voice. She is read from the levels of your own game, so nothing has to be
+  added. Controls and levels are Rayman's, and cutscenes keep showing him.
 - **Fixed: Skin select shows the skin under the bar**, and a skin that is chosen during play is worn at once (64-bit version, every
   renderer). Dark Rayman kept the original's colours until the next level was loaded.
 

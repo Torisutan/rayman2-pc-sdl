@@ -30,7 +30,7 @@ Port Options (main menu): the pages Display (High FPS, VSync, FPS limit, Interpo
 Smooth NPCs, 3D objects (both 64-bit)),
 Graphics (renderer, HD textures, anisotropy, render scale, anti-aliasing, grass, surface depth), Modern graphics (64-bit, Vulkan: on or off,
 quality, shadows, glow light, bloom, water reflections, TAA), Skin select (64-bit: Rayman
-as he was, smooth, dark or both), then Footprints (with Modern graphics), Rumble and Dreamcast levels. Entries the renderer or the graphics card cannot do are greyed out; what this build can never
+as he was, smooth, dark or both; Ly), then Footprints (with Modern graphics), Rumble and Dreamcast levels. Entries the renderer or the graphics card cannot do are greyed out; what this build can never
 do is not listed.
 
 Dreamcast levels: copy the folder DCDATA from your own Dreamcast disc into the game folder, switch the

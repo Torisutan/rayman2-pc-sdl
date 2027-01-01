@@ -77,6 +77,8 @@ long GLI_fn_bIsRaymanTorso(const GEO_tdstGeometricObject *_p_stObject);
    what is yellow and red in a texture gives light, in the modern renderer */
 struct GLI_tdstTexture_ *GLI_fn_p_stGetDrawnTexture(struct GLI_tdstTexture_ *_p_stTexture);
 long GLI_fn_bIsGlowingTexture(const struct GLI_tdstTexture_ *_p_stTexture);
+/* GLI/Tex.c: RGBA, freed with free; NULL: there is no such picture */
+unsigned char *GLI_fn_d_ucLoadPicture(const char *_szName, long *_p_lWidth, long *_p_lHeight);
 
 /* 1: everyone but Rayman is drawn with rounder parts, whatever his skin is; 0 (the default): with the original's */
 long GLI_fn_lGetSmoothNPCs(void);

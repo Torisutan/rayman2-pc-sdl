@@ -30,6 +30,7 @@
 #include "GLI/GLI_skinfile.h"
 #include "GLI/GLI_skinbody.h"
 #include "GLI/GLI_hwdrv.h"
+#include "GLI/GLI_ly.h"
 #include "GLI/GLI_pvrtex.h"
 #include "GLI/GLI_raymoves.h"
 #include "GLI/GLI_Defn.h"
@@ -77,7 +78,7 @@
 #define C_szSkinPattern     "*.r2skin"
 #define C_lMaxSkinFiles     32
 #define C_lMaxFileName      32
-#define C_lMaxSources       2           /* of one name: beside the program, the user's folder */
+#define C_lMaxSources       3           /* of one name: the game's own levels, beside the program, the user's folder */
 #define C_lMaxPath          1024        /* a system path; LDR_C_lMaxPath is for LDR_fn_szSystemPath only (1 on Windows) */
 /* no memory channel of the engine's: it frees a level's textures by their channel, a byte */
 #define C_ulSkinChannel     0x534B494EUL
@@ -114,11 +115,17 @@ static const struct
 };
 #define C_lNbBalls  ((long)(sizeof(gs_a_stBall) / sizeof(gs_a_stBall[0])))
 
+typedef struct tdstSource_
+{
+    GLI_tdstSkinFile *(*p_fn_p_stMake)(const char *_szLevels, const char *_szSounds);   /* out of the game's own; NULL: a file */
+    char             szPath[C_lMaxPath];
+} tdstSource;
+
 typedef struct tdstInstalled_
 {
     char             szFile[C_lMaxFileName];    /* without its ending */
     long             lNbSources;
-    char             a_szPath[C_lMaxSources][C_lMaxPath];   /* the last one that can be read is used */
+    tdstSource       a_stSource[C_lMaxSources]; /* the last one that can be read is used */
     long             bRead;                     /* or tried */
     GLI_tdstSkinFile *p_stFile;                 /* NULL: not loaded, or damaged */
     GLI_tdstTexture  a_stTexture[GLI_C_lMaxSkinTextures];
@@ -329,11 +336,11 @@ static long fn_lFindInstalled(const char *_szFile, size_t _ulLength)
 }
 
 /* one of the same name goes before the earlier one, which is there for when it is damaged */
-static void fn_vFindSkin(const char *_szName, size_t _ulLength, const char *_szPath)
+static void fn_vFindSkin(const char *_szName, size_t _ulLength, GLI_tdstSkinFile *(*_p_fn_p_stMake)(const char *, const char *), const char *_szPath)
 {
     long lFound = fn_lFindInstalled(_szName, _ulLength);
     tdstInstalled *p_stInstalled = &gs_a_stInstalled[lFound];
-    long lSource;
+    tdstSource *p_stSource;
 
     if (lFound == C_lMaxSkinFiles)
     {
@@ -343,9 +350,10 @@ static void fn_vFindSkin(const char *_szName, size_t _ulLength, const char *_szP
     memcpy(p_stInstalled->szFile, _szName, _ulLength);
     p_stInstalled->szFile[_ulLength] = 0;
     /* two in one folder, where capitals make a difference: the last one */
-    lSource = SDL_min(p_stInstalled->lNbSources, C_lMaxSources - 1);
-    p_stInstalled->lNbSources = lSource + 1;
-    snprintf(p_stInstalled->a_szPath[lSource], sizeof(p_stInstalled->a_szPath[lSource]), "%s", _szPath);
+    p_stSource = &p_stInstalled->a_stSource[SDL_min(p_stInstalled->lNbSources, C_lMaxSources - 1)];
+    p_stInstalled->lNbSources = (long)(p_stSource - p_stInstalled->a_stSource) + 1;
+    p_stSource->p_fn_p_stMake = _p_fn_p_stMake;
+    snprintf(p_stSource->szPath, sizeof(p_stSource->szPath), "%s", _szPath);
     if (lFound == gs_lNbInstalled)
         gs_lNbInstalled++;
 }
@@ -376,12 +384,12 @@ static void fn_vFindInFolder(const char *_szFolder)
             continue;
         }
         snprintf(szPath, sizeof(szPath), "%s/%s", _szFolder, d_szFile[i]);
-        fn_vFindSkin(d_szFile[i], ulLength, szPath);
+        fn_vFindSkin(d_szFile[i], ulLength, NULL, szPath);
     }
     SDL_free(d_szFile);
 }
 
-/* Once: the names. What they are is loaded for the one that is worn, and for all
+/* Once: the names, those in the game's own levels first. What they are is loaded for the one that is worn, and for all
    as they are shown */
 static void fn_vFindSkins(void)
 {
@@ -390,6 +398,7 @@ static void fn_vFindSkins(void)
     if (gs_lNbInstalled >= 0)
         return;
     gs_lNbInstalled = 0;
+    fn_vFindSkin(GLI_C_szLyFile, strlen(GLI_C_szLyFile), GLI_fn_p_stMakeLy, "");
     if (SDL_GetBasePath() != NULL)
     {
         snprintf(szProgram, sizeof(szProgram), "%s%s", SDL_GetBasePath(), C_szProgramSkins);
@@ -399,13 +408,15 @@ static void fn_vFindSkins(void)
     fn_vFindInFolder(LDR_fn_szSystemPath(szEngine, szSystem));
 }
 
-static GLI_tdstSkinFile *fn_p_stRead(const char *_szPath)
+static GLI_tdstSkinFile *fn_p_stReadOrMake(const tdstSource *_p_stSource)
 {
     GLI_tdstSkinFile *p_stFile;
     size_t ulSize = 0;
     void *d_vData;
 
-    d_vData = SDL_LoadFile(_szPath, &ulSize);
+    if (_p_stSource->p_fn_p_stMake != NULL)
+        return _p_stSource->p_fn_p_stMake(fn_szGetLevelsDataPath(), fn_szGetSoundDataPath());
+    d_vData = SDL_LoadFile(_p_stSource->szPath, &ulSize);
     p_stFile = GLI_fn_p_stReadSkinFile(d_vData, ulSize);
     SDL_free(d_vData);
     return p_stFile;
@@ -421,9 +432,9 @@ static long fn_bLoadSkin(tdstInstalled *_p_stInstalled)
     _p_stInstalled->bRead = 1;
     for (i = _p_stInstalled->lNbSources - 1; i >= 0 && _p_stInstalled->p_stFile == NULL; i--)
     {
-        _p_stInstalled->p_stFile = fn_p_stRead(_p_stInstalled->a_szPath[i]);
+        _p_stInstalled->p_stFile = fn_p_stReadOrMake(&_p_stInstalled->a_stSource[i]);
         if (_p_stInstalled->p_stFile == NULL)
-            SDL_Log("GLI: the skin %s cannot be read or is damaged, %s", _p_stInstalled->a_szPath[i],
+            SDL_Log("GLI: the skin %s %s cannot be read or is damaged, %s", _p_stInstalled->szFile, _p_stInstalled->a_stSource[i].szPath,
                     i > 0 ? "the other one of that name is used" : "it is not used");
     }
     if (_p_stInstalled->p_stFile == NULL)
@@ -772,6 +783,8 @@ long GLI_fn_bLoadSkinTexture(struct GLI_tdstTexture_ *_p_stTexture, void *_p_vBu
     _p_stTexture->uwRealWidth = (unsigned short)p_stSource->lWidth;
     _p_stTexture->uwRealHeight = (unsigned short)p_stSource->lHeight;
     /* the texel field holds 0xAABBGGRR: red is the first byte, as in the file */
+    if (p_stSource->d_ucTexel == NULL)
+        return p_stSource->p_fn_bPaint(GLI_fn_d_ucLoadPicture, (unsigned char *)_p_vBuffer);
     memcpy(_p_vBuffer, p_stSource->d_ucTexel, (size_t)p_stSource->lWidth * (size_t)p_stSource->lHeight * 4);
     return 1;
 }

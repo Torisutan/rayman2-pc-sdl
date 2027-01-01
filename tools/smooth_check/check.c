@@ -8,6 +8,7 @@
 #include "GLI/GLI_smooth.h"
 #include "GLI/GLI_skinfile.h"
 #include "GLI/GLI_skinbody.h"
+#include "GLI/GLI_ly.h"
 #include "FIL/Specif/PC_File.h"
 #include "GLI/GLI_Defn.h"
 #include "GLI/GLI_hwdrv.h"
@@ -332,10 +333,14 @@ FILE *LDR_fn_p_stOpenFile(const char *szName, const char *szMode)
     return NULL;
 }
 
-/* no levels here (poses.c has the checks of Rayman's moves) */
-static int gs_bFromDisc;
+/* no levels here: Ly is the body a check gives, or none (poses.c has the checks of Ly) */
+static GLI_tdstSkinFile *gs_p_stLy;
+static int gs_iNbLyMade, gs_bFromDisc;
 int GLI_fn_bIsPvrTexture(const struct GLI_tdstTexture_ *p_stTexture) { (void)p_stTexture; return gs_bFromDisc; }
 char *fn_szGetLevelsDataPath(void) { return ""; }
+char *fn_szGetSoundDataPath(void) { return ""; }
+GLI_tdstSkinFile *GLI_fn_p_stMakeLy(const char *_szLevels, const char *_szSounds) { (void)_szLevels; (void)_szSounds; gs_iNbLyMade++; return gs_p_stLy; }
+unsigned char *GLI_fn_d_ucLoadPicture(const char *_szName, long *_p_lWidth, long *_p_lHeight) { (void)_szName; (void)_p_lWidth; (void)_p_lHeight; return NULL; }
 
 /* how far the points of the copy's face iFace, of iPieces, are outside of the original's flat one, at most */
 static float fn_xFaceRise(const tdstShape *p_stShape, const GLI_tdstSmoothObject *p_stSmooth, int iFace, int iPieces)
@@ -1589,9 +1594,9 @@ static void fn_vCheckFiles(tdstShape *p_stShape)
 
     /* only the one that is asked for; then the good ones, by name, and the chosen one is still that one */
     GLI_fn_vSetRaymanSkin(GLI_fn_lFindRaymanSkin("c_body"));
-    M_CHECK(GLI_fn_lGetNbRaymanSkins() == GLI_C_lSkinFirstFile + 1 && GLI_fn_lGetRaymanSkin() == 2);
+    M_CHECK(GLI_fn_lGetNbRaymanSkins() == GLI_C_lSkinFirstFile + 1 && GLI_fn_lGetRaymanSkin() == 2 && gs_iNbLyMade == 0);
     GLI_fn_vLoadRaymanSkins();
-    M_CHECK(GLI_fn_lGetRaymanSkin() == 4);
+    M_CHECK(GLI_fn_lGetRaymanSkin() == 4 && gs_iNbLyMade == 1);
     M_CHECK(GLI_fn_lGetNbRaymanSkins() == GLI_C_lSkinFirstFile + 3);
     M_CHECK(strcmp(GLI_fn_szGetRaymanSkinName(2), "A") == 0 && strcmp(GLI_fn_szGetRaymanSkinTitle(2), "TEST A") == 0);
     M_CHECK(strcmp(GLI_fn_szGetRaymanSkinName(3), "b_skin") == 0 && strcmp(GLI_fn_szGetRaymanSkinTitle(3), "TEST B") == 0);
@@ -2248,29 +2253,55 @@ static void fn_vCheckKinds(void)
     M_CHECK(GLI_fn_lKindWithTexture(GLI_C_lSkinHand, "") == GLI_C_lSkinHand);
 }
 
-/* One skin was asked for by its name; the others are loaded as they are shown, once */
+static long fn_bPaint(GLI_tdpfnLoadPicture _p_fn_d_ucLoad, unsigned char *_p_ucTexel)
+{
+    (void)_p_fn_d_ucLoad;
+    _p_ucTexel[0] = 77;
+    return 1;
+}
+
+/* One skin was asked for by its name; the others are loaded as they are shown, once. One out of the game's own comes
+   before the files, so the chosen one gets another number, and its texture is painted when the driver asks for it */
 static void fn_vCheckAllLoaded(void)
 {
+    static tdstFile s_stFile;
+    static unsigned char s_a_ucTexel[256 * 256 * 4];
     long lSkin = GLI_fn_lFindRaymanSkin("test"), i;
 
     GLI_fn_vSetRaymanSkin(lSkin);
-    M_CHECK(lSkin == 2 && GLI_fn_lGetNbRaymanSkins() == 3);
+    M_CHECK(gs_iNbLyMade == 0 && lSkin == 2 && GLI_fn_lGetNbRaymanSkins() == 3);
+    fn_vMakeBodyFile(&s_stFile, "LY");
+    gs_p_stLy = GLI_fn_p_stReadSkinFile(s_stFile.a_ucData, s_stFile.ulSize);
+    M_CHECK(gs_p_stLy != NULL);
+    if (gs_p_stLy == NULL)
+        return;
+    gs_p_stLy->a_stTexture[0].d_ucTexel = NULL;
+    gs_p_stLy->a_stTexture[0].p_fn_bPaint = fn_bPaint;
     for (i = 0; i < 2; i++)
     {
         GLI_fn_vLoadRaymanSkins();
-        M_CHECK(GLI_fn_lGetNbRaymanSkins() == 4 && GLI_fn_lFindRaymanSkin("test") == 3 && GLI_fn_lGetRaymanSkin() == 3);
+        M_CHECK(gs_iNbLyMade == 1 && GLI_fn_lGetNbRaymanSkins() == 5);
+        M_CHECK(GLI_fn_lFindRaymanSkin("ly") == 2 && GLI_fn_lFindRaymanSkin("test") == 4 && GLI_fn_lGetRaymanSkin() == 4);
         /* the user's is damaged: the one beside the program */
-        M_CHECK(GLI_fn_lFindRaymanSkin("mended") == 2 && GLI_fn_lFindRaymanSkin("damaged") == GLI_C_lSkinOriginal);
+        M_CHECK(GLI_fn_lFindRaymanSkin("mended") == 3 && GLI_fn_lFindRaymanSkin("damaged") == GLI_C_lSkinOriginal);
     }
     /* the one that is looked at gets its textures, too, and the one before it keeps them */
     GLI_fn_vSetRaymanSkin(2);
     gs_lNbLoaded = 0;
     GLI_fn_vLoadChosenSkin();
-    M_CHECK(gs_lNbLoaded == 1);
-    GLI_fn_vSetRaymanSkin(3);
+    M_CHECK(gs_lNbLoaded == 2);
+    GLI_fn_vSetRaymanSkin(4);
     gs_lNbLoaded = 0;
     GLI_fn_vLoadChosenSkin();
     M_CHECK(gs_lNbLoaded == 0);
+    for (i = 0; i < 1024; i++)
+    {
+        GLI_tdstTexture *p_stTexture = GLI_gs_aDEFTableOfTextureAlreadyRead[i];
+
+        if (GLI_gs_aDEFTableOfTextureMemoryChannels[i] != GLI_TEXIsUnallocated && strcmp(p_stTexture->szFileName, "skins\\ly_0.tga") == 0)
+            break;
+    }
+    M_CHECK(i < 1024 && GLI_fn_bLoadSkinTexture(GLI_gs_aDEFTableOfTextureAlreadyRead[i], s_a_ucTexel) && s_a_ucTexel[0] == 77);
 }
 
 static void fn_vCheckBody(void)

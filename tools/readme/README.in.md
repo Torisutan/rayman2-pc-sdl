@@ -114,7 +114,7 @@ Gamepad (Xbox layout, other pads by position):
 
 - **Display**: High FPS, VSync, FPS limit, Interpolation, Widescreen, Smooth NPCs (64-bit: everyone but Rayman and the robots rounder), 3D objects (64-bit: plums, cannon balls, bombs and machine joints are round instead of flat pictures)
 - **Graphics**: renderer (OpenGL, Vulkan; macOS: Metal), HD textures (a pack of your own as `Data/TexturesHD.cnt`, none comes with the game), anisotropy (texture filtering), render scale, anti-aliasing, grass and surface depth (with Modern graphics on)
-- **Skin select** (64-bit): the character, then its skin, on a screen of their own with the character beside the list: up and down, Enter to choose, Esc for a step back. Rayman has the original, smooth (rounder), dark and dark smooth, and the skin files in `Skins` beside ubi.ini (`tools/skin_pack.py` makes one from pictures)
+- **Skin select** (64-bit): the character, then its skin, on a screen of their own with the character beside the list: up and down, Enter to choose, Esc for a step back. Rayman has the original, smooth (rounder), dark and dark smooth, and the skin files in `Skins` beside ubi.ini (`tools/skin_pack.py` makes one from pictures); Ly has her own moves and voice and needs no file
 - **Modern graphics** (a new renderer in the making: 64-bit, Vulkan or Metal): on or off, quality (low to ultra: the settings here and in Graphics at once), shadows, glow light, bloom, water reflections, TAA (smooth edges from several pictures, while anti-aliasing is off)
 - Footprints (in sand and mud, with Modern graphics on), Rumble
 - **Dreamcast levels**: the Dreamcast version's levels, with saves of their own. Copy the folder `DCDATA` from your own Dreamcast disc into the game folder, switch it on and start the game again
@@ -160,7 +160,7 @@ CMake options (default in brackets):
 |---|---|
 | `python tools/run.py EXE --level Morb_00 --shot 10` | run in a sandbox (the install is never written), load a level, take screenshots |
 | `python tools/regress.py run EXE OUT` / `diff A B` | regression run and comparison |
-| `python3 tools/smooth_check.py` | check the rounder body parts and the skin files (GLI/GLI_smooth.c, GLI/GLI_skins.c, GLI/GLI_skinfile.c, GLI/GLI_skinbody.c, GLI/GLI_levelfile.c, HIE/HieSkin.c) without the game, and with its folder as argument a body in Rayman's own moves; needs SDL3 and pkg-config |
+| `python3 tools/smooth_check.py` | check the rounder body parts and the skin files (GLI/GLI_smooth.c, GLI/GLI_skins.c, GLI/GLI_skinfile.c, GLI/GLI_skinbody.c, GLI/GLI_levelfile.c, HIE/HieSkin.c) without the game, and with its folder as argument Ly; needs SDL3 and pkg-config |
 | `python3 tools/skin_screen_check.py` | check the select screen's keys, gamepad buttons and lists (GAM/GAM_skinscreen.c, GAM/GAM_characters.c, IPT/Specif/sdl_ipt.c) without the game; needs SDL3 and pkg-config |
 | `python3 tools/list_check.py` | check the list see-through triangles are sorted in (`GliShared/src/clip`) without the game: long rows, their order, a full list; builds `tools/list_check/check.c`; macOS or Linux, needs cc and SDL3 |
 

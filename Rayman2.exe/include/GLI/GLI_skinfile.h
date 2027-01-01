@@ -5,7 +5,8 @@
   Description : A skin for Rayman from a file (GLI/GLI_skinfile.c): textures, and what wears them: the
                 original's parts (each texture stands for one of theirs), pieces that take the place
                 of parts, or one body with bones and moves of its own. The textures are packed by
-                tools/skin_pack.py, which describes the file
+                tools/skin_pack.py, which describes the file. A skin the game makes itself
+                (GLI/GLI_ly.c) has the same form
  =======================================================================================
  */
 #include "GLI/GLI_smooth.h"
@@ -28,12 +29,16 @@
 #define GLI_C_lSkinScarf        6
 #define GLI_C_lSkinHead         7
 
+/* The pixels of a picture of the game, RGBA; freed with free. NULL: it has no such picture */
+typedef unsigned char *(*GLI_tdpfnLoadPicture)(const char *_szName, long *_p_lWidth, long *_p_lHeight);
+
 typedef struct GLI_tdstSkinTexture_
 {
     long                lWidth;
     long                lHeight;
-    const unsigned char *d_ucTexel;     /* RGBA, the first row where v is 0 */
+    const unsigned char *d_ucTexel;     /* RGBA, the first row where v is 0; NULL: p_fn_bPaint makes it when it is asked for */
     long                bCutOut;        /* nothing is seen where its alpha is 0 */
+    long                (*p_fn_bPaint)(GLI_tdpfnLoadPicture _p_fn_d_ucLoad, unsigned char *_p_ucTexel);
 } GLI_tdstSkinTexture;
 
 /* One of the original's textures in this skin, by the end of its path without the file's ending */

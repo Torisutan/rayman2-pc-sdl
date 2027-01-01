@@ -1,15 +1,16 @@
 /* Poses check (tools/smooth_check.py): a level written here through GLI/GLI_levelfile.c, whole, cut
    short and damaged; poses through GLI/GLI_bodymoves.c; and with the game's own levels, if their
-   folder is given, a made-up body that does as Rayman does.
-   The arguments: an empty folder, and World/Levels of a game. */
-#include "GLI/GLI_levelfile.h"
-#include "GLI/GLI_bodymoves.h"
+   folders are given, a made-up body that does as Rayman does, and the skin that GLI/GLI_ly.c makes of them.
+   The arguments: an empty folder, and World/Levels and World/Sound of a game. */
+#include "GLI/GLI_ly.h"
+#include "GLI/GLI_lymoves.h"
 #include "GLI/GLI_raymoves.h"
 #include "LDR/Specif/u_files.h"
 
 #include <SDL3/SDL_iostream.h>
 #include <SDL3/SDL_log.h>
 #include <SDL3/SDL_filesystem.h>
+#include <SDL3/SDL_timer.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -518,12 +519,255 @@ static void fn_vCheckPoses(void)
     }
 }
 
+static long gs_lNbPictures = 0;
+
+static unsigned char *fn_d_ucLoadPicture(const char *szName, long *p_lWidth, long *p_lHeight)
+{
+    unsigned char *d_uc;
+
+    /* one in three is missing, one is of another size than the levels say */
+    if (strstr(szName, "fee") == NULL || ++gs_lNbPictures % 3 == 0)
+        return NULL;
+    *p_lWidth = *p_lHeight = gs_lNbPictures % 3 == 1 ? 32 : 5;
+    d_uc = (unsigned char *)malloc((size_t)(*p_lWidth * *p_lHeight * 4));
+    if (d_uc != NULL)
+        memset(d_uc, 200, (size_t)(*p_lWidth * *p_lHeight * 4));
+    return d_uc;
+}
+
 /* of Rayman's states: standing, and hovering */
 #define C_lNbRaymanStates   312
 
+#define C_lSlideState       95
 #define C_lNetState         10
 #define C_lHoldState        99
 #define C_lFirstWallState   119     /* holds on */
+#define C_lLastWallState    127
+#define C_lPickUpState 151
+#define C_lThrowState 101
+#define C_lThrowsAt 15        /* its frame in which the barrel leaves */
+#define C_ucOfPicture       200
+
+static long gs_bOwnAlpha;
+
+/* only the ear: its key colour in the left half */
+static unsigned char *fn_d_ucLoadEar(const char *szName, long *p_lWidth, long *p_lHeight)
+{
+    unsigned char *d_uc;
+    long i;
+
+    if (strstr(szName, "oreille") == NULL)
+        return NULL;
+    *p_lWidth = *p_lHeight = 32;
+    d_uc = (unsigned char *)malloc(32 * 32 * 4);
+    for (i = 0; d_uc != NULL && i < 32 * 32; i++)
+    {
+        memset(&d_uc[4 * i], i % 32 < 16 ? 0 : C_ucOfPicture, 3);
+        d_uc[4 * i + 3] = gs_bOwnAlpha && i == 31 ? 0 : 255;
+    }
+    return d_uc;
+}
+
+/* the texels of the ear that are hidden in the colour of the rest, and that are seen black */
+static void fn_vCountEar(const GLI_tdstSkinFile *p_stFile, long *p_lNbHidden, long *p_lNbBlack)
+{
+    size_t ulNb = (size_t)(p_stFile->a_stTexture[0].lWidth * p_stFile->a_stTexture[0].lHeight), i;
+    unsigned char *d_uc = (unsigned char *)calloc(ulNb, 4);
+
+    *p_lNbHidden = *p_lNbBlack = 0;
+    M_CHECK(d_uc != NULL);
+    if (d_uc == NULL)
+        return;
+    p_stFile->a_stTexture[0].p_fn_bPaint(fn_d_ucLoadEar, d_uc);
+    for (i = 0; i < ulNb; i++)
+    {
+        *p_lNbHidden += d_uc[4 * i + 3] == 0 && d_uc[4 * i] == C_ucOfPicture;
+        *p_lNbBlack += d_uc[4 * i + 3] == 255 && d_uc[4 * i] == 0;
+    }
+    free(d_uc);
+}
+
+static void fn_vCheckEar(const GLI_tdstSkinFile *p_stFile)
+{
+    long lNbHidden, lNbBlack;
+
+    fn_vCountEar(p_stFile, &lNbHidden, &lNbBlack);
+    M_CHECK(lNbHidden > 0 && lNbBlack == 0);
+    /* with an alpha channel of its own the key says nothing */
+    gs_bOwnAlpha = 1;
+    fn_vCountEar(p_stFile, &lNbHidden, &lNbBlack);
+    M_CHECK(lNbBlack > 0);
+}
+
+/* how far the toes of a shoe are along minus the y of a bone */
+static float fn_xToesForward(const GLI_tdstSkinFile *p_stFile, long lMove, long lFrame, long lForm, long lShoe, long lBody)
+{
+    const float *p_xShoe = &p_stFile->d_p_xMatrix[lMove][12 * (GLI_C_lNbBones * lFrame + lShoe)], *p_xBody = &p_stFile->d_p_xMatrix[lMove][12 * (GLI_C_lNbBones * lFrame + lBody)];
+    const GLI_tdstSkinForms *p_stForms = &p_stFile->d_stForms[lForm];
+    float a3_xMiddle[3] = { 0.0f, 0.0f, 0.0f }, xForward = 0.0f;
+    long i, j;
+
+    for (i = 0; i < 3 * p_stForms->lNbPoints; i++)
+        a3_xMiddle[i % 3] += p_stForms->d_xPoint[i] / (float)p_stForms->lNbPoints;
+    for (i = 0; i < 3; i++)
+    {
+        for (j = 0; j < 3; j++)
+            xForward -= p_xShoe[4 * i + j] * a3_xMiddle[j] * p_xBody[4 * i + 1];
+    }
+    return xForward;
+}
+
+/* the left shoe and hand are the right ones mirrored, and seen from the same side */
+static void fn_vCheckSides(const GLI_tdstSkinFile *p_stFile)
+{
+    static const long s_a_a2_lForms[][2] = { { GLI_C_lLyShoeRight, GLI_C_lLyShoeLeft }, { GLI_C_lLyFistRight, GLI_C_lLyFistLeft }, { GLI_C_lLyOpenRight, GLI_C_lLyOpenLeft } };
+    const GLI_tdstSkinBody *p_stBody = &p_stFile->stBody;
+    long a_lNbOut[GLI_C_lNbLyForms] = { 0 }, a_lNbFaces[GLI_C_lNbLyForms] = { 0 }, lNbBad = 0, i, j, k;
+
+    for (i = 0; i < 3; i++)
+    {
+        const GLI_tdstSkinForms *p_stRight = &p_stFile->d_stForms[s_a_a2_lForms[i][0]], *p_stLeft = &p_stFile->d_stForms[s_a_a2_lForms[i][1]];
+
+        M_CHECK(p_stRight->lNbPoints == p_stLeft->lNbPoints);
+        for (j = 0; j < 3 * p_stRight->lNbPoints && p_stRight->lNbPoints == p_stLeft->lNbPoints; j++)
+            lNbBad += p_stLeft->d_xPoint[j] != (j % 3 == 0 ? -1.0f : 1.0f) * p_stRight->d_xPoint[j];
+    }
+    M_CHECK(lNbBad == 0);
+    for (i = 0; i < p_stBody->lNbFaces; i++)
+    {
+        const unsigned short *p_uw = &p_stBody->d_uwFace[6 * i];
+        float a2_a3_x[2][3], xOut = 0.0f;
+
+        for (j = 0; j < GLI_C_lNbLyForms && !(p_uw[0] >= p_stFile->d_stForms[j].lFirstPoint && p_uw[0] < p_stFile->d_stForms[j].lFirstPoint + p_stFile->d_stForms[j].lNbPoints); j++)
+            ;
+        if (j == GLI_C_lNbLyForms)
+            continue;
+        for (k = 0; k < 6; k++)
+            a2_a3_x[k / 3][k % 3] = p_stBody->d_xPoint[3 * p_uw[1 + k / 3] + k % 3] - p_stBody->d_xPoint[3 * p_uw[0] + k % 3];
+        for (k = 0; k < 3; k++)
+            xOut += (a2_a3_x[0][(k + 1) % 3] * a2_a3_x[1][(k + 2) % 3] - a2_a3_x[0][(k + 2) % 3] * a2_a3_x[1][(k + 1) % 3])
+                    * (p_stBody->d_xNormal[3 * p_uw[0] + k] + p_stBody->d_xNormal[3 * p_uw[1] + k] + p_stBody->d_xNormal[3 * p_uw[2] + k]);
+        a_lNbFaces[j]++;
+        a_lNbOut[j] += xOut > 0.0f;
+    }
+    for (i = 0; i < 3; i++)
+    {
+        long lRight = s_a_a2_lForms[i][0], lLeft = s_a_a2_lForms[i][1];
+
+        M_CHECK(a_lNbFaces[lRight] > 0 && a_lNbFaces[lRight] == a_lNbFaces[lLeft] && a_lNbOut[lRight] == a_lNbOut[lLeft]);
+    }
+}
+
+/* her own steps, and his loose feet on her legs when he slides */
+static void fn_vCheckFeet(const GLI_tdstSkinFile *p_stFile)
+{
+    long a2_lMove[2] = { GLI_C_lLyWalk, (long)p_stFile->d_stState[C_lSlideState].ulMove }, i, j;
+
+    for (i = 0; i < 2; i++)
+    {
+        float a2_xForward[2] = { 0.0f, 0.0f };
+
+        for (j = 0; j < (long)p_stFile->d_stMove[a2_lMove[i]].ulNbFrames; j++)
+        {
+            a2_xForward[0] += fn_xToesForward(p_stFile, a2_lMove[i], j, GLI_C_lLyShoeRight, GLI_C_lBoneFootRight, GLI_C_lBoneHips);
+            a2_xForward[1] += fn_xToesForward(p_stFile, a2_lMove[i], j, GLI_C_lLyShoeLeft, GLI_C_lBoneFootLeft, GLI_C_lBoneHips);
+        }
+        M_CHECK(a2_xForward[0] > 0.0f && a2_xForward[1] > 0.0f);
+    }
+}
+
+/* how far to its side a hand or a shoe gets, with the shape it has in this frame */
+static float fn_xReach(const GLI_tdstSkinFile *p_stFile, long lMove, long lFrame, long lForms, long lBone)
+{
+    const float *p_x = &p_stFile->d_p_xMatrix[lMove][12 * (GLI_C_lNbBones * lFrame + lBone)];
+    const GLI_tdstSkinForms *p_stForms = &p_stFile->d_stForms[lForms];
+    const float *p_xPoint = &p_stForms->d_xPoint[3 * p_stForms->lNbPoints * p_stFile->d_p_ucForm[lMove][GLI_C_lNbLyForms * lFrame + lForms]];
+    float xReach = 0.0f;
+    long i;
+
+    for (i = 0; i < p_stForms->lNbPoints; i++, p_xPoint += 3)
+        xReach = fmaxf(xReach, fabsf(p_x[0] * p_xPoint[0] + p_x[1] * p_xPoint[1] + p_x[2] * p_xPoint[2] + p_x[3]));
+    return xReach;
+}
+
+/* braced between two walls: everything is on them when he holds on, and nothing goes into them in any of these states */
+static void fn_vCheckWalls(const GLI_tdstSkinFile *p_stFile)
+{
+    static const long s_a4_a2_l[4][2] =
+    {
+        { GLI_C_lLyShoeRight, GLI_C_lBoneFootRight }, { GLI_C_lLyShoeLeft, GLI_C_lBoneFootLeft }, { GLI_C_lLyOpenRight, GLI_C_lBoneHandRight },
+        { GLI_C_lLyOpenLeft, GLI_C_lBoneHandLeft }
+    };
+    long lState, i, j;
+
+    for (lState = C_lFirstWallState; lState <= C_lLastWallState; lState++)
+    {
+        long lMove = (long)p_stFile->d_stState[lState].ulMove, lNbThrough = 0, lNbOff = 0;
+
+        for (j = 0; j < (long)p_stFile->d_stMove[lMove].ulNbFrames; j++)
+        {
+            for (i = 0; i < 4; i++)
+            {
+                float xReach = fn_xReach(p_stFile, lMove, j, s_a4_a2_l[i][0], s_a4_a2_l[i][1]);
+
+                lNbThrough += !(xReach < 0.97f);
+                lNbOff += xReach < 0.92f;
+            }
+        }
+        M_CHECK(lNbThrough == 0);
+        for (i = 2; i < 4; i++)
+            M_CHECK(p_stFile->d_p_ucForm[lMove][s_a4_a2_l[i][0]] != p_stFile->d_stForms[s_a4_a2_l[i][0]].ucHidden);
+        M_CHECK(lState != C_lFirstWallState || lNbOff == 0);
+    }
+}
+
+static float fn_xBoneAt(const GLI_tdstSkinFile *p_stFile, long lMove, long lFrame, long lBone, long lAxis)
+{
+    return p_stFile->d_p_xMatrix[lMove][12 * (GLI_C_lNbBones * lFrame + lBone) + 4 * lAxis + 3];
+}
+
+/* he has the barrel on his back and on his hands, 1.1 long: she is behind it with a hand on each side, and not in it */
+static void fn_vCheckBarrel(const GLI_tdstSkinFile *p_stFile)
+{
+    static const long s_a_lHeld[] = { 99, 100, 103, 104, 105 };
+    long lNbBad = 0, lMove, i, j;
+
+    for (i = 0; i < (long)(sizeof(s_a_lHeld) / sizeof(s_a_lHeld[0])); i++)
+    {
+        lMove = (long)p_stFile->d_stState[s_a_lHeld[i]].ulMove;
+        M_CHECK(lMove >= GLI_C_lNbLyMoves);
+        for (j = 0; j < (long)p_stFile->d_stMove[lMove].ulNbFrames; j++)
+        {
+            float xRight = fn_xBoneAt(p_stFile, lMove, j, GLI_C_lBoneHandRight, 0), xLeft = fn_xBoneAt(p_stFile, lMove, j, GLI_C_lBoneHandLeft, 0);
+            float xHands = fn_xBoneAt(p_stFile, lMove, j, GLI_C_lBoneHandRight, 1);
+
+            lNbBad += !(xLeft - xRight > 0.84f && xLeft - xRight < 1.0f);
+            lNbBad += !(fabsf(fn_xBoneAt(p_stFile, lMove, j, GLI_C_lBoneHandRight, 2) - fn_xBoneAt(p_stFile, lMove, j, GLI_C_lBoneHandLeft, 2)) < 0.1f);
+            /* her hands are 0.25 behind its middle */
+            lNbBad += !(fn_xBoneAt(p_stFile, lMove, j, GLI_C_lBoneHips, 1) - xHands > 0.35f);
+            lNbBad += !(fn_xBoneAt(p_stFile, lMove, j, GLI_C_lBoneTorso, 1) - xHands > 0.35f);
+        }
+    }
+    M_CHECK(lNbBad == 0);
+    /* where its middle was in the game while he stands with it: -0.23, 0.08, 1.57 */
+    lMove = (long)p_stFile->d_stState[s_a_lHeld[0]].ulMove;
+    M_CHECK(fabsf(0.5f * (fn_xBoneAt(p_stFile, lMove, 0, GLI_C_lBoneHandRight, 0) + fn_xBoneAt(p_stFile, lMove, 0, GLI_C_lBoneHandLeft, 0)) + 0.23f) < 0.05f);
+    M_CHECK(fabsf(fn_xBoneAt(p_stFile, lMove, 0, GLI_C_lBoneHandRight, 1) - 0.33f) < 0.05f);
+    M_CHECK(fabsf(fn_xBoneAt(p_stFile, lMove, 0, GLI_C_lBoneHandRight, 2) - 1.52f) < 0.05f);
+    /* picks it up and throws it from where he is */
+    lMove = (long)p_stFile->d_stState[C_lPickUpState].ulMove;
+    M_CHECK(fabsf(fn_xBoneAt(p_stFile, lMove, 0, GLI_C_lBoneHips, 1)) < 0.2f);
+    lMove = (long)p_stFile->d_stState[C_lThrowState].ulMove;
+    for (i = 0; i <= C_lThrowsAt; i++)
+    {
+        for (j = GLI_C_lBoneNeck; j <= GLI_C_lBoneHips; j++)
+            M_CHECK(fn_xBoneAt(p_stFile, lMove, i, j, 1) - fn_xBoneAt(p_stFile, lMove, i, GLI_C_lBoneHandRight, 1) > 0.35f);
+        /* her face, ahead of the neck, when it is as high as the barrel */
+        M_CHECK(fn_xBoneAt(p_stFile, lMove, i, GLI_C_lBoneHandRight, 2) < 1.75f
+                || fn_xBoneAt(p_stFile, lMove, i, GLI_C_lBoneNeck, 1) - fn_xBoneAt(p_stFile, lMove, i, GLI_C_lBoneHandRight, 1) > 0.6f);
+    }
+    M_CHECK(fabsf(fn_xBoneAt(p_stFile, lMove, (long)p_stFile->d_stMove[lMove].ulNbFrames - 1, GLI_C_lBoneHips, 1)) < 0.2f);
+}
 
 /* as the game does it, but all of its moves */
 static void fn_vFollow(GLI_tdstSkinFile *p_stFile, const char *szLevels)
@@ -546,7 +790,7 @@ static void fn_vPlaceOf(float *a3_xTo, const GLI_tdstSkinFile *p_stFile, long lM
         a3_xTo[i] = p_x[4 * i] * a3_xJoint[0] + p_x[4 * i + 1] * a3_xJoint[1] + p_x[4 * i + 2] * a3_xJoint[2] + p_x[4 * i + 3];
 }
 
-/* what holds for every body that does as Rayman does */
+/* what holds for every body that does as Rayman does, Ly's and one as of a file */
 static void fn_vCheckFollowing(const GLI_tdstSkinFile *p_stFile)
 {
     const GLI_tdstSkinSizes *p_stSizes = p_stFile->stSkeleton.p_stSizes;
@@ -718,6 +962,76 @@ static void fn_vCheckDoll(const char *szLevels)
     GLI_fn_vFreeSkinFile(p_stFile);
 }
 
+static void fn_vCheckGame(const char *szLevels, const char *szSounds)
+{
+    Uint64 ulStart = SDL_GetTicksNS();
+    GLI_tdstSkinFile *p_stFile = GLI_fn_p_stMakeLy(szLevels, szSounds);
+    unsigned char *d_ucTexel;
+    long i, lNbBad = 0;
+    size_t ul, ulNbFrames = 0;
+
+    printf("Ly is made in %.0f ms (with the sanitizers)\n", (double)(SDL_GetTicksNS() - ulStart) / 1e6);
+    M_CHECK(p_stFile != NULL);
+    if (p_stFile == NULL)
+        return;
+    M_CHECK(p_stFile->lNbMoves == GLI_C_lNbLyMoves && p_stFile->d_bToMake == NULL);
+    fn_vFollow(p_stFile, szLevels);
+    fn_vCheckFollowing(p_stFile);
+    fn_vCheckDoll(szLevels);
+    M_CHECK(p_stFile->lNbLooks == 1 && strcmp(p_stFile->a_stLook[0].szName, "ORIGINAL") == 0);
+    M_CHECK(strcmp(p_stFile->szName, "LY") == 0 && p_stFile->lNbStates == C_lNbRaymanStates && p_stFile->lNbMoves > GLI_C_lNbLyMoves);
+    M_CHECK(p_stFile->stBody.lNbMatrices == GLI_C_lNbBones && p_stFile->lNbForms == GLI_C_lNbLyForms && p_stFile->lNbSounds > 0);
+    M_CHECK(p_stFile->a_stTexture[0].bCutOut && p_stFile->a_stTexture[0].d_ucTexel == NULL);
+    for (i = 0; i < 6 * p_stFile->stBody.lNbFaces; i++)
+        lNbBad += p_stFile->stBody.d_uwFace[i] >= (i % 6 < 3 ? p_stFile->stBody.lNbPoints : p_stFile->stBody.lNbUV);
+    for (i = 0; i < 2 * p_stFile->stBody.lNbUV; i++)
+        lNbBad += !(p_stFile->stBody.d_xUV[i] >= 0.0f && p_stFile->stBody.d_xUV[i] <= 1.0f);
+    for (i = 0; i < p_stFile->lNbStates; i++)
+        lNbBad += p_stFile->d_stState[i].ulMove >= (uint32_t)p_stFile->lNbMoves;
+    M_CHECK(lNbBad == 0);
+    for (i = 0; i < p_stFile->lNbMoves; i++)
+    {
+        const GLI_tdstSkinMove *p_stMove = &p_stFile->d_stMove[i];
+
+        ulNbFrames += p_stMove->ulNbFrames;
+        lNbBad += p_stMove->ulNbFrames == 0 || !(p_stMove->xRate > 0.0f);
+        for (ul = 0; ul < (size_t)p_stMove->ulNbFrames * GLI_C_lNbBones * 12; ul++)
+            lNbBad += !(fabsf(p_stFile->d_p_xMatrix[i][ul]) < 20.0f);
+        for (ul = 0; ul < (size_t)p_stMove->ulNbFrames * GLI_C_lNbLyForms; ul++)
+            lNbBad += p_stFile->d_p_ucForm[i][ul] >= p_stFile->d_stForms[ul % GLI_C_lNbLyForms].lNbForms;
+    }
+    M_CHECK(lNbBad == 0);
+    for (i = 0; i < p_stFile->lNbSoundEvents; i++)
+    {
+        for (ul = 0; ul < p_stFile->d_stSoundEvent[i].ulNbChoices; ul++)
+            lNbBad += p_stFile->d_stSoundEvent[i].a_ulSound[ul] >= (uint32_t)p_stFile->lNbSounds;
+    }
+    for (i = 0; i < p_stFile->lNbMoveSounds; i++)
+    {
+        lNbBad += p_stFile->d_stMoveSound[i].ulMove >= (uint32_t)p_stFile->lNbMoves
+               || p_stFile->d_stMoveSound[i].ulFrame >= p_stFile->d_stMove[p_stFile->d_stMoveSound[i].ulMove].ulNbFrames;
+        for (ul = 0; ul < p_stFile->d_stMoveSound[i].ulNbChoices; ul++)
+            lNbBad += p_stFile->d_stMoveSound[i].a_ulSound[ul] >= (uint32_t)p_stFile->lNbSounds;
+    }
+    M_CHECK(lNbBad == 0);
+    d_ucTexel = (unsigned char *)malloc((size_t)(p_stFile->a_stTexture[0].lWidth * p_stFile->a_stTexture[0].lHeight * 4));
+    M_CHECK(d_ucTexel != NULL && p_stFile->a_stTexture[0].p_fn_bPaint(fn_d_ucLoadPicture, d_ucTexel) && gs_lNbPictures > 0);
+    free(d_ucTexel);
+    fn_vCheckEar(p_stFile);
+    fn_vCheckSides(p_stFile);
+    fn_vCheckFeet(p_stFile);
+    fn_vCheckWalls(p_stFile);
+    fn_vCheckBarrel(p_stFile);
+    /* she appears in a level as she floats */
+    M_CHECK(p_stFile->d_stState[118].ulMove == GLI_C_lLyFly && p_stFile->d_stState[141].ulMove == GLI_C_lLyFly && p_stFile->d_stState[148].ulMove == GLI_C_lLyFly);
+    printf("%ld points, %ld faces, %ld moves of %zu frames, %ld sounds\n", p_stFile->stBody.lNbPoints, p_stFile->stBody.lNbFaces, p_stFile->lNbMoves, ulNbFrames, p_stFile->lNbSounds);
+    GLI_fn_vFreeSkinFile(p_stFile);
+    /* without the sounds: a skin without a voice */
+    p_stFile = GLI_fn_p_stMakeLy(szLevels, gs_szFolder);
+    M_CHECK(p_stFile != NULL && p_stFile->lNbSounds == 0 && p_stFile->lNbSoundEvents == 0 && p_stFile->lNbMoveSounds == 0);
+    GLI_fn_vFreeSkinFile(p_stFile);
+}
+
 static int gs_iLogged = 0;
 
 static void SDLCALL fn_vCountLog(void *p_vData, int iCategory, SDL_LogPriority ePriority, const char *szMessage)
@@ -774,8 +1088,10 @@ int main(int iNbArguments, char **a_szArgument)
     fn_vCheckPoses();
     fn_vCheckLevel();
     fn_vCheckDamagedLevel();
-    if (iNbArguments > 2)
-        fn_vCheckDoll(a_szArgument[2]);
+    /* levels that are not the game's */
+    M_CHECK(GLI_fn_p_stMakeLy(gs_szFolder, gs_szFolder) == NULL);
+    if (iNbArguments > 3)
+        fn_vCheckGame(a_szArgument[2], a_szArgument[3]);
     else
         fn_vCheckWithoutHisMoves();
     printf("poses_check: %d checks, %d failed\n", gs_iChecks, gs_iFailed);

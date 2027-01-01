@@ -17,7 +17,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define C_szLevel           "Ly_10"     /* any that has him */
+#define C_szLevel           "Ly_10"     /* any that has him; this one is read for Ly, too */
 #define C_xOnGround         0.05f       /* his feet: on it, and lifted for a step */
 #define C_xOfStep           0.2f
 #define C_lMaxObjects       256
