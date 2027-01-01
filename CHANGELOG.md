@@ -26,6 +26,7 @@ not listed here.
   Rayman, too.
 - **New: skin files** (64-bit version): a skin is a file with textures of its own, in the folder `Skins` beside the program or beside
   ubi.ini. `tools/skin_pack.py` makes one from PNG pictures.
+- **Fixed:** the end of a sound could overwrite memory that is not the sound's, which could crash the game.
 
 ## v0.10.0 (2027-01-01)
 

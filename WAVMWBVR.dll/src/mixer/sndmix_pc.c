@@ -108,6 +108,25 @@ static void fn_vPutFrames(short *pDst,const short *pwL,const short *pwR,long bAd
 	fn_vPut4(pDst + 4,a_wHi,bAdd);
 }
 
+/* FIX(BUGS.md#67) */
+/* fn_vPutFrames for the mixers that write blocks beyond those they count (at the end of the data, once
+ * for each time a short sound loops): nothing behind the buffer, whose end is pEnd */
+static void fn_vPutFramesUpTo(short *pDst,const short *pEnd,const short *pwL,const short *pwR,long bAdd)
+{
+	long k;
+
+	if (pEnd - pDst >= 8)
+	{
+		fn_vPutFrames(pDst,pwL,pwR,bAdd);
+		return;
+	}
+	for (k = 0; k < 8 && pDst + k < pEnd; k++)
+	{
+		short w = (k & 1) ? pwR[k >> 1] : pwL[k >> 1];
+		pDst[k] = bAdd ? fn_wAddSat(pDst[k],w) : w;
+	}
+}
+
 /* the two gain words of the asm's "ror eax, 16; add eax, ebx" form: lanes 0 and 2 take the low word,
  * lanes 1 and 3 the high word */
 static void fn_vSplitGain(unsigned long ulGain,short *p_wLo,short *p_wHi)
@@ -452,6 +471,7 @@ void SND_pc_fn_vMixMono16Native(struct _SND_pc_tdstSampleVoice *pVoice,char *pBu
 	long lPos, lEnd, lRest, k;
 	const short *pData = (const short *)pVoice->pvData;
 	short *pDst = (short *)pBuffer;
+	const short *pEnd = pDst + (((unsigned long)lLength >> 4) << 3);
 
 	fn_vGains8(pVoice,&wGainL,&wGainR);
 	ulNb = (unsigned long)lLength >> 4;
@@ -466,7 +486,7 @@ void SND_pc_fn_vMixMono16Native(struct _SND_pc_tdstSampleVoice *pVoice,char *pBu
 			a_wR[k] = (short)(fn_wMulHigh(a_wS[k],wGainR) << 1);
 		}
 		lPos += 4;
-		fn_vPutFrames(pDst,a_wL,a_wR,bAdd);
+		fn_vPutFramesUpTo(pDst,pEnd,a_wL,a_wR,bAdd);
 		pDst += 8;
 		if (lPos > lEnd)
 		{
@@ -483,7 +503,7 @@ void SND_pc_fn_vMixMono16Native(struct _SND_pc_tdstSampleVoice *pVoice,char *pBu
 					a_wL[k] = fn_wMulHigh(a_wS[k],wGainL);
 					a_wR[k] = fn_wMulHigh(a_wS[k],wGainR);
 				}
-				fn_vPutFrames(pDst,a_wL,a_wR,bAdd);
+				fn_vPutFramesUpTo(pDst,pEnd,a_wL,a_wR,bAdd);
 				pDst += 8;
 			}
 			if (!pVoice->bResLoop)
@@ -499,7 +519,7 @@ void SND_pc_fn_vMixMono16Native(struct _SND_pc_tdstSampleVoice *pVoice,char *pBu
 
 /* HalfRate block: samples s0, s1 give frames s0, (s0+s1)/2, s1, (s1+s2)/2 (pmulhw first, then the
  * midpoint, then << 1) */
-static void fn_vHalfRateBlock(const short *pwS,short wGainL,short wGainR,short *pDst,long bAdd)
+static void fn_vHalfRateBlock(const short *pwS,short wGainL,short wGainR,short *pDst,const short *pEnd,long bAdd)
 {
 	short a_wA[4], a_wB[4], a_wL[4], a_wR[4];
 	long k;
@@ -516,7 +536,7 @@ static void fn_vHalfRateBlock(const short *pwS,short wGainL,short wGainR,short *
 		a_wR[2 * k] = (short)(a_wB[k] << 1);
 		a_wR[2 * k + 1] = (short)((fn_wAddSat(a_wB[k],a_wB[k + 1]) >> 1) << 1);
 	}
-	fn_vPutFrames(pDst,a_wL,a_wR,bAdd);
+	fn_vPutFramesUpTo(pDst,pEnd,a_wL,a_wR,bAdd);
 }
 
 void SND_pc_fn_vMixMono16HalfRate(struct _SND_pc_tdstSampleVoice *pVoice,char *pBuffer,long lLength,long lUnused,long bAdd)
@@ -527,6 +547,7 @@ void SND_pc_fn_vMixMono16HalfRate(struct _SND_pc_tdstSampleVoice *pVoice,char *p
 	long lPos, lEnd, k;
 	const short *pData = (const short *)pVoice->pvData;
 	short *pDst = (short *)pBuffer;
+	const short *pEnd = pDst + (((unsigned long)lLength >> 4) << 3);
 
 	fn_vGains8(pVoice,&wGainL,&wGainR);
 	ulNb = (unsigned long)lLength >> 4;
@@ -536,7 +557,7 @@ void SND_pc_fn_vMixMono16HalfRate(struct _SND_pc_tdstSampleVoice *pVoice,char *p
 	{
 		for (k = 0; k < 4; k++)
 			a_wS[k] = pData[lPos + k];
-		fn_vHalfRateBlock(a_wS,wGainL,wGainR,pDst,bAdd);
+		fn_vHalfRateBlock(a_wS,wGainL,wGainR,pDst,pEnd,bAdd);
 		pDst += 8;
 		lPos += 2;
 		if (lPos >= lEnd)
@@ -557,7 +578,7 @@ void SND_pc_fn_vMixMono16HalfRate(struct _SND_pc_tdstSampleVoice *pVoice,char *p
 				a_wS[2] = pData[0];
 				a_wS[3] = pData[1];
 			}
-			fn_vHalfRateBlock(a_wS,wGainL,wGainR,pDst,bAdd);
+			fn_vHalfRateBlock(a_wS,wGainL,wGainR,pDst,pEnd,bAdd);
 			pDst += 8;
 			if (!pVoice->bResLoop)
 			{
