@@ -319,7 +319,7 @@ static id<MTLFunction> GLM_fn_hGetFunction(long _lShader, const GLM_tdstPipeline
     {
         if ( p_stConstant.index < (NSUInteger)_p_stDesc->lNbConstants )
         {
-            uint32_t ulValue = _p_stDesc->a6_ulConstant[p_stConstant.index];
+            uint32_t ulValue = _p_stDesc->a7_ulConstant[p_stConstant.index];
             unsigned char bValue = ulValue != 0;
 
             [p_stValues setConstantValue:p_stConstant.type == MTLDataTypeBool ? (const void *)&bValue : (const void *)&ulValue

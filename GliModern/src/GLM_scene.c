@@ -88,7 +88,8 @@
 #define C_lBlended  9
 #define C_lSky      10          /* the blended one's corners, over nothing */
 #define C_lLimit    11          /* before a see-through object: the light behind it down to white */
-#define C_lNbPipelines  12
+#define C_lWide     12          /* the four of C_lRelief again for C_szWideLevel, made there: the levels' know nothing of its rules */
+#define C_lNbPipelines  16
 #define C_xSkyDistance  100000.0f   /* behind all else */
 
 typedef struct GLM_tdstView_
@@ -209,6 +210,7 @@ static long                  GLM_gs_bFull = 0;              /* said once */
 static long                  GLM_gs_bAboveWhite = 0;       /* something in the frame can be: colours added, or a reflection */
 static long                  GLM_gs_bRestless = 0;         /* see-through triangles with a scrolled texture */
 static long                  GLM_gs_bMirror = 0;           /* water that mirrors */
+static long                  GLM_gs_bWideRelief = 0;       /* the frame's reliefs are C_lWide's */
 static long                  GLM_gs_bReadsDepth = 0;       /* the frame has soft sprites or water, which read the depth */
 
 static void GLM_fn_vDropPipelines(void)
@@ -360,6 +362,12 @@ static long GLM_fn_bMakeImages(const GLM_tdstHandOver *_p_stFrame)
            && GLM_fn_bMakeBloom(_p_stFrame->stExtent);
 }
 
+/* the menu, whose rocks are large and far from the camera */
+static long GLM_fn_bIsWideLevel(void)
+{
+    return SDL_strcasecmp(fn_p_szGetLevelName(), C_szWideLevel) == 0;
+}
+
 /* the pipelines; made again when the target's format or samples change (the driver waited then) */
 static long GLM_fn_bMakePipelines(const GLM_tdstHandOver *_p_stFrame)
 {
@@ -371,38 +379,41 @@ static long GLM_fn_bMakePipelines(const GLM_tdstHandOver *_p_stFrame)
     static const GLM_tdstAttribute a7_stCornerAttribute[7] = {
         { 0, 0, GLM_C_lType3Floats, 0 }, { 1, 0, GLM_C_lType3Floats, 12 }, { 2, 0, GLM_C_lType2Floats, 24 }, { 3, 0, GLM_C_lTypeWord, 32 },
         { 4, 0, GLM_C_lType3Floats, 0 }, { 5, 0, GLM_C_lType3Floats, 12 }, { 6, 0, GLM_C_lTypeWord, 36 } };
-    long i, bRelief = GLM_fn_xGetReliefScale() > 0.0f;
+    long i, bRelief = GLM_fn_xGetReliefScale() > 0.0f, bWide = bRelief && GLM_fn_bIsWideLevel();
 
-    if ( GLM_gs_a_hPipeline[C_lNbPipelines - 1] != NULL && GLM_gs_lSamples == _p_stFrame->lSamples
-         && (!bRelief || GLM_gs_a_hPipeline[C_lRelief] != NULL) )
+    if ( GLM_gs_a_hPipeline[C_lLimit] != NULL && GLM_gs_lSamples == _p_stFrame->lSamples
+         && (!bRelief || GLM_gs_a_hPipeline[C_lRelief + C_lGlow + C_lCutOut] != NULL) && (!bWide || GLM_gs_a_hPipeline[C_lNbPipelines - 1] != NULL) )
     {
         return 1;
     }
-    if ( GLM_gs_a_hPipeline[C_lNbPipelines - 1] != NULL )
+    if ( GLM_gs_lSamples != _p_stFrame->lSamples )
     {
-        GLM_fn_vWaitForDevice();      /* a frame in flight may draw with them: the relief was switched on */
+        GLM_fn_vWaitForDevice();      /* a frame in flight may draw with them */
+        GLM_fn_vDropPipelines();
     }
-    GLM_fn_vDropPipelines();
     GLM_gs_lSamples = _p_stFrame->lSamples;
     for ( i = 0 ; i < C_lNbPipelines ; i++ )
     {
-        long bCorners = i >= C_lBlended, bCutOut = i < C_lShade && (i & C_lCutOut) != 0;
+        long bOfRelief = i >= C_lWide || (i < C_lShade && (i & C_lRelief) != 0), bObject = i < C_lShade || i >= C_lWide;
+        long bCorners = !bObject && i != C_lShade, bCutOut = bObject && (i & C_lCutOut) != 0;
         GLM_tdstPipelineDesc stDesc;
 
-        if ( i < C_lShade && (i & C_lRelief) && !bRelief )
+        /* those there stay: the relief was switched on, or the menu entered */
+        if ( GLM_gs_a_hPipeline[i] != NULL || (bOfRelief && !bRelief) || (i >= C_lWide && !bWide) )
         {
             continue;
         }
         GLM_fn_vInitPipeline(&stDesc, i == C_lShade ? GLM_C_lShaderShadeVertex : GLM_C_lShaderSceneVertex,
                              i == C_lShade ? GLM_C_lShaderShadeFragment : GLM_C_lShaderSceneFragment);
-        stDesc.lNbConstants = 6;
-        stDesc.a6_ulConstant[0] = bCutOut != 0;
-        stDesc.a6_ulConstant[1] = bCorners != 0;
-        stDesc.a6_ulConstant[2] = i >= C_lShade || (i & C_lGlow);
-        stDesc.a6_ulConstant[3] = bCutOut && _p_stFrame->lSamples != 1;     /* the cut's edge as samples */
-        stDesc.a6_ulConstant[4] = i == C_lLimit;
-        stDesc.a6_ulConstant[5] = i < C_lShade && (i & C_lRelief);
-        stDesc.bCoverage = stDesc.a6_ulConstant[3] != 0;        /* nothing reads the scene's alpha */
+        stDesc.lNbConstants = 7;
+        stDesc.a7_ulConstant[0] = bCutOut != 0;
+        stDesc.a7_ulConstant[1] = bCorners != 0;
+        stDesc.a7_ulConstant[2] = !bObject || (i & C_lGlow);
+        stDesc.a7_ulConstant[3] = bCutOut && _p_stFrame->lSamples != 1;     /* the cut's edge as samples */
+        stDesc.a7_ulConstant[4] = i == C_lLimit;
+        stDesc.a7_ulConstant[5] = bOfRelief != 0;
+        stDesc.a7_ulConstant[6] = i >= C_lWide;
+        stDesc.bCoverage = stDesc.a7_ulConstant[3] != 0;        /* nothing reads the scene's alpha */
         stDesc.d_stAttribute = bCorners ? a7_stCornerAttribute : a7_stAttribute;
         stDesc.lNbAttributes = 7;
         stDesc.a2_ulStride[0] = bCorners ? sizeof(GLM_tdstCorner) : GLM_C_ulElementSize;
@@ -410,7 +421,7 @@ static long GLM_fn_bMakePipelines(const GLM_tdstHandOver *_p_stFrame)
         stDesc.a2_lColorFormat[0] = C_lSceneColorFormat;
         stDesc.lDepthFormat = C_lSceneDepthFormat;
         stDesc.lSamples = _p_stFrame->lSamples;
-        stDesc.lMix = i < C_lShade || i == C_lSky ? GLM_C_lMixNone : i == C_lShade ? GLM_C_lMixTimes : i == C_lLimit ? GLM_C_lMixLeast : GLM_C_lMixOver;
+        stDesc.lMix = bObject || i == C_lSky ? GLM_C_lMixNone : i == C_lShade ? GLM_C_lMixTimes : i == C_lLimit ? GLM_C_lMixLeast : GLM_C_lMixOver;
         stDesc.lDepth = i == C_lShade ? GLM_C_lDepthSame : GLM_C_lDepthNearer;
         stDesc.ulSets = GLM_C_ulSetsCull | GLM_C_ulSetsDepth;
         GLM_gs_a_hPipeline[i] = GLM_fn_hMakePipeline(&stDesc);
@@ -1203,9 +1214,9 @@ static long GLM_fn_lCollect(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_st
     GLI_tdstHwMatrix stCamera;
     GLM_tdstDraw stDraw;
     long lObject, lElement, lNbCalls = 0, lNbDraws = 0, lSprite = 0, lNbLights = 0;
-    long bWideRelief = SDL_strcasecmp(fn_p_szGetLevelName(), C_szWideLevel) == 0;
     size_t ulNbColors = 0;
 
+    GLM_gs_bWideRelief = GLM_gs_a_hPipeline[C_lWide] != NULL && GLM_fn_bIsWideLevel();
     GLM_gs_lNbBlended = 0;
     memcpy(&xInFront, &s_ulInFront, sizeof(xInFront));
     GLM_fn_vMakePlanes(a4_a3_xPlane, _p_stView, _p_stVpt);
@@ -1345,7 +1356,7 @@ static long GLM_fn_lCollect(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_st
                 const GLI_tdstRelief *p_stRelief = &M_p_stLookOfTexture(p_stMaterial->p_stTexture)->stRelief;
                 uint32_t ulSteps = (uint32_t)SDL_min(p_stRelief->xDepth * C_xReliefSteps + 0.5f, (float)C_ulReliefWide);
 
-                if ( bWideRelief && ulSteps != 0 )
+                if ( GLM_gs_bWideRelief && ulSteps != 0 )
                 {
                     ulSteps = C_ulReliefWide + SDL_min((ulSteps + C_ulReliefWideStep - 1u) / C_ulReliefWideStep, C_ulReliefFromAbove);
                     if ( GLM_fn_bFromAbove(p_stObject->p_stGeo, p_stElement->wIndex) ) ulSteps += C_ulReliefFromAbove;
@@ -1697,7 +1708,7 @@ static void GLM_fn_vRecordCalls(long _lFirst, long _lNbCalls)
         if ( lPipeline != p_stCall->ucPipeline )
         {
             lPipeline = p_stCall->ucPipeline;
-            GLM_fn_vSetPipeline(GLM_gs_a_hPipeline[lPipeline]);
+            GLM_fn_vSetPipeline(GLM_gs_a_hPipeline[GLM_gs_bWideRelief && (lPipeline & C_lRelief) ? lPipeline - C_lRelief + C_lWide : lPipeline]);
         }
         if ( lCull != p_stCall->ucCull )
         {

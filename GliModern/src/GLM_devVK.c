@@ -316,7 +316,7 @@ GLM_tdxHandleToPipeline GLM_fn_hMakePipeline(const GLM_tdstPipelineDesc *_p_stDe
     stConstants.mapEntryCount = (uint32_t)_p_stDesc->lNbConstants;
     stConstants.pMapEntries = a_stEntry;
     stConstants.dataSize = (size_t)_p_stDesc->lNbConstants * sizeof(uint32_t);
-    stConstants.pData = _p_stDesc->a6_ulConstant;
+    stConstants.pData = _p_stDesc->a7_ulConstant;
 
     memset(&stInfo, 0, sizeof(stInfo));
     stInfo.sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;

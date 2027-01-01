@@ -16,6 +16,7 @@ layout(constant_id = 1) const bool C_bBlended = false;
 layout(constant_id = 2) const bool C_bGlow = false;     /* a glow may reach the object; blended: where its flag is set too */
 layout(constant_id = 3) const bool C_bCoverage = false; /* cut out, with anti-aliasing: the alpha is the pixel's part inside the cut */
 layout(constant_id = 5) const bool C_bRelief = false;   /* its texture has heights */
+layout(constant_id = 6) const bool C_bReliefWide = false;   /* in a level of large pieces, seen from afar (C_ulReliefWide) */
 layout(constant_id = 4) const bool C_bLimit = false;    /* not the colour: the most the picture behind may have (GLM_scene.c) */
 layout(set = 0, binding = 2) uniform sampler u_a_Sampler[4];
 #ifdef GLM_ONE_TEXTURE

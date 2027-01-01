@@ -41,7 +41,7 @@ vec2 GLM_fn_vInside(vec2 _stUV)
 
         _stUV.y = xRow + clamp(1.0 - abs(1.0 - xIn), xHalf, 1.0 - xHalf);
     }
-    if ( (v_Draw.x >> C_ulReliefShift) > C_ulReliefWide )
+    if ( C_bReliefWide )
     {
         /* the menu's rocks go on past their texture, and the game draws its last row on and on: in turn mirrored it stays rock */
         uint ulEnds = v_Draw.x >> C_ulSampler;
@@ -64,7 +64,7 @@ float GLM_fn_xHeight(vec2 _stUV)
 void GLM_fn_vLayRelief()
 {
     g_stReliefUV = v_UV;
-    if ( (v_Draw.x >> C_ulReliefShift) > C_ulReliefWide + C_ulReliefFromAbove )
+    if ( C_bReliefWide && (v_Draw.x >> C_ulReliefShift) > C_ulReliefWide + C_ulReliefFromAbove )
     {
         float xUnder = max(C_xReliefTop - dot(f.v_Up, vec4(v_Position, 1.0)), 0.0);
         vec2  stOutwards = v_UV - C_stReliefMiddle;
@@ -80,14 +80,14 @@ void GLM_fn_vLayRelief()
 vec2 GLM_fn_vRelief(vec2 _stDx, vec2 _stDy)
 {
     uint  ulSteps = v_Draw.x >> C_ulReliefShift;
-    float xShade = ulSteps > C_ulReliefWide ? C_xReliefWideShade : C_xReliefShade;
+    float xShade = C_bReliefWide ? C_xReliefWideShade : C_xReliefShade;
 
-    if ( ulSteps > C_ulReliefWide + C_ulReliefFromAbove )
+    if ( C_bReliefWide && ulSteps > C_ulReliefWide + C_ulReliefFromAbove )
     {
         ulSteps -= C_ulReliefFromAbove;
         xShade = C_xReliefAboveShade;
     }
-    float xDepth = ulSteps > C_ulReliefWide
+    float xDepth = C_bReliefWide
                    ? float((ulSteps - C_ulReliefWide) * C_ulReliefWideStep) / C_xReliefSteps * clamp(v_Position.z * v_Position.z / (C_xReliefOnce * C_xReliefOnce), C_xReliefLeast, C_xReliefMost)
                    : float(ulSteps) / C_xReliefSteps * (1.0 - smoothstep(C_xReliefNear, C_xReliefFar, v_Position.z));
     vec3  stPx = dFdx(v_Position), stPy = dFdy(v_Position);
