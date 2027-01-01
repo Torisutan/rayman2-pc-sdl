@@ -86,7 +86,14 @@ if(CMAKE_SIZEOF_VOID_P EQUAL 8)
 endif()
 
 # Every warning is an error on every target (cmake --compile-no-warning-as-error: not). Off are only
-# the classes that object to the original engine's way of writing, not to a possible fault.
+# the classes that object to the original engine's way of writing, not to a possible fault:
+#   parameters a function of a common signature does not use (C4100, unused-parameter)
+#   a value stored in a narrower type without a cast (C4244, C4267), a constant cut by its cast (C4310)
+#   a block's variable named as an outer one (C4456, C4459), a union without a name (C4201: C11)
+#   gcc and clang: a switch over some of an enumeration's values, a case that runs into the next, a
+#   structure's last fields left to be 0, "register" after "static", a char as an index, indentation,
+#   a file read without a check, a value stored and not read again, strncpy without its final 0,
+#   "\xE9" "CRAN" (ends the character's code)
 if(NOT R2_PS4)
   set(CMAKE_COMPILE_WARNING_AS_ERROR ON)
 endif()

@@ -899,6 +899,9 @@ void AGO_vDisplayPart(unsigned long ulPartNumber, GLD_tdstViewportAttributes *_p
         if ((p->ulType & AGO_TYPEMASK) == AGO_FRAME)
         {
             GLI_vDisplayFrame(&p->vPosition, &p->vDirection, p->Transparency,_p_stViewport);
+#ifdef RAYMAN2_MODERN
+            SCT_fn_vAddSceneTint(&p->vPosition, &p->vDirection, p->Transparency, GLI_BIG_GLOBALS);
+#endif /* RAYMAN2_MODERN */
             p->ulType |= AGO_MUSTDIE;
         }
         else if ((p->ulType & AGO_GEOMETRY_TYPE_MASK) == AGO_ORIENTEDXYPLAN)
