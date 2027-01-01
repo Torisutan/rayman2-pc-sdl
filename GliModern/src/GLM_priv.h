@@ -131,6 +131,9 @@ void GLM_fn_vCloseGrass(void);
 /* ---- Footprints (GLM_prints.c) ----------------------------------------------------- */
 void GLM_fn_vCornerInWorld(float *_a3_xOut, const struct SCT_tdstSceneObject_ *_p_stObject, long _lPoint);     /* GLM_grass.c */
 void GLM_fn_vForgetPrints(void);
+
+/* GLM_scene.c: another level, the elements are others */
+void GLM_fn_vForgetFromAbove(void);
 void GLM_fn_vMakePrints(long _lColorFormat, long _lDepthFormat, long _lSamples);
 long GLM_fn_bStartPrints(const struct SCT_tdstScene_ *_p_stScene);
 long GLM_fn_lChoosePrints(const void *_hSector, uint32_t _ulDraw);

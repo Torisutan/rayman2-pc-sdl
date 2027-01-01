@@ -797,7 +797,7 @@ static long GLM_fn_bBright(void)
 
 /* 1: the texture lies on the element as seen from straight above, which draws it out into stripes down a steep side:
    U and V follow X and Y alone. One rock of the menu has it */
-static long GLM_fn_bFromAbove(const GEO_tdstGeometricObject *_p_stGeo, long _lElement)
+static long GLM_fn_bLiesFromAbove(const GEO_tdstGeometricObject *_p_stGeo, long _lElement)
 {
     const GEO_tdstElementIndexedTriangles *p_stTriangles = (const GEO_tdstElementIndexedTriangles *)_p_stGeo->d_stListOfElements[_lElement];
     const float C_xMost = 0.02f;            /* of the texture */
@@ -854,6 +854,34 @@ static long GLM_fn_bFromAbove(const GEO_tdstGeometricObject *_p_stGeo, long _lEl
         }
     }
     return bFound;
+}
+
+/* the answers of GLM_fn_bLiesFromAbove, which reads every face: each element is looked at once in a level */
+#define C_lNbFromAbove   256L        /* a power of two; two elements at one place ask again, no more */
+static struct
+{
+    const void *p_vElement;
+    long        bFromAbove;
+}
+GLM_gs_a_stFromAbove[C_lNbFromAbove];
+
+static long GLM_fn_bFromAbove(const GEO_tdstGeometricObject *_p_stGeo, long _lElement)
+{
+    const void *p_vElement = _p_stGeo->d_stListOfElements[_lElement];
+    long lPlace = (long)(((size_t)p_vElement >> 4 ^ (size_t)p_vElement >> 12) & (C_lNbFromAbove - 1));
+
+    if ( GLM_gs_a_stFromAbove[lPlace].p_vElement != p_vElement )
+    {
+        GLM_gs_a_stFromAbove[lPlace].bFromAbove = GLM_fn_bLiesFromAbove(_p_stGeo, _lElement);
+        GLM_gs_a_stFromAbove[lPlace].p_vElement = p_vElement;
+    }
+    return GLM_gs_a_stFromAbove[lPlace].bFromAbove;
+}
+
+/* another level: its elements may lie where the last one's did */
+void GLM_fn_vForgetFromAbove(void)
+{
+    memset(GLM_gs_a_stFromAbove, 0, sizeof(GLM_gs_a_stFromAbove));
 }
 
 /* what the shader does with a material, its texture's place in the set */
