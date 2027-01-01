@@ -40,7 +40,9 @@ void GLM_fn_vCloseScene(void);
 #define GLM_C_lImageSteady      (GLM_C_lImageLast + 1)      /* two: the scene mixed with those before it, the last and this one (GLM_steady.c) */
 #define GLM_C_lImageSmall       (GLM_C_lImageSteady + 2)    /* the output below 100 % (GLM_enlarge.c) */
 #define GLM_C_lImageMirror      (GLM_C_lImageSmall + 1)     /* the scene without its blended triangles, half as large: what water mirrors */
-#define GLM_C_lNbImages         (GLM_C_lImageMirror + 1)
+#define GLM_C_lImageRipple      (GLM_C_lImageMirror + 1)    /* a tile of small waves (GLM_water.c) */
+#define GLM_C_lImageBelow       (GLM_C_lImageRipple + 1)    /* the scene without its blended triangles: what water bends */
+#define GLM_C_lNbImages         (GLM_C_lImageBelow + 1)
 
 /* what an image is drawn over, and how (GLM_fn_vDrawOver) */
 #define GLM_C_lTargetScene      0
@@ -54,7 +56,9 @@ void GLM_fn_vCloseScene(void);
 #define GLM_C_lTargetSteady     8
 #define GLM_C_lTargetEnlarge    9       /* the driver's */
 #define GLM_C_lTargetMirror     10
-#define GLM_C_lNbTargets        11
+#define GLM_C_lTargetRipple     11
+#define GLM_C_lTargetBelow      12
+#define GLM_C_lNbTargets        13
 
 #define GLM_C_lMaxPasses        16
 
@@ -139,6 +143,16 @@ long GLM_fn_bStartPrints(const struct SCT_tdstScene_ *_p_stScene);
 long GLM_fn_lChoosePrints(const void *_hSector, uint32_t _ulDraw);
 void GLM_fn_vRecordPrints(void);
 void GLM_fn_vClosePrints(void);
+
+/* ---- Water (GLM_water.c) ------------------------------------------------------------ */
+long GLM_fn_bNaturalWater(void);
+long GLM_fn_bRichWater(void);
+long GLM_fn_bMistLevel(void);
+long GLM_fn_bMakeRipples(void);
+long GLM_fn_bMakeBelow(long _lFormat, GLM_tdstExtent _stExtent);
+void GLM_fn_vPlaceWater(float *_a4_xEast, float *_p_xNorth, float *_p_xTime, const struct SCT_tdstScene_ *_p_stScene, const float *_a3_xUp);
+void GLM_fn_vRecordRipples(const GLM_tdstHandOver *_p_stFrame);
+void GLM_fn_vRecordBelow(const GLM_tdstHandOver *_p_stFrame);
 
 /* ---- What glows (GLM_glow.c) ------------------------------------------------------- */
 #define GLM_C_lMaxGlows     32

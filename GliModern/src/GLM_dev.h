@@ -107,7 +107,8 @@ float GLM_fn_xGetReliefScale(void);
 #define GLM_C_lShaderGrassFragment      22
 #define GLM_C_lShaderPrintVertex        23
 #define GLM_C_lShaderPrintFragment      24
-#define GLM_C_lNbShaders                25
+#define GLM_C_lShaderRippleFragment     25
+#define GLM_C_lNbShaders                26
 #define GLM_C_lNoShader                 (-1)
 
 /* what a vertex shader reads of a buffer */
@@ -245,13 +246,13 @@ typedef struct GLM_tdstSceneRoom_
 /* once; 0: this device can not */
 long GLM_fn_bMakeSceneData(const GLM_tdstSceneRoom *_p_stRoom);
 unsigned char *GLM_fn_p_ucGetSceneData(long _lFrame);
-/* the shadow map and the glows, once they are made */
+/* the shadow map, the glows and the ripples, once they are made */
 long GLM_fn_bSetSceneMaps(void);
 /* before the frame's first rendering; the samplers are the driver's, from _lFirst on. The texture's slot, -1: none; _p_bAlphaFormat: the engine chose a format with alpha */
 void GLM_fn_vSetSceneSamplers(long _lFrame, long _lFirst);
 long GLM_fn_lSetSceneTexture(long _lFrame, const struct GLI_tdstTexture_ *_p_stTexture, long *_p_bAlphaFormat);
-/* _lMirror: GLM_C_lNoImage: nothing mirrors */
-void GLM_fn_vSetSceneDepth(long _lFrame, long _lDepth, long _lMirror);
+/* _lMirror: GLM_C_lNoImage: nothing mirrors; _lBelow: no water bends what is under it */
+void GLM_fn_vSetSceneDepth(long _lFrame, long _lDepth, long _lMirror, long _lBelow);
 void GLM_fn_vCloseSceneData(void);
 
 /* ---- Buffers in the card's memory ---------------------------------------------------- */

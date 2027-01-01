@@ -29,6 +29,16 @@
 #define C_ulReliefOut    0x400000u  /* the upper half of its relief comes out of the surface */
 #define C_ulBright       0x800000u  /* a lit lamp, lava, gold: its bright texels are brighter than white */
 #define C_ulLuminous     (C_ulBright | C_ulReliefOut)     /* never both otherwise, no lamp has a relief: what is yellow and red in its texture gives light (GLI/GLI_skins.c) */
+#define C_ulNatural      0xE00000u  /* all three, as nothing else has them (M_bNatural): water that ripples, flows and has a depth (GLM_Water.glsl) */
+#define M_bNatural(x)    (((x) & C_ulNatural) == C_ulNatural)
+                                    /* natural water has no relief: that byte tells its kind, none of these: it stands */
+#define C_ulSwamp        0x1000000u /* slow and murky */
+#define C_ulMist         0x1000000u /* C_ulSwamp's, without C_ulNatural: no water but mist over a drop, in billows (GLM_fn_xMist) */
+#define C_ulFall         0x2000000u /* a waterfall's: no depth at its foot */
+#define C_ulStreams      0x4000000u /* the game moves its texture along */
+#define C_ulRippleShift  27         /* four bits of natural water: how often the ripples go into its texture */
+#define C_ulSea          0x80000000u /* no stream, and waves that roll up its beaches; see-through water only */
+#define C_ulSwash        (C_ulSea | C_ulFall)   /* what of a sea runs up the beach */
 #define C_ulReliefShift  24         /* the upper byte: how deep the texture's relief is, 0: none */
 const float C_xReliefSteps = 512.0; /* to a unit of the world */
 #define C_ulReliefWide   191u       /* more than this: the rest, each of four steps, in a level of large pieces, seen from afar */
@@ -101,14 +111,16 @@ layout(set = 0, binding = 0, std430) readonly buffer GLM_tdstFrame
     vec4  v_Projection;     /* camera to screen pixels: x and y scale, x and y centre */
     vec4  v_Screen;         /* xy: its pixels, z: the near plane, w: added to a texture's level of detail (GLM_steady.c) */
     vec4  v_WaveBase;       /* the three axes' phase, w: the float whose low bits are the index */
-    vec4  v_WaveAmplitude;
+    vec4  v_WaveAmplitude;  /* w: the water's time, 0 to 1 in 64 s */
     vec4  a16_v_WaveSine[16];
     vec4  v_Up;             /* the world's up, in camera space, w: the camera's height */
     vec4  v_Target;         /* the target's pixels: xy: to one of v_Screen's, zw: where the first is */
     vec4  v_GrassWind;      /* GLM_Grass.vert's: x: the time, 0 to 2 pi in GLM_C_ulWindTurn, y: the clumps' share, zw: where they thin out and end */
     vec4  v_GrassFeet;      /* the played actor's, in the world; w: 1: there is one */
     GLM_tdstShadow stGrassShadow;   /* its strongest one */
-    vec4  v_Unused;         /* the lights begin at a multiple of 256 */
+    vec4  v_East;           /* a level way of the world, in camera space; w: where the camera is along it (GLM_water.c) */
+    vec4  a_v_Fall[16];     /* where the waterfalls land, in camera space; w: how wide they are there, 0: no more of them. 8 on, x: how high they are; the 9th's z: as v_East's w, along up x east, y: 1: the card has time for all of the water */
+                            /* the lights begin at a multiple of 256 */
     GLM_tdstLight a_stLight[1024];  /* the fragment shader reads these two as uniforms */
     uint  a_ulObjectLight[8192];
     GLM_tdstGlow a_stGlow[32];

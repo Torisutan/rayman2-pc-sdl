@@ -997,7 +997,7 @@ static tdstSetting gs_a_stSettings[] =
       &gs_stKindOn, fn_bModernOn, GLD_PC_C_lQualityBloom, NULL, NULL,
       { "/C:BLOOM - %s", "/C:BLOOM - %s", "/C:BLOOM - %s", "/C:BLOOM - %s", "/C:BLOOM - %s" } },
     { GAM_C_hModernMirror, "R2:AdvancedSettings:ModernMirror", GAM_C_szIniModernMirror,
-      &gs_stKindOff, fn_bModernOn, GLD_PC_C_lQualityMirror, NULL, NULL,
+      &gs_stKindOn, fn_bModernOn, GLD_PC_C_lQualityMirror, NULL, NULL,
       { "/C:WATER REFLECTIONS - %s", "/C:REFLETS SUR EAU - %s", "/C:REFLEJOS EN AGUA - %s", "/C:RIFLESSI IN ACQUA - %s", "/C:WASSERSPIEGELUNG - %s" } },
     { GAM_C_hModernGrass, "R2:AdvancedSettings:ModernGrass", GAM_C_szIniModernGrass,
       &gs_stKindGrass, fn_bModernOn, GLD_PC_C_lQualityGrass, NULL, NULL,

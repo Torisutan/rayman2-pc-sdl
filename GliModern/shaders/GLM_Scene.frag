@@ -50,6 +50,7 @@ const float C_xGold = 0.25;
 const float C_xMirror = 0.45;   /* of what is mirrored, along the water */
 const vec3  C_v_Luminous = vec3(2.2, 1.6, 1.0);  /* yellow goes above white, where the bloom takes it */
 const int   C_lMirrorSteps = 12;
+const int   C_lRippledSteps = 8;
 /* the lights painted on the flat pictures of balls (GLI/GLI_ball.h: GLI_C_lPainted*), measured in the pictures: the plum's, the iron balls', the joints' */
 const vec2  C_a_v_PaintedAt[3] = vec2[3](vec2(0.28, 0.17), vec2(0.35, 0.52), vec2(-0.22, 0.31));       /* to the left and up, over the way to the camera */
 const vec3  C_a_v_PaintedSmall[3] = vec3[3](vec3(0.75, 0.62, 0.70), vec3(0.0), vec3(0.45, 0.45, 0.50));
@@ -58,6 +59,7 @@ vec3 g_stShine = vec3(0.0);     /* what the lights shine back, before the textur
 vec3 g_stBlue = vec3(0.0);      /* the light of what glows blue, before the texture */
 
 #include "GLM_Relief.glsl"
+#include "GLM_Water.glsl"
 
 uint GLM_fn_ulPainted()
 {
@@ -127,6 +129,8 @@ vec4 GLM_fn_vLit()
 
     if ( C_bRelief && g_stTilt != vec3(0.0) )
         n = normalize(n + g_stTilt);
+    if ( !C_bRelief && M_bNatural(v_Draw.x) )
+        n = normalize(mix(n, dot(n, f.v_Up.xyz) < 0.0 ? -g_stWater.v_Normal : g_stWater.v_Normal, g_stWater.xLevel));
     for ( uint i = ulFirst ; i < ulEnd ; i++ )
     {
         GLM_tdstLight stFrom = l.a_stLight[o.a_v_ObjectLight[i >> 2][i & 3u]];
@@ -168,7 +172,9 @@ vec4 GLM_fn_vMirror()
 {
     vec3  stUp = f.v_Up.xyz, stTo = normalize(v_Position);
     float xAngle = -dot(stTo, stUp);        /* 0: along the water, 1: straight down */
-    float xMuch = C_xMirror * pow(1.0 - clamp(xAngle, 0.0, 1.0), 3.0);
+    /* water that stands mirrors more, from higher up too; a stream is too restless for much */
+    bool  bStill = M_bNatural(v_Draw.x) && g_stWater.bStill;
+    float xMuch = (bStill ? 0.8 : (v_Draw.x & (C_ulNatural | C_ulStreams)) == (C_ulNatural | C_ulStreams) ? 0.3 : C_xMirror) * pow(1.0 - clamp(xAngle, 0.0, 1.0), bStill ? 1.8 : 3.0);
     vec3  stWay = stTo + 2.0 * xAngle * stUp;
 
     if ( xAngle <= 0.0 || xMuch < 0.02 || stWay.z < 0.05 )
@@ -184,9 +190,12 @@ vec4 GLM_fn_vMirror()
     float xBehind = 0.0;
     bool  bFound = false;
 
-    for ( int i = 1 ; i <= C_lMirrorSteps ; i++ )
+    /* ripples pull the picture apart anyway: fewer steps find it as well */
+    int   lSteps = M_bNatural(v_Draw.x) ? C_lRippledSteps : C_lMirrorSteps;
+
+    for ( int i = 1 ; i <= lSteps ; i++ )
     {
-        float xStep = float(i) / float(C_lMirrorSteps), xAt = xEnd * xStep * sqrt(xStep);
+        float xStep = float(i) / float(lSteps), xAt = xEnd * xStep * sqrt(xStep);
 
         stAt = stFrom + stLine * xAt;
         xBehind = texelFetch(u_Depth, ivec2(stAt.xy), 0).r;
@@ -212,7 +221,16 @@ vec4 GLM_fn_vMirror()
         xFront = xAt;
     }
     vec2 stSize = vec2(textureSize(u_Depth, 0)), stEdge = min(stAt.xy - stLow, stHigh - stAt.xy) / (stHigh - stLow);
-    vec4 stSum = vec4(textureLod(u_Mirror, stAt.xy / stSize, 0.0).rgb, 1.0);
+    vec4 stSum;
+
+    if ( M_bNatural(v_Draw.x) )
+    {
+        /* the ripples pull what is mirrored apart, most of all up and down */
+        vec3 stPull = g_stWater.v_East * g_stWater.v_Slope.x + g_stWater.v_North * g_stWater.v_Slope.y;
+
+        stAt.xy = clamp(stAt.xy + (stHigh - stLow).y * vec2(0.03, 0.09) * vec2(stPull.x, dot(g_stWater.v_Slope, vec2(0.7))), stLow, stHigh);
+    }
+    stSum = vec4(textureLod(u_Mirror, stAt.xy / stSize, 0.0).rgb, 1.0);
 
     if ( !bFound && xBehind <= stAt.z )
     {
@@ -249,7 +267,19 @@ void main()
         stDy = dFdy(g_stReliefUV) * exp2(f.v_Screen.w);
         stUV = GLM_fn_vRelief(stDx, stDy);
     }
+    bool bNatural = !C_bRelief && M_bNatural(v_Draw.x);
+
+    if ( C_bBlended && bNatural && (v_Draw.x & C_ulSwash) == C_ulSwash )
+    {
+        o_Color = GLM_fn_vSwash(v_Color.rgb, (v_Draw.x & C_ulFog) != 0u ? clamp(v_Fog, unpackUnorm4x8(v_Draw.z).a, 1.0) : 1.0);
+        return;
+    }
+    if ( bNatural )
+        GLM_fn_vRipple();
     vec4 stColor = v_Draw.w != 0u || (C_bGlow && (v_Draw.x & C_ulGlow) != 0u) ? GLM_fn_vLit() : v_Color;
+
+    vec3 stLight = stColor.rgb;
+    float xLeft = 1.0;       /* by the fog */
 
     if ( (v_Draw.x & C_ulTexture) != 0u )
     {
@@ -262,6 +292,8 @@ void main()
             t.a = t.a < 0.5 ? 0.0 : 1.0;
             stColor.rgb = min(stColor.rgb * g_xReliefLight, 1.0);
         }
+        else if ( bNatural )
+            t = GLM_fn_vFlow((v_Draw.x >> C_ulSampler) & 3u);
         else
             t = texture(sampler2D(M_u_Texture,
                                   u_a_Sampler[nonuniformEXT((v_Draw.x >> C_ulSampler) & 3u)]), v_UV, f.v_Screen.w);
@@ -291,7 +323,9 @@ void main()
             stColor.rgb = min(stColor.rgb + g_stBlue * (max(t.r, max(t.g, t.b)) - t.rgb) * C_xBlue, 1.0);
         stColor.a *= t.a;
         /* a lamp's glass, not its frame; in lava the yellow whole, the red less, the crust not. Gold has no light of its own */
-        if ( (v_Draw.x & C_ulLuminous) == C_ulLuminous )
+        if ( M_bNatural(v_Draw.x) )
+            ;       /* its bits are these two's, and more */
+        else if ( (v_Draw.x & C_ulLuminous) == C_ulLuminous )
             stColor.rgb = mix(stColor.rgb, t.rgb * C_v_Luminous, smoothstep(0.1, 0.4, t.r - t.b));
         else if ( (v_Draw.x & C_ulBright) != 0u )
         {
@@ -308,20 +342,27 @@ void main()
     g_stShine += stBright;
     if ( (v_Draw.x & C_ulGloss) == C_ulGloss )
         g_stShine += GLM_fn_vPaintedShine() * (C_bBlended ? stColor.a : 1.0);     /* it is part of the picture: it fades with it */
+    if ( bNatural )
+        g_stShine += GLM_fn_vGlitter(stLight);
     if ( (v_Draw.x & C_ulFog) != 0u )
     {
         vec4  stFog = unpackUnorm4x8(v_Draw.z);
         float xFog = clamp(v_Fog, stFog.a, 1.0);
 
         g_stShine *= xFog;
+        xLeft = xFog;
         stColor.rgb = mix(stFog.rgb, stColor.rgb, xFog);
     }
     if ( C_bBlended && (v_Draw.x & C_ulSolid) == 0u )
         o_Color = vec4(stColor.rgb * stColor.a + g_stShine, (v_Draw.x & C_ulAdditive) != 0u ? 0.0 : stColor.a);
     else
         o_Color = vec4(stColor.rgb + g_stShine, C_bCoverage ? xCovered : 1.0);
+    if ( bNatural && !(C_bBlended && (v_Draw.x & C_ulWater) != 0u) )
+        o_Color = vec4(GLM_fn_vTop(vec4(o_Color.rgb, 1.0), stLight, xLeft).rgb, o_Color.a);
     if ( C_bBlended && (v_Draw.x & C_ulSoft) != 0u )
         o_Color *= clamp((f.v_Screen.z / max(texelFetch(u_Depth, ivec2(gl_FragCoord.xy), 0).r, 1e-7) - v_Position.z) * v_LightMul.x, 0.0, 1.0);
+    if ( C_bBlended && !bNatural && (v_Draw.x & (C_ulWater | C_ulMist)) == (C_ulWater | C_ulMist) )
+        o_Color *= GLM_fn_xMist();
     if ( C_bBlended && (v_Draw.x & C_ulWater) != 0u )
     {
         /* how deep it is under this point; not what falls down a wall, not from below */
@@ -337,9 +378,20 @@ void main()
             {
                 vec4 stMirror = GLM_fn_vMirror();
 
+                if ( bNatural && g_stWater.bStill )
+                    stMirror.rgb += vec3(0.42, 0.62, 0.58) * stLight * GLM_fn_xFallMirrored();
                 o_Color = mix(o_Color, vec4(stMirror.rgb, 1.0), stMirror.a * xLevel);
             }
+            if ( bNatural && xLevel > 0.0 && (v_Draw.x & C_ulFall) == 0u )
+                o_Color = mix(o_Color, GLM_fn_vTop(GLM_fn_vDepth(o_Color, stLight, xLeft), stLight, xLeft), xLevel);
             o_Color *= mix(1.0, smoothstep(0.0, C_xShallow, xDeep), xLevel);
+            if ( bNatural && xLevel > 0.0 && (v_Draw.x & C_ulFall) == 0u )
+                o_Color = GLM_fn_vFoam(o_Color, stLight, xLeft, xBehind, xDeep);
+        }
+        else if ( bNatural && (v_Draw.x & C_ulFall) == 0u )
+        {
+            xLevel = smoothstep(0.7, 0.9, xLevel);
+            o_Color = mix(o_Color, GLM_fn_vFromBelow(o_Color, stLight, xLeft, xBehind), xLevel);
         }
     }
     /* white behind what hides half of it, without a limit where nothing is hidden: no edge around a texture's empty part */

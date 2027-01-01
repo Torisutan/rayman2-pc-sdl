@@ -161,7 +161,7 @@
         { "label": "On", "set": { "Rayman2/ModernMirror": "1" } },
         { "label": "Off", "set": { "Rayman2/ModernMirror": "0" } }
       ],
-      "defaults": { "Rayman2/ModernMirror": "0" },
+      "defaults": { "Rayman2/ModernMirror": "1" },
       "when": { "Rayman2/ModernGraphics": "1" }
     },
     {
