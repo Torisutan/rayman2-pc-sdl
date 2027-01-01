@@ -170,7 +170,7 @@
       "id": "modernrelief",
       "label": "Surface Depth",
       "group": "Modern Graphics",
-      "help": "Depth in planks and wooden walls, carved stones, cages and marsh mud. With Modern Graphics only.",
+      "help": "Depth in wood, stone and rocks, temples, trees, cages, sand and marsh mud. With Modern Graphics only.",
       "choices": [
         { "label": "On", "set": { "Rayman2/ModernRelief": "1" } },
         { "label": "Off", "set": { "Rayman2/ModernRelief": "0" } }

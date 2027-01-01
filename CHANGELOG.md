@@ -6,6 +6,11 @@ not listed here.
 
 ## Unreleased
 
+- **Surface depth on more surfaces** (Port Options, Graphics; needs Modern graphics): the temples' walls and floors, powder kegs,
+  rocks, caves and the sand of the beaches, trees, masts, beams, stone walls, the pirates' metal plates, the forest's houses and the
+  bones in the cave walls have depth, too. The red diamonds stand out of the wooden hatches
+  (unbelievableflavour).
+
 ## v0.10.0 (2027-01-01)
 
 Grass, depth in planks and stones, a smoother Rayman and texture packs, all by unbelievableflavour. All of it is off at first
@@ -16,9 +21,8 @@ freezes in large levels. Settings and saves carry over.
   Rayman, on the grass and moss of the forests and glades and the brown leaves of The Canopy. It can be switched during play
   (unbelievableflavour, #19).
 - **New: Surface depth** (Port Options, Graphics; needs Modern graphics; off by default): plank floors and bridges, the
-  pirates' wooden walls, doors and crates, powder kegs, carved stones, cages, the mud of the marshes, the temples' walls and
-  floors, rocks, caves, the sand of the beaches, trees, masts, beams and stone walls have depth instead of a
-  flat picture. The heights are made from the textures, so nothing has to be added
+  pirates' wooden walls, doors and crates, carved stones, cages and the mud of the marshes have depth instead of a flat picture. The
+  heights are made from the textures, so nothing has to be added
   (unbelievableflavour, #21).
 - **New: Skin select** (Port Options, from the main menu and the pause; 64-bit version, every renderer): what Rayman looks like, on a
   screen of its own. First the character, then its skin, with the character large beside the list, turning in its idle. Enter goes on
