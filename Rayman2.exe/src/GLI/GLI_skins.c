@@ -29,6 +29,7 @@
 #include "GLI/Specif/textu_st.h"
 #include "GLI/Texture.h"
 #include "GLI/Specif/PC_Globals.h"
+#include "GLI/Specif/PC_Texture.h"
 #include "GAM/GAM_userdir.h"
 #include "GMT/GmtFunct.h"
 #include "TEX.H"
@@ -603,6 +604,21 @@ long GLI_fn_bIsGlowingTexture(const GLI_tdstTexture *_p_stTexture)
 
     return p_stInstalled != NULL && _p_stTexture != NULL && fn_p_stOwnerOf(_p_stTexture, &lNumber) == p_stInstalled
            && (p_stInstalled->p_stFile->d_stSwap[lNumber].ulFlags & GLI_C_ulSwapGlows) != 0;
+}
+
+long GLI_fn_lGetSmoothNPCs(void)
+{
+    return gs_bSmoothNPCs;
+}
+
+void GLI_fn_vSetSmoothNPCs(long _bSmooth)
+{
+    gs_bSmoothNPCs = _bSmooth != 0;
+}
+
+static long fn_bIsDrawnSmooth(const tdstSkin *_p_stSkin)
+{
+    return _p_stSkin->bRayman ? fn_bIsSmooth() : gs_bSmoothNPCs;
 }
 
 static ACP_tdxHandleOfMaterial fn_hMaterialOfElement(const GEO_tdstGeometricObject *_p_stObject, long _lElement)

@@ -54,6 +54,7 @@ static void fn_vAddFace(const float (*a3_a3)[3], long lKind)
     p_stFace->lKind = lKind;
     p_stFace->hSector = &gs_lNbFailed;
     GLM_gs_lNbPrintFaces += GLM_fn_bMeasureFace(p_stFace);
+    GLM_fn_vMakeRows();
 }
 
 /* two triangles, x0 to x1 and -20 to 20, at a height */

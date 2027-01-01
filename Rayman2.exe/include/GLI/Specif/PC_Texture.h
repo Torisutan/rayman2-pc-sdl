@@ -10,6 +10,9 @@ extern struct FIL_tdstConcatFile_ *GLI_g_hConcatTexturesFile;
 /* 0x00426A00 */
 void __cdecl GLI_vDownLoadTexture(int bReload);
 
+/* 0x00426940 */
+void __cdecl TEX_fn_vComputeLODForAllTextures(void);
+
 /* a 32-bit texel */
 /* 4-byte integers (long has 8 bytes on x86_64 Linux) */
 typedef unsigned int    GLI_tdxTexel;

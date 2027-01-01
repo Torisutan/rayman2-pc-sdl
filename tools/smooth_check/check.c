@@ -717,6 +717,41 @@ static void fn_vCheckSkins(tdstShape *p_stShape)
 GLI_tdstTexture *GLI_gs_aDEFTableOfTextureAlreadyRead[1024];
 unsigned long GLI_gs_aDEFTableOfTextureMemoryChannels[1024];
 static char *gs_szUserFolder;
+static long gs_lNbLoaded;       /* by the last load */
+
+void TEX_fn_vComputeLODForAllTextures(void)
+{
+}
+
+/* as the driver: what has a channel is loaded, and given back */
+void GLI_vDownLoadTexture(int bReload)
+{
+    int i;
+
+    (void)bReload;
+    for (i = gs_lNbLoaded = 0; i < 1024; i++)
+    {
+        if (GLI_gs_aDEFTableOfTextureMemoryChannels[i] == GLI_TEXIsUnallocated || GLI_gs_aDEFTableOfTextureAlreadyRead[i] == NULL)
+            continue;
+        M_CHECK(!GLI_gs_aDEFTableOfTextureAlreadyRead[i]->bIsAvailable);    /* else its first copy is lost */
+        GLI_gs_aDEFTableOfTextureAlreadyRead[i]->bIsAvailable = 1;
+        gs_lNbLoaded++;
+    }
+}
+
+static void fn_vComputeTextures(void)
+{
+    int i;
+
+    GLI_fn_vMarkSkinTextures();
+    for (i = 0; i < 1024; i++)
+    {
+        if (GLI_gs_aDEFTableOfTextureMemoryChannels[i] != GLI_TEXIsUnallocated && GLI_gs_aDEFTableOfTextureAlreadyRead[i] != NULL)
+            GLI_gs_aDEFTableOfTextureAlreadyRead[i]->bIsAvailable = 0;
+    }
+    GLI_fn_vAddSkinTextures();
+    GLI_vDownLoadTexture(0);
+}
 
 char *GAM_fn_szGetUserFolder(long lFolder)
 {
@@ -839,28 +874,34 @@ static void fn_vCheckTextures(tdstShape *p_stShape)
     GLI_gs_aDEFTableOfTextureAlreadyRead[0] = &s_stOther;
     GLI_gs_aDEFTableOfTextureAlreadyRead[1] = &s_stBody;
     GLI_gs_aDEFTableOfTextureMemoryChannels[0] = GLI_gs_aDEFTableOfTextureMemoryChannels[1] = 1;
-    GLI_fn_vAddSkinTextures();
-    GLI_fn_vAddSkinTextures();
-    for (i = lNb = 0; i < 1024; i++)
-    {
-        if (GLI_gs_aDEFTableOfTextureMemoryChannels[i] == GLI_TEXIsUnallocated)
-            continue;
-        lNb++;
-        GLI_gs_aDEFTableOfTextureAlreadyRead[i]->bIsAvailable = 1;      /* as the driver */
-    }
-    M_CHECK(lNb == 4);
+    GLI_fn_vSetRaymanSkin(lSkin);
+    GLI_fn_vLoadChosenSkin();           /* before the level's textures: nothing yet */
+    GLI_fn_vSetRaymanSkin(GLI_C_lSkinOriginal);
+    fn_vComputeTextures();
+    M_CHECK(gs_lNbLoaded == 2);         /* the level's: no file's skin is chosen */
 
     GLI_fn_vSetRaymanSkin(GLI_C_lSkinSmooth);
     M_CHECK(GLI_fn_p_stGetDrawnTexture(&s_stBody) == &s_stBody);
     GLI_fn_vSetRaymanSkin(lSkin);
+    M_CHECK(GLI_fn_p_stGetDrawnTexture(&s_stBody) == &s_stBody);
+    gs_lNbLoaded = 0;
+    GLI_fn_vLoadChosenSkin();
+    M_CHECK(gs_lNbLoaded == 1);         /* only the one the level has a use for */
+    GLI_fn_vLoadChosenSkin();
+    M_CHECK(gs_lNbLoaded == 1);
+    for (i = lNb = 0; i < 1024; i++)
+        lNb += GLI_gs_aDEFTableOfTextureMemoryChannels[i] != GLI_TEXIsUnallocated;
+    M_CHECK(lNb == 3);
     p_stDark = GLI_fn_p_stGetDrawnTexture(&s_stBody);
     M_CHECK(p_stDark != &s_stBody && p_stDark->ulTextureCaps == 0x1234 && p_stDark->ulChromakeyColorRGBA == 7 && !GLI_fn_bIsGlowingTexture(p_stDark));
     M_CHECK(GLI_fn_p_stGetDrawnTexture(&s_stOther) == &s_stOther && GLI_fn_p_stGetDrawnTexture(NULL) == NULL);
     M_CHECK(GLI_fn_p_stGetDrawnTexture(&s_stEye) == &s_stEye);          /* not one of the level's */
     M_CHECK(GLI_fn_bLoadSkinTexture(p_stDark, a_ucTexel) && memcmp(a_ucTexel, "\0\0\xFF\xFF", 4) == 0 && !GLI_fn_bLoadSkinTexture(&s_stBody, a_ucTexel));
     GLI_gs_aDEFTableOfTextureAlreadyRead[2] = &s_stEye;
-    GLI_gs_aDEFTableOfTextureMemoryChannels[2] = 1;
-    GLI_fn_vAddSkinTextures();
+    for (i = 0; i < 1024; i++)          /* a level load: every channel is written */
+        GLI_gs_aDEFTableOfTextureMemoryChannels[i] = i < 3 ? 1 : GLI_TEXIsUnallocated;
+    fn_vComputeTextures();
+    M_CHECK(gs_lNbLoaded == 5);
     p_stEye = GLI_fn_p_stGetDrawnTexture(&s_stEye);
     M_CHECK(p_stEye != &s_stEye && GLI_fn_bIsGlowingTexture(p_stEye) && !GLI_fn_bIsGlowingTexture(&s_stEye));
     p_stDark->bIsAvailable = 0;

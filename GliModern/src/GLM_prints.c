@@ -229,6 +229,7 @@ static void GLM_fn_vMakeRows(void)
 {
     long lNbRows = (GLM_gs_lNbPrintFaces + C_lFacesInRow - 1) / C_lFacesInRow, i, k;
 
+    free(GLM_gs_d_stPrintRow);
     GLM_gs_d_stPrintRow = lNbRows != 0 ? (GLM_tdstPrintRow *)malloc((size_t)lNbRows * sizeof(GLM_tdstPrintRow)) : NULL;
     if ( GLM_gs_d_stPrintRow == NULL )
     {
@@ -664,6 +665,10 @@ long GLM_fn_bStartPrints(const SCT_tdstScene *_p_stScene)
 {
     long i;
 
+    for ( i = 0 ; i < GLM_gs_lNbLive ; i++ )
+    {
+        GLM_gs_a_stPrint[GLM_gs_a_lLive[i]].ulDraw = C_ulNoDraw;
+    }
     GLM_gs_lNbLive = 0;
     if ( !GLM_fn_bPrints() || GLM_gs_hPrintPipeline == NULL || !GLM_fn_bHasBuffer(&GLM_gs_stPrintBuffer) )
     {
