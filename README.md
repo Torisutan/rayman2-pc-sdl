@@ -57,6 +57,10 @@ You need your own copy of the game. This repository contains no game data and no
 - New: skin files
 - Fixed: the end of a sound could overwrite memory that is not the sound's, which could crash the game
 
+**New since v0.10.0** (in the next release):
+
+- Surface depth on more surfaces
+
 **In progress:**
 
 - Windows (32- and 64-bit) and Linux: builds released; all play identically (2026-12-25)
