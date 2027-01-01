@@ -49,6 +49,7 @@ You need your own copy of the game. This repository contains no game data and no
 
 - New: Dreamcast levels
 - Lanterns, lava and gold glow
+- Surface depth on more surfaces
 
 **In progress:**
 

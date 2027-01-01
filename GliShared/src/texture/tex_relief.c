@@ -35,6 +35,22 @@ typedef struct tdstReliefBolt_
 static const tdstReliefBolt gs_a4_stCageFront[C_lNbBolts] = { { 0.064f, 0.094f, 0.044f }, { 0.934f, 0.084f, 0.038f }, { 0.104f, 0.904f, 0.060f }, { 0.948f, 0.950f, 0.040f } };
 static const tdstReliefBolt gs_a4_stCagePlate[C_lNbBolts] = { { 0.074f, 0.082f, 0.034f }, { 0.924f, 0.076f, 0.030f }, { 0.060f, 0.932f, 0.034f }, { 0.940f, 0.938f, 0.034f } };
 
+/* a carved diamond on the surface, with a flat top: its paint too has a shaded side */
+typedef struct tdstReliefDiamond_
+{
+    float a4_a2_xCorner[4][2];      /* U and V from the texture's first row and column (0 to 1): top, right, bottom, left */
+} tdstReliefDiamond;
+
+#define C_lNbDiamonds        3
+#define C_xDiamondSlope      0.045f     /* of the texture: so wide is the slope inside its edge */
+
+static const tdstReliefDiamond gs_a3_stHatchFrame[C_lNbDiamonds] =
+{
+    { { { 0.229f, 0.203f }, { 0.360f, 0.490f }, { 0.216f, 0.758f }, { 0.076f, 0.416f } } },
+    { { { 0.605f, 0.280f }, { 0.708f, 0.570f }, { 0.585f, 0.806f }, { 0.438f, 0.488f } } },
+    { { { 0.876f, 0.272f }, { 1.000f, 0.508f }, { 0.915f, 0.772f }, { 0.743f, 0.563f } } }
+};
+
 typedef struct tdstReliefKind_
 {
     const char *szName;     /* how the texture file's name begins */
@@ -45,6 +61,9 @@ typedef struct tdstReliefKind_
     long        bEnds;      /* it does not go on past its first and last row, another texture may: it is seen mirrored there */
     const tdstReliefBolt *a4_stBolt;    /* or NULL; with them the surface is at half the height */
     long        lSmooth;    /* more than the usual one: so many times as wide are its slopes */
+    long        bUpright;   /* planks that stand upright, with a picture painted over them: only what is dark all the way down is a seam */
+    float       xSeam;      /* or 0; of the texture's width: what is darker than its row so far to both sides is deep too, a seam in an edge */
+    const tdstReliefDiamond *a3_stDiamond;      /* or NULL; as with the bolts */
 } tdstReliefKind;
 
 static const tdstReliefKind gs_a_stKind[] =
@@ -57,7 +76,8 @@ static const tdstReliefKind gs_a_stKind[] =
     { "pirates_hublot02",      0.35f, 0.09f, 0.02f, 0.12f, 1, NULL, 2 },    /* a hole, */
     { "pirates_hublot04",      0.35f, 0.09f, 0.02f, 0.12f, 1, NULL, 2 },    /* a porthole */
     { "pirates_porte01",       0.35f, 0.09f, 0.02f, 0.12f, 1, NULL, 2 },    /* and a door */
-    { "pirates_trappe",        0.08f, 0.09f, 0.03f, 0.20f, 0, NULL },
+    { "pirates_trappe",        0.11f, 0.04f, 0.00f, 0.05f, 0, NULL },    /* dark wood, with a faint grain */
+    { "grottdoc_contrescalier", 0.12f, 0.06f, 1.00f, 2.00f, 0, NULL, 1, 0, 0.0f, gs_a3_stHatchFrame },     /* the frame around one: only its diamonds */
     { "amiral_brul_planch",    0.10f, 0.09f, 0.03f, 0.20f, 0, NULL },
     { "pirates_plafondt01",    0.20f, 0.12f, 0.03f, 0.20f, 0, NULL },    /* the ceiling and the cells of the prison ship */
     { "rhop_barreaux",         0.10f, 0.12f, 0.03f, 0.20f, 0, NULL },
@@ -67,7 +87,100 @@ static const tdstReliefKind gs_a_stKind[] =
     { "cage_top",              0.035f, 0.20f, 0.04f, 0.25f, 0, gs_a4_stCagePlate },
     { "cage_cote",             0.035f, 0.12f, 0.02f, 0.25f, 0, gs_a4_stCagePlate },
     { "marais_sol01",          0.175f, 0.14f, 0.00f, 0.13f, 0, NULL },    /* the mud of the marshes */
-    { "stele_",                0.08f, 0.12f, 0.02f, 0.30f, 0, NULL }
+    { "stele_",                0.08f, 0.12f, 0.02f, 0.30f, 0, NULL },
+    { "roc01_txy",              0.25f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },    /* rocks: of the beach, */
+    { "roc02_txy",              0.25f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },
+    { "chem1",                  0.15f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },
+    { "fond02",                 0.20f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },
+    { "beach_roche",            0.20f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },
+    { "foret_roc",              0.25f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },    /* of the forest, */
+    { "foret_rive_",            0.25f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },
+    { "foret_rive02",           0.25f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },
+    { "roche0",                 0.25f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },
+    { "grott_paroi0",           0.25f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },    /* and of the caves */
+    { "grott_paroi11",          0.25f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },
+    { "grott_par_sol",          0.20f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },
+    { "grott_stalac0",          0.20f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },
+    { "grott_sol0",             0.10f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },
+    { "sable2",                 0.10f, 0.08f, 0.00f, 0.08f, 0, NULL, 1 },    /* ripples in the sand */
+    { "beach_sable",            0.10f, 0.08f, 0.00f, 0.08f, 0, NULL, 1 },
+    { "cime_big_tree",          0.20f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },    /* bark */
+    { "cime_branche",           0.15f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "foret_bigtree",          0.12f, 0.09f, 0.01f, 0.10f, 1, NULL, 1 },
+    { "marais_tree",            0.25f, 0.09f, 0.01f, 0.10f, 1, NULL, 1 },
+    { "trc_palm",               0.10f, 0.09f, 0.01f, 0.10f, 1, NULL, 1 },
+    { "tronc_hub_futc",         0.20f, 0.09f, 0.01f, 0.10f, 1, NULL, 1 },
+    { "pirates_mas01txy",       0.12f, 0.05f, 0.00f, 0.06f, 0, NULL, 1 },    /* masts and beams */
+    { "pirates_mas03",          0.15f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "pirates_mas04",          0.15f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "poutretxy",              0.12f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "bar_txy",                0.08f, 0.05f, 0.00f, 0.06f, 0, NULL, 1 },
+    { "pirate_trappe_forgee",   0.10f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "pirates_porte02",        0.10f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "tronc_hub_rac",          0.15f, 0.09f, 0.01f, 0.10f, 1, NULL, 1 },
+    { "arb_champ_trc",          0.25f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },    /* the holes in the giant mushrooms' stems */
+    { "arb_champ_rac",          0.20f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "pirates_murpierre",      0.18f, 0.05f, 0.00f, 0.06f, 0, NULL, 1 },    /* stone walls, tombs and idols */
+    { "morbide_mur",            0.20f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "morbide_crepi",          0.18f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "morbide_poutre",         0.12f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "morbide_pierre",         0.12f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "morbie_pass",            0.12f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "daltomb",                0.15f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "bortxy",                 0.12f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "idole_tete",             0.12f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "idole_pierre",           0.10f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "idole_jupe",             0.10f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "stelle0",                0.03f, 0.15f, 0.02f, 0.18f, 1, NULL, 1 },
+    { "lomortel",               0.05f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },    /* what else is of wood: the warning boards, the lamps' planks, the mill, the toy ship, bamboo */
+    { "lupiotte_",              0.05f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "foret_moul_",            0.06f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "machines_petigalion",    0.06f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "tmpl_part2",             0.12f, 0.05f, 0.00f, 0.06f, 0, NULL, 1 },
+    { "bambou1.",               0.06f, 0.09f, 0.01f, 0.10f, 1, NULL, 1 },
+    { "bambou1_plat",           0.06f, 0.09f, 0.01f, 0.10f, 1, NULL, 1 },
+    { "pirates_fer01",          0.06f, 0.09f, 0.01f, 0.10f, 1, NULL, 1 },    /* the pirates' metal: plates and rivets; the smooth pipes' painted shine would be holes */
+    { "pirates_plaqtxy",        0.06f, 0.09f, 0.01f, 0.10f, 1, NULL, 1 },
+    { "ray_plaq01",             0.06f, 0.09f, 0.01f, 0.10f, 1, NULL, 1 },
+    { "bat_haut",               0.08f, 0.09f, 0.01f, 0.10f, 0, NULL, 1 },
+    { "bat_amiral_cok",         0.08f, 0.09f, 0.01f, 0.10f, 1, NULL, 1 },
+    { "foret_porte",            0.04f, 0.09f, 0.01f, 0.10f, 1, NULL, 1 },    /* the forest's houses */
+    { "foret_toit_",            0.10f, 0.09f, 0.01f, 0.10f, 1, NULL, 1 },
+    { "varabones",              0.15f, 0.15f, 0.02f, 0.18f, 0, NULL, 1 },    /* bones in the caves' walls */
+    { "petittonneau_boum",     0.06f, 0.05f, 0.005f, 0.05f, 0, NULL, 1, 1 },    /* the powder keg, with its skull */
+    { "tnt_tonneaux2",         0.15f, 0.49f, 0.02f, 0.25f, 0, NULL, 1 },    /* kegs in a crate */
+    { "temple_terre_motif",    0.20f, 0.09f, 0.03f, 0.20f, 1, NULL, 1 },    /* the temples: of leaves, */
+    { "temple_terre_mur",      0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "temple_terre_sol_",     0.10f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "temple_terre_passer",   0.10f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "temple_terre_sousr",    0.20f, 0.09f, 0.03f, 0.20f, 1, NULL, 1 },
+    { "temple_terre_colon",    0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "temple_terre_cadre",    0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "temple_terre_escal",    0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "temple_terre_frise02",  0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "temple_terre_bigp",     0.20f, 0.09f, 0.03f, 0.20f, 1, NULL, 1 },
+    { "temple_terre_porte",    0.20f, 0.09f, 0.03f, 0.20f, 1, NULL, 1 },
+    { "temple_terre_varap",    0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "templ_feu_mur0",        0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },    /* of fire, */
+    { "templ_feu_colon",       0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "templ_feu_bas",         0.20f, 0.09f, 0.03f, 0.20f, 1, NULL, 1 },
+    { "templ_feu_motif0",      0.20f, 0.09f, 0.03f, 0.20f, 1, NULL, 1 },
+    { "templ_feu_pass",        0.10f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "templ_feu_sol02",       0.10f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "templ_feu_escal",       0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "templ_feu_main",        0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "templ_feu_trian0",      0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "templ_feu_pierlav",     0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "templ_feu_souram",      0.20f, 0.40f, 0.02f, 0.20f, 0, NULL, 1, 0, 0.10f },
+    { "eau_mur",               0.20f, 0.09f, 0.03f, 0.20f, 1, NULL, 1 },    /* of water, */
+    { "eau_sol",               0.10f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "eau_frise",             0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "eau_bigp",              0.20f, 0.09f, 0.03f, 0.20f, 1, NULL, 1 },
+    { "temple_del_mur",        0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },    /* and of the carved faces */
+    { "temple_del_sol",        0.10f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "temple_del_friz",       0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "temple_del_porte",      0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "temple_del_dess",       0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 }
 };
 
 float __cdecl GLI_fn_xGetReliefScale(void)
@@ -165,7 +278,7 @@ static void fn_vBlur(const float *d_xFrom, const float *d_xWeight, float *d_xTo,
     fn_vBlurAxis(d_xRoom, d_xWeight, d_xTo, lWidth, lHeight, lReach, 1, bEnds);
 }
 
-/* the surface to half the height, the bolts from there to the top */
+/* from the surface, at half the height, to the top */
 static void fn_vRaiseBolts(float *d_xRelief, long lWidth, long lHeight, const tdstReliefBolt *a4_stBolt)
 {
     long lX, lY, i;
@@ -176,7 +289,6 @@ static void fn_vRaiseBolts(float *d_xRelief, long lWidth, long lHeight, const td
         {
             float *p_xAt = &d_xRelief[lY * lWidth + lX];
 
-            *p_xAt *= 0.5f;
             for ( i = 0 ; i < C_lNbBolts ; i++ )
             {
                 float xU = (((float)lX + 0.5f) / (float)lWidth - a4_stBolt[i].xU) / a4_stBolt[i].xRadius;
@@ -186,6 +298,36 @@ static void fn_vRaiseBolts(float *d_xRelief, long lWidth, long lHeight, const td
                 if ( xOut2 < 1.0f )
                 {
                     *p_xAt = 0.5f + 0.5f * SDL_sqrtf(1.0f - xOut2);
+                }
+            }
+        }
+    }
+}
+
+static void fn_vRaiseDiamonds(float *d_xRelief, long lWidth, long lHeight, const tdstReliefDiamond *a3_stDiamond)
+{
+    long lX, lY, i, j;
+
+    for ( lY = 0 ; lY < lHeight ; lY++ )
+    {
+        for ( lX = 0 ; lX < lWidth ; lX++ )
+        {
+            float xU = ((float)lX + 0.5f) / (float)lWidth, xV = ((float)lY + 0.5f) / (float)lHeight;
+
+            for ( i = 0 ; i < C_lNbDiamonds ; i++ )
+            {
+                float xIn = 1.0f;       /* how far inside the nearest edge */
+
+                for ( j = 0 ; j < 4 ; j++ )
+                {
+                    const float *a2_xFrom = a3_stDiamond[i].a4_a2_xCorner[j], *a2_xTo = a3_stDiamond[i].a4_a2_xCorner[(j + 1) % 4];
+                    float xAlongU = a2_xTo[0] - a2_xFrom[0], xAlongV = a2_xTo[1] - a2_xFrom[1];
+
+                    xIn = SDL_min(xIn, (xAlongU * (xV - a2_xFrom[1]) - xAlongV * (xU - a2_xFrom[0])) / SDL_sqrtf(xAlongU * xAlongU + xAlongV * xAlongV));
+                }
+                if ( xIn > 0.0f )
+                {
+                    d_xRelief[lY * lWidth + lX] = 0.5f + 0.5f * SDL_min(xIn / C_xDiamondSlope, 1.0f);
                 }
             }
         }
@@ -215,12 +357,34 @@ float * __cdecl GLI_fn_d_xMakeRelief(const struct GLI_tdstTexture_ *p_stTexture,
         d_xWeight[i] = p_ucKey != NULL && SDL_memcmp(p_ucAt, p_ucKey, 3) == 0 ? 0.0f : 1.0f;
         d_xLight[i] = (0.3f * (float)p_ucAt[0] + 0.59f * (float)p_ucAt[1] + 0.11f * (float)p_ucAt[2]) / 255.0f;
     }
+    if ( p_stKind->bUpright )
+    {
+        fn_vBlurAxis(d_xLight, d_xWeight, d_xRoom, lWidth, lHeight, lHeight / 2, 1, 0);
+        memcpy(d_xLight, d_xRoom, ulNb * sizeof(float));
+    }
     fn_vBlur(d_xLight, d_xWeight, d_xAround, d_xRoom, lWidth, lHeight, SDL_max(1, (long)(p_stKind->xWide * (float)lWidth)), p_stKind->bEnds);
+    if ( p_stKind->xSeam > 0.0f )
+    {
+        fn_vBlurAxis(d_xLight, d_xWeight, d_xRoom, lWidth, lHeight, SDL_max(1, (long)(p_stKind->xSeam * (float)lWidth)), 0, 0);
+        for ( i = 0 ; i < ulNb ; i++ )
+        {
+            d_xAround[i] = SDL_max(d_xAround[i], d_xRoom[i]);
+        }
+    }
     for ( i = 0 ; i < ulNb ; i++ )
     {
         float xDown = SDL_clamp((d_xAround[i] - d_xLight[i] - p_stKind->xStart) / (p_stKind->xFull - p_stKind->xStart), 0.0f, 1.0f);
 
         d_xLight[i] = 1.0f - xDown * xDown * (3.0f - 2.0f * xDown);
+    }
+    p_stRelief->bOut = p_stKind->a4_stBolt != NULL || p_stKind->a3_stDiamond != NULL;
+    for ( i = 0 ; p_stRelief->bOut && i < ulNb ; i++ )
+    {
+        d_xLight[i] *= 0.5f;
+    }
+    if ( p_stKind->a3_stDiamond != NULL )
+    {
+        fn_vRaiseDiamonds(d_xLight, lWidth, lHeight, p_stKind->a3_stDiamond);
     }
     if ( p_stKind->a4_stBolt != NULL )
     {
@@ -229,7 +393,6 @@ float * __cdecl GLI_fn_d_xMakeRelief(const struct GLI_tdstTexture_ *p_stTexture,
     /* no steps from one texel to the next: they would show as stairs */
     fn_vBlur(d_xLight, d_xWeight, d_xRelief, d_xRoom, lWidth, lHeight, SDL_max(1, lWidth / 128) * SDL_max(1, p_stKind->lSmooth), p_stKind->bEnds);
     p_stRelief->bEnds = p_stKind->bEnds;
-    p_stRelief->bOut = p_stKind->a4_stBolt != NULL;
     p_stRelief->xDepth = p_stKind->xDepth * GLI_fn_xGetReliefScale();
     SDL_Log("GLI: relief for %s, %ld x %ld, %.3f deep", p_stTexture->szFileName, lWidth, lHeight, p_stRelief->xDepth);
     return d_xRelief;

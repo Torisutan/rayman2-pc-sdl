@@ -11,6 +11,10 @@ not listed here.
   are there, too. Its saves and options are kept apart from the PC version's. Without the folder the entry is greyed out.
 - **Lanterns, lava and gold glow** (Modern graphics with Bloom): the glass of the pirates' lanterns and the yellow of lava are brighter
   than white, gold shines a little in the light (unbelievableflavour, #28).
+- **Surface depth on more surfaces** (Port Options, Graphics; needs Modern graphics): the temples' walls and floors, powder kegs,
+  rocks, caves and the sand of the beaches, trees, masts, beams, stone walls, the pirates' metal plates, the forest's houses and the
+  bones in the cave walls have depth, too. The red diamonds stand out of the wooden hatches
+  (unbelievableflavour).
 
 ## v0.10.0 (2027-01-01)
 
