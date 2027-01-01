@@ -108,7 +108,11 @@ float GLM_fn_xGetReliefScale(void);
 #define GLM_C_lShaderPrintVertex        23
 #define GLM_C_lShaderPrintFragment      24
 #define GLM_C_lShaderRippleFragment     25
-#define GLM_C_lNbShaders                26
+#define GLM_C_lShaderPebbleVertex       26
+#define GLM_C_lShaderPebbleFragment     27
+#define GLM_C_lShaderFishVertex         28
+#define GLM_C_lShaderFishFragment       29
+#define GLM_C_lNbShaders                30
 #define GLM_C_lNoShader                 (-1)
 
 /* what a vertex shader reads of a buffer */

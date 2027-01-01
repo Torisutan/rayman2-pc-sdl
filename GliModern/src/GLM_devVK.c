@@ -17,6 +17,7 @@
 #include "GliModern/GLM_MotionShader.h"
 #include "GliModern/GLM_GrassShader.h"
 #include "GliModern/GLM_PrintShader.h"
+#include "GliModern/GLM_PebbleShader.h"
 
 #define M_stCode(a_ul)  { a_ul, sizeof(a_ul) }
 static const struct
@@ -37,7 +38,9 @@ static const struct
     M_stCode(GLM_gs_a_ulRestlessVertex), M_stCode(GLM_gs_a_ulRestlessFragment),
     M_stCode(GLM_gs_a_ulGrassVertex), M_stCode(GLM_gs_a_ulGrassFragment),
     M_stCode(GLM_gs_a_ulPrintVertex), M_stCode(GLM_gs_a_ulPrintFragment),
-    M_stCode(GLM_gs_a_ulRippleFragment)
+    M_stCode(GLM_gs_a_ulRippleFragment),
+    M_stCode(GLM_gs_a_ulPebbleVertex), M_stCode(GLM_gs_a_ulPebbleFragment),
+    M_stCode(GLM_gs_a_ulFishVertex), M_stCode(GLM_gs_a_ulFishFragment)
 };
 static VkShaderModule GLM_gs_a_hShader[GLM_C_lNbShaders];       /* until GLM_fn_vPipelinesMade */
 static long GLM_gs_bShaders = 0;        /* there are some */

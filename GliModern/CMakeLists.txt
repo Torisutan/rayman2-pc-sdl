@@ -6,9 +6,11 @@ set(R2_GLM_SOURCES
   src/GLM_bloom.c
   src/GLM_bounce.c
   src/GLM_glow.c
+  src/GLM_fish.c
   src/GLM_grass.c
   src/GLM_motion.c
   src/GLM_pass.c
+  src/GLM_pebbles.c
   src/GLM_prints.c
   src/GLM_scene.c
   src/GLM_shadow.c
@@ -17,7 +19,8 @@ set(R2_GLM_SOURCES
 
 set(R2_GLM_SHADERS GLM_Scene.vert GLM_Scene.frag GLM_Image.vert GLM_Image.frag GLM_Shadow.vert GLM_Shadow.frag GLM_Shade.vert GLM_Shade.frag GLM_Glow.frag GLM_Tone.frag GLM_Bloom.frag GLM_Show.frag
     GLM_Still.frag GLM_Moved.vert GLM_Moved.frag GLM_Steady.frag
-    GLM_Restless.vert GLM_Restless.frag GLM_Enlarge.frag GLM_Grass.vert GLM_Grass.frag GLM_Print.vert GLM_Print.frag GLM_Ripple.frag)
+    GLM_Restless.vert GLM_Restless.frag GLM_Enlarge.frag GLM_Grass.vert GLM_Grass.frag GLM_Print.vert GLM_Print.frag GLM_Ripple.frag
+    GLM_Pebble.vert GLM_Pebble.frag GLM_Fish.vert GLM_Fish.frag)
 set(R2_GLM_GEN ${CMAKE_CURRENT_BINARY_DIR}/gen/GliModern)
 set(R2_GLM_INCLUDES GLM_Scene.glsl GLM_Place.glsl GLM_Motion.glsl GLM_Relief.glsl GLM_Water.glsl)
 list(TRANSFORM R2_GLM_INCLUDES PREPEND ${CMAKE_CURRENT_SOURCE_DIR}/shaders/)
@@ -81,8 +84,10 @@ list(GET R2_GLM_SPV 2 8 szGlowSpv)
 list(GET R2_GLM_SPV 2 12 13 14 16 17 szMotionSpv)
 list(GET R2_GLM_SPV 19 20 szGrassSpv)
 list(GET R2_GLM_SPV 21 22 szPrintSpv)
+list(GET R2_GLM_SPV 24 25 26 27 szPebbleSpv)
 set(R2_GLM_SHADER_H ${R2_GLM_GEN}/GLM_Shaders.h ${R2_GLM_GEN}/GLM_PassShaders.h ${R2_GLM_GEN}/GLM_ShadowShader.h
-  ${R2_GLM_GEN}/GLM_GlowShader.h ${R2_GLM_GEN}/GLM_MotionShader.h ${R2_GLM_GEN}/GLM_GrassShader.h ${R2_GLM_GEN}/GLM_PrintShader.h)
+  ${R2_GLM_GEN}/GLM_GlowShader.h ${R2_GLM_GEN}/GLM_MotionShader.h ${R2_GLM_GEN}/GLM_GrassShader.h ${R2_GLM_GEN}/GLM_PrintShader.h
+  ${R2_GLM_GEN}/GLM_PebbleShader.h)
 add_custom_command(OUTPUT ${R2_GLM_SHADER_H}
   COMMAND ${CMAKE_COMMAND} "-DOUT=${R2_GLM_GEN}/GLM_Shaders.h"
           "-DNAMES=GLM_gs_a_ulSceneVertex$<SEMICOLON>GLM_gs_a_ulSceneFragment"
@@ -99,6 +104,7 @@ add_custom_command(OUTPUT ${R2_GLM_SHADER_H}
           "-DFILES=${szMotionSpv}" -P ${R2_GLM_EMBED}
   COMMAND ${CMAKE_COMMAND} "-DOUT=${R2_GLM_GEN}/GLM_GrassShader.h" "-DNAMES=GLM_gs_a_ulGrassVertex;GLM_gs_a_ulGrassFragment" "-DFILES=${szGrassSpv}" -P ${R2_GLM_EMBED}
   COMMAND ${CMAKE_COMMAND} "-DOUT=${R2_GLM_GEN}/GLM_PrintShader.h" "-DNAMES=GLM_gs_a_ulPrintVertex;GLM_gs_a_ulPrintFragment" "-DFILES=${szPrintSpv}" -P ${R2_GLM_EMBED}
+  COMMAND ${CMAKE_COMMAND} "-DOUT=${R2_GLM_GEN}/GLM_PebbleShader.h" "-DNAMES=GLM_gs_a_ulPebbleVertex;GLM_gs_a_ulPebbleFragment;GLM_gs_a_ulFishVertex;GLM_gs_a_ulFishFragment" "-DFILES=${szPebbleSpv}" -P ${R2_GLM_EMBED}
   DEPENDS ${R2_GLM_SPV} ${R2_GLM_EMBED}
   COMMENT "GliModern: shaders"
   VERBATIM)

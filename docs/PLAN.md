@@ -324,7 +324,7 @@ comes first and clears the target itself: ending a pass and going on with it cos
   difference from a picture with 4 samples at 200 %, eight pictures in motion: at 50 % 0.5 to 1.6 where plain stretching has 0.9 to 2.2, at 75 % 0.4 to 1.3 (0.6 to 1.5), at
   100 % 0.3 to 1.0. FSR 1 as published took 3.4 ms (its sharpening 0.8 of it) for 1 % less difference; the curve alone 0.86, but slanted outlines get small steps.
   `R2_FSR=0` in the environment: the driver's plain stretching, for comparisons.
-- Natural water (1.1.2027; "Water detail" on the Modern graphics page's Water page, `ModernWater`: off the water as before, low the light kind, the default, medium all of it;
+- Natural water (1.1.2027; "Water detail" on the Modern graphics page's Water page, `ModernWater`: off the water as before, low the light kind, the default, medium all of it, high stones on river beds, too;
   of the quality levels low has it off, medium low; `R2_RIPPLE` in the environment says it for a run: 0, 1 or 2): see-through water ripples, bends what is under it, gets darker with its depth and has foam along its edge
   (`GLM_Water.glsl`, `GLM_water.c`). Only its look: the surface stays where the game has it. The ripples are a picture that is drawn anew each frame (`GLM_Ripple.frag`) and lie on the water's
   texture, so the game's scrolling takes them along. The kinds come from the texture's name, the object's size and its scrolling (`GLM_fn_ulWaterKind`):
@@ -344,6 +344,12 @@ comes first and clears the target itself: ending a pass and going on with it cos
   (as first made, in one program: 22.5 / 8.0); a swamp over half of it (Jail_10) 6.1 / 1.4, low 10.7 / 2.5, medium 15.3 / 3.7; a level without water (Earth_30) as before. The cards' clocks differ from run to run.
   What is left is spread over all of it: ripples, flow, foam and the ground a tenth to a fifth each. On an M1 Pro, 1280x720 on a 1080p screen, MSAA 4x, before this, river (Learn_10) /
   sea (Whale_05) / lake: the water as before 1.9 / 2.1 / 2.0, the light kind 2.6 / 3.8 / 2.8; with reflections 2.7 / 3.7 / 3.1, all of it 3.4 / 5.2 / 4.4.
+- River stones and fish (2.1.2027; "Water detail" high and "Water wildlife", `ModernWildlife`, off by default, on the Water page; `R2_PEBBLES` and `R2_FISH`, 0 or 1, say it for a run):
+  at a level's load `GLM_pebbles.c` looks for faces with the river bed's textures under water and strews loose stones on them, at the same places each time, more and smaller ones at the
+  banks. A stone is no mesh: `GLM_Pebble.vert` makes its shape from its number, round ones close by; in shallow water they are pressed flat. On the way it finds places that are all under
+  water, and in those `GLM_fish.c` has schools of 8 to 14 fish in three colours, which swim from one to the next and dart away from the played actor; `GLM_Fish.vert` has their shape.
+  Both take the bed's light, not the moving lights or Rayman's shadow, and are for the look only. Both write nearly the bed's depth, so the water draws no foam around them.
+  `tools/pebbles_check.py` checks both on made-up beds.
 - Level water mirrors what is on the screen (31.12.2026, "Water reflections", on the Water page, of the quality levels ultra only): the scene without its blended triangles at half size, 12 steps
   along the reflection's way through the depth, a weak share that grows towards the horizon; what the screen does not show is not mirrored. Full HD, GPU ms a frame on the MX130:
   Whale_05 1.1 to 2.7 more (0.2 of it the half-size picture), Learn_30 0.4 to 0.8, levels without such water nothing; on the Intel UHD about 6 in Whale_05 (30.12.2026). Fewer steps or

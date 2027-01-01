@@ -56,6 +56,7 @@ void GLM_fn_vLevelLoaded(void)
     GLM_fn_vForgetGrass();
     GLM_fn_vForgetPrints();
     GLM_fn_vForgetFromAbove();
+    GLM_fn_vForgetPebbles();
     if ( GLM_fn_bIsOn() && GLM_fn_bGetTarget(&stFrame) )
     {
         GLM_fn_vSetClose(GLM_fn_vClose);

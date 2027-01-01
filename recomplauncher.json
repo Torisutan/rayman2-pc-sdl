@@ -168,13 +168,26 @@
       "id": "modernwater",
       "label": "Water Detail",
       "group": "Modern Graphics",
-      "help": "Water ripples, flows and has a depth, with foam along its edge. Medium also bends and lights the ground below and takes a fast card, Off is the original water. With Modern Graphics only.",
+      "help": "Water ripples, flows and has a depth, with foam along its edge. Medium also bends and lights the ground below and takes a fast card, High adds loose stones on river beds, Off is the original water. With Modern Graphics only.",
       "choices": [
+        { "label": "High", "set": { "Rayman2/ModernWater": "3" } },
         { "label": "Medium", "set": { "Rayman2/ModernWater": "2" } },
         { "label": "Low", "set": { "Rayman2/ModernWater": "1" } },
         { "label": "Off", "set": { "Rayman2/ModernWater": "0" } }
       ],
       "defaults": { "Rayman2/ModernWater": "1" },
+      "when": { "Rayman2/ModernGraphics": "1" }
+    },
+    {
+      "id": "modernwildlife",
+      "label": "Water Wildlife",
+      "group": "Modern Graphics",
+      "help": "Schools of small fish in the rivers, which dart away from Rayman. With Modern Graphics only.",
+      "choices": [
+        { "label": "On", "set": { "Rayman2/ModernWildlife": "1" } },
+        { "label": "Off", "set": { "Rayman2/ModernWildlife": "0" } }
+      ],
+      "defaults": { "Rayman2/ModernWildlife": "0" },
       "when": { "Rayman2/ModernGraphics": "1" }
     },
     {

@@ -259,6 +259,8 @@ void GLM_fn_vCloseScene(void)
     GLM_fn_vForgetBounce();
     GLM_fn_vCloseGrass();
     GLM_fn_vClosePrints();
+    GLM_fn_vClosePebbles();
+    GLM_fn_vCloseFish();
     GLM_fn_vClosePasses();
     GLM_fn_vCloseImages();
     GLM_fn_vDropPipelines();
@@ -1929,6 +1931,46 @@ static void GLM_fn_vAddPrints(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_
     }
 }
 
+/* the stones on the beds of the scene's sectors and the fish over them: a record for each sector that has some in sight, world to camera, and its fog */
+static void GLM_fn_vAddPebbles(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_stScene, const GLM_tdstView *_p_stView,
+                               const struct GLD_tdstViewportAttributes_ *_p_stVpt)
+{
+    GLM_tdstDraw *d_stOut = (GLM_tdstDraw *)(_p_stData->p_ucMapped + C_ulDrawOffset);
+    GLI_tdstHwMatrix stCamera;
+    GLM_tdstDraw stDraw;
+    float a4_a3_xPlane[4][3];
+    long bStones = GLM_fn_bStartPebbles(), bFish, lSector, i;
+
+    GLM_fn_vClearFish();
+    if ( !(bStones || GLM_fn_bFish()) || !GLM_fn_bHasScenery(_p_stScene) )
+    {
+        return;
+    }
+    GLM_fn_vMakePlanes(a4_a3_xPlane, _p_stView, _p_stVpt);
+    GLI_fn_vHwMatrixOfPosition(&stCamera, (POS_tdstCompletePosition *)&_p_stScene->stCamera);
+    memset(&stDraw, 0, sizeof(stDraw));
+    for ( i = 0 ; i < 12 ; i++ )
+    {
+        stDraw.a12_xCamera[i] = stCamera.a16_xValue[4 * (i % 4) + i / 4];
+    }
+    bFish = GLM_fn_bSwimFish(_p_stScene, stDraw.a12_xCamera);
+    for ( lSector = 0 ; lSector < _p_stScene->lNbSectors && GLM_gs_lNbDraws < C_lMaxDraws ; lSector++ )
+    {
+        const SCT_tdstSceneSector *p_stSector = &_p_stScene->d_stSector[lSector];
+        long lNb = bStones ? GLM_fn_lChoosePebbles(p_stSector->hSprObj, stDraw.a12_xCamera, (const float (*)[3])a4_a3_xPlane, (uint32_t)GLM_gs_lNbDraws) : 0;
+
+        if ( bFish )
+        {
+            lNb += GLM_fn_lChooseFish(p_stSector->hSprObj, stDraw.a12_xCamera, (const float (*)[3])a4_a3_xPlane, (uint32_t)GLM_gs_lNbDraws);
+        }
+        if ( lNb != 0 )
+        {
+            stDraw.ulFlags = p_stSector->bFog ? GLM_fn_ulMakeFog(&stDraw, &p_stSector->stFog) : 0;
+            memcpy(&d_stOut[GLM_gs_lNbDraws++], &stDraw, sizeof(stDraw));
+        }
+    }
+}
+
 /* front to back, those with holes after the others (the depth is not known before their shader), those
    over all drawn before and those that leave no depth last and in the feed's order */
 static int SDLCALL GLM_fn_iCompareCalls(const void *_p_vA, const void *_p_vB)
@@ -2181,6 +2223,8 @@ static void GLM_fn_vRecordPartOfScene(const GLM_tdstHandOver *_p_stFrame, long _
         GLM_fn_vRecordShade(_p_stFrame);
         GLM_fn_vRecordPrints();
         GLM_fn_vRecordGrass();
+        GLM_fn_vRecordPebbles();
+        GLM_fn_vRecordFish();
         GLM_fn_vRecordSky(SCT_fn_p_stGetScene());
         GLM_fn_vRecordCalls(GLM_gs_lNbEarly, GLM_gs_lNbCalls);
     }
@@ -2336,6 +2380,8 @@ long GLM_fn_bMakeScene(const GLM_tdstHandOver *_p_stFrame)
     }
     GLM_fn_vMakeGrass(C_lSceneColorFormat, C_lSceneDepthFormat, _p_stFrame->lSamples);
     GLM_fn_vMakePrints(C_lSceneColorFormat, C_lSceneDepthFormat, _p_stFrame->lSamples);
+    GLM_fn_vMakePebbles(C_lSceneColorFormat, C_lSceneDepthFormat, _p_stFrame->lSamples);
+    GLM_fn_vMakeFish(C_lSceneColorFormat, C_lSceneDepthFormat, _p_stFrame->lSamples);
     GLM_fn_vPipelinesMade();
     return 1;
 }
@@ -2390,6 +2436,7 @@ long GLM_fn_bDrawScene(const GLM_tdstHandOver *_p_stFrame, struct GLD_tdstViewpo
     {
         GLM_fn_vAddPrints(p_stData, p_stScene);
         GLM_fn_vAddGrass(p_stData, p_stScene, &stView, _p_stVpt);
+        GLM_fn_vAddPebbles(p_stData, p_stScene, &stView, _p_stVpt);
         GLM_fn_vWriteBlended(p_stData);
     }
     else

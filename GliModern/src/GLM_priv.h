@@ -124,6 +124,7 @@ typedef struct GLM_tdstGrassView_
 void GLM_fn_vForgetGrass(void);
 void GLM_fn_vMakeGrass(long _lColorFormat, long _lDepthFormat, long _lSamples);
 const float *GLM_fn_p_xGetGrassThing(long _lThing, uint32_t _ulFirst);
+long GLM_fn_bHasScenery(const struct SCT_tdstScene_ *_p_stScene);
 long GLM_fn_bStartGrass(GLM_tdstGrassView *_p_stView, const struct SCT_tdstScene_ *_p_stScene);
 void GLM_fn_vChooseGrass(const void *_hSector, const float *_a12_xCamera, const float _a4_a3_xPlane[4][3], uint32_t _ulDraw);
 /* the chosen cells one after the other, and what lights each: moving lights in the objects' lists, the first << 16 | how many, and GLM_fn_ulGlowsOn */
@@ -154,6 +155,35 @@ long GLM_fn_bMakeBelow(long _lFormat, GLM_tdstExtent _stExtent);
 void GLM_fn_vPlaceWater(float *_a4_xEast, float *_p_xNorth, float *_p_xTime, const struct SCT_tdstScene_ *_p_stScene, const float *_a3_xUp);
 void GLM_fn_vRecordRipples(const GLM_tdstHandOver *_p_stFrame);
 void GLM_fn_vRecordBelow(const GLM_tdstHandOver *_p_stFrame);
+
+/* ---- Stones on river beds (GLM_pebbles.c) ------------------------------------------ */
+void GLM_fn_vForgetPebbles(void);
+void GLM_fn_vMakePebbles(long _lColorFormat, long _lDepthFormat, long _lSamples);
+long GLM_fn_bStartPebbles(void);
+long GLM_fn_lChoosePebbles(const void *_hSector, const float *_a12_xCamera, const float _a4_a3_xPlane[4][3], uint32_t _ulDraw);
+void GLM_fn_vRecordPebbles(void);
+void GLM_fn_vClosePebbles(void);
+
+/* ---- Fish in them (GLM_fish.c) ------------------------------------------------------ */
+/* room for fish over a bed: a round place, all of it under water */
+typedef struct GLM_tdstPool_
+{
+    float       a2_xMiddle[2], xRadius;
+    float       xBed;               /* its highest place */
+    float       xLow, xHigh;        /* a fish's middle is between these */
+    float       a3_xLight[3];       /* the bed's stored light in its middle */
+    const void *hSector;
+} GLM_tdstPool;
+
+long GLM_fn_bFish(void);
+void GLM_fn_vPlaceFish(GLM_tdstPool *_d_stPool, long _lNb);
+void GLM_fn_vForgetFish(void);
+void GLM_fn_vMakeFish(long _lColorFormat, long _lDepthFormat, long _lSamples);
+void GLM_fn_vClearFish(void);
+long GLM_fn_bSwimFish(const struct SCT_tdstScene_ *_p_stScene, const float *_a12_xCamera);
+long GLM_fn_lChooseFish(const void *_hSector, const float *_a12_xCamera, const float _a4_a3_xPlane[4][3], uint32_t _ulDraw);
+void GLM_fn_vRecordFish(void);
+void GLM_fn_vCloseFish(void);
 
 /* ---- What glows (GLM_glow.c) ------------------------------------------------------- */
 #define GLM_C_lMaxGlows     32
