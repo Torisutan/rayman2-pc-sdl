@@ -438,6 +438,14 @@ stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `origin
 - **Rayman 3's Rayman** is pieces, as Arena's is. The files are of the same kind, little-endian, and his body is in `fix.lvl`. His hands
   are models of their own with their own texture, so a suit's file has two textures and each piece says which one it has. His hood takes
   the place of the scarf, for which there is a triangle too small to be seen. The open mouth is his jaw moved as far as his own moves do.
+- **Rayman 3's Hoodlum with the hat** is a character of his own (below), from `wood_10`, one of the levels he is in: `tools/rayman3_character.py`, `tools/rayman3_hoodlum.py`.
+  His gun and his balloon are meshes without bones and become a bone each; a balloon that is not there has no size. He wears a robe and has
+  no legs, so the two bones of its hem are his feet where he does as Rayman does, with the gun on his back. What he does
+  fits what Rayman does at that moment: he jumps as Rayman does, with the somersault, and his balloon is out only where
+  Rayman's hair is a propeller. He lands without a sound.
+- **The Hoodlum's shots**: the ball starts at Rayman's hand, which the game decides: beside the gun, 0.85 ahead, in turn 0.58 to the right and 0.24 to the left.
+  So he turns until the muzzle, 2.2 to 2.9 ahead, is on the ball's way, in a move for each hand, and his gun kicks after the ball has left.
+  By one hand he shoots as from his balloon.
 - **Hands on a barrel**: a hand goes along with its forearm, which the game turns the shortest way from the pose at rest. So that pose
   decides where a palm looks to, and for who has open hands it is a move of its own: as it stands, with the palms turned so that they
   are on the barrel when the forearms go to it (`with_palms_in` in `tools/body_bones.py`).
@@ -539,7 +547,7 @@ stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `origin
 - `R2_SKIN_REPORT=FILE` in the environment writes a line per part when it is first drawn: points and triangles
   before and after, textures. `python3 tools/smooth_check.py` checks the copies without the game (closed, original
   points kept, limits) and which objects get one, the skin files and which textures they replace, the poses and the timing of a
-  body, and the level reader on damaged files; with the game's folder as its argument also Ly; `python3 tools/arena_skin_check.py`, `tools/rayman3_files_check.py` and `tools/rayman3_skin_check.py` the converters without the disc or the game, `python3 tools/skin_screen_check.py` the select screen,
+  body, and the level reader on damaged files; with the game's folder as its argument also Ly; `python3 tools/arena_skin_check.py`, `tools/rayman3_files_check.py`, `tools/rayman3_skin_check.py` and `tools/rayman3_character_check.py` the converters without the disc or the game, `python3 tools/skin_screen_check.py` the select screen,
   and the keys and gamepad buttons it is steered with.
 
 ## Dreamcast render effects

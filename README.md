@@ -52,6 +52,7 @@ You need your own copy of the game. This repository contains no game data and no
 
 - New: characters with their own body
 - New: Rayman as he is in Rayman 3
+- New: play as the Hoodlum with the hat from Rayman 3
 - Fixed: Ly no longer floats in a jump with a somersault
 
 **In progress:**
@@ -229,6 +230,28 @@ Ly is not among them: she comes from the levels of the original game and needs n
   Rayman 2's. Cutscenes show Rayman.
 - **Good to know**: the skins hold Ubisoft's models and textures. Keep them to yourself.
 
+### The Hoodlum from Rayman 3
+
+- **What it does**: adds a character, the Hoodlum with the hat and the gun, with his own moves and sounds. Only how you
+  look and sound changes, not how the game plays. 64-bit version only.
+- **What you need**: your own Rayman 3 for the PC, installed; the version from GOG (others were not tried). Also
+  [Python](https://www.python.org) 3.8 or newer and this repository (Code, Download ZIP).
+- **Getting the files**: in a terminal, in this repository's folder, give the script the folder that has `Gamedatabin`
+  in it (Windows: `py` instead of `python3`, and quotes around a path with a space):
+
+  ```
+  python3 tools/rayman3_character.py "/path/to/Rayman 3"
+  ```
+
+  It takes a few seconds, only reads the game's files and prints where it put him.
+- **Where it goes**: the script puts it there itself: one file, 4 MB. Only with a `portable.txt` or a launcher, which
+  keep `ubi.ini` elsewhere, add that folder after the other one.
+- **Switching it on**: start the game again, then Port Options, Skin select: Hoodlum.
+- **If it is missing**: he is not in the list of characters.
+- **What does not work yet**: he jumps, climbs, swims, carries and rides in Rayman's poses, with his gun on his back; he
+  shoots with his gun, but what comes out is Rayman's ball. Cutscenes show Rayman.
+- **Good to know**: the file holds Ubisoft's model, textures and sounds. Keep it to yourself.
+
 ### Dreamcast levels
 
 - **What it does**: lets you play the levels of the Dreamcast version, with their textures, scripts and sound, and the
@@ -327,6 +350,8 @@ CMake options (default in brackets):
 | `python3 tools/arena_skin_check.py` | check the converter of the skins on small shapes, without the disc |
 | `python3 tools/rayman3_files_check.py`, `python3 tools/rayman3_skin_check.py` | check the converter of Rayman 3's skins on a small game made there, without Rayman 3 |
 | `python3 tools/rayman3_skin.py GAME [USER_DIR]` | make four skins for Rayman (as he is in Rayman 3, and three of his suits) from your own installed Rayman 3 (PC), in the user folder's `Skins` |
+| `python3 tools/rayman3_character_check.py` | check the converter of the Hoodlum on small shapes, without Rayman 3 |
+| `python3 tools/rayman3_character.py GAME [USER_DIR]` | make the Hoodlum with the hat from your own installed Rayman 3 (PC), in the user folder's `Skins` |
 | `python3 tools/arena_skin.py DISC [USER_DIR]` | make the skins (Arena's Rayman, dark Rayman and eight other characters) from the extracted files of your own Rayman Arena (GameCube) disc, in the user folder's `Skins` |
 
 ## Documentation
