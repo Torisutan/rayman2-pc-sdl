@@ -6,7 +6,7 @@ not listed here.
 
 ## Unreleased
 
-- **New: characters with their own body** (Skin select; 64-bit version): a skin file can also have shapes for Rayman's parts, or a
+- **New: make the Rayman Arena characters from your own disc** (Skin select; 64-bit version): a skin file can also have shapes for Rayman's parts, or a
   whole character with its own body, moves and colours. `tools/arena_skin.py` makes ten such files from your own Rayman
   Arena (GameCube) disc: its Rayman and its dark Rayman, with one hand pose and without a blink, and Globox, Dark Globox,
   Razorbeard, Razorwife, the Teensies, Tily and two Henchmen. Cutscenes keep showing Rayman. The characters have their own sounds, too:

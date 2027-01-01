@@ -50,7 +50,7 @@ You need your own copy of the game. This repository contains no game data and no
 
 **New since v0.11.0** (in the next release):
 
-- New: characters with their own body
+- New: make the Rayman Arena characters from your own disc
 - New: Rayman as he is in Rayman 3
 - New: play as the Hoodlum with the hat from Rayman 3
 - Changed: a character carries the barrel on its shoulder
