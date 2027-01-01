@@ -36,6 +36,7 @@
 #include "app/regress.h"
 #include "GAM/GAM_userdir.h"
 #include "GAM/GAM_gamedir.h"
+#include "GAM/GAM_advset.h"
 #include "GAM/GAM_errlog.h"
 #include "GAM/GAM_system.h"
 #include "GAM/Specif/PC_GameITF.h"
@@ -56,8 +57,8 @@ extern void          __cdecl VIG_fn_vRefreshActualVignette(void);
 extern unsigned long __cdecl GLI_fn_lDisplayModeWidth(void);
 extern unsigned long __cdecl GLI_fn_lDisplayModeHeight(void);
 extern long          __cdecl GLI_PC_fn_bApplyDeferredMode(void);
+extern long          __cdecl GLI_fn_bSetFullscreenMode(SDL_Window *p_stWindow, long lWidth, long lHeight);
 extern void          __cdecl IPT_fn_vResetInputEntry(void);      /* 0x0042E090 */
-extern void          __cdecl IPT_PC_fn_vDesactivateAllEntryElements(void);                 /* 0x0042E150 */
 extern void          __cdecl fn_vOneTrame(void);                 /* 0x004049E0 */
 void GAM_PC_fn_vClearAndFlipDevice(void);
 unsigned long GAM_PC_fn_ulStopEngineAndReleaseDisplay(void);
@@ -91,6 +92,8 @@ static unsigned long gs_ulDebounce30s     = 0;
 static unsigned long gs_ulPendingCompan   = 1;
 static int           gs_bDesktopNot16Bpp  = 0;
 static void         *gs_a4_pfnEngineCallback[4];
+
+static int gs_bWindowModeAsked = 0;     /* fullscreen or window: a change waits for the next frame */
 
 /*
  ----------------------------------------------------------------------------------------
@@ -531,16 +534,17 @@ static void fn_vDispatchEvent(const SDL_Event *p_stEvent)
             if ( REGRESS_fn_bActive() )     /* runs side by side on one desktop take the focus from each other */
                 break;
 #endif /* RAYMAN2_REGRESS */
-            GAM_PC_fn_vEnterPauseOnDeactivate(1);
+            /* a window stays where it is, only fullscreen goes out of the way */
+            GAM_PC_fn_vEnterPauseOnDeactivate(!GLI_g_bWindowed);
             break;
 
-        /* WM_SYSKEYDOWN VK_RETURN: Alt+Enter does not reach the game */
+        /* WM_SYSKEYDOWN VK_RETURN: the game does not see this Enter (INO/sdl_ino.c) */
         case SDL_EVENT_KEY_DOWN:
-            if ( p_stEvent->key.scancode == SDL_SCANCODE_RETURN
+            if ( p_stEvent->key.scancode == SDL_SCANCODE_RETURN && !p_stEvent->key.repeat
                  && (p_stEvent->key.mod & SDL_KMOD_ALT) )
             {
                 IPT_fn_vResetInputEntry();
-                IPT_PC_fn_vDesactivateAllEntryElements();
+                GAM_fn_vToggleFullscreen();
             }
             break;
     }
@@ -582,6 +586,43 @@ void __cdecl GAM_PC_fn_vWaitForEitherEngineEvent(void)
 
 /*
  ----------------------------------------------------------------------------------------
+  Description   : Fullscreen or a window (Port Options, Alt+Enter). The engine's size stays,
+                  the renderer drivers follow the window's. The focus may go and come back
+                  on the way: no pause (GAM_PC_fn_vEnterPauseOnDeactivate's 2 s).
+ ----------------------------------------------------------------------------------------
+ */
+long GAM_PC_fn_lGetFullscreen(void)
+{
+    return !GLI_g_bWindowed;
+}
+
+void GAM_PC_fn_vSetFullscreen(long lFullscreen)
+{
+    if ( (lFullscreen == 0) == (GLI_g_bWindowed != 0) )
+    {
+        return;
+    }
+    GLI_g_bWindowed = (lFullscreen == 0);
+    gs_bWindowModeAsked = 1;
+}
+
+static void fn_vApplyWindowMode(void)
+{
+    if ( !gs_bWindowModeAsked || gs_p_stSDLWindow == NULL || GLI_xIsGliInit() == 0 )
+    {
+        return;
+    }
+    gs_bWindowModeAsked = 0;
+    if ( !GLI_fn_bSetFullscreenMode(gs_p_stSDLWindow, (long)GLI_fn_lDisplayModeWidth(), (long)GLI_fn_lDisplayModeHeight()) )
+    {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "%s: %s", GLI_g_bWindowed ? "window" : "fullscreen", SDL_GetError());
+    }
+    SDL_SyncWindow(gs_p_stSDLWindow);
+    gs_ulDebounce2s = fn_ulGetTime();
+}
+
+/*
+ ----------------------------------------------------------------------------------------
   Description   : One frame: window events, the pause when asked, then fn_vOneTrame
  ----------------------------------------------------------------------------------------
  */
@@ -605,6 +646,7 @@ void GAM_PC_fn_vOneTrameWithPauseHandshake(void)
     {
         gs_bEventPulse = 0;
     }
+    fn_vApplyWindowMode();
     fn_vOneTrame();
 }
 
@@ -716,6 +758,8 @@ int GAM_fn_bCreateMainWindow(HINSTANCE hInstance, int iShowCmd)
 {
     (void)hInstance; (void)iShowCmd;
 
+    GAM_fn_vReadWindowSetting();
+    gs_bWindowModeAsked = 0;        /* the driver shows the window in its form */
     gs_p_stSDLWindow = fn_p_stCreateWindow();
     if ( gs_p_stSDLWindow == NULL )
     {

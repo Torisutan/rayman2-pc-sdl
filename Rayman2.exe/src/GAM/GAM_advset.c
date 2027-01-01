@@ -62,6 +62,7 @@
 #include "GLI/GLI_skins.h"
 #include "GAM/GAM_characters.h"
 #include "GAM/Basic.h"
+#include "GAM/Specif/PC_WinMain.h"
 #include "GAM/Specif/Rumble.h"
 #ifdef PS4
 #include "PS4/ps4_platform.h"
@@ -124,9 +125,9 @@
 #define C_lMaxEntries           (1 + (C_lEntryLastLine - C_lEntryFirstLine) / C_lEntryLineStepDense)
 
 #ifdef PS4
-#define C_lNbPages              9       /* the pages with a behaviour of their own */
+#define C_lNbPages              10      /* the pages with a behaviour of their own */
 #else
-#define C_lNbPages              8       /* the pages with a behaviour of their own */
+#define C_lNbPages              9       /* the pages with a behaviour of their own */
 #endif /* PS4 */
 #define C_lMaxPatchedTrees      8
 #define C_lMaxPageRules         8
@@ -190,6 +191,16 @@ static char *const gs_a_szModernTitle[] =
 #endif /* RAYMAN2_MODERN */
 #endif /* GRAPHICS_PAGE */
 #ifdef RAYMAN2_WIDE_LEVELS
+/* the shapes page: its entry on the Display page and its title */
+static char gs_szActionShapes[] = "R2:AdvancedSettings:Shapes";
+static char *const gs_a_szShapesTitle[] =
+{
+    "/C:ROUNDER SHAPES",
+    "/C:FORMES ARRONDIES",
+    "/C:FORMAS REDONDEADAS",
+    "/C:FORME ARROTONDATE",
+    "/C:RUNDERE FORMEN"
+};
 /* the skin page: its entry on the Port Options page and its title */
 static char gs_szActionSkinPage[] = "R2:AdvancedSettings:SkinPage";
 static char *const gs_a_szSkinTitle[] =
@@ -290,6 +301,11 @@ static char gs_a_szActionPadButton[GAM_C_lNbPadButtonLines][16] =
 #define C_szActionPadNext       "R2:PadNext"
 #define C_szActionPadPrevious   "R2:PadPrevious"
 #define C_szActionSkinPageClose "R2:SkinPageClose"
+#ifndef PS4
+/* the Display page's: drawn again once Alt+Enter has changed what its line says */
+#define C_szActionWindowRefresh "R2:WindowRefresh"
+static ACP_tdxBool gs_bWindowToggled;
+#endif /* !PS4 */
 static long gs_lPadBindWaitSeen = -1;
 
 /*----------------------------------------------------------------------------------------*/
@@ -889,6 +905,12 @@ static tdstSetting gs_a_stSettings[] =
       &gs_stKindOn, NULL, C_lNoQuality, GLI_fn_lGetWidescreen, fn_vSetWidescreen,
       { "/C:WIDESCREEN - %s", "/C:\xE9" "CRAN LARGE - %s", "/C:PANTALLA ANCHA - %s", "/C:WIDESCREEN - %s",
         "/C:BREITBILD - %s" } },
+#ifndef PS4
+    { GAM_C_hFullscreen, "R2:AdvancedSettings:Fullscreen", GAM_C_szIniFullscreen,
+      &gs_stKindOn, NULL, C_lNoQuality, GAM_PC_fn_lGetFullscreen, GAM_PC_fn_vSetFullscreen,
+      { "/C:FULLSCREEN - %s", "/C:PLEIN \xE9" "CRAN - %s", "/C:PANTALLA COMPLETA - %s", "/C:SCHERMO INTERO - %s",
+        "/C:VOLLBILD - %s" } },
+#endif /* !PS4 */
     { GAM_C_hAdvancedSettingsRumble, "R2:AdvancedSettings:Rumble", GAM_C_szIniRumble,
       &gs_stKindOn, NULL, C_lNoQuality, GAM_fn_lGetRumble, GAM_fn_vSetRumble,
       { "/C:RUMBLE - %s", "/C:VIBRATIONS - %s", "/C:VIBRACI\xF3N - %s", "/C:VIBRAZIONE - %s", "/C:VIBRATION - %s" } },
@@ -1209,6 +1231,23 @@ static void fn_vChangeSetting(const tdstSetting *p_stSetting, long lValue)
     GAM_fn_vWriteStringInUbiIniFile(C_szIniSection, p_stSetting->szIniKey, szValue);
 }
 
+#ifndef PS4
+void GAM_fn_vReadWindowSetting(void)
+{
+    const tdstSetting *p_stSetting = fn_p_stSettingOfText(GAM_C_hFullscreen);
+
+    fn_vSetSetting(p_stSetting, fn_lReadSetting(p_stSetting));
+}
+
+void GAM_fn_vToggleFullscreen(void)
+{
+    const tdstSetting *p_stSetting = fn_p_stSettingOfText(GAM_C_hFullscreen);
+
+    fn_vChangeSetting(p_stSetting, fn_lNextValue(p_stSetting));
+    gs_bWindowToggled = TRUE;
+}
+#endif /* !PS4 */
+
 /* A press on the setting's entry: the next value. On an inactive entry, without
    its files or its parent nothing; a driver's limit may change a frame after the entry was
    drawn, that press still counts. */
@@ -1256,7 +1295,17 @@ struct tdstPage_
 
 /* An entry this build can never do is not on its page; one it cannot do now is inactive */
 
-/* The Display page: the frames, the view and who is drawn rounder; children right after their parent */
+#ifdef RAYMAN2_WIDE_LEVELS
+/* The shapes page, opened from the Display page: who and what is drawn rounder */
+static const tdstPageEntry gs_a_stShapesEntries[] =
+{
+    { GAM_C_hSmoothNPCs, NULL, NULL },
+    { GAM_C_hRoundObjects, NULL, NULL }
+};
+static tdstPage gs_stShapes = { gs_a_stShapesEntries, M_lNbOf(gs_a_stShapesEntries), GAM_C_hShapesTitle, TRUE };
+#endif /* RAYMAN2_WIDE_LEVELS */
+
+/* The Display page: the frames and the view; children right after their parent */
 static const tdstPageEntry gs_a_stDisplayEntries[] =
 {
     { GAM_C_hAdvancedSettingsHighFps, NULL, NULL },
@@ -1264,11 +1313,14 @@ static const tdstPageEntry gs_a_stDisplayEntries[] =
     { GAM_C_hAdvancedSettingsFrameLimit, NULL, NULL },
     { GAM_C_hAdvancedSettingsInterpolation, NULL, NULL },
     { GAM_C_hAdvancedSettingsWidescreen, NULL, NULL },
+#ifndef PS4
+    { GAM_C_hFullscreen, NULL, NULL },
+#endif /* !PS4 */
 #ifdef RAYMAN2_WIDE_LEVELS
-    { GAM_C_hSmoothNPCs, NULL, NULL },      /* here: the pages for the picture are full, and Port Options' own almost */
-    { GAM_C_hRoundObjects, NULL, NULL }
+    { GAM_C_hShapesTitle, gs_szActionShapes, &gs_stShapes }     /* here: Port Options' own page is full */
 #endif /* RAYMAN2_WIDE_LEVELS */
 };
+_Static_assert(M_lNbOf(gs_a_stDisplayEntries) <= C_lMaxEntries, "the Display page has more entries than a page holds");
 static tdstPage gs_stDisplay = { gs_a_stDisplayEntries, M_lNbOf(gs_a_stDisplayEntries), GAM_C_hDisplayTitle, TRUE };
 
 #ifdef GRAPHICS_PAGE
@@ -1445,6 +1497,8 @@ char *GAM_fn_szGetAdvancedSettingsText(long hText)
 #ifdef RAYMAN2_WIDE_LEVELS
     if (hText == GAM_C_hSkinTitle)
         return gs_a_szSkinTitle[lLanguage];
+    if (hText == GAM_C_hShapesTitle)
+        return gs_a_szShapesTitle[lLanguage];
 #endif /* RAYMAN2_WIDE_LEVELS */
 #ifdef PS4
     if (hText == GAM_C_hControllerTitle)
@@ -1484,7 +1538,7 @@ char *GAM_fn_szGetAdvancedSettingsText(long hText)
 /* Whether the text is the title of one of the pages */
 ACP_tdxBool GAM_fn_bIsAdvancedSettingsTitle(const char *szText)
 {
-    static const long s_a_hTitle[] = { GAM_C_hAdvancedSettingsTitle, GAM_C_hDisplayTitle, GAM_C_hGraphicsTitle, GAM_C_hModernTitle, GAM_C_hSkinTitle,
+    static const long s_a_hTitle[] = { GAM_C_hAdvancedSettingsTitle, GAM_C_hDisplayTitle, GAM_C_hGraphicsTitle, GAM_C_hModernTitle, GAM_C_hSkinTitle, GAM_C_hShapesTitle,
 #ifdef PS4
                                        GAM_C_hControllerTitle,
 #endif /* PS4 */
@@ -1570,16 +1624,17 @@ static void fn_vWriteEntryStates(void)
         gs_a_p_stStateNode[l]->uParam.lValue = fn_lEntryState(gs_a_p_stStatePage[l], gs_a_lStateEntry[l]);
 }
 
-/* Whether the action opens a page from the Port Options page */
-static ACP_tdxBool fn_bOpensPage(const char *szAction)
+/* Whether the action opens a page from p_stPage or from one of the pages below it */
+static ACP_tdxBool fn_bOpensPage(const tdstPage *p_stPage, const char *szAction)
 {
     long lEntry;
 
-    for (lEntry = 0; lEntry < gs_stPortOptions.lNbEntries; lEntry++)
+    for (lEntry = 0; lEntry < p_stPage->lNbEntries; lEntry++)
     {
-        const tdstPageEntry *p_stEntry = &gs_stPortOptions.a_stEntries[lEntry];
+        const tdstPageEntry *p_stEntry = &p_stPage->a_stEntries[lEntry];
 
-        if (p_stEntry->p_stSubPage != NULL && strcmp(p_stEntry->szAction, szAction) == 0)
+        if (p_stEntry->p_stSubPage != NULL
+            && (strcmp(p_stEntry->szAction, szAction) == 0 || fn_bOpensPage(p_stEntry->p_stSubPage, szAction)))
             return TRUE;
     }
     return FALSE;
@@ -1597,7 +1652,7 @@ tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
     char                 *szString = fn_szGetStringFromTextOrStringParam(&stParam);
     const tdstSetting    *p_stSetting;
 
-    if (szString != NULL && fn_bOpensPage(szString))
+    if (szString != NULL && fn_bOpensPage(&gs_stPortOptions, szString))
     {
         /* the pages show and change the player's own settings */
         if (gs_bOriginalLook)
@@ -1608,6 +1663,9 @@ tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
 #endif /* GRAPHICS_PAGE */
         /* the page opens in the confirm rule's setup */
         fn_vWriteEntryStates();
+#ifndef PS4
+        gs_bWindowToggled = FALSE;
+#endif /* !PS4 */
         return p_stNext;
     }
     if (szString != NULL && (p_stSetting = fn_p_stSettingOfAction(szString)) != NULL)
@@ -1626,6 +1684,15 @@ tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
         return p_stNext;
     }
 #endif /* GRAPHICS_PAGE */
+#ifndef PS4
+    if (szString != NULL && strcmp(szString, C_szActionWindowRefresh) == 0)
+    {
+        if (!gs_bWindowToggled)
+            return fn_p_stSwapNextParameter(p_stNext);
+        gs_bWindowToggled = FALSE;
+        return p_stNext;
+    }
+#endif /* !PS4 */
 #ifdef RAYMAN2_WIDE_LEVELS
     if (szString != NULL && strcmp(szString, C_szActionSkinPageClose) == 0)
     {
@@ -2311,7 +2378,7 @@ static void fn_vPatchSubPage(tdstPage *p_stParent, long lEntry, tdstScriptAI *p_
     tdstPage *p_stPage = p_stParent->a_stEntries[lEntry - 1].p_stSubPage;
     tdstNodeInterpret *p_stNew;
     unsigned char r, ucNbRules = 0;
-    long lNb;
+    long lNb, l;
 
     p_stPage->stComport.ucNbRules = 0;
     p_stPage->stComport.p_stRules = p_stPage->a_stRules;
@@ -2338,6 +2405,11 @@ static void fn_vPatchSubPage(tdstPage *p_stParent, long lEntry, tdstScriptAI *p_
         p_stPage->a_stRules[ucNbRules++].p_stNodeInterpret = p_stNew;
     }
     p_stPage->stComport.ucNbRules = ucNbRules;
+    for (l = 1; l <= p_stPage->lNbEntries; l++)
+    {
+        if (p_stPage->a_stEntries[l - 1].p_stSubPage != NULL)
+            fn_vPatchSubPage(p_stPage, l, p_stIntell, p_stOptions, ucConfirmRule, p_stConfirm, lBegin, p_stSetup, lSetup);
+    }
     if (!fn_bAddConfirmRule(p_stPage, p_stConfirm, lBegin, p_stSetup, lSetup, p_stIntell, NULL))
     {
         p_stPage->stComport.ucNbRules = 0;
@@ -2347,6 +2419,10 @@ static void fn_vPatchSubPage(tdstPage *p_stParent, long lEntry, tdstScriptAI *p_
     if (p_stPage == &gs_stGraphics)
         fn_bAddConfirmRule(p_stPage, p_stConfirm, lBegin, p_stSetup, lSetup, p_stIntell, C_szActionRendererRefresh);
 #endif /* GRAPHICS_PAGE */
+#ifndef PS4
+    if (p_stPage == &gs_stDisplay)
+        fn_bAddConfirmRule(p_stPage, p_stConfirm, lBegin, p_stSetup, lSetup, p_stIntell, C_szActionWindowRefresh);
+#endif /* !PS4 */
 #ifdef RAYMAN2_WIDE_LEVELS
     if (p_stPage == &gs_stSkin)
         fn_vAddCloseRule(p_stPage, p_stParent, lEntry, p_stIntell, p_stConfirm, p_stSetup, lSetup);
@@ -2781,18 +2857,23 @@ void GAM_fn_vAdvancedSettingsAfterLoad(void)
         fn_vPatchMenuModel(p_stIntell);
 }
 
-void GAM_fn_vAdvancedSettingsBeforeUnload(void)
+static void fn_vForgetRules(tdstPage *p_stPage)
 {
     long lEntry;
 
+    p_stPage->stComport.ucNbRules = 0;
+    for (lEntry = 0; lEntry < p_stPage->lNbEntries; lEntry++)
+    {
+        if (p_stPage->a_stEntries[lEntry].p_stSubPage != NULL)
+            fn_vForgetRules(p_stPage->a_stEntries[lEntry].p_stSubPage);
+    }
+}
+
+void GAM_fn_vAdvancedSettingsBeforeUnload(void)
+{
     fn_vRestoreModels();
     /* an actor still in one of the pages finds no rule there until its behaviour is reset */
-    gs_stPortOptions.stComport.ucNbRules = 0;
-    for (lEntry = 0; lEntry < gs_stPortOptions.lNbEntries; lEntry++)
-    {
-        if (gs_stPortOptions.a_stEntries[lEntry].p_stSubPage != NULL)
-            gs_stPortOptions.a_stEntries[lEntry].p_stSubPage->stComport.ucNbRules = 0;
-    }
+    fn_vForgetRules(&gs_stPortOptions);
     gs_stPadButtons.stComport.ucNbRules = 0;
     gs_stPadNext.stComport.ucNbRules = 0;
     gs_stKeyboard.stComport.ucNbRules = 0;

@@ -22,7 +22,8 @@ void __cdecl GLI_DRV_vNoBlackPolygon(void);
 void __cdecl GLI_DRV_vComputeFogEffect(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobaleMT);
 void __cdecl GLI_DRV_vDoOpaqueTextureSelection(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobaleMT);
 
-/* the game's window (SDL's) fullscreen in the display mode closest to lWidth x lHeight */
+/* the game's window (SDL's) fullscreen in the display mode closest to lWidth x lHeight, or a window
+   of that size (GLI_g_bWindowed) */
 struct SDL_Window;
 long __cdecl GLI_fn_bSetFullscreenMode(struct SDL_Window *p_stWindow, long lWidth, long lHeight);
 long __cdecl GLI_fn_lListDisplayModes(void);

@@ -30,7 +30,7 @@ static int gs_iFailed = 0, gs_iChecks = 0;
 
 static struct { char szKey[24], szValue[16]; } gs_a_stIni[C_lMaxKeys];
 static long gs_lNbKeys, gs_lNbWrites;
-static long gs_lSkin, gs_lHd, gs_bPack = 1, gs_lWidescreen = 1, gs_lHighFps = 1, gs_lRumble = 1, gs_lVSync = 1, gs_lFrameLimit;
+static long gs_lSkin, gs_lHd, gs_bPack = 1, gs_lWidescreen = 1, gs_lHighFps = 1, gs_lRumble = 1, gs_lFullscreen = 1, gs_lVSync = 1, gs_lFrameLimit;
 static char gs_bBlend = 1;
 static Uint64 gs_ulNow = 1000;
 static const char *gs_szScript;             /* the string the script calls procedure 0x171 with */
@@ -103,6 +103,8 @@ void GLI_fn_vSetWidescreen(long lWidescreen) { gs_lWidescreen = lWidescreen; }
 void GAM_fn_vActualizeAllGameViewportSize(void) { }
 long GAM_fn_lGetRumble(void) { return gs_lRumble; }
 void GAM_fn_vSetRumble(long lRumble) { gs_lRumble = lRumble; }
+long GAM_PC_fn_lGetFullscreen(void) { return gs_lFullscreen; }
+void GAM_PC_fn_vSetFullscreen(long lFullscreen) { gs_lFullscreen = lFullscreen; }
 long __cdecl GLI_PC_fn_lGetHighFrameRate(void) { return gs_lHighFps; }
 void __cdecl GLI_PC_fn_vSetHighFrameRate(long lHighFrameRate) { gs_lHighFps = lHighFrameRate; }
 long __cdecl GLD_PC_lGetVerticalSync(void) { return gs_lVSync; }
@@ -307,6 +309,27 @@ static void fn_vCheckPages(void)
     GAM_fn_vPressLookKey();
 }
 
+/* Alt+Enter and F2 leave each other alone; the page the Display page opens is one of the pages, too */
+static void fn_vCheckWindow(void)
+{
+    fn_vStart();
+    M_CHECK(gs_lFullscreen == 1);       /* nothing in ubi.ini: fullscreen */
+    GAM_fn_vPressLookKey();
+    GAM_fn_vToggleFullscreen();
+    M_CHECK(gs_lFullscreen == 0 && strcmp(fn_szIni(GAM_C_szIniFullscreen), "0") == 0 && gs_lNbWrites == 1 && M_bOriginal());
+    GAM_fn_vPressLookKey();
+    M_CHECK(gs_lFullscreen == 0 && M_bOwn());
+    GAM_fn_vToggleFullscreen();
+    M_CHECK(gs_lFullscreen == 1 && strcmp(fn_szIni(GAM_C_szIniFullscreen), "1") == 0);
+    fn_vIni(GAM_C_szIniFullscreen, "0");
+    GAM_fn_vReadWindowSetting();
+    M_CHECK(gs_lFullscreen == 0);
+
+    GAM_fn_vPressLookKey();
+    fn_vCall("R2:AdvancedSettings:Shapes");
+    M_CHECK(M_bOwn());
+}
+
 /* the pad page's line: the button alone changes, the original look stays on */
 static void fn_vCheckButtonEntry(void)
 {
@@ -347,6 +370,7 @@ int main(void)
     fn_vCheckNothingToSwitch();
     fn_vSetLimits();
     fn_vCheckPages();
+    fn_vCheckWindow();
     fn_vCheckButtonEntry();
     printf("%d checks, %d failed\n", gs_iChecks, gs_iFailed);
     return gs_iFailed != 0;

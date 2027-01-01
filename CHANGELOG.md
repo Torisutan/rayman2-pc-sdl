@@ -15,6 +15,12 @@ not listed here.
   be changed as the gamepad's buttons can; `ubi.ini` keeps them (`KeyJump`, `KeyShoot`, `KeyLook`, `KeyCameraLeft`,
   `KeyCameraRight`, `KeyStrafe`, `KeySwitchLook`). Gamepad buttons got a second page (NEXT, PREVIOUS) for its new line
   (unbelievableflavour).
+- **New: play in a window** (Port Options, Display: Fullscreen; on by default): off, the game runs in a window that can be moved and
+  made larger or smaller, its picture keeps its shape. Alt+Enter changes between the two at any time; the choice is kept
+  (ubi.ini `Fullscreen`). When another program gets the focus, the window stays where it is and the game pauses
+  (unbelievableflavour, #16).
+- **Changed:** Smooth NPCs and 3D objects are on a page of their own, Rounder shapes, which the Display page opens: that page was full.
+- **Fixed:** after Alt+Enter the game took no keys or buttons until the next level was loaded.
 
 ## v0.11.0 (2027-01-01)
 

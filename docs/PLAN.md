@@ -478,7 +478,7 @@ Dreamcast's script calls over to the PC's matching behaviours.
 
 "Port Options" takes the place of the main menu's website entry (`GAM/GAM_advset.c`): the original menu's
 own objects, filled with the fork's rows (`gs_a_stSettings`), on the pages Display, Graphics and Modern
-graphics. A page holds at most 7 entries. What a build can never do is not on its page; what cannot be used now
+graphics; a page can open another (Display: Rounder shapes). A page holds at most 7 entries. What a build can never do is not on its page; what cannot be used now
 is inactive, a page's entry while none of its own can be used.
 
 F2 or the gamepad's right stick (`GAM/GAM_look.c`) shows the original look and the player's own in turn. While the original look is on,

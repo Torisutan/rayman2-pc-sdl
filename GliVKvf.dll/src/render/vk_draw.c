@@ -183,6 +183,7 @@ static VkPipelineStageFlags2 gs_ulImageStage;
 static VkAccessFlags2        gs_ulImageAccess;
 static VkSemaphore      gs_a_hRendered[C_lNbSwapImages];   /* the image's frame is drawn */
 static long             gs_bSwapchainStale = 0;            /* made again before the next frame */
+static int              gs_iWindowWidth = 0, gs_iWindowHeight = 0;  /* the window's size it was made for */
 static VkImage          gs_hDepthImage = VK_NULL_HANDLE;
 static VkDeviceMemory   gs_hDepthMemory = VK_NULL_HANDLE;
 static VkImageView      gs_hDepthView = VK_NULL_HANDLE;
@@ -1668,6 +1669,7 @@ long __cdecl GLI_fn_bCreateSwapchain(void)
     fn_vDropFrame();
     M_VK(DeviceWaitIdle)(GLI_g_hVKDevice);
     gs_bSwapchainStale = 0;
+    SDL_GetWindowSizeInPixels((SDL_Window *)GLI_VK_g_p_stSDLWindow, &gs_iWindowWidth, &gs_iWindowHeight);
     fn_vDestroySwapchainImages();
     if ( M_VK(GetPhysicalDeviceSurfaceCapabilitiesKHR)(GLI_g_hVKPhysicalDevice, GLI_g_hVKSurface, &stCaps) != VK_SUCCESS )
     {
@@ -1791,9 +1793,17 @@ static long fn_lGetAnisotropy(void)
     return lAnisotropy * C_lVKNbAddressModes;
 }
 
-/* the render scale and the samples as the options ask, no frame open */
+/* the window's size, the render scale and the samples as the options ask, no frame open. Wayland's
+   surfaces take any size, so no present tells that the window has another one */
 static void fn_vFollowTargetOptions(void)
 {
+    int iWidth, iHeight;
+
+    if ( SDL_GetWindowSizeInPixels((SDL_Window *)GLI_VK_g_p_stSDLWindow, &iWidth, &iHeight)
+         && (iWidth != gs_iWindowWidth || iHeight != gs_iWindowHeight) )
+    {
+        gs_bSwapchainStale = 1;
+    }
     if ( gs_hSwapchain != VK_NULL_HANDLE && !gs_bSwapchainStale
          && (fn_lGetRenderScale() != gs_lRenderScale || fn_lGetSamples() != gs_lSamples) )
     {

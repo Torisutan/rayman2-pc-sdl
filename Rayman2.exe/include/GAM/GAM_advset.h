@@ -54,12 +54,16 @@
 #define GAM_C_hPadPreviousPage              19043   /* its second page's entry: opens the first */
 #define GAM_C_hKeyboardTitle                19044   /* control page entry and page title */
 #define GAM_C_hFirstKey                     19045   /* the keyboard page's 7 lines: the keys of IPT/Specif/sdl_ipt.h */
-#define GAM_C_lNbAdvancedSettingsTexts      52
+#define GAM_C_hFullscreen                   19052   /* "Fullscreen" with its value */
+#define GAM_C_hShapesTitle                  19053   /* Display entry and page title: what is drawn rounder */
+#define GAM_C_lNbAdvancedSettingsTexts      54
 
 /* ubi.ini key beside the original's Language, in its section: 0 or 1 */
 #define GAM_C_szIniDreamcastLevels          "DreamcastLevels"
 /* ubi.ini key in the same section: 1 (default) Hor+ view and 4:3 2D at wide modes, 0 not */
 #define GAM_C_szIniWidescreen               "Widescreen"
+/* ubi.ini key in the same section: 1 (default) fullscreen, 0 in a window */
+#define GAM_C_szIniFullscreen               "Fullscreen"
 /* ubi.ini key in the same section: 1 (default) gamepad rumble, 0 none */
 #define GAM_C_szIniRumble                   "Rumble"
 /* ubi.ini key in the same section: 25, 50, 75 or 100 (default) rumble strength percent (PS4) */
@@ -103,6 +107,13 @@ extern void GAM_fn_vReadTextureSettings(void);
    skin, Smooth NPCs, 3D objects), or as the player set it again. ubi.ini is not written; opening one of the pages brings the
    player's settings back, too. TRUE: what is seen now is the original's */
 extern ACP_tdxBool GAM_fn_bSwitchLook(void);
+
+#ifndef PS4
+/* Fullscreen or a window, from ubi.ini, before there is one */
+extern void GAM_fn_vReadWindowSetting(void);
+/* Alt+Enter: the other of the two, kept in ubi.ini */
+extern void GAM_fn_vToggleFullscreen(void);
+#endif /* !PS4 */
 
 /* ubi.ini key in the same section: what Rayman is drawn as (64-bit), "original" (default), "smooth" (his parts
    rounder) or the name of a skin file without its ending */
