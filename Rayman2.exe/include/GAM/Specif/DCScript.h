@@ -21,4 +21,7 @@ extern tdstNodeInterpret *__cdecl fn_p_stDummyFunction(HIE_tdstSuperObject *p_Su
 extern tdstNodeInterpret *__cdecl fn_p_stDummy(HIE_tdstSuperObject *p_SuperObjPerso,
                                                   tdstNodeInterpret *p_stTree);
 
+/* an effect (SetAGO) only the console has, asked for by a Dreamcast level */
+extern ACP_tdxBool fn_bDCOwnEffect(unsigned long ulPartType);
+
 #endif /* __DCSCRIPT_H__ */

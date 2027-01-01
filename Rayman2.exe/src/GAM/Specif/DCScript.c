@@ -14,6 +14,7 @@
 
 #include "AI.h"
 #include "AI/GSParam.h"
+#include "GAM/Specif/DCLoad.h"
 #include "GAM/Specif/DCScript.h"
 
 /* the node after the parameters of the node before p_stTree */
@@ -40,4 +41,25 @@ tdstNodeInterpret *__cdecl fn_p_stDummy(HIE_tdstSuperObject *p_SuperObjPerso, td
 {
     (void)p_SuperObjPerso;
     return fn_p_stSwapNextParameter2(p_stTree);
+}
+
+/* the numbers the console's AGO_vAddParticle has a case for and the PC's has not: trails, dust,
+   ripples and switches of its own. The PC's default would show each as a still picture for two
+   seconds (Rayman's steps: a black streak of shadows; his glove's: a white block). */
+static const unsigned short gs_a_uwOwnEffect[] =
+{
+    200, 350, 351, 352, 355, 356, 357, 395, 396, 397, 400, 408, 409, 410, 411, 412, 428, 429, 432, 433,
+    440, 450, 451, 452, 460, 480, 486, 489, 490, 550, 551
+};
+
+ACP_tdxBool fn_bDCOwnEffect(unsigned long ulPartType)
+{
+    unsigned long ulIndex;
+
+    if (!fn_bDCMode())
+        return FALSE;
+    for (ulIndex = 0; ulIndex < sizeof(gs_a_uwOwnEffect) / sizeof(gs_a_uwOwnEffect[0]); ulIndex++)
+        if (gs_a_uwOwnEffect[ulIndex] == ulPartType)
+            return TRUE;
+    return FALSE;
 }

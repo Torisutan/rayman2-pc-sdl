@@ -66,5 +66,7 @@ extern long fn_lDCRelocateSlots(void);
    (GAM/Specif/DCLevel.c). */
 extern void fn_vDCLoadFix(void);
 extern void fn_vDCLoadLevel(void);
+/* the levels come from the Dreamcast's data (ubi.ini DreamcastLevels) */
+extern unsigned char fn_bDCMode(void);
 
 #endif /* __DCLOAD_H__ */

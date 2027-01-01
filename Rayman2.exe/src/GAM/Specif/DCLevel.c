@@ -579,6 +579,11 @@ void fn_vDCLoadFix(void)
     gs_bDCMode = 1;
 }
 
+unsigned char fn_bDCMode(void)
+{
+    return gs_bDCMode;
+}
+
 void fn_vDCLoadLevel(void)
 {
     char szLevel[_MAX_NAME_LEVEL];

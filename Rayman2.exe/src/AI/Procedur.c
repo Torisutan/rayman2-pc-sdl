@@ -25,6 +25,9 @@
 #include "GAM/Actions/CollSet.h"
 #include "ERM/CpaError.h"
 #include <ctype.h>
+#ifdef RAYMAN2_DREAMCAST_LEVELS
+#include "GAM/Specif/DCScript.h"
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -8145,6 +8148,10 @@ tdstNodeInterpret *__cdecl fn_p_stAGOProcedure(
         M_EvalNextParameter(&stParam);
         xParameter = M_ReturnParam_xValue(&stParam);
 
+#ifdef RAYMAN2_DREAMCAST_LEVELS
+        if (fn_bDCOwnEffect(PartType))
+            return(p_stTree);
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
         AGO_vAddParticle(PartType,&stPosition,&stDirection,hVisualMaterial,xParameter);
 
         return(p_stTree);
