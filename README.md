@@ -78,7 +78,7 @@ or dark Rayman can be switched on beside it. Left Original, right Modern with th
 ## Install
 
 Latest release: **[v0.11.0](https://github.com/Torisutan/rayman2-pc-sdl/releases/tag/v0.11.0)**
-(2027-01-01): The Dreamcast version's levels, from your own disc, in the PC game. And from unbelievableflavour: play as Ly or as a dark Rayman, rounder friends and animals, round plums and cannon balls, footprints, more surfaces with depth, a page for the keyboard's keys, and F2 to compare with the original look at any time. The new looks are off at first and can be switched in Port Options. Settings and saves carry over. Older ones: [Releases](https://github.com/Torisutan/rayman2-pc-sdl/releases).
+(2027-01-01): The Dreamcast version's levels, from your own disc, in the PC game. And from unbelievableflavour: play as Ly or as a dark Rayman, rounder friends and animals, round plums and cannon balls, footprints, more surfaces with depth, a page for the keyboard's keys, a window instead of fullscreen, and F2 to compare with the original look at any time. The new looks are off at first and can be switched in Port Options. Settings and saves carry over. Older ones: [Releases](https://github.com/Torisutan/rayman2-pc-sdl/releases).
 
 | System | 64-bit | 32-bit |
 |---|---|---|
@@ -132,7 +132,7 @@ installed game folder once with a folder dialog and remembers it (Windows
 
 ## Controls
 
-Keyboard: as in the original game, and F2 to switch between the original look and your own settings. Options, Control, Keyboard changes the keys to jump, shoot, look, turn the camera and strafe, and that of F2: choose a line and press the new key. A key another of these has changes places with it; keys the game needs elsewhere (the arrows, Enter, the second key of an action) are passed over, and Esc leaves the line as it was.
+Keyboard: as in the original game, and F2 to switch between the original look and your own settings. Options, Control, Keyboard changes the keys to jump, shoot, look, turn the camera and strafe, and that of F2: choose a line and press the new key. A key another of these has changes places with it; keys the game needs elsewhere (the arrows, Enter, the second key of an action) are passed over, and Esc leaves the line as it was. Alt+Enter: fullscreen or a window.
 
 Gamepad (Xbox layout, other pads by position):
 
@@ -152,7 +152,7 @@ Gamepad (Xbox layout, other pads by position):
 
 **Port Options** in the main menu:
 
-- **Display**: High FPS, VSync, FPS limit, Interpolation, Widescreen, Smooth NPCs (64-bit: everyone but Rayman and the robots rounder), 3D objects (64-bit: plums, cannon balls, bombs and machine joints are round instead of flat pictures)
+- **Display**: High FPS, VSync, FPS limit, Interpolation, Widescreen, Fullscreen (off: a window; Alt+Enter changes it, too), and the page Rounder shapes (64-bit) with Smooth NPCs (everyone but Rayman and the robots rounder) and 3D objects (plums, cannon balls, bombs and machine joints are round instead of flat pictures)
 - **Graphics**: renderer (OpenGL, Vulkan; macOS: Metal), HD textures (a pack of your own as `Data/TexturesHD.cnt`, none comes with the game), anisotropy (texture filtering), render scale, anti-aliasing, grass and surface depth (with Modern graphics on)
 - **Skin select** (64-bit): the character, then its skin, on a screen of their own with the character beside the list: up and down, Enter to choose, Esc for a step back. Rayman has the original, smooth (rounder), dark and dark smooth, and the skin files in `Skins` beside ubi.ini (`tools/skin_pack.py` makes one from pictures); Ly has her own moves and voice and needs no file
 - **Modern graphics** (a new renderer in the making: 64-bit, Vulkan or Metal): on or off, quality (low to ultra: the settings here and in Graphics at once), shadows, glow light, bloom, water reflections, TAA (smooth edges from several pictures, while anti-aliasing is off)
@@ -214,6 +214,7 @@ CMake options (default in brackets):
 | `python3 tools/skin_screen_check.py` | check the select screen's keys, gamepad buttons and lists, the gamepad's button of F2 and the keyboard's keys (GAM/GAM_skinscreen.c, GAM/GAM_characters.c, IPT/Specif/sdl_ipt.c) without the game; needs SDL3 and pkg-config |
 | `python3 tools/look_check.py` | check the key between the original look and the player's settings (GAM/GAM_advset.c, GAM/GAM_look.c) without the game; needs SDL3 and pkg-config |
 | `python3 tools/list_check.py` | check the list see-through triangles are sorted in (`GliShared/src/clip`) without the game: long rows, their order, a full list; builds `tools/list_check/check.c`; macOS or Linux, needs cc and SDL3 |
+| `python3 tools/window_check.py` | check the change between fullscreen and a window (`GliShared/src/device`) without the game and without a screen; macOS or Linux, needs cc and SDL3's headers |
 
 ## Documentation
 

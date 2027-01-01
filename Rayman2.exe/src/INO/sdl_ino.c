@@ -581,6 +581,8 @@ short __cdecl INO_fn_wReadKeyboard(INO_tdstDevice *hDevice)
     const bool            *p_bKeys;
     unsigned char         *pBuf;
     int                    iKey;
+    bool                   bWindowKey;
+    static bool            s_bWindowKeyHeld = false;
 
     if ( (pState->m_ucStatus & INO_C_ucConnected) == 0 || fn_wFindSlot(hDevice) < 0 )
     {
@@ -599,11 +601,16 @@ short __cdecl INO_fn_wReadKeyboard(INO_tdstDevice *hDevice)
     pState->m_ucStatus &= (unsigned char)~INO_C_ucAccessError;
 
     p_bKeys = SDL_GetKeyboardState(NULL);
+    /* Alt+Enter is the window's (GAM/sdl_main.c): the game sees no Enter until it is let go */
+    bWindowKey = p_bKeys[SDL_SCANCODE_RETURN]
+                 && (s_bWindowKeyHeld || (SDL_GetModState() & SDL_KMOD_ALT) != 0);
+    s_bWindowKeyHeld = bWindowKey;
     pBuf    = pState->a_ucTabKey[pState->wCurrentTab];
     for ( iKey = 0; iKey < 256; iKey++ )
     {
         pBuf[iKey] = (gs_a_uwKeyToSDLScancode[iKey] != 0
-                      && p_bKeys[gs_a_uwKeyToSDLScancode[iKey]]) ? INO_C_ucKeyDown : 0;
+                      && p_bKeys[gs_a_uwKeyToSDLScancode[iKey]]
+                      && !(bWindowKey && gs_a_uwKeyToSDLScancode[iKey] == SDL_SCANCODE_RETURN)) ? INO_C_ucKeyDown : 0;
     }
     return 1;
 }

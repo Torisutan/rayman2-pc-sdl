@@ -17,6 +17,10 @@ unsigned long GAM_PC_fn_ulGetDisplayHeight(void);
 /* 0x004013b0 */
 void __cdecl GAM_PC_fn_vSetDisplayFullScreen(unsigned long bFullScreen);
 
+/* 1 fullscreen, 0 a window; a change takes effect before the next frame (GAM/sdl_main.c) */
+long GAM_PC_fn_lGetFullscreen(void);
+void GAM_PC_fn_vSetFullscreen(long lFullscreen);
+
 /* 0x004019e0 */
 unsigned long GAM_PC_fn_ulDispatchWmActivate(void);
 

@@ -118,6 +118,10 @@ extern void (__cdecl *GLI_g_p_fn_vTakePicture)(const unsigned char *p_ucTopRow, 
    window takes that size, without fullscreen (GLI_fn_bSetFullscreenMode) */
 extern long GLI_g_bModeInWindow;
 
+/* 1: the player has the game in a window (ubi.ini's Fullscreen=0), 0 fullscreen. GLI_fn_bSetFullscreenMode
+   gives the window that form */
+extern long GLI_g_bWindowed;
+
 /* the device layer the shared driver files use */
 void __cdecl GLI_DRV_vSetDevice(const struct GLI_tdstDriverDevice_ *p_stDevice);
 

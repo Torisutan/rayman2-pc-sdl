@@ -9,8 +9,8 @@ not listed here.
 ## v0.11.0 (2027-01-01)
 
 The Dreamcast version's levels, from your own disc, in the PC game. And from unbelievableflavour: play as Ly or as a dark Rayman,
-rounder friends and animals, round plums and cannon balls, footprints, more surfaces with depth, a page for the keyboard's keys, and
-F2 to compare with the original look at any time. The new looks are off at first and can be switched in Port Options. Settings and
+rounder friends and animals, round plums and cannon balls, footprints, more surfaces with depth, a page for the keyboard's keys, a
+window instead of fullscreen, and F2 to compare with the original look at any time. The new looks are off at first and can be switched in Port Options. Settings and
 saves carry over.
 
 - **New: Dreamcast levels** (Port Options; needs your own Dreamcast disc, its `DCDATA` folder beside the game; takes effect at the next
@@ -19,11 +19,11 @@ saves carry over.
 - **New: dark Rayman** (Skin select; 64-bit version, every renderer): grey, pink and blue, with angry yellow eyes without pupils. His
   textures are drawn for this port; with Modern graphics and bloom the eyes glow. As "Dark smooth" he has the rounder parts of smooth
   Rayman, too (unbelievableflavour, #24).
-- **New: Smooth NPCs** (Port Options, Display; 64-bit version, every renderer; off by default): Ly, Globox and the other friends, people and
+- **New: Smooth NPCs** (Port Options, Display, Rounder shapes; 64-bit version, every renderer; off by default): Ly, Globox and the other friends, people and
   animals get rounder parts, made from the original's as the game runs. The robots keep their plates, the guardian Axel his crystal arms, Murfy and the bonus fairy their faces;
   the walking shell and the rocket Rayman rides get a round body. It is apart from Rayman's skin and can be switched during
   play (unbelievableflavour, #26).
-- **New: 3D objects** (Port Options, Display; 64-bit version, every renderer; off by default): the plum Rayman carries, throws and
+- **New: 3D objects** (Port Options, Display, Rounder shapes; 64-bit version, every renderer; off by default): the plum Rayman carries, throws and
   rides, the cannon balls, the bombs and the metal joints of the machines are round instead of flat pictures that turn with the
   camera. They are made from the game's own pictures as the game runs, so a texture pack changes them, too. The plum's
   leaves and Rayman's upper hand lie before it as before its picture, his lower hand is behind it. How they move and what
@@ -55,11 +55,16 @@ saves carry over.
   be changed as the gamepad's buttons can; `ubi.ini` keeps them (`KeyJump`, `KeyShoot`, `KeyLook`, `KeyCameraLeft`,
   `KeyCameraRight`, `KeyStrafe`, `KeySwitchLook`). Gamepad buttons got a second page (NEXT, PREVIOUS) for its new line
   (unbelievableflavour, #32).
+- **New: play in a window** (Port Options, Display: Fullscreen; on by default): off, the game runs in a window that can be moved and
+  made larger or smaller, its picture keeps its shape. Alt+Enter changes between the two at any time; the choice is kept
+  (ubi.ini `Fullscreen`). When another program gets the focus, the window stays where it is and the game pauses
+  (unbelievableflavour, #34, issue #16).
 - **New: skin files** (64-bit version): a skin is a file with textures of its own, in the folder `Skins` beside the program or beside
   ubi.ini. `tools/skin_pack.py` makes one from PNG pictures
   (unbelievableflavour, #24).
 - **New: PlayStation 4** (by SoftwareRat, #14; build it yourself, for consoles that run homebrew: `docs/PS4.md`): the original picture in
   1080p, sound, DualShock 4 with rumble, light bar and its own button signs, saves in the console's own save data.
+- **Fixed:** after Alt+Enter the game took no keys or buttons until the next level was loaded.
 - **Fixed:** the end of a sound could overwrite memory that is not the sound's, which could crash the game (BUGS 67).
 
 ### Downloads

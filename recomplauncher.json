@@ -83,6 +83,17 @@
       "defaults": { "Rayman2/Widescreen": "1" }
     },
     {
+      "id": "fullscreen",
+      "label": "Fullscreen",
+      "group": "Display",
+      "help": "Off: the game runs in a window you can move and resize. Alt+Enter changes it, too.",
+      "choices": [
+        { "label": "On", "set": { "Rayman2/Fullscreen": "1" } },
+        { "label": "Off", "set": { "Rayman2/Fullscreen": "0" } }
+      ],
+      "defaults": { "Rayman2/Fullscreen": "1" }
+    },
+    {
       "id": "renderer",
       "label": "Renderer",
       "group": "Graphics",
