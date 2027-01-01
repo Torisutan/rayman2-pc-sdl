@@ -320,6 +320,7 @@ static void fn_vSector(unsigned long ulSector)
     unsigned long ulArray;
     unsigned long ulCount;
     unsigned long ulIndex;
+    unsigned long ulSky;
     long lCount;
     long lIndex;
 
@@ -349,7 +350,10 @@ static void fn_vSector(unsigned long ulSector)
         for (ulIndex = 0; ulIndex < ulCount; ulIndex++)
             fn_ulPointer(ulArray + a_ucArray[lIndex][2] * ulIndex + a_ucArray[lIndex][3]);
     }
-    /* from 0x48: the bounding box */
+    /* from 0x48: the bounding box, far plane and what goes with it; the sky's visual material */
+    ulSky = fn_ulPointer(ulSector + 0x68);
+    if (ulSky)
+        fn_vVisualMaterial(ulSky);
 }
 
 static void fn_vGraph(unsigned long ulGraph)
