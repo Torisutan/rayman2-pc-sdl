@@ -180,7 +180,8 @@ static const tdstReliefKind gs_a_stKind[] =
     { "temple_del_sol",        0.10f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
     { "temple_del_friz",       0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
     { "temple_del_porte",      0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
-    { "temple_del_dess",       0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 }
+    { "temple_del_dess",       0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "feuille_prune",         0.01f, 0.09f, 0.00f, 0.10f, 0, NULL, 1 }    /* the plum's leaves, between their veins */
 };
 
 float __cdecl GLI_fn_xGetReliefScale(void)

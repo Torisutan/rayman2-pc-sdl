@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Check GLI/GLI_smooth.c (the rounder copy of a body part), GLI/GLI_skins.c (which parts get one, and which
+"""Check GLI/GLI_smooth.c (the rounder copy of a body part), GLI/GLI_ball.c (a ball for a flat picture of one),
+GLI/GLI_skins.c (which objects get one, and which
 textures a skin file's replace) and GLI/GLI_skinfile.c (skin files, whole and damaged) on small shapes and a
 file made here with tools/skin_pack.py, without the game: builds tools/smooth_check/check.c with the address
 and undefined-behaviour sanitizers and runs it.
@@ -78,6 +79,7 @@ def main():
                             os.path.join(ROOT, "tools", "smooth_check", "check.c"),
                             os.path.join(EXE_DIR, "src", "GLI", "GLI_smooth.c"),
                             os.path.join(EXE_DIR, "src", "GLI", "GLI_skinfile.c"),
+                            os.path.join(EXE_DIR, "src", "GLI", "GLI_ball.c"),
                             os.path.join(EXE_DIR, "src", "GLI", "GLI_skins.c"), "-lm"] + sdl,
                            capture_output=True, text=True, errors="replace")
     if built.returncode:

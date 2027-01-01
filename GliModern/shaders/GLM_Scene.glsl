@@ -11,6 +11,8 @@
 #define C_ulGlow         0x0020u    /* a light of GLM_glow.c may reach the object */
 #define C_ulMetal        0x0040u    /* lights shine on it (vk_tex.c, by the texture's name) */
 #define C_ulWet          0x0080u
+#define C_ulGloss        0x00C0u    /* both: a round object that has the light its flat picture was painted with */
+#define C_ulPaintedShift 21         /* which one, in the two bits of the reliefs' ends: a ball has no relief */
 #define C_ulSampler      8          /* two bits */
 #define C_ulTexture      0x0400u
 #define C_ulAlphaFormat  0x0800u    /* the texture's format has alpha */
@@ -81,7 +83,7 @@ struct GLM_tdstDraw
     vec4  v_ColorsAdd;
     vec4  v_Fog;            /* offset, slope, end, what is left of the colour beyond the end */
     vec4  a3_v_Bounce[3];   /* the scenery's light on an actor, in camera space: red, green, blue; w: from everywhere (GLM_bounce.c) */
-    float xDepthOffset;
+    float xDepthOffset;     /* C_xFlatDraw and less: the depth itself, all over the draw (GLI_fn_xGetFlatDepth) */
     float xMorphRatio;
     uint  ulFogColor;       /* R in the low byte */
     uint  ulTexture;        /* in the texture array */

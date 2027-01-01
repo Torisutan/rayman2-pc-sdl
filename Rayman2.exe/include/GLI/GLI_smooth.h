@@ -32,6 +32,7 @@ typedef struct GLI_tdstSmoothObject_
     GEO_tdstGeometricObject stObject;       /* first: the copy is drawn through its address */
     GLI_tdstSmoothSource    *d_stSource;    /* one per point */
     unsigned char           *d_bOwned;      /* one per element: 0 for the original's own */
+    void                    *p_vMaterial;   /* the copy's own, freed with it; NULL: it has the original's */
     long                    lNbTriangles;   /* the rest is for the report and the checks */
     long                    lNbTrianglesBefore;
     long                    lSegments;

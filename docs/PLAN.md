@@ -345,8 +345,9 @@ comes first and clears the target itself: ending a pass and going on with it cos
   | lava | `temple_terre_laclave*`, `temple_terre_lave`, `grotte_lavetest*` | 11 | 233 | 854 / 135947 | 1.08 % |
   | lava splash | `plouf_lave*` | 4 | 20 | 68 / 1653 | 0.01 % |
   | acid | `mor_likid*` | 4 | 29 | 537 / 17401 | 0.03 % |
+  | fruit, wet since 01.01.2027 | `prune2_*` (the plum) | | | | |
   | water | `eau_eau`, `eau_moove*`, `eau_morf`, `eau1_anu`, `eau2_anu`, `cine_eau2`, `foret_eau*`, `marais_eau*`, `ecume_anu` | 29 | 120 | 1346 / 595960 | 2.12 % |
-  | metal | `pirates_fer01`, `cime_tuy0*`, `machines_*`, `machine_base_tuyo`, `bat_amiral_*`, `petigalion_*`, bars, cages, chains, barrels, the robots' parts | 51 | 1269 | 55 / 82786 | 6.62 % |
+  | metal | `pirates_fer01`, `cime_tuy0*`, `machines_*`, `machine_base_tuyo`, `bat_amiral_*`, `petigalion_*`, bars, cages, chains, barrels, the robots' parts; since 01.01.2027 `boulet03*` (the cannon ball, and torches with its picture), not in the counts | 51 | 1269 | 55 / 82786 | 6.62 % |
   | wet stone | `morbie_pass02`, `eau_sol*`, `eau_frise*`, `eau_mur*`, `eau_bigporte*`, `beach_roche_ss*`, `fond02` | 19 | 427 | 730 / 590300 | 2.91 % |
   | crystal, ice, gold | `cryst21*`; `eau_glace*`; `pirate_tresor*`, `ptiz_cour` | 1 to 3 each | 43 | | 0.02 % |
 
@@ -361,7 +362,7 @@ comes first and clears the target itself: ending a pass and going on with it cos
 ## Skins
 
 A body part's geometry or its textures are swapped as it is drawn; the engine's objects stay the original's, for
-collisions, morphs and scripts. `GLI/GLI_skins.c` keeps the loaded objects that are parts of a character,
+collisions, morphs and scripts. `GLI/GLI_skins.c` keeps the loaded objects that are parts of a character (and the pictures of a ball with the plum's leaves, below),
 found by their textures' names (`textures_personnages\divers\...`, Rayman's `ray_...`: a level may have
 parts of its own), and answers what is drawn
 for an object. Two places ask it: the draw (`GLI/VisuaSet.c`) and the modern renderer's list
@@ -389,6 +390,20 @@ or a skin file without its ending; `RaymanColor` which of that file's entries.
   turned instead (`GLI_fn_p_stMakeShellObject`, 64 triangles for one). Its points are two rings and a nose; round about, each
   point goes from the hexagon to the circle through its corners, and lengthwise the radius follows a curve through the three. A
   part that is not built that way (its feet) gets curved triangles as the others.
+- **3D objects** (`RoundObjects` in ubi.ini, 0 by default; Port Options, Display): four pictures of a ball are objects of their own with one
+  point and one sprite: the plum (`prune2_nz`; its leaves are triangles in others), the cannon ball (`boulet03_nz`), the bomb
+  (`bombe_boum_nz`) and the machines' joints (`tallpi_boules2_nz`). `GLI/GLI_ball.c` makes a ball in their place, as wide and high as the
+  sprite and as deep as it is wide. The plum's leaves are cut as
+  the smooth Rayman is (24 triangles become 384). Each picture has a light painted on it, which would turn with the ball. So the ball's skin is a triangle of the picture
+  beside that light (`gs_a_stBall` in `GLI/GLI_skins.c`), once for each eighth of the ball and mirrored in its neighbours. Its three sides
+  are as long as each other, so the picture is not drawn out; a picture wrapped round the ball was, along the middle, and it was squeezed at
+  the top and the bottom. The eighths are tilted, so that the mirrors do not make a face. A sprite is drawn as bright as it is painted and a
+  ball is lit, so the ball has a material of its own with more ambient and diffuse light. In Modern graphics each ball also has the light
+  its picture was painted with, at the same place for every camera (`GLM_fn_vPaintedShine`): with the lamps' alone they looked dull. The lamps shine on the plum
+  (the surface "wet"), the joints, the cannon ball and the bomb ("metal"), and no actor's shadow falls on a ball: it ended in the steps of the flat
+  sides. Leaves and hands reach into the plum, and lay before the flat picture. So it
+  has one depth all over, that of its picture and 0.15 radius more (`GLI_fn_xGetFlatDepth`): they lie before it in the same places.
+  Only the lower hand is drawn behind it (`GLI_fn_xGetHandOffset`), as if the plum lies on it. The sprites of 53 levels were listed a hundred pictures after their start; the others are eyes, lums and effects.
 - An element of a copy has 768 triangles at most: the clipping of the original renderer has room for about 1000
   and does not look.
 - He stays rounder while he is see-through (after a hit). The lists such triangles are sorted in have 16384 places for it, the

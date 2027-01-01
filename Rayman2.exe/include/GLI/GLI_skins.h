@@ -10,6 +10,7 @@
 
 struct ISI_tdstColor_;
 struct GLI_tdstTexture_;
+struct GLI_tdstHwMatrix_;
 
 #ifdef RAYMAN2_WIDE_LEVELS
 #include "MMG/SNA_wide.h"
@@ -57,11 +58,37 @@ long GLI_fn_bIsGlowingTexture(const struct GLI_tdstTexture_ *_p_stTexture);
 long GLI_fn_lGetSmoothNPCs(void);
 void GLI_fn_vSetSmoothNPCs(long _bSmooth);
 
+/* 1: the pictures of a ball (plum, cannon ball, bomb, joints) have a round body, 0 (default): they are flat (GLI/GLI_ball.c) */
+long GLI_fn_lGetRoundObjects(void);
+void GLI_fn_vSetRoundObjects(long _bRound);
+/* whether an object that is drawn is such a round body */
+long GLI_fn_bIsRoundObject(const GEO_tdstGeometricObject *_p_stObject);
+/* GLI_C_lPainted* (GLI/GLI_ball.h): the light the ball's flat picture was painted with; -1: it is no ball */
+long GLI_fn_lGetPaintedLight(const GEO_tdstGeometricObject *_p_stObject);
+
+/**********************************************************************************************/
+/* Name: GLI_fn_xGetFlatDepth */
+/* Goal: the 0.25 / z the round plum has all over: that of a little behind its middle, where its flat */
+/*       picture is. Its leaves and the upper hand that holds it reach into it, and lie before it as */
+/*       before the picture. 0: the object is no plum (nothing like that is on the other balls), or behind the camera */
+/*       _p_stObject: what is drawn; _p_stMatrix: it to the world, _p_stView: to the camera */
+/**********************************************************************************************/
+MTH_tdxReal GLI_fn_xGetFlatDepth(const GEO_tdstGeometricObject *_p_stObject, const struct GLI_tdstHwMatrix_ *_p_stMatrix, const struct GLI_tdstHwMatrix_ *_p_stView);
+
+/**********************************************************************************************/
+/* Name: GLI_fn_xGetHandOffset */
+/* Goal: what the lower hand on a plum the played actor holds gets on its 0.25 / z to lie behind the */
+/*       plum, below 0. 0: any other object, its leaves too. The rest: as above */
+/**********************************************************************************************/
+MTH_tdxReal GLI_fn_xGetHandOffset(const GEO_tdstGeometricObject *_p_stObject, const struct GLI_tdstHwMatrix_ *_p_stMatrix, const struct GLI_tdstHwMatrix_ *_p_stView);
+/* whether the played actor holds a ball of this middle and radius (GLI/VisuaSet.c) */
+long GLI_fn_bIsHeldAt(const MTH3D_tdstVector *_p_stMiddle, MTH_tdxReal _xRadius);
+
 /**********************************************************************************************/
 /* Name: GLI_fn_vLoadSkinObject */
-/* Goal: Keeps a loaded object that is a part of a character, found by its textures' names (a level */
-/*       may have parts of its own, so no table of objects says it). _xSource: its address in */
-/*       the image */
+/* Goal: Keeps a loaded object that is a part of a character, a ball or the plum's leaves, by its */
+/*       textures' names (a level may have parts of its own, so no table of objects says it). */
+/*       _xSource: its address in the image */
 /**********************************************************************************************/
 void GLI_fn_vLoadSkinObject(GEO_tdstGeometricObject *_p_stObject, SNA_tdxWideAddress _xSource);
 
@@ -74,8 +101,8 @@ void GLI_fn_vForgetSkinRange(SNA_tdxWideAddress _xBase, unsigned long _ulSize);
 
 /**********************************************************************************************/
 /* Name: GLI_fn_p_stGetSkin */
-/* Goal: What is drawn in the place of an object: its skin, or the object itself (no part of */
-/*       Rayman, or the original skin) */
+/* Goal: What is drawn in the place of an object: its skin, or the object itself (it has */
+/*       none, or the original's is chosen) */
 /**********************************************************************************************/
 GEO_tdstGeometricObject *GLI_fn_p_stGetSkin(GEO_tdstGeometricObject *_p_stObject);
 

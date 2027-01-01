@@ -45,7 +45,8 @@
 #define GAM_C_hSkinTitle                    19034   /* "Skin select", Port Options entry and page title */
 #define GAM_C_hModernPrints                 19035   /* "Footprints" with its value */
 #define GAM_C_hSmoothNPCs                   19036   /* "Smooth NPCs" with its value */
-#define GAM_C_lNbAdvancedSettingsTexts      37
+#define GAM_C_hRoundObjects                    19037   /* "3D objects" with its value */
+#define GAM_C_lNbAdvancedSettingsTexts      38
 
 /* ubi.ini key beside the original's Language, in its section: 0 or 1 */
 #define GAM_C_szIniDreamcastLevels          "DreamcastLevels"
@@ -93,6 +94,8 @@ extern void GAM_fn_vReadTextureSettings(void);
 #define GAM_C_szIniSmoothNPCs               "SmoothNPCs"
 /* ubi.ini key in the same section: which of the skin file's entries; without it, or without that one, the first */
 #define GAM_C_szIniRaymanColor              "RaymanColor"
+/* ubi.ini key in the same section: 1 plums, cannon balls, bombs and machine joints are round (64-bit), 0 (default) flat pictures */
+#define GAM_C_szIniRoundObjects                "RoundObjects"
 
 #ifdef RAYMAN2_WIDE_LEVELS
 /* The skin page, for the screen shown in its place (GAM/GAM_skinscreen.c): its title as the menu

@@ -50,6 +50,8 @@
 #define C_ulGlow         0x0020ul
 #define C_ulMetal        0x0040ul
 #define C_ulWet          0x0080ul
+#define C_ulGloss        0x00C0ul
+#define C_lPaintedShift  21
 #define C_lSamplerShift  8
 #define C_ulTexture      0x0400ul
 #define C_ulAlphaFormat  0x0800ul
@@ -70,6 +72,7 @@
 #define C_xReliefSteps   512.0f
 #define C_xSoftShare     0.25f       /* of half a sprite's size: so far before a wall it starts to fade */
 #define C_xSoftMax       0.5f
+#define C_xFlatDraw      -1.0f       /* as in GLM_Place.glsl */
 
 #define C_lOpaque   0           /* the pipelines */
 #define C_lCutOut   1
@@ -121,7 +124,7 @@ typedef struct GLM_tdstDraw_
     float a4_xColorsAdd[4];
     float a4_xFog[4];
     float a12_xBounce[12];
-    float xDepthOffset;
+    float xDepthOffset;         /* C_xFlatDraw and less: the depth itself, all over the draw */
     float xMorphRatio;
     uint32_t ulFogColor;
     uint32_t ulTexture;
@@ -1125,7 +1128,8 @@ static long GLM_fn_lCollect(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_st
         const SCT_tdstSceneElement *d_stElement = &_p_stScene->d_stElement[p_stObject->lFirstElement];
         GEO_tdstColor stAmbient;
         float a4_xSphere[4];
-        long bPrepared = 0, bMorph = 0, bPoints = 0, bSeen;
+        long bPrepared = 0, bMorph = 0, bPoints = 0, bSeen, lPainted = -1;
+        float xFlatDepth = 0.0f, xHandOffset = 0.0f;
         uint32_t ulObjectFlags = 0, ulShadows = 0, ulOwnShadows;
 
         if ( lSprite < _p_stScene->lNbSprites && _p_stScene->d_stSprite[lSprite].lObject == lObject )
@@ -1182,6 +1186,9 @@ static long GLM_fn_lCollect(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_st
                     a4_xSphere[3] = 0.0f;       /* the start's only */
                 }
                 ulShadows = GLM_fn_ulShadowsOn(p_stObject, a4_xSphere);
+                lPainted = GLI_fn_lGetPaintedLight(p_stObject->p_stGeo);
+                xFlatDepth = GLI_fn_xGetFlatDepth(p_stObject->p_stGeo, &p_stObject->stMatrix, &stCamera);
+                xHandOffset = xFlatDepth > 0.0f ? 0.0f : GLI_fn_xGetHandOffset(p_stObject->p_stGeo, &p_stObject->stMatrix, &stCamera);
                 stDraw.ulFirstLight = (uint32_t)lNbLights;
                 stDraw.ulNbLights = (uint32_t)GLM_fn_lListLights(&stAmbient, _p_stData, lNbLights, _p_stScene, p_stObject, &stCamera, a4_xSphere);
                 lNbLights += (long)stDraw.ulNbLights;
@@ -1221,14 +1228,24 @@ static long GLM_fn_lCollect(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_st
             stDraw.a4_xUV[2] = p_stMaterial->a2_xScaleUV[0];
             stDraw.a4_xUV[3] = p_stMaterial->a2_xScaleUV[1];
             stDraw.xDepthOffset = (p_stMaterial->ulFlags & GLI_C_ulSceneInFront) ? xInFront : 0.0f;
+            stDraw.xDepthOffset += xHandOffset;
+            if ( xFlatDepth > 0.0f && !bBlended )
+            {
+                stDraw.xDepthOffset = C_xFlatDraw - xFlatDepth;
+            }
             stDraw.ulFlags = ulObjectFlags | GLM_fn_ulMaterialFlags(_p_stData, p_stMaterial, &stDraw.ulTexture);
+            if ( lPainted >= 0 && (stDraw.ulFlags & C_ulTexture) && GLM_fn_bShine() )
+            {
+                /* never bright: with that flag C_lPaintedShift's bits say something else (C_ulLuminous) */
+                stDraw.ulFlags = (stDraw.ulFlags & ~(uint32_t)C_ulBright) | C_ulGloss | (uint32_t)lPainted << C_lPaintedShift;
+            }
             if ( (stDraw.ulFlags & C_ulTexture) && (p_stMaterial->a2_xAddUV[0] != floorf(p_stMaterial->a2_xAddUV[0])
                                                      || p_stMaterial->a2_xAddUV[1] != floorf(p_stMaterial->a2_xAddUV[1])) )      /* a whole one: only turned over */
             {
                 stDraw.ulFlags |= C_ulRestless;
                 GLM_gs_bRestless |= bBlended;
             }
-            if ( !bBlended && GLM_gs_a_hPipeline[C_lRelief] != NULL && (stDraw.ulFlags & (C_ulTexture | C_ulChrome)) == C_ulTexture )
+            if ( lPainted < 0 && !bBlended && GLM_gs_a_hPipeline[C_lRelief] != NULL && (stDraw.ulFlags & (C_ulTexture | C_ulChrome)) == C_ulTexture )
             {
                 const GLI_tdstRelief *p_stRelief = &M_p_stLookOfTexture(p_stMaterial->p_stTexture)->stRelief;
                 float xSteps = p_stRelief->xDepth * C_xReliefSteps;
@@ -1250,7 +1267,7 @@ static long GLM_fn_lCollect(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_st
                 stDraw.ulFlags &= ~(uint32_t)C_ulGlow;      /* no light changes it */
             }
             if ( (bBlended && (stDraw.ulFlags & C_ulAdditive)) || (bSeen && (stDraw.ulFlags & C_ulLuminous) == C_ulLuminous)
-                 || (bSeen && (stDraw.ulFlags & (C_ulMetal | C_ulWet)) && (stDraw.ulNbLights != 0 || (stDraw.ulFlags & C_ulGlow))) )
+                 || (bSeen && (stDraw.ulFlags & (C_ulMetal | C_ulWet)) && (stDraw.ulNbLights != 0 || (stDraw.ulFlags & C_ulGlow) || (stDraw.ulFlags & C_ulGloss) == C_ulGloss)) )
             {
                 GLM_gs_bAboveWhite = 1;
             }

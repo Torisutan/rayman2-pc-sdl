@@ -873,7 +873,10 @@ static tdstSetting gs_a_stSettings[] =
       { "/C:SKIN - %s", "/C:APPARENCE - %s", "/C:ASPECTO - %s", "/C:ASPETTO - %s", "/C:AUSSEHEN - %s" } },
     { GAM_C_hSmoothNPCs, "R2:AdvancedSettings:SmoothNPCs", GAM_C_szIniSmoothNPCs,
       &gs_stKindOff, NULL, C_lNoQuality, GLI_fn_lGetSmoothNPCs, GLI_fn_vSetSmoothNPCs,
-      { "/C:SMOOTH NPCS - %s", "/C:PNJ ARRONDIS - %s", "/C:PNJ SUAVIZADOS - %s", "/C:PNG LEVIGATI - %s", "/C:RUNDE NPCS - %s" } }
+      { "/C:SMOOTH NPCS - %s", "/C:PNJ ARRONDIS - %s", "/C:PNJ SUAVIZADOS - %s", "/C:PNG LEVIGATI - %s", "/C:RUNDE NPCS - %s" } },
+    { GAM_C_hRoundObjects, "R2:AdvancedSettings:RoundObjects", GAM_C_szIniRoundObjects,
+      &gs_stKindOff, NULL, C_lNoQuality, GLI_fn_lGetRoundObjects, GLI_fn_vSetRoundObjects,
+      { "/C:3D OBJECTS - %s", "/C:OBJETS 3D - %s", "/C:OBJETOS 3D - %s", "/C:OGGETTI 3D - %s", "/C:3D-OBJEKTE - %s" } }
 #endif /* RAYMAN2_WIDE_LEVELS */
 };
 #define C_lNbSettings   M_lNbOf(gs_a_stSettings)
@@ -1067,7 +1070,8 @@ static const tdstPageEntry gs_a_stDisplayEntries[] =
     { GAM_C_hAdvancedSettingsInterpolation, NULL, NULL },
     { GAM_C_hAdvancedSettingsWidescreen, NULL, NULL },
 #ifdef RAYMAN2_WIDE_LEVELS
-    { GAM_C_hSmoothNPCs, NULL, NULL }      /* here: the pages for the picture are full, and Port Options' own almost */
+    { GAM_C_hSmoothNPCs, NULL, NULL },      /* here: the pages for the picture are full, and Port Options' own almost */
+    { GAM_C_hRoundObjects, NULL, NULL }
 #endif /* RAYMAN2_WIDE_LEVELS */
 };
 static tdstPage gs_stDisplay = { gs_a_stDisplayEntries, M_lNbOf(gs_a_stDisplayEntries), GAM_C_hDisplayTitle, TRUE };

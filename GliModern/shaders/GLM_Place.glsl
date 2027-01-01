@@ -33,12 +33,16 @@ vec3 GLM_fn_vToCamera(GLM_tdstDraw d, vec4 p)
     return vec3(dot(d.a3_v_Camera[0], p), dot(d.a3_v_Camera[1], p), dot(d.a3_v_Camera[2], p));
 }
 
-/* the depth is near / z (1 at the near plane, 0 far away) plus the draw's offset in the engine's 0.25 / z */
+const float C_xFlatDraw = -1.0;    /* as in GLM_scene.c */
+
+/* the depth is near / z (1 at the near plane, 0 far away) plus the draw's offset in the engine's 0.25 / z; one of C_xFlatDraw and less is that 0.25 / z itself, taken from it */
 vec4 GLM_fn_vToScreen(vec3 cam, float xDepthOffset)
 {
     vec2 stPixel = cam.xy * f.v_Projection.xy + cam.z * f.v_Projection.zw;
 
-    return vec4((stPixel + 0.5 * cam.z) / f.v_Screen.xy * 2.0 - cam.z, f.v_Screen.z * (1.0 + 4.0 * xDepthOffset * cam.z), cam.z);
+    float xNear = xDepthOffset <= C_xFlatDraw ? 4.0 * (C_xFlatDraw - xDepthOffset) * cam.z : 1.0 + 4.0 * xDepthOffset * cam.z;
+
+    return vec4((stPixel + 0.5 * cam.z) / f.v_Screen.xy * 2.0 - cam.z, f.v_Screen.z * xNear, cam.z);
 }
 
 /* what is left of the colour in the fog */

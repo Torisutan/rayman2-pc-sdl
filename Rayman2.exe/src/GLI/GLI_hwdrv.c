@@ -17,6 +17,7 @@
 #include "GLI/Specif/PC_DllInterface.h"
 #include "GLI/Specif/GLI_Drivers.h"
 #include "GLI/GLI_hwdrv.h"
+#include "GLI/GLI_skins.h"
 #ifdef RAYMAN2_WIDE_LEVELS
 #include "GLI/GLI_BigGlobals.h"
 #include "GLI/GLI_Defn.h"
@@ -797,6 +798,9 @@ long GLI_fn_bHwSendElement(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_st
     GLI_tdstHwObject stObject;
     GLI_tdstHwDraw stDraw;
     MTH_tdxReal *a16_xP;
+#ifdef RAYMAN2_WIDE_LEVELS
+    MTH_tdxReal xFlatDepth;
+#endif /* RAYMAN2_WIDE_LEVELS */
 
     if ( !GLI_gs_lHardwareDriver || !GLI_fn_bHwBranchWanted() )
         return 0;
@@ -882,6 +886,18 @@ long GLI_fn_bHwSendElement(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_st
     if ( SCT_g_lSceneView != SCT_C_lSceneViewNone )
         SCT_fn_vSceneElementSent(p_stGlobals, sIndex, &stDraw);
 #endif /* RAYMAN2_MODERN */
+#ifdef RAYMAN2_WIDE_LEVELS
+    xFlatDepth = GLI_fn_xGetFlatDepth(p_stObject, &stObject.stMatrix, &stCamera.stView);
+    if ( xFlatDepth > 0.0f )
+    {
+        a16_xP[14] = 0.0f;      /* no 0.25 / z of each point: the offset is all */
+        stDraw.xDepthOffset += xFlatDepth;
+    }
+    else
+    {
+        stDraw.xDepthOffset += GLI_fn_xGetHandOffset(p_stObject, &stObject.stMatrix, &stCamera.stView);
+    }
+#endif /* RAYMAN2_WIDE_LEVELS */
 
     GLI_DRV_g_vSetCamera(&stCamera);
     GLI_DRV_g_vSetObjectMatrix(&stObject);

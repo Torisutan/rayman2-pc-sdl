@@ -282,6 +282,17 @@
       "defaults": { "Rayman2/SmoothNPCs": "0" }
     },
     {
+      "id": "roundobjects",
+      "label": "3D Objects",
+      "group": "Display",
+      "help": "Plums, cannon balls, bombs and the joints of machines are round instead of flat pictures. 64-bit version only.",
+      "choices": [
+        { "label": "Off", "set": { "Rayman2/RoundObjects": "0" } },
+        { "label": "On", "set": { "Rayman2/RoundObjects": "1" } }
+      ],
+      "defaults": { "Rayman2/RoundObjects": "0" }
+    },
+    {
       "id": "rumble",
       "label": "Rumble",
       "group": "Port Options",

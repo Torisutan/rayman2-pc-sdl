@@ -16,11 +16,14 @@
   The parts are loose objects without bones. A morph between two of them is a temporary copy, which
   is never loaded: someone else's gets a skin of its own, moved between the two parts' (the whale's
   body morphs all the time); Rayman's is drawn as the original's.
+  The flat pictures of a ball (the plum, cannon balls, bombs, the machines' joints) are kept here, too:
+  a round body (GLI/GLI_ball.c) in their place, and the plum's leaves, rounder; with a switch of their own.
  =======================================================================================
  */
 
 #include "GLI/GLI_skins.h"
 #include "GLI/GLI_smooth.h"
+#include "GLI/GLI_ball.h"
 #include "GLI/GLI_skinfile.h"
 #include "GLI/GLI_hwdrv.h"
 #include "GLI/GLI_pvrtex.h"
@@ -39,6 +42,7 @@
 #include <SDL3/SDL_iostream.h>
 #include <SDL3/SDL_stdinc.h>
 #include <SDL3/SDL_log.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -66,6 +70,37 @@
 #define C_ulSkinChannel     0x534B494EUL
 #define C_lNbTextureSlots   1024        /* GLI_gs_aDEFTableOfTextureAlreadyRead */
 
+/* the plum's leaves: made rounder with the plum */
+#define C_szLeavesTexture   "textures_vegetaux\\feuille_prune"
+
+/* an entry's lBall: none, the leaves, or from 1 on the number of a gs_a_stBall. 0 is none: a morph copy's entry starts empty */
+#define C_lNoBall           0
+#define C_lLeaves           (-1)
+#define M_p_stBall(p_stSkin)    (&gs_a_stBall[(p_stSkin)->lBall - 1].stLook)
+
+/* in radii: a flat picture fades before what is just behind it, so the plum is drawn that much farther
+   away. 0, and the fingers that hold it are cut; 0.3, and the body behind it shows */
+#define C_xBehindPicture    0.15f
+/* in radii of the held plum: the lower hand is this far from its middle to its bottom, give or take a part of that
+   (the body is at the side, the feet are lower), and is drawn so far behind it: less, and fingers come through */
+#define C_xHandBelow        0.84f
+#define C_xHandRoom         0.4f
+#define C_xHandBehind       1.0f
+
+/* the pictures of a ball, and the part of each without the light that is painted on it */
+static const struct
+{
+    const char          *szTexture;
+    GLI_tdstBallLook    stLook;
+} gs_a_stBall[] =
+{
+    { "textures_vegetaux\\prune2_nz", { { { 0.360f, 0.110f }, { 0.740f, 0.150f }, { 0.525f, 0.450f } }, 2.05f, GLI_C_lPaintedOnPlum } },
+    { "textures_piratebastion\\boulet03_nz", { { { 0.733f, 0.590f }, { 0.334f, 0.360f }, { 0.733f, 0.130f } }, 1.4f, GLI_C_lPaintedOnIron } },
+    { "textures_objets\\divers\\bombe_boum_nz", { { { 0.733f, 0.590f }, { 0.334f, 0.360f }, { 0.733f, 0.130f } }, 2.4f, GLI_C_lPaintedOnIron } },
+    { "textures_personnages\\divers\\tallpi_boules2_nz", { { { 0.281f, 0.577f }, { 0.212f, 0.183f }, { 0.587f, 0.320f } }, 2.9f, GLI_C_lPaintedOnJoint } },
+};
+#define C_lNbBalls  ((long)(sizeof(gs_a_stBall) / sizeof(gs_a_stBall[0])))
+
 typedef struct tdstInstalled_
 {
     char             szFile[C_lMaxFileName];    /* without its ending */
@@ -87,6 +122,7 @@ typedef struct tdstSkin_
     long                    bRefused;
     long                    bRayman;        /* 0: a part of someone else */
     long                    bShell;
+    long                    lBall;          /* C_lNoBall, C_lLeaves or a ball */
 } tdstSkin;
 
 /* A morph copy's skin: between the start's and the end's */
@@ -146,6 +182,9 @@ static tdstMorphPair *gs_p_stFirstPair = NULL;
 static long     gs_lNbSkins = 0, gs_lMaxSkins = 0;
 static long     gs_lRaymanSkin = GLI_C_lSkinOriginal;
 static long     gs_bSmoothNPCs = 0;
+static long     gs_bRoundObjects = 0;
+static MTH3D_tdstVector gs_stHeldMiddle, gs_stHeldBottom;
+static MTH_tdxReal gs_xHeldRadius = 0.0f;     /* 0: no plum is held */
 static long     gs_bLevelTextures = 0;      /* a level's textures were loaded */
 
 static size_t fn_ulPlaceOf(const tdstTable *_p_stTable, const void *_p_vWhat)
@@ -616,8 +655,20 @@ void GLI_fn_vSetSmoothNPCs(long _bSmooth)
     gs_bSmoothNPCs = _bSmooth != 0;
 }
 
+long GLI_fn_lGetRoundObjects(void)
+{
+    return gs_bRoundObjects;
+}
+
+void GLI_fn_vSetRoundObjects(long _bRound)
+{
+    gs_bRoundObjects = _bRound != 0;
+}
+
 static long fn_bIsDrawnSmooth(const tdstSkin *_p_stSkin)
 {
+    if (_p_stSkin->lBall != C_lNoBall)
+        return gs_bRoundObjects;
     return _p_stSkin->bRayman ? fn_bIsSmooth() : gs_bSmoothNPCs;
 }
 
@@ -646,6 +697,25 @@ static long fn_bIsRaymanTexture(const GLI_tdstTexture *_p_stTexture)
 static long fn_bIsCharacterTexture(const GLI_tdstTexture *_p_stTexture)
 {
     return SDL_strncasecmp(_p_stTexture->szFileName, C_szCharacterFolder, sizeof(C_szCharacterFolder) - 1) == 0;
+}
+
+static long fn_bIsLeavesTexture(const GLI_tdstTexture *_p_stTexture)
+{
+    return SDL_strncasecmp(_p_stTexture->szFileName, C_szLeavesTexture, sizeof(C_szLeavesTexture) - 1) == 0;
+}
+
+static long fn_lBallOfObject(const GEO_tdstGeometricObject *_p_stObject)
+{
+    const GEO_tdstSprite *p_stPicture = GLI_fn_p_stGetBallPicture(_p_stObject);
+    ACP_tdxHandleOfMaterial hMaterial = p_stPicture != NULL ? GMT_fn_hGetVisualMaterial(*p_stPicture->d_hMaterial) : NULL;
+    long i;
+
+    for (i = 0; hMaterial != NULL && hMaterial->p_stTexture != NULL && i < C_lNbBalls; i++)
+    {
+        if (SDL_strncasecmp(hMaterial->p_stTexture->szFileName, gs_a_stBall[i].szTexture, SDL_strlen(gs_a_stBall[i].szTexture)) == 0)
+            return i + 1;
+    }
+    return C_lNoBall;
 }
 
 /* a texture's name without its folder */
@@ -678,7 +748,7 @@ void GLI_fn_vLoadSkinObject(GEO_tdstGeometricObject *_p_stObject, SNA_tdxWideAdd
 {
     const GLI_tdstTexture *p_stTexture;
     tdstSkin *d_stNew;
-    long i, bRayman = 0, bCharacter = 0, bKept = 0, bShell = 0;
+    long i, bRayman = 0, bCharacter = 0, bKept = 0, bShell = 0, bLeaves = 0, lBall = C_lNoBall;
 
     if (_p_stObject == NULL || _p_stObject->d_xListOfElementsTypes == NULL || _p_stObject->d_stListOfElements == NULL)
         return;
@@ -688,10 +758,15 @@ void GLI_fn_vLoadSkinObject(GEO_tdstGeometricObject *_p_stObject, SNA_tdxWideAdd
         bRayman = p_stTexture != NULL && fn_bIsRaymanTexture(p_stTexture);
         bCharacter |= p_stTexture != NULL && fn_bIsCharacterTexture(p_stTexture);
         bShell |= p_stTexture != NULL && SDL_strncasecmp(p_stTexture->szFileName, C_szShellTexture, sizeof(C_szShellTexture) - 1) == 0;
+        bLeaves |= p_stTexture != NULL && fn_bIsLeavesTexture(p_stTexture);
         bKept |= p_stTexture != NULL && fn_bIsKeptTexture(p_stTexture);
     }
     if (!bRayman && !bShell && (!bCharacter || bKept))
-        return;
+    {
+        lBall = bLeaves ? C_lLeaves : fn_lBallOfObject(_p_stObject);
+        if (lBall == C_lNoBall)
+            return;
+    }
     if (gs_lNbSkins == gs_lMaxSkins)
     {
         long lMax = gs_lMaxSkins != 0 ? 2 * gs_lMaxSkins : 128;
@@ -706,6 +781,7 @@ void GLI_fn_vLoadSkinObject(GEO_tdstGeometricObject *_p_stObject, SNA_tdxWideAdd
     gs_d_stSkin[gs_lNbSkins].p_stObject = _p_stObject;
     gs_d_stSkin[gs_lNbSkins].bRayman = bRayman;
     gs_d_stSkin[gs_lNbSkins].bShell = bShell && !bRayman;
+    gs_d_stSkin[gs_lNbSkins].lBall = lBall;
     gs_d_stSkin[gs_lNbSkins++].xSource = _xSource;
     gs_stParts.bStale = 1;
 }
@@ -836,7 +912,9 @@ static GLI_tdstSmoothObject *fn_p_stSmoothOf(tdstSkin *_p_stSkin)
 {
     if (_p_stSkin->p_stSmooth != NULL || _p_stSkin->bRefused)
         return _p_stSkin->p_stSmooth;
-    _p_stSkin->p_stSmooth = fn_p_stMakeRounder(_p_stSkin->p_stObject, _p_stSkin->bRayman, _p_stSkin->bShell);
+    /* the leaves need what the others' parts do no more than Rayman's */
+    _p_stSkin->p_stSmooth = _p_stSkin->lBall > 0 ? GLI_fn_p_stMakeBallObject(_p_stSkin->p_stObject, M_p_stBall(_p_stSkin))
+                            : fn_p_stMakeRounder(_p_stSkin->p_stObject, _p_stSkin->bRayman || _p_stSkin->lBall == C_lLeaves, _p_stSkin->bShell);
     _p_stSkin->bRefused = _p_stSkin->p_stSmooth == NULL;
     if (_p_stSkin->p_stSmooth != NULL)
     {
@@ -1037,7 +1115,7 @@ static GEO_tdstGeometricObject *fn_p_stGetMorphed(GEO_tdstGeometricObject *_p_st
         return _p_stCopy;
     p_stStartPart = fn_p_stFindPart(p_stStart);
     p_stEndPart = fn_p_stFindPart(p_stEnd);
-    if (p_stStartPart == NULL || p_stEndPart == NULL || p_stStartPart->bRayman)
+    if (p_stStartPart == NULL || p_stEndPart == NULL || p_stStartPart->bRayman || p_stStartPart->lBall != C_lNoBall)
         return _p_stCopy;
     p_stPair = fn_p_stGetPair(p_stStartPart, p_stEndPart);
     if (p_stPair == NULL || p_stPair->p_stEndSmooth == NULL)
@@ -1057,7 +1135,7 @@ GEO_tdstGeometricObject *GLI_fn_p_stGetSkin(GEO_tdstGeometricObject *_p_stObject
 {
     tdstSkin *p_stSkin;
 
-    if ((!fn_bIsSmooth() && !gs_bSmoothNPCs) || _p_stObject == NULL)
+    if ((!fn_bIsSmooth() && !gs_bSmoothNPCs && !gs_bRoundObjects) || _p_stObject == NULL)
         return _p_stObject;
     p_stSkin = fn_p_stFindPart(_p_stObject);
     if (p_stSkin == NULL)
@@ -1074,7 +1152,7 @@ static const tdstSkin *fn_p_stFindSkin(const GEO_tdstGeometricObject *_p_stSkin)
     const tdstMorphSkin *p_stMorph;
     const tdstSkin *p_stSkin;
 
-    if (!gs_bSmoothNPCs && !fn_bIsSmooth())
+    if (!gs_bSmoothNPCs && !gs_bRoundObjects && !fn_bIsSmooth())
         return NULL;
     p_stSkin = fn_p_stLookUp(_p_stSkin);
     if (p_stSkin != NULL)
@@ -1088,6 +1166,87 @@ static const tdstSkin *fn_p_stFindSkin(const GEO_tdstGeometricObject *_p_stSkin)
         }
     }
     return NULL;
+}
+
+long GLI_fn_lGetPaintedLight(const GEO_tdstGeometricObject *_p_stObject)
+{
+    const tdstSkin *p_stSkin = gs_bRoundObjects ? fn_p_stFindSkin(_p_stObject) : NULL;
+
+    return p_stSkin != NULL && p_stSkin->lBall > 0 ? M_p_stBall(p_stSkin)->lPainted : -1;
+}
+
+long GLI_fn_bIsRoundObject(const GEO_tdstGeometricObject *_p_stObject)
+{
+    const tdstSkin *p_stSkin = gs_bRoundObjects ? fn_p_stFindSkin(_p_stObject) : NULL;
+
+    return p_stSkin != NULL && p_stSkin->lBall > 0;
+}
+
+static void fn_vThroughMatrix(MTH3D_tdstVector *_p_stDest, const GLI_tdstHwMatrix *_p_stMatrix, const MTH3D_tdstVector *_p_stPoint)
+{
+    const MTH_tdxReal *a16_x = _p_stMatrix->a16_xValue;
+    MTH3D_tdstVector stPoint = *_p_stPoint;
+
+    _p_stDest->xX = a16_x[0] * stPoint.xX + a16_x[4] * stPoint.xY + a16_x[8] * stPoint.xZ + a16_x[12];
+    _p_stDest->xY = a16_x[1] * stPoint.xX + a16_x[5] * stPoint.xY + a16_x[9] * stPoint.xZ + a16_x[13];
+    _p_stDest->xZ = a16_x[2] * stPoint.xX + a16_x[6] * stPoint.xY + a16_x[10] * stPoint.xZ + a16_x[14];
+}
+
+MTH_tdxReal GLI_fn_xGetFlatDepth(const GEO_tdstGeometricObject *_p_stObject, const GLI_tdstHwMatrix *_p_stMatrix, const GLI_tdstHwMatrix *_p_stView)
+{
+    const tdstSkin *p_stSkin = gs_bRoundObjects ? fn_p_stFindSkin(_p_stObject) : NULL;
+    const GEO_tdstElementSprite *p_stShown;
+    const MTH_tdxReal *a16_x = _p_stMatrix->a16_xValue;
+    MTH_tdxReal xScale, xRadius;
+    MTH3D_tdstVector stMiddle;
+
+    if (p_stSkin == NULL || p_stSkin->lBall <= 0 || M_p_stBall(p_stSkin)->lPainted != GLI_C_lPaintedOnPlum)
+        return 0.0f;
+    xScale = sqrtf(a16_x[0] * a16_x[0] + a16_x[1] * a16_x[1] + a16_x[2] * a16_x[2]);
+    p_stShown = (const GEO_tdstElementSprite *)p_stSkin->p_stObject->d_stListOfElements[0];
+    fn_vThroughMatrix(&stMiddle, _p_stMatrix, &p_stSkin->p_stObject->d_stListOfPoints[p_stShown->d_stListOfSprites[0].xCenterPoint]);
+    xRadius = GLI_fn_p_stGetBallPicture(p_stSkin->p_stObject)->d_xSizeOfSprite->xX * xScale;
+    /* the hand can be drawn before the plum: it goes by where that was last */
+    if (GLI_fn_bIsHeldAt(&stMiddle, xRadius))
+    {
+        gs_stHeldMiddle = stMiddle;
+        MTH3D_M_vMulScalarVector(&gs_stHeldBottom, -C_xHandBelow * xRadius / xScale, (const MTH3D_tdstVector *)&a16_x[8]);
+        MTH3D_M_vAddVector(&gs_stHeldBottom, &gs_stHeldBottom, &stMiddle);
+        gs_xHeldRadius = xRadius;
+    }
+    fn_vThroughMatrix(&stMiddle, _p_stView, &stMiddle);
+    if (stMiddle.xZ <= 0.0f)
+        return 0.0f;
+    return 0.25f / (stMiddle.xZ + C_xBehindPicture * xRadius);
+}
+
+MTH_tdxReal GLI_fn_xGetHandOffset(const GEO_tdstGeometricObject *_p_stObject, const GLI_tdstHwMatrix *_p_stMatrix, const GLI_tdstHwMatrix *_p_stView)
+{
+    const tdstSkin *p_stSkin;
+    MTH3D_tdstVector stPlace, stMiddle, stWay;
+    MTH_tdxReal xBehind;
+
+    if (!gs_bRoundObjects || gs_xHeldRadius <= 0.0f)
+        return 0.0f;
+    stPlace.xX = _p_stMatrix->a16_xValue[12];
+    stPlace.xY = _p_stMatrix->a16_xValue[13];
+    stPlace.xZ = _p_stMatrix->a16_xValue[14];
+    MTH3D_M_vSubVector(&stWay, &stPlace, &gs_stHeldBottom);
+    if (MTH3D_M_xNormVector(&stWay) > C_xHandRoom * gs_xHeldRadius)
+        return 0.0f;
+    /* the leaves turn around a point near the hand */
+    p_stSkin = fn_p_stFindSkin(_p_stObject);
+    if (p_stSkin != NULL && p_stSkin->lBall != C_lNoBall)
+        return 0.0f;
+    if (!GLI_fn_bIsHeldAt(&gs_stHeldMiddle, gs_xHeldRadius))
+    {
+        gs_xHeldRadius = 0.0f;
+        return 0.0f;
+    }
+    fn_vThroughMatrix(&stPlace, _p_stView, &stPlace);
+    fn_vThroughMatrix(&stMiddle, _p_stView, &gs_stHeldMiddle);
+    xBehind = stMiddle.xZ + C_xHandBehind * gs_xHeldRadius;
+    return stPlace.xZ > 0.0f && xBehind > stPlace.xZ ? 0.25f / xBehind - 0.25f / stPlace.xZ : 0.0f;
 }
 
 const GEO_tdstGeometricObject *GLI_fn_p_stGetSkinned(const GEO_tdstGeometricObject *_p_stObject)
