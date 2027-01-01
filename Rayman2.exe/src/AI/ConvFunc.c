@@ -10,7 +10,7 @@
 #define AI_M_FN(f, u)  { (tdp_fn_p_stFunctionFunctionPtr)(f), (u) }
 
 #if defined(RAYMAN2_DREAMCAST_LEVELS)   /* Dreamcast mode: + the console rows the PC lacks */
-tdstFunctionEntry a_stFunctionTable[eNbFunc + 1] =
+tdstFunctionEntry a_stFunctionTable[eNbFunc + 5] =
 #else
 tdstFunctionEntry a_stFunctionTable[eNbFunc] =   /* 0x004A5460 */
 #endif /* RAYMAN2_DREAMCAST_LEVELS */
@@ -121,7 +121,8 @@ tdstFunctionEntry a_stFunctionTable[eNbFunc] =   /* 0x004A5460 */
       AI_M_FN(CAM_fn_p_stGetCameraOfViewport, 0), AI_M_FN(CAM_fn_p_stComputeTargetWithTgtPerso, 1), AI_M_FN(CAM_fn_p_stComputeCurrentTarget, 1),
       AI_M_FN(CAM_fn_p_stGetSectorCameraType, 1), AI_M_FN(CAM_fn_p_stGetBestPos, 1)
 #if defined(RAYMAN2_DREAMCAST_LEVELS)
-    , AI_M_FN(fn_p_stDummyFunction, 0)
+    , AI_M_FN(fn_p_stDummyFunction, 0), AI_M_FN(fn_p_stDCCardFunction, 0), AI_M_FN(fn_p_stDCCardFunction, 0),
+      AI_M_FN(fn_p_stDCCardFunction, 0), AI_M_FN(fn_p_stDCFindSaveFunction, 0)
 #endif /* RAYMAN2_DREAMCAST_LEVELS */
 };
 typedef char AI_PC_ac_CheckNbFunc[(eNbFunc == 314) ? 1 : -1];

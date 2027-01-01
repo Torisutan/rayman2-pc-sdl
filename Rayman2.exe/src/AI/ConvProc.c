@@ -6,12 +6,17 @@
 #include "GAM/GAM_advset.h"
 #if defined(RAYMAN2_DREAMCAST_LEVELS)
 #include "GAM/Specif/DCScript.h"
+#include "GAM/Specif/DCConv.h"
 #endif /* RAYMAN2_DREAMCAST_LEVELS */
 #include "GAM/Specif/Rumble.h"
 
 #define AI_M_PR(f, u)  { (tdp_fn_p_stProcedureFunctionPtr)(f), (u) }
 
+#if defined(RAYMAN2_DREAMCAST_LEVELS)
+tdstProcedureEntry a_stProcedureTable[GAM_C_uwDCProcedureJumpPackOff + 1] =
+#else /* RAYMAN2_DREAMCAST_LEVELS */
 tdstProcedureEntry a_stProcedureTable[GAM_C_uwProcedureRumble + 1] =
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
 {
       AI_M_PR(fn_p_stHitPointsProcedure, 0), AI_M_PR(fn_p_stHitPointsProcedure, 0), AI_M_PR(fn_p_stHitPointsProcedure, 0),
       AI_M_PR(fn_p_stHitPointsProcedure, 0), AI_M_PR(fn_p_stHitPointsProcedure, 0), AI_M_PR(fn_p_stHitPointsProcedure, 0),
@@ -191,6 +196,9 @@ tdstProcedureEntry a_stProcedureTable[GAM_C_uwProcedureRumble + 1] =
     , AI_M_PR(fn_p_stDummy, 0)
 #endif /* RAYMAN2_DREAMCAST_LEVELS */
     , AI_M_PR(fn_p_stRumbleProcedure, 0)
+#if defined(RAYMAN2_DREAMCAST_LEVELS)
+    , AI_M_PR(fn_p_stDCJumpPackProcedure, 0), AI_M_PR(fn_p_stDCJumpPackProcedure, 0)
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
 };
 typedef char AI_PC_ac_CheckNbProcedure[(eNbProcedure == 514) ? 1 : -1];
 

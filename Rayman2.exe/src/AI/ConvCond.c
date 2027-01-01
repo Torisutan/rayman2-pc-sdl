@@ -8,7 +8,7 @@
 #include "AI/CFast.h"
 
 #if defined(RAYMAN2_DREAMCAST_LEVELS)
-tdstConditionEntry a_stConditionTable[eNbCond + 1]
+tdstConditionEntry a_stConditionTable[eNbCond + 3]
 #else
 tdstConditionEntry a_stConditionTable[eNbCond]
 #endif
@@ -19,7 +19,9 @@ tdstConditionEntry a_stConditionTable[eNbCond]
 	#include "AI/DefCond.h"
 	#undef M_DEFINE_CONDITION
 #if defined(RAYMAN2_DREAMCAST_LEVELS)
-	{ fn_p_stDummyCondition, NOT_ULTRA_ABLE }
+	{ fn_p_stDummyCondition, NOT_ULTRA_ABLE },
+	{ fn_p_stDCFalseCondition, NOT_ULTRA_ABLE },
+	{ fn_p_stDCJumpPackCondition, NOT_ULTRA_ABLE }
 #endif
 }
 ;

@@ -90,24 +90,27 @@ typedef struct tdstScriptRow_
 static const tdstScriptRow gs_a_stConditionRow[] =
 {
     { 125, GAM_C_uwDCConditionDummy }, { 126, GAM_C_uwDCConditionDummy }, { 127, GAM_C_uwDCConditionDummy },
-    { 128, GAM_C_uwDCConditionDummy }, { 129, GAM_C_uwDCConditionDummy }, { 130, GAM_C_uwDCConditionDummy },
-    { 131, GAM_C_uwDCConditionDummy }, { 132, GAM_C_uwDCConditionDummy }, { 133, GAM_C_uwDCConditionDummy },
+    { 128, GAM_C_uwDCConditionDummy },
+    /* a Jump Pack in the pad's socket 1, in 2; the one in use is socket 1's, 2's */
+    { 129, GAM_C_uwDCConditionDummy }, { 130, GAM_C_uwDCConditionFalse },
+    { 131, GAM_C_uwDCConditionJumpPack }, { 132, GAM_C_uwDCConditionFalse }, { 133, GAM_C_uwDCConditionDummy },
     { 136, 126 },   /* IsMusicPlaying */
     { 138, 127 }    /* IsSharpnessMax */
 };
 static const tdstScriptRow gs_a_stFunctionRow[] =
 {
     { 19, GAM_C_uwDCFunctionDummy },    /* the distance functions' handler, a test of its own */
-    { 96, GAM_C_uwDCFunctionDummy }, { 97, GAM_C_uwDCFunctionDummy }, { 98, GAM_C_uwDCFunctionDummy },
-    { 99, GAM_C_uwDCFunctionDummy },
+    { 96, GAM_C_uwDCFunctionFindSave },
+    { 97, GAM_C_uwDCFunctionCardState }, { 98, GAM_C_uwDCFunctionSetCard }, { 99, GAM_C_uwDCFunctionGetCard },
     { 101, 95 },    /* IsAValidSlotName */
     { 290, GAM_C_uwDCFunctionDummy }, { 291, GAM_C_uwDCFunctionDummy }
 };
 static const tdstScriptRow gs_a_stProcedureRow[] =
 {
     { 356, GAM_C_uwDCProcedureDummy }, { 357, GAM_C_uwDCProcedureDummy }, { 369, GAM_C_uwDCProcedureDummy },
-    { 372, GAM_C_uwDCProcedureDummy }, { 373, GAM_C_uwDCProcedureDummy }, { 374, GAM_C_uwDCProcedureDummy },
-    { 375, GAM_C_uwDCProcedureDummy }, { 376, GAM_C_uwDCProcedureDummy }, { 377, GAM_C_uwDCProcedureDummy },
+    { 372, GAM_C_uwDCProcedureDummy }, { 373, GAM_C_uwDCProcedureDummy },
+    { 374, GAM_C_uwDCProcedureJumpPackOn }, { 375, GAM_C_uwDCProcedureJumpPackOn },     /* socket 1's, 2's */
+    { 376, GAM_C_uwDCProcedureJumpPackOff }, { 377, GAM_C_uwDCProcedureDummy },
     { 378, GAM_C_uwDCProcedureDummy }, { 379, GAM_C_uwDCProcedureDummy }, { 454, GAM_C_uwDCProcedureDummy },
     { 455, GAM_C_uwDCProcedureDummy }, { 527, GAM_C_uwDCProcedureRumble }, { 528, GAM_C_uwDCProcedureDummy },
     { 529, GAM_C_uwDCProcedureDummy }

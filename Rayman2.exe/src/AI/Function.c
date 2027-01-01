@@ -222,6 +222,10 @@ tdstNodeInterpret *__cdecl fn_p_stEvalAlpha( HIE_tdxHandleToSuperObject p_SuperO
 
 #include "GAM/GamOpt.h"
 #include "GAM/GAM_start.h"
+#if defined(RAYMAN2_DREAMCAST_LEVELS)
+#include "GAM/Specif/DCLoad.h"
+#include "GAM/Specif/DCScript.h"
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
 
 #include "SAI/SAI_Enum.h"
 #include "SAI/SAI_Pub.h"
@@ -4848,6 +4852,13 @@ tdstNodeInterpret *__cdecl fn_p_stGetNbSlotsAvailable(
     M_EvalNextParameter(p_stValue);
     lValue = M_GetSetParam_lValue(p_stValue);
 
+#if defined(RAYMAN2_DREAMCAST_LEVELS)
+    if (fn_bDCMode())
+    {
+        M_Full_GetSetParam_Integer(p_stValue, fn_lDCNbSaves());
+        return(p_stTree);
+    }
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
     M_Full_GetSetParam_Integer(p_stValue, (long)fn_lGetNbAvailableSlots());
 
     return(p_stTree);
@@ -6503,6 +6514,14 @@ tdstNodeInterpret *__cdecl fn_p_stSaveGameFunction(
                 break;
 
             case AI_PC_C_bSaveCurrentGameOptions:
+#if defined(RAYMAN2_DREAMCAST_LEVELS)
+                if (fn_bDCMode())
+                {
+                    bReturn = fn_bDCNewGame(lSlotId);
+                    g_bReInitAllDynamicActors = 1;
+                    break;
+                }
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
                 bReturn = GAM_PC_fn_ulEraseSaveSlotDir(lSlotId);
                 if (GAM_PC_g_ulSaveSlotCount2 != 0)
                     g_stGameOptions.ulCurrentSlot = lSlotId;

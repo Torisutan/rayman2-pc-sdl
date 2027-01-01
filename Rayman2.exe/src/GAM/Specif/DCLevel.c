@@ -23,6 +23,8 @@
 #include <string.h>
 
 #include <SDL3/SDL_log.h>
+#include <SDL3/SDL_error.h>
+#include <SDL3/SDL_filesystem.h>
 
 #include "AI.h"
 #include "AI/DsgMem.h"
@@ -36,6 +38,8 @@
 #include "GAM/Initeng.h"
 #include "GAM/ObjType.h"
 #include "GAM/GAM_advset.h"
+#include "GAM/GamOpt.h"
+#include "FIL/Specif/PC_File.h"
 #include "GAM/STRUCTUR/Engmode.h"
 #include "GLI/Cache.h"
 #include "GLI/Specif/PC_Globals.h"
@@ -705,6 +709,30 @@ static void fn_vDCTexts(void)
             FON_g_stGeneral.uwNumberOfLanguages, p_stCommon ? p_stCommon->uwNumberOfTexts : 0);
 }
 
+/* The Dreamcast levels' saves and options are files of their own: their worlds are others, and the
+   options file lists the saves. SaveGame/Dreamcast, with the folder the game in progress is kept in
+   (GAM/GamSave.c); before the engine reads the options and counts the saves */
+static void fn_vDCOwnSaves(void)
+{
+    char szFolder[FIL_PATH_BUFFER_SIZE];
+    char szHidden[FIL_PATH_BUFFER_SIZE];
+    char *p_c;
+
+    if (snprintf(szFolder, sizeof(szFolder), "%s\\Dreamcast", FIL_PC_fn_szGetDirectoryOfSaveGame()) >= (int)sizeof(szFolder)
+        || snprintf(szHidden, sizeof(szHidden), "%s\\HiddenSlot", szFolder) >= (int)sizeof(szHidden))
+        return;
+    for (p_c = szHidden; *p_c != '\0'; p_c++)
+        if (*p_c == '\\')
+            *p_c = '/';
+    if (!SDL_CreateDirectory(szHidden))
+    {
+        SDL_Log("DCLoad: no save folder %s: %s", szHidden, SDL_GetError());
+        return;
+    }
+    fn_vSetSaveGameDataPath(szFolder);
+    strcpy(g_stGameOptions.szCurrentFileName, "Dreamcast.cfg");
+}
+
 void fn_vDCLoadFix(void)
 {
     char szValue[8];
@@ -720,6 +748,7 @@ void fn_vDCLoadFix(void)
         return;
     SNA_fn_bCloseFile(hFile);
     gs_bDCMode = 1;
+    fn_vDCOwnSaves();
 #if defined(RAYMAN2_WIDE_LEVELS)
     fn_vDCKeepFixTextures();
 #endif /* RAYMAN2_WIDE_LEVELS */

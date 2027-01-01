@@ -26,6 +26,7 @@
 #include "ERM/CpaError.h"
 #include <ctype.h>
 #ifdef RAYMAN2_DREAMCAST_LEVELS
+#include "GAM/Specif/DCLoad.h"
 #include "GAM/Specif/DCScript.h"
 #endif /* RAYMAN2_DREAMCAST_LEVELS */
 #include <math.h>
@@ -5850,6 +5851,10 @@ tdstNodeInterpret *__cdecl fn_p_stCode4ValideNomDuSlot(
                 while (*pName++ != ':')
                     ;
             pName[2] = '\0';
+#if defined(RAYMAN2_DREAMCAST_LEVELS)
+            if (fn_bDCMode())
+                fn_vDCNameSave(pName - 1);
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
 
             pNode = GAM_PC_g_p_stSaveSlotHead;
             if (lSlot > GAM_PC_g_lNbSaveSlots)

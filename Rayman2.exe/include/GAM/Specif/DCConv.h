@@ -12,9 +12,17 @@
 /* The row each PC script table gets in Dreamcast mode, past its own (GAM/Specif/DCScript.h):
    the console rows the PC has no handler for */
 #define GAM_C_uwDCConditionDummy    149
+#define GAM_C_uwDCConditionFalse    150
+#define GAM_C_uwDCConditionJumpPack 151     /* the Jump Pack in use */
 #define GAM_C_uwDCFunctionDummy     314
+#define GAM_C_uwDCFunctionCardState 315     /* the memory card: GAM/Specif/DCScript.c */
+#define GAM_C_uwDCFunctionSetCard   316
+#define GAM_C_uwDCFunctionGetCard   317
+#define GAM_C_uwDCFunctionFindSave  318
 #define GAM_C_uwDCProcedureDummy    514
 #define GAM_C_uwDCProcedureRumble   515     /* the vibration request (GAM/Specif/Rumble.h) */
+#define GAM_C_uwDCProcedureJumpPackOn  516
+#define GAM_C_uwDCProcedureJumpPackOff 517
 
 typedef struct GAM_tdstDCConvResult_
 {

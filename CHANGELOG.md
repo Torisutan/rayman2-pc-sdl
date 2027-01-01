@@ -8,7 +8,7 @@ not listed here.
 
 - **New: Dreamcast levels** (Port Options; needs your own Dreamcast disc, its `DCDATA` folder beside the game; takes effect at the next
   start): the game plays the Dreamcast version's levels, with their textures, scripts and sound. The levels only the console has
-  are there, too. Without the folder the entry is greyed out.
+  are there, too. Its saves and options are kept apart from the PC version's. Without the folder the entry is greyed out.
 
 ## v0.10.0 (2027-01-01)
 

@@ -31,7 +31,7 @@ change when measurements say so. Latest release: v0.10.0 (2027-01-01).
 | later | Surface depth for Modern graphics: planks, carved stones, cages | **done** (2026-12-31, by unbelievableflavour) | v0.10.0 |
 | later | Skin select: a smooth Rayman beside the original | **done** (2026-12-31, by unbelievableflavour) | v0.10.0 |
 | later | Path traced renderer | open, after the modern renderer | |
-| later | Reading the Dreamcast level files | **done** (2027-01-01: levels and their sound, 32- and 64-bit; open: the memory card pages) | |
+| later | Reading the Dreamcast level files | **done** (2027-01-01: levels, their sound and saves, 32- and 64-bit) | |
 
 How the finished milestones were reached: [history/PLAN_full.md](history/PLAN_full.md).
 

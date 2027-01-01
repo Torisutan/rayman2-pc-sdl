@@ -29,6 +29,10 @@
 #include "SPO.h"
 #include "INO/INO_rumble.h"
 #include "GAM/Specif/Rumble.h"
+#if defined(RAYMAN2_DREAMCAST_LEVELS)
+#include "GAM/Specif/DCLoad.h"
+#include "GAM/Specif/DCScript.h"
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
 
 /* the pack's frequency byte, power and auto-stop as the Dreamcast version sets them */
 #define C_lRumbleFrequencyMin       15
@@ -97,6 +101,10 @@ void GAM_fn_vSendRumble(void)
     gs_bRumbleRequest = 0;
     if (!gs_lRumbleOn)
         return;
+#if defined(RAYMAN2_DREAMCAST_LEVELS)
+    if (fn_bDCMode() && !fn_bDCJumpPack())
+        gs_lRumblePower = 0;
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
     if (gs_lRumblePower <= 0)
     {
         INO_fn_vRumble(0, 0, 0);
