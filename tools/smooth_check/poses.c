@@ -845,7 +845,7 @@ static void fn_vCheckRiding(const GLI_tdstSkinFile *p_stFile, float xMostOfHands
     long lNbMoves = 0, lNbOff = 0, lNbCrossed = 0, lNbFar = 0, lState, i, k;
     uint32_t ulFrame;
 
-    M_CHECK(p_stFile->lNbMountStates == GLI_C_lNbShellStates + GLI_C_lNbSkierStates && p_stFile->xSeat > 0.1f);
+    M_CHECK(p_stFile->lNbMountStates == GLI_C_lNbShellStates + GLI_C_lNbSkierStates + GLI_C_lNbSeatStates && p_stFile->xSeat > 0.1f);
     for (lState = GLI_C_lNbRaymanStates; lState < GLI_C_lNbPosedStates; lState++)
     {
         const long lMove = (long)p_stFile->d_stState[lState].ulMove;

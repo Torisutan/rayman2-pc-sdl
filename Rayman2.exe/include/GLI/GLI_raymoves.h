@@ -12,9 +12,11 @@
    here, and in the states of a skin whose body does as he does */
 #define GLI_C_lNbShellStates    31
 #define GLI_C_lNbSkierStates    20      /* behind the snake */
+#define GLI_C_lNbSeatStates     20      /* the shell in the prison's tunnel: he stays the main actor, below it */
 #define GLI_C_lFirstShellState  GLI_C_lNbRaymanStates
 #define GLI_C_lFirstSkierState  (GLI_C_lFirstShellState + GLI_C_lNbShellStates)
-#define GLI_C_lNbPosedStates    (GLI_C_lFirstSkierState + GLI_C_lNbSkierStates)
+#define GLI_C_lFirstSeatState   (GLI_C_lFirstSkierState + GLI_C_lNbSkierStates)
+#define GLI_C_lNbPosedStates    (GLI_C_lFirstSeatState + GLI_C_lNbSeatStates)
 #define GLI_C_lWaterState       155     /* of his own: for a mount whose animations are not known */
 
 typedef struct GLI_tdstRaymanMove_
@@ -36,8 +38,9 @@ long GLI_fn_lKindOfState(long _lState);
 /**********************************************************************************************/
 long GLI_fn_bReadRaymanMoves(const GLI_tdstLevelFile *_p_stLevel);
 
-/* the first state of the mount whose family has so many; -1: no mount that is known */
-long GLI_fn_lFirstMountState(long _lNbStates);
+/* the first state of the mount whose family has so many; -1: no mount that is known. _bMainActor: the mount is the main
+   actor, otherwise he is, below it */
+long GLI_fn_lFirstMountState(long _lNbStates, long _bMainActor);
 
 /* NULL: they were not read, or there is nothing of him in this state */
 const GLI_tdstRaymanMove *GLI_fn_p_stGetRaymanMove(long _lState);

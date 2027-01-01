@@ -40,7 +40,12 @@ long SND_fn_lSendRequestSound(SND_tdxHandle indice, long type, SND_tduRefEvt evt
 long RetObjetSonoreSwitchAnim(SND_tdxHandle indice, long toto) { (void)indice; (void)toto; return gs_lGround; }
 
 /* the skin has the states of one mount, after its own */
-long GLI_fn_lFirstMountState(long _lNbStates) { return _lNbStates == GLI_C_lNbShellStates ? gs_stFile.lNbStates : -1; }
+static long gs_bMountIsMain;
+long GLI_fn_lFirstMountState(long _lNbStates, long _bMainActor)
+{
+    gs_bMountIsMain = _bMainActor;
+    return _lNbStates == GLI_C_lNbShellStates ? gs_stFile.lNbStates : -1;
+}
 long GLI_fn_lGetRaymanSkin(void) { return GLI_C_lSkinFirstFile; }
 const GLI_tdstSkinFile *GLI_fn_p_stGetWornBody(void) { return gs_p_stBody; }
 GEO_tdstGeometricObject *GLI_fn_p_stPoseSkin(long _lSkin, const GLI_tdstBodyPose *_p_stPose) { return &gs_stBodyObject; }
@@ -117,7 +122,7 @@ static void fn_vCheckMounts(void)
 
     g_stEngineStructure.g_hMainActor = &stShell.stObject;
     HIE_fn_vStepSkin();
-    M_CHECK(gs_stWorn.p_stFile == &gs_stFile && gs_stWorn.hActor == &stShell.stObject && gs_lMove == lNbStates + 24 && gs_stWorn.bOnMount);
+    M_CHECK(gs_stWorn.p_stFile == &gs_stFile && gs_stWorn.hActor == &stShell.stObject && gs_lMove == lNbStates + 24 && gs_stWorn.bOnMount && gs_bMountIsMain);
     /* without him on it, a part of a part, the shell is alone */
     LST2_M_DynamicInitAnchor(&stShell.stObject);
     LST2_M_DynamicAddTail(&stShell.stObject, &a_stPart[0]);
@@ -160,6 +165,18 @@ static void fn_vCheckMounts(void)
     g_stEngineStructure.g_hMainActor = &stOther.stObject;
     HIE_fn_vStepSkin();
     M_CHECK(gs_stWorn.hActor == &stOther.stObject && gs_lMove == GLI_C_lWaterState && gs_stWorn.bOnMount && gs_stWorn.bByTorso);
+    /* Rayman not seen below the shell that has his parts; the shell hides them again, or he has his own: him */
+    g_stEngineStructure.g_hMainActor = &stRayman.stObject;
+    LST2_M_DynamicInitAnchor(&stRayman.stObject);
+    LST2_M_DynamicAddTail(&stShell.stObject, &stRayman.stObject);
+    HIE_fn_SO_vUnsetFlags(&a_stPart[1], HIE_C_Flag_ulHidden);
+    HIE_fn_vStepSkin();
+    M_CHECK(gs_stWorn.hActor == &stShell.stObject && gs_stWorn.bOnMount && gs_lMove == lNbStates + 24 && !gs_bMountIsMain);
+    M_CHECK(HIE_fn_hBeginSkin(&stShell.stObject) != NULL && HIE_fn_hBeginSkin(&stRayman.stObject) == NULL);
+    HIE_fn_vEndSkin();
+    HIE_fn_SO_vSetFlags(&a_stPart[1], HIE_C_Flag_ulHidden);
+    HIE_fn_vStepSkin();
+    M_CHECK(gs_stWorn.hActor == &stRayman.stObject && !gs_stWorn.bOnMount);
     g_stEngineStructure.g_hMainActor = NULL;
     HIE_fn_vStepSkin();
     M_CHECK(gs_stWorn.p_stFile == NULL);

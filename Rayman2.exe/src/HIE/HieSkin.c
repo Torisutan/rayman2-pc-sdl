@@ -7,6 +7,7 @@
   Rayman's family. Only what is seen changes: position, collision and logic stay his.
   On a mount the main actor is not Rayman but the shell, or the skier behind the snake, whose
   animations have parts of him while he himself is not seen. The body does there as those do.
+  In the prison's slide he stays the main actor, not seen, below the seat that has his parts.
   A cutscene shows Rayman without a test here: its director hides the main actor, whose
   place another actor of another family takes.
  =======================================================================================
@@ -87,17 +88,76 @@ static long fn_lFindState(const GLI_tdstSkinFile *_p_stFile, HIE_tdstSuperObject
     if (_p_stFile->lNbStates <= GLI_C_lWaterState)
         return -1;
     *_p_bOnMount = 1;
-    lFirst = _p_stFile->lNbMountStates > 0 && lState >= 0 ? GLI_fn_lFirstMountState(lNbStates) : -1;
+    lFirst = _p_stFile->lNbMountStates > 0 && lState >= 0 ? GLI_fn_lFirstMountState(lNbStates, _hActor == g_stEngineStructure.g_hMainActor) : -1;
     if (lFirst >= 0 && _p_stFile->d_stState[lFirst + lState].ulMove != _p_stFile->d_stState[GLI_C_lWaterState].ulMove)
         return lFirst + lState;
     *_p_bByTorso = 1;
     return GLI_C_lWaterState;
 }
 
+/* some of his states have no parts: he is not seen, and neither is a skin */
+static long fn_bIsSeen(HIE_tdstSuperObject *_hObject)
+{
+    HIE_tdstSuperObject *hChild;
+    ACP_tdxIndex i;
+
+    HIE_M_ForEachChildOf(_hObject, hChild, i)
+    {
+        if (HIE_fn_ulGetSuperObjectType(hChild) == HIE_C_ulActor)
+            continue;
+        if ((HIE_fn_ulGetSuperObjectType(hChild) == HIE_C_ulPO && !HIE_fn_SO_bIsHidden(hChild)) || fn_bIsSeen(hChild))
+            return 1;
+    }
+    return 0;
+}
+
+/* where in _hObject the animation has Rayman's torso; 0: nowhere */
+static long fn_bFindTorso(HIE_tdstSuperObject *_hObject, POS_tdstCompletePosition *_p_stMatrix, MTH3D_tdstVector *_p_stPlace)
+{
+    HIE_tdstSuperObject *hChild;
+    ACP_tdxIndex i;
+
+    HIE_M_ForEachChildOf(_hObject, hChild, i)
+    {
+        POS_tdstCompletePosition stMatrix = *_p_stMatrix, stBuffer;
+        POS_tdstCompletePosition *p_stLocal = HIE_fn_p_stGetDrawnLocalMatrix(hChild, &stBuffer);
+        GEO_tdstVisualSet *hVisualSet = NULL;
+
+        if (HIE_fn_ulGetSuperObjectType(hChild) == HIE_C_ulActor)
+            continue;
+        if (p_stLocal != NULL)
+            POS_fn_vMulMatrixMatrix(&stMatrix, _p_stMatrix, p_stLocal);
+        if (HIE_fn_ulGetSuperObjectType(hChild) == HIE_C_ulPO && !HIE_fn_SO_bIsHidden(hChild) && HIE_fn_hGetSuperObjectObject(hChild) != NULL)
+            hVisualSet = PO_fn_hGetVisualSet((PO_tdxHandleToPhysicalObject)HIE_fn_hGetSuperObjectObject(hChild));
+        if (hVisualSet != NULL && hVisualSet->xNbLodDefinitions > 0 && GLI_fn_bIsRaymanTorso(hVisualSet->d_p_stLodDefinitions[0]))
+        {
+            POS_fn_vGetTranslationVector(&stMatrix, _p_stPlace);
+            return 1;
+        }
+        if (fn_bFindTorso(hChild, &stMatrix, _p_stPlace))
+            return 1;
+    }
+    return 0;
+}
+
+/* who has the parts of Rayman that are seen: the main actor, or the seat he is below */
+static HIE_tdstSuperObject *fn_hFindWearer(void)
+{
+    HIE_tdstSuperObject *hActor = g_stEngineStructure.g_hMainActor;
+    HIE_tdstSuperObject *hFather = hActor != NULL ? HIE_fn_hGetSuperObjectFather(hActor) : NULL;
+    POS_tdstCompletePosition stMatrix;
+    MTH3D_tdstVector stPlace;
+
+    if (hFather == NULL || HIE_fn_ulGetSuperObjectType(hFather) != HIE_C_ulActor || fn_bIsSeen(hActor))
+        return hActor;
+    POS_fn_vSetIdentityMatrix(&stMatrix);
+    return fn_bFindTorso(hFather, &stMatrix, &stPlace) ? hFather : hActor;
+}
+
 void HIE_fn_vStepSkin(void)
 {
     const GLI_tdstSkinFile *p_stFile = GLI_fn_p_stGetWornBody();
-    HIE_tdstSuperObject *hActor = g_stEngineStructure.g_hMainActor;
+    HIE_tdstSuperObject *hActor = p_stFile != NULL ? fn_hFindWearer() : g_stEngineStructure.g_hMainActor;
     MS_tdxHandleTo3dData h3dData;
     const tdstAnim3d *p_stAnim;
     MTH3D_tdstVector stPlace;
@@ -144,22 +204,6 @@ void HIE_fn_vSetSkinBlend(MTH_tdxReal _xBlend)
     gs_xBlend = _xBlend;
 }
 
-/* some of his states have no parts: he is not seen, and neither is a skin */
-static long fn_bIsSeen(HIE_tdstSuperObject *_hObject)
-{
-    HIE_tdstSuperObject *hChild;
-    ACP_tdxIndex i;
-
-    HIE_M_ForEachChildOf(_hObject, hChild, i)
-    {
-        if (HIE_fn_ulGetSuperObjectType(hChild) == HIE_C_ulActor)
-            continue;
-        if ((HIE_fn_ulGetSuperObjectType(hChild) == HIE_C_ulPO && !HIE_fn_SO_bIsHidden(hChild)) || fn_bIsSeen(hChild))
-            return 1;
-    }
-    return 0;
-}
-
 /* the transparency his parts have now, 0 to 255 */
 static MTH_tdxReal fn_xAlphaOfActor(HIE_tdstSuperObject *_hActor)
 {
@@ -172,35 +216,6 @@ static MTH_tdxReal fn_xAlphaOfActor(HIE_tdstSuperObject *_hActor)
             return HIE_fn_fGetSuperObjectTransparenceLevel(hChild);
     }
     return 255.0f;
-}
-
-/* where in _hObject the animation has Rayman's torso; 0: nowhere */
-static long fn_bFindTorso(HIE_tdstSuperObject *_hObject, POS_tdstCompletePosition *_p_stMatrix, MTH3D_tdstVector *_p_stPlace)
-{
-    HIE_tdstSuperObject *hChild;
-    ACP_tdxIndex i;
-
-    HIE_M_ForEachChildOf(_hObject, hChild, i)
-    {
-        POS_tdstCompletePosition stMatrix = *_p_stMatrix, stBuffer;
-        POS_tdstCompletePosition *p_stLocal = HIE_fn_p_stGetDrawnLocalMatrix(hChild, &stBuffer);
-        GEO_tdstVisualSet *hVisualSet = NULL;
-
-        if (HIE_fn_ulGetSuperObjectType(hChild) == HIE_C_ulActor)
-            continue;
-        if (p_stLocal != NULL)
-            POS_fn_vMulMatrixMatrix(&stMatrix, _p_stMatrix, p_stLocal);
-        if (HIE_fn_ulGetSuperObjectType(hChild) == HIE_C_ulPO && !HIE_fn_SO_bIsHidden(hChild) && HIE_fn_hGetSuperObjectObject(hChild) != NULL)
-            hVisualSet = PO_fn_hGetVisualSet((PO_tdxHandleToPhysicalObject)HIE_fn_hGetSuperObjectObject(hChild));
-        if (hVisualSet != NULL && hVisualSet->xNbLodDefinitions > 0 && GLI_fn_bIsRaymanTorso(hVisualSet->d_p_stLodDefinitions[0]))
-        {
-            POS_fn_vGetTranslationVector(&stMatrix, _p_stPlace);
-            return 1;
-        }
-        if (fn_bFindTorso(hChild, &stMatrix, _p_stPlace))
-            return 1;
-    }
-    return 0;
 }
 
 HIE_tdstSuperObject *HIE_fn_hBeginSkin(HIE_tdstSuperObject *_hActor)

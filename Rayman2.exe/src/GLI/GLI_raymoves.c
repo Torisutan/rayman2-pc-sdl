@@ -52,12 +52,14 @@ typedef struct tdstMount_
     const char *szLevel;
     long       lFirst, lNbStates;
     long       bFeetCrossed;    /* his left foot's object is on the right */
+    long       bMainActor;      /* instead of him */
 } tdstMount;
 
 static const tdstMount gs_a_stMount[] =
 {
-    { "Astro_00", GLI_C_lFirstShellState, GLI_C_lNbShellStates, 1 },
-    { "Ski_60", GLI_C_lFirstSkierState, GLI_C_lNbSkierStates, 0 }
+    { "Astro_00", GLI_C_lFirstShellState, GLI_C_lNbShellStates, 1, 1 },
+    { "Ski_60", GLI_C_lFirstSkierState, GLI_C_lNbSkierStates, 0, 1 },
+    { "Seat_11", GLI_C_lFirstSeatState, GLI_C_lNbSeatStates, 1, 0 }
 };
 #define C_lNbMounts         ((long)(sizeof(gs_a_stMount) / sizeof(gs_a_stMount[0])))
 
@@ -250,13 +252,13 @@ static long fn_bReadMountMoves(const tdstMount *_p_stMount, const GLI_tdstLevelF
     return bRead;
 }
 
-long GLI_fn_lFirstMountState(long _lNbStates)
+long GLI_fn_lFirstMountState(long _lNbStates, long _bMainActor)
 {
     long i;
 
     for (i = 0; i < C_lNbMounts; i++)
     {
-        if (gs_a_stMount[i].lNbStates == _lNbStates)
+        if (gs_a_stMount[i].lNbStates == _lNbStates && gs_a_stMount[i].bMainActor == _bMainActor)
             return gs_a_stMount[i].lFirst;
     }
     return -1;
