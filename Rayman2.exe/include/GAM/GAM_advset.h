@@ -43,7 +43,8 @@
 #define GAM_C_hGraphicsRenderer             19031   /* "Renderer" with its value (GLI/Specif/GLI_Drivers.h) */
 #define GAM_C_hRaymanSkin                   19033   /* "Skin" with its value (GAM/GAM_characters.c) */
 #define GAM_C_hSkinTitle                    19034   /* "Skin select", Port Options entry and page title */
-#define GAM_C_lNbAdvancedSettingsTexts      35
+#define GAM_C_hModernPrints                 19035   /* "Footprints" with its value */
+#define GAM_C_lNbAdvancedSettingsTexts      36
 
 /* ubi.ini key beside the original's Language, in its section: 0 or 1 */
 #define GAM_C_szIniDreamcastLevels          "DreamcastLevels"
@@ -78,6 +79,8 @@
 #define GAM_C_szIniModernGrass              "ModernGrass"
 /* ubi.ini key in the same section: 1 depth in planks and carved stones, 0 (default) not */
 #define GAM_C_szIniModernRelief             "ModernRelief"
+/* ubi.ini key in the same section: 1 footprints in sand and mud, 0 (default) not */
+#define GAM_C_szIniModernPrints             "ModernPrints"
 
 /* What the textures are loaded with, from ubi.ini, before the first are loaded (the other settings: at a level load's end) */
 extern void GAM_fn_vReadTextureSettings(void);

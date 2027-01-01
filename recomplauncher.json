@@ -179,6 +179,18 @@
       "when": { "Rayman2/ModernGraphics": "1" }
     },
     {
+      "id": "modernprints",
+      "label": "Footprints",
+      "group": "Modern Graphics",
+      "help": "Rayman leaves footprints in sand and mud, which fade. With Modern Graphics only.",
+      "choices": [
+        { "label": "On", "set": { "Rayman2/ModernPrints": "1" } },
+        { "label": "Off", "set": { "Rayman2/ModernPrints": "0" } }
+      ],
+      "defaults": { "Rayman2/ModernPrints": "0" },
+      "when": { "Rayman2/ModernGraphics": "1" }
+    },
+    {
       "id": "moderntaa",
       "label": "TAA",
       "group": "Modern Graphics",

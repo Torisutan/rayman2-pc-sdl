@@ -15,6 +15,8 @@ not listed here.
   rocks, caves and the sand of the beaches, trees, masts, beams, stone walls, the pirates' metal plates, the forest's houses and the
   bones in the cave walls have depth, too. The red diamonds stand out of the wooden hatches
   (unbelievableflavour).
+- **New: Footprints** (Port Options; needs Modern graphics; off by default): Rayman's feet leave prints in sand and in the mud of the
+  marshes, a shallow dent for each step. They fade within 30 seconds in sand and 20 in mud. It can be switched during play.
 
 ## v0.10.0 (2027-01-01)
 

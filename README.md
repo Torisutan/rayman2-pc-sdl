@@ -43,6 +43,7 @@ You need your own copy of the game. This repository contains no game data and no
 - Grass for Modern graphics, released in v0.10.0
 - Surface depth for Modern graphics: planks, carved stones, cages, released in v0.10.0
 - Skin select: a smooth Rayman beside the original, released in v0.10.0
+- Footprints in sand and mud for Modern graphics
 - Reading the Dreamcast level files
 
 **New since v0.10.0** (in the next release):
@@ -50,6 +51,7 @@ You need your own copy of the game. This repository contains no game data and no
 - New: Dreamcast levels
 - Lanterns, lava and gold glow
 - Surface depth on more surfaces
+- New: Footprints
 
 **In progress:**
 
@@ -157,7 +159,7 @@ Gamepad (Xbox layout, other pads by position):
 - **Graphics**: renderer (OpenGL, Vulkan; macOS: Metal), HD textures (a pack of your own as `Data/TexturesHD.cnt`, none comes with the game), anisotropy (texture filtering), render scale, anti-aliasing, grass and surface depth (with Modern graphics on)
 - **Skin select** (64-bit): the character, then its skin, on a screen of their own with the character beside the list: up and down, Enter to choose, Esc for a step back. Rayman has the original and smooth (rounder)
 - **Modern graphics** (a new renderer in the making: 64-bit, Vulkan or Metal): on or off, quality (low to ultra: the settings here and in Graphics at once), shadows, glow light, bloom, water reflections, TAA (smooth edges from several pictures, while anti-aliasing is off)
-- Rumble
+- Footprints (in sand and mud, with Modern graphics on), Rumble
 - **Dreamcast levels**: the Dreamcast version's levels, with saves of their own. Copy the folder `DCDATA` from your own Dreamcast disc into the game folder, switch it on and start the game again
 
 Entries the renderer or the graphics card cannot do are greyed out. The Graphics options and Modern graphics are off by default.

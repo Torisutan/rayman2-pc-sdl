@@ -219,6 +219,7 @@ void GLM_fn_vCloseScene(void)
     GLM_fn_vCloseSteady();
     GLM_fn_vForgetBounce();
     GLM_fn_vCloseGrass();
+    GLM_fn_vClosePrints();
     GLM_fn_vClosePasses();
     GLM_fn_vCloseImages();
     GLM_fn_vDropPipelines();
@@ -1385,6 +1386,36 @@ static void GLM_fn_vAddGrass(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_s
     GLM_fn_vLightCells(_p_stData, _p_stScene, &stMoving, &stCamera);
 }
 
+/* the footprints of the scene's sectors: a record for each sector that has some, world to camera, and its fog */
+static void GLM_fn_vAddPrints(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_stScene)
+{
+    GLM_tdstDraw *d_stOut = (GLM_tdstDraw *)(_p_stData->p_ucMapped + C_ulDrawOffset);
+    GLI_tdstHwMatrix stCamera;
+    GLM_tdstDraw stDraw;
+    long lSector, i;
+
+    if ( !GLM_fn_bStartPrints(_p_stScene) )
+    {
+        return;
+    }
+    GLI_fn_vHwMatrixOfPosition(&stCamera, (POS_tdstCompletePosition *)&_p_stScene->stCamera);
+    memset(&stDraw, 0, sizeof(stDraw));
+    for ( i = 0 ; i < 12 ; i++ )
+    {
+        stDraw.a12_xCamera[i] = stCamera.a16_xValue[4 * (i % 4) + i / 4];
+    }
+    for ( lSector = 0 ; lSector < _p_stScene->lNbSectors && GLM_gs_lNbDraws < C_lMaxDraws ; lSector++ )
+    {
+        const SCT_tdstSceneSector *p_stSector = &_p_stScene->d_stSector[lSector];
+
+        if ( GLM_fn_lChoosePrints(p_stSector->hSprObj, (uint32_t)GLM_gs_lNbDraws) != 0 )
+        {
+            stDraw.ulFlags = p_stSector->bFog ? GLM_fn_ulMakeFog(&stDraw, &p_stSector->stFog) : 0;
+            memcpy(&d_stOut[GLM_gs_lNbDraws++], &stDraw, sizeof(stDraw));
+        }
+    }
+}
+
 /* front to back, those with holes after the others (the depth is not known before their shader), those
    over all drawn before and those that leave no depth last and in the feed's order */
 static int SDLCALL GLM_fn_iCompareCalls(const void *_p_vA, const void *_p_vB)
@@ -1623,6 +1654,7 @@ static void GLM_fn_vRecordPartOfScene(const GLM_tdstHandOver *_p_stFrame, long _
     {
         GLM_fn_vRecordCalls(0, GLM_gs_lNbEarly);
         GLM_fn_vRecordShade(_p_stFrame);
+        GLM_fn_vRecordPrints();
         GLM_fn_vRecordGrass();
         GLM_fn_vRecordSky(SCT_fn_p_stGetScene());
         GLM_fn_vRecordCalls(GLM_gs_lNbEarly, GLM_gs_lNbCalls);
@@ -1765,6 +1797,7 @@ long GLM_fn_bMakeScene(const GLM_tdstHandOver *_p_stFrame)
         return 0;
     }
     GLM_fn_vMakeGrass(C_lSceneColorFormat, C_lSceneDepthFormat, _p_stFrame->lSamples);
+    GLM_fn_vMakePrints(C_lSceneColorFormat, C_lSceneDepthFormat, _p_stFrame->lSamples);
     GLM_fn_vPipelinesMade();
     return 1;
 }
@@ -1809,6 +1842,7 @@ long GLM_fn_bDrawScene(const GLM_tdstHandOver *_p_stFrame, struct GLD_tdstViewpo
     SDL_qsort(GLM_gs_a_stCall, (size_t)GLM_gs_lNbCalls, sizeof(GLM_gs_a_stCall[0]), GLM_fn_iCompareCalls);
     if ( p_stScene != NULL )
     {
+        GLM_fn_vAddPrints(p_stData, p_stScene);
         GLM_fn_vAddGrass(p_stData, p_stScene, &stView, _p_stVpt);
         GLM_fn_vWriteBlended(p_stData);
     }

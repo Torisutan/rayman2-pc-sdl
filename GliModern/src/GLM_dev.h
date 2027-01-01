@@ -105,7 +105,9 @@ float GLM_fn_xGetReliefScale(void);
 #define GLM_C_lShaderRestlessFragment   20
 #define GLM_C_lShaderGrassVertex        21
 #define GLM_C_lShaderGrassFragment      22
-#define GLM_C_lNbShaders                23
+#define GLM_C_lShaderPrintVertex        23
+#define GLM_C_lShaderPrintFragment      24
+#define GLM_C_lNbShaders                25
 #define GLM_C_lNoShader                 (-1)
 
 /* what a vertex shader reads of a buffer */
@@ -132,6 +134,7 @@ typedef struct GLM_tdstAttribute_
 #define GLM_C_lMixOver          2       /* the shader's colour has its alpha in it */
 #define GLM_C_lMixTimes         3       /* what is there times the shader's colour */
 #define GLM_C_lMixLeast         4       /* the lesser of the two */
+#define GLM_C_lMixTwice         5       /* GLM_C_lMixTimes, twice as light: 0.5 leaves it as it is */
 
 /* the depth is 1 at the camera's near plane and 0 far away, the shadow map's the other way round */
 #define GLM_C_lDepthNearer      0       /* nearer or the same */
