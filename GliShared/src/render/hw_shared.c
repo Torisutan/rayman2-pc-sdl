@@ -236,6 +236,9 @@ void __cdecl GLI_fn_vHwBuildDrawData(GLI_tdstHwDrawData *p_stData, const GLI_tds
                                      const GLI_tdstHwObject *p_stObject, const GLI_tdstHwObjectLight *d_stLight,
                                      long lNbLights, const GLI_tdstHwDraw *p_stDraw)
 {
+    static const uint32_t ulNoFog = 0xFFFFFFFFu, a2_ulNoStart[2] = { 0, 0 };
+    const unsigned char *p_ucColor, *p_ucFog, *p_ucStart;
+    long lColorStride, lFogStride, lStartStride;
     uint32_t *p_ulPoint;
     long lPoint;
 
@@ -292,27 +295,22 @@ void __cdecl GLI_fn_vHwBuildDrawData(GLI_tdstHwDrawData *p_stData, const GLI_tds
         p_stOut->a4_ulKind[1] = (uint32_t)p_stLight->lChannels;
         p_stOut->a4_ulKind[2] = p_stOut->a4_ulKind[3] = 0;
     }
+    /* what a draw does not have is read from a constant, again and again: no test per point */
     p_ulPoint = (uint32_t *)(p_stData + 1);
-    for ( lPoint = 0 ; lPoint < p_stDraw->lNbPoints ; lPoint++ )
+    p_ucColor = (const unsigned char *)p_stDraw->p_vColor;
+    p_ucFog = p_stDraw->p_vFog != NULL ? (const unsigned char *)p_stDraw->p_vFog : (const unsigned char *)&ulNoFog;
+    p_ucStart = p_stDraw->d_wStartColor != NULL ? (const unsigned char *)p_stDraw->d_wStartColor : (const unsigned char *)a2_ulNoStart;
+    lFogStride = p_stDraw->p_vFog != NULL ? p_stDraw->lFogStride : 0;
+    lStartStride = p_stDraw->d_wStartColor != NULL ? 8 : 0;
+    lColorStride = p_stDraw->lColorStride;
+    for ( lPoint = p_stDraw->lNbPoints ; lPoint > 0 ; lPoint-- )
     {
-        uint32_t *p_ulThis = &p_ulPoint[GLI_C_lHwPointWords * lPoint];
-
-        memcpy(&p_ulThis[0], (const unsigned char *)p_stDraw->p_vColor + lPoint * p_stDraw->lColorStride, 4);
-        if ( p_stDraw->p_vFog != NULL )
-        {
-            memcpy(&p_ulThis[1], (const unsigned char *)p_stDraw->p_vFog + lPoint * p_stDraw->lFogStride, 4);
-        }
-        else
-        {
-            p_ulThis[1] = 0xFFFFFFFFu;
-        }
-        if ( p_stDraw->d_wStartColor != NULL )
-        {
-            memcpy(&p_ulThis[2], &p_stDraw->d_wStartColor[4 * lPoint], 8);
-        }
-        else
-        {
-            p_ulThis[2] = p_ulThis[3] = 0;
-        }
+        memcpy(&p_ulPoint[0], p_ucColor, 4);
+        memcpy(&p_ulPoint[1], p_ucFog, 4);
+        memcpy(&p_ulPoint[2], p_ucStart, 8);
+        p_ulPoint += GLI_C_lHwPointWords;
+        p_ucColor += lColorStride;
+        p_ucFog += lFogStride;
+        p_ucStart += lStartStride;
     }
 }

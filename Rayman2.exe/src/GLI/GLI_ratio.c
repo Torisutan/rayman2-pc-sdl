@@ -134,34 +134,41 @@ void GLI_fn_vComputeSafeAreaAnchors(MTH_tdxReal xFull)
     MTH_tdxReal           xLeft, xRight, xMiddle;
     GLI_tdeSafeAreaAnchor eAnchor;
     long                  i, j, k, lOld, lNew;
+    long                  a_lUsed[GLI_C_lMaxSafeAreaBoxes], lNbUsed = 0, a, b, c;   /* the boxes of this frame, mostly few */
+
+    for ( i = 0 ; i < GLI_C_lMaxSafeAreaBoxes ; i++ )
+        if ( gs_a_stSafeAreaBox[i].lGroup >= 0 )
+            a_lUsed[lNbUsed++] = i;
 
     /* groups: merge the groups of every two touching boxes */
-    for ( i = 0 ; i < GLI_C_lMaxSafeAreaBoxes ; i++ )
+    for ( a = 0 ; a < lNbUsed ; a++ )
     {
-        if ( gs_a_stSafeAreaBox[i].lGroup < 0 )
-            continue;
-        for ( j = i + 1 ; j < GLI_C_lMaxSafeAreaBoxes ; j++ )
+        i = a_lUsed[a];
+        for ( b = a + 1 ; b < lNbUsed ; b++ )
         {
-            if ( gs_a_stSafeAreaBox[j].lGroup < 0
-              || gs_a_stSafeAreaBox[j].lGroup == gs_a_stSafeAreaBox[i].lGroup
+            j = a_lUsed[b];
+            if ( gs_a_stSafeAreaBox[j].lGroup == gs_a_stSafeAreaBox[i].lGroup
               || !fn_bSafeAreaBoxesTouch( &gs_a_stSafeAreaBox[i], &gs_a_stSafeAreaBox[j] ) )
                 continue;
             lOld = gs_a_stSafeAreaBox[j].lGroup;
             lNew = gs_a_stSafeAreaBox[i].lGroup;
-            for ( k = 0 ; k < GLI_C_lMaxSafeAreaBoxes ; k++ )
-                if ( gs_a_stSafeAreaBox[k].lGroup == lOld )
-                    gs_a_stSafeAreaBox[k].lGroup = lNew;
+            for ( c = 0 ; c < lNbUsed ; c++ )
+                if ( gs_a_stSafeAreaBox[a_lUsed[c]].lGroup == lOld )
+                    gs_a_stSafeAreaBox[a_lUsed[c]].lGroup = lNew;
         }
     }
 
     /* anchor of each group, from its extent; a group is labelled with the key of one of its boxes */
-    for ( i = 0 ; i < GLI_C_lMaxSafeAreaBoxes ; i++ )
+    for ( a = 0 ; a < lNbUsed ; a++ )
     {
+        i = a_lUsed[a];
         if ( gs_a_stSafeAreaBox[i].lGroup != i )
             continue;
         xLeft  = gs_a_stSafeAreaBox[i].xLeft;
         xRight = gs_a_stSafeAreaBox[i].xRight;
-        for ( k = 0 ; k < GLI_C_lMaxSafeAreaBoxes ; k++ )
+        for ( c = 0 ; c < lNbUsed ; c++ )
+        {
+            k = a_lUsed[c];
             if ( gs_a_stSafeAreaBox[k].lGroup == i )
             {
                 if ( gs_a_stSafeAreaBox[k].xLeft < xLeft )
@@ -169,6 +176,7 @@ void GLI_fn_vComputeSafeAreaAnchors(MTH_tdxReal xFull)
                 if ( gs_a_stSafeAreaBox[k].xRight > xRight )
                     xRight = gs_a_stSafeAreaBox[k].xRight;
             }
+        }
 
         /* an edge group: in the outer third and the near half, or with its middle in the
            outer third (a long health bar of a late save ends past the middle; a centred
@@ -182,9 +190,9 @@ void GLI_fn_vComputeSafeAreaAnchors(MTH_tdxReal xFull)
         else
             eAnchor = GLI_C_eSafeAreaCentre;
 
-        for ( k = 0 ; k < GLI_C_lMaxSafeAreaBoxes ; k++ )
-            if ( gs_a_stSafeAreaBox[k].lGroup == i )
-                gs_a_stSafeAreaBox[k].eAnchor = eAnchor;
+        for ( c = 0 ; c < lNbUsed ; c++ )
+            if ( gs_a_stSafeAreaBox[a_lUsed[c]].lGroup == i )
+                gs_a_stSafeAreaBox[a_lUsed[c]].eAnchor = eAnchor;
     }
 }
 
