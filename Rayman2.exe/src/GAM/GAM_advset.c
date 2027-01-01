@@ -640,7 +640,8 @@ static ACP_tdxBool fn_bRendererChanged(void)
 #endif /* GRAPHICS_PAGE */
 
 #ifdef RAYMAN2_WIDE_LEVELS
-/* Which of the character's skins is drawn (GAM/GAM_characters.c). ubi.ini has its name */
+/* Which of the character's skins is drawn (GAM/GAM_characters.c). ubi.ini has the names of the skin and of
+   its entry, not their numbers, which change with the files there are */
 static void fn_vSkinText(char *szValue, long lValue, long lLanguage)
 {
     strcpy(szValue, GAM_fn_szGetCharacterSkinTitle(GAM_fn_lGetCharacter(), lValue, lLanguage));
@@ -656,10 +657,13 @@ static const tdstSettingKind gs_stKindSkin =
 
 void GAM_fn_vKeepCharacterSkin(long lCharacter, long lNumber)
 {
-    long lSkin = GAM_fn_lGetSkinOfCharacter(lCharacter, lNumber);
+    GAM_tdstCharacterSkin stSkin = GAM_fn_stGetCharacterSkin(lCharacter, lNumber);
 
-    GLI_fn_vSetRaymanSkin(lSkin);
-    GAM_fn_vWriteStringInUbiIniFile(C_szIniSection, GAM_C_szIniRaymanSkin, (char *)GAM_fn_szGetSkinName(lSkin));
+    GLI_fn_vSetRaymanSkin(stSkin.lSkin);
+    GLI_fn_vSetSkinColor(stSkin.lSkin, stSkin.lColor);
+    GAM_fn_vWriteStringInUbiIniFile(C_szIniSection, GAM_C_szIniRaymanSkin, (char *)GLI_fn_szGetRaymanSkinName(stSkin.lSkin));
+    if (GLI_fn_lGetNbSkinColors(stSkin.lSkin) > 1)
+        GAM_fn_vWriteStringInUbiIniFile(C_szIniSection, GAM_C_szIniRaymanColor, (char *)GLI_fn_szGetSkinColorTitle(stSkin.lSkin, stSkin.lColor));
 }
 
 static void fn_vSetSkin(long lNumber)
@@ -667,13 +671,23 @@ static void fn_vSetSkin(long lNumber)
     GAM_fn_vKeepCharacterSkin(GAM_fn_lGetCharacter(), lNumber);
 }
 
+/* a skin whose file is not there now stays in ubi.ini, for when it is back */
 static void fn_vReadSkin(void)
 {
     char szValue[40];
+    long lSkin, l;
 
     szValue[0] = '\0';
     GAM_fn_vReadStringInUbiIniFile(C_szIniSection, GAM_C_szIniRaymanSkin, sizeof(szValue), szValue);
-    GLI_fn_vSetRaymanSkin(GAM_fn_lFindSkin(szValue));
+    GLI_fn_vSetRaymanSkin(GLI_fn_lFindRaymanSkin(szValue));
+    lSkin = GLI_fn_lGetRaymanSkin();
+    szValue[0] = '\0';
+    GAM_fn_vReadStringInUbiIniFile(C_szIniSection, GAM_C_szIniRaymanColor, sizeof(szValue), szValue);
+    for (l = 0; l < GLI_fn_lGetNbSkinColors(lSkin); l++)
+    {
+        if (strcmp(szValue, GLI_fn_szGetSkinColorTitle(lSkin, l)) == 0)
+            GLI_fn_vSetSkinColor(lSkin, l);
+    }
 }
 
 static ACP_tdxBool gs_bCloseSkinPage;       /* asked for */

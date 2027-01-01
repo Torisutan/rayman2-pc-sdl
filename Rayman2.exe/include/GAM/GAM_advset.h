@@ -82,8 +82,11 @@
 /* What the textures are loaded with, from ubi.ini, before the first are loaded (the other settings: at a level load's end) */
 extern void GAM_fn_vReadTextureSettings(void);
 
-/* ubi.ini key in the same section: what Rayman is drawn as (64-bit), "original" (default) or "smooth" (his parts rounder) */
+/* ubi.ini key in the same section: what Rayman is drawn as (64-bit), "original" (default), "smooth" (his parts
+   rounder) or the name of a skin file without its ending */
 #define GAM_C_szIniRaymanSkin               "RaymanSkin"
+/* ubi.ini key in the same section: which of the skin file's entries; without it, or without that one, the first */
+#define GAM_C_szIniRaymanColor              "RaymanColor"
 
 #ifdef RAYMAN2_WIDE_LEVELS
 /* The skin page, for the screen shown in its place (GAM/GAM_skinscreen.c): its title as the menu

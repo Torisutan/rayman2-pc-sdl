@@ -22,4 +22,7 @@ extern int GLI_fn_bAddPvrTexture(struct GLI_tdstTexture_ *p_stTexture, const uns
    texel field's order. FALSE for any other texture. */
 extern int GLI_fn_bLoadPvrTexture(struct GLI_tdstTexture_ *p_stTexture, uint32_t *p_ulBuffer);
 
+/* Whether the texture was added above */
+extern int GLI_fn_bIsPvrTexture(const struct GLI_tdstTexture_ *p_stTexture);
+
 #endif /* __GLI_PVRTEX_H__ */

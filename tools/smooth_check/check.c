@@ -1,13 +1,19 @@
 /* Smooth object check (tools/smooth_check.py): shapes made here through GLI/GLI_smooth.c, and
-   which objects GLI/GLI_skins.c puts one in the place of. */
+   which objects GLI/GLI_skins.c puts one in the place of; a skin file through GLI/GLI_skinfile.c. */
 #include "GLI/GLI_skins.h"
 #include "GLI/GLI_smooth.h"
+#include "GLI/GLI_skinfile.h"
 #include "GLI/GLI_Defn.h"
 #include "GLI/GLI_hwdrv.h"
 #include "GLI/mater_st.h"
 #include "GLI/Specif/textu_st.h"
+#include "GLI/Specif/PC_Globals.h"
+#include "GAM/GAM_userdir.h"
 #include "GMT/GmtFunct.h"
+#include "TEX.H"
 
+#include <SDL3/SDL_iostream.h>
+#include <SDL3/SDL_stdinc.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -293,7 +299,176 @@ static void fn_vCheckSkins(tdstShape *p_stShape)
     M_CHECK(GLI_fn_p_stGetSkin(p_stObject) == p_stObject);
 }
 
-int main(void)
+/* the engine's table of textures and its folders */
+GLI_tdstTexture *GLI_gs_aDEFTableOfTextureAlreadyRead[1024];
+unsigned long GLI_gs_aDEFTableOfTextureMemoryChannels[1024];
+static char *gs_szUserFolder;
+
+char *GAM_fn_szGetUserFolder(long lFolder)
+{
+    (void)lFolder;
+    return gs_szUserFolder;
+}
+
+char *LDR_fn_szSystemPath(const char *szPath, char *szSystem)
+{
+    (void)szSystem;
+    return (char *)szPath;
+}
+
+static uint32_t fn_ulCrc(const unsigned char *p_uc, size_t ulSize)
+{
+    uint32_t ulCrc = 0xFFFFFFFFu;
+    int i;
+
+    for (; ulSize != 0; ulSize--)
+    {
+        ulCrc ^= *p_uc++;
+        for (i = 0; i < 8; i++)
+            ulCrc = ulCrc & 1 ? ulCrc >> 1 ^ 0xEDB88320u : ulCrc >> 1;
+    }
+    return ~ulCrc;
+}
+
+#define C_ulFileHeader  16
+
+/* a copy of the file with a word changed (and its checksum, when asked): whether it is still read */
+static int fn_bIsRead(const unsigned char *d_ucFile, size_t ulSize, size_t ulAt, uint32_t ulValue, int bSeal)
+{
+    unsigned char *d_ucCopy = malloc(ulSize);
+    GLI_tdstSkinFile *p_stFile;
+    uint32_t ulCrc;
+
+    memcpy(d_ucCopy, d_ucFile, ulSize);
+    memcpy(&d_ucCopy[ulAt], &ulValue, 4);
+    ulCrc = fn_ulCrc(&d_ucCopy[C_ulFileHeader], ulSize - C_ulFileHeader);
+    if (bSeal)
+        memcpy(&d_ucCopy[12], &ulCrc, 4);
+    p_stFile = GLI_fn_p_stReadSkinFile(d_ucCopy, ulSize);
+    free(d_ucCopy);
+    GLI_fn_vFreeSkinFile(p_stFile);
+    return p_stFile != NULL;
+}
+
+/* where a section's data is */
+static size_t fn_ulFind(const unsigned char *d_ucFile, size_t ulSize, const char *szName)
+{
+    size_t ulAt = C_ulFileHeader;
+    uint32_t ulLength;
+
+    while (ulAt < ulSize && memcmp(&d_ucFile[ulAt], szName, 4) != 0)
+    {
+        memcpy(&ulLength, &d_ucFile[ulAt + 4], 4);
+        ulAt += 8 + ((ulLength + 3) & ~3u);
+    }
+    return ulAt + 8;
+}
+
+/* tools/smooth_check.py packs the skin: "TEST" with TEST (the original's parts) and TEST SMOOTH, ray_oeildub (glows)
+   and ray_rt_corp02, 8 x 8, whose first picture row is red and whose last is blue */
+static void fn_vCheckFile(const char *szPath)
+{
+    size_t ulSize = 0, ulText, ulSwap, ulLook, i;
+    unsigned char *d_ucFile = SDL_LoadFile(szPath, &ulSize);
+    GLI_tdstSkinFile *p_stFile = GLI_fn_p_stReadSkinFile(d_ucFile, ulSize);
+
+    M_CHECK(p_stFile != NULL);
+    if (p_stFile == NULL)
+        return;
+    M_CHECK(strcmp(p_stFile->szName, "TEST") == 0 && p_stFile->lNbTextures == 2 && p_stFile->lNbSwaps == 2 && p_stFile->lNbLooks == 2);
+    M_CHECK(strcmp(p_stFile->d_stSwap[0].szName, "ray_oeildub") == 0 && p_stFile->d_stSwap[0].ulFlags == GLI_C_ulSwapGlows && p_stFile->d_stSwap[1].ulFlags == 0);
+    M_CHECK(strcmp(p_stFile->a_stLook[1].szName, "TEST SMOOTH") == 0 && p_stFile->a_stLook[1].ulShape == GLI_C_ulShapeSmooth);
+    M_CHECK(p_stFile->a_stTexture[1].lWidth == 8 && memcmp(p_stFile->a_stTexture[1].d_ucTexel, "\0\0\xFF\xFF", 4) == 0
+            && memcmp(&p_stFile->a_stTexture[1].d_ucTexel[7 * 32], "\xFF\0\0\xFF", 4) == 0);
+    GLI_fn_vFreeSkinFile(p_stFile);
+
+    ulText = fn_ulFind(d_ucFile, ulSize, "TEXT");
+    ulSwap = fn_ulFind(d_ucFile, ulSize, "SWAP");
+    ulLook = fn_ulFind(d_ucFile, ulSize, "LOOK");
+    M_CHECK(fn_bIsRead(d_ucFile, ulSize, ulText + 12, 0x01020304, 1));
+    M_CHECK(!fn_bIsRead(d_ucFile, ulSize, ulText + 12, 0x01020304, 0));     /* the checksum */
+    M_CHECK(!fn_bIsRead(d_ucFile, ulSize, 4, 2, 1));                        /* another version */
+    M_CHECK(!fn_bIsRead(d_ucFile, ulSize, 8, 5, 1) && !fn_bIsRead(d_ucFile, ulSize, 8, 0, 1));
+    M_CHECK(!fn_bIsRead(d_ucFile, ulSize, ulText, 0, 1) && !fn_bIsRead(d_ucFile, ulSize, ulText, 3, 1) && !fn_bIsRead(d_ucFile, ulSize, ulText, 0xFFFFFFFF, 1));
+    M_CHECK(!fn_bIsRead(d_ucFile, ulSize, ulText + 4, 12, 1) && !fn_bIsRead(d_ucFile, ulSize, ulText + 4, 2048, 1) && !fn_bIsRead(d_ucFile, ulSize, ulText + 4, 1024, 1));
+    M_CHECK(!fn_bIsRead(d_ucFile, ulSize, ulSwap, 1, 1) && !fn_bIsRead(d_ucFile, ulSize, ulSwap, 33, 1));
+    M_CHECK(!fn_bIsRead(d_ucFile, ulSize, ulSwap + 4, 0, 1) && !fn_bIsRead(d_ucFile, ulSize, ulSwap + 32, 1, 1));
+    M_CHECK(!fn_bIsRead(d_ucFile, ulSize, ulLook + 4, 0x61616161, 1) && !fn_bIsRead(d_ucFile, ulSize, ulLook + 20, 2, 1));
+    M_CHECK(!fn_bIsRead(d_ucFile, ulSize, fn_ulFind(d_ucFile, ulSize, "NAME"), 0, 1));
+    for (i = 0; i < ulSize; i += 4)     /* whatever is cut off or overwritten, nothing outside is touched */
+    {
+        M_CHECK(GLI_fn_p_stReadSkinFile(d_ucFile, i) == NULL);
+        fn_bIsRead(d_ucFile, ulSize, i, 0xFFFFFFFF, 1);
+    }
+    SDL_free(d_ucFile);
+}
+
+static void fn_vCheckTextures(tdstShape *p_stShape)
+{
+    static GLI_tdstTexture s_stBody, s_stEye, s_stOther;
+    static GLI_tdstMaterial s_stMaterial;
+    GEO_tdstGeometricObject *p_stObject = &p_stShape->stObject;
+    GLI_tdstTexture *p_stDark, *p_stEye;
+    unsigned char a_ucTexel[8 * 8 * 4];
+    long lSkin = GLI_fn_lFindRaymanSkin("Test"), i, lNb;
+
+    M_CHECK(GLI_fn_lGetNbRaymanSkins() == 3 && lSkin == GLI_C_lSkinFirstFile);      /* the damaged file beside it is not used */
+    M_CHECK(strcmp(GLI_fn_szGetRaymanSkinName(lSkin), "test") == 0 && GLI_fn_lGetNbSkinColors(lSkin) == 2 && GLI_fn_lGetNbSkinColors(1) == 1);
+    M_CHECK(GLI_fn_lFindRaymanSkin("none such") == GLI_C_lSkinOriginal && GLI_fn_lFindRaymanSkin("") == GLI_C_lSkinOriginal && GLI_fn_lFindRaymanSkin("Smooth") == GLI_C_lSkinSmooth);
+    for (i = 0; i < 1024; i++)
+        GLI_gs_aDEFTableOfTextureMemoryChannels[i] = GLI_TEXIsUnallocated;
+    strcpy(s_stBody.szFileName, "textures_personnages\\divers\\RAY_rt_corp02.tga");
+    strcpy(s_stEye.szFileName, "textures_personnages\\divers\\ray_oeildub.tga");
+    strcpy(s_stOther.szFileName, "textures_personnages\\divers\\x_ray_rt_corp02.tga");
+    s_stBody.ulTextureCaps = 0x1234;
+    s_stBody.ulChromakeyColorRGBA = 7;
+    GLI_gs_aDEFTableOfTextureAlreadyRead[0] = &s_stOther;
+    GLI_gs_aDEFTableOfTextureAlreadyRead[1] = &s_stBody;
+    GLI_gs_aDEFTableOfTextureMemoryChannels[0] = GLI_gs_aDEFTableOfTextureMemoryChannels[1] = 1;
+    GLI_fn_vAddSkinTextures();
+    GLI_fn_vAddSkinTextures();
+    for (i = lNb = 0; i < 1024; i++)
+    {
+        if (GLI_gs_aDEFTableOfTextureMemoryChannels[i] == GLI_TEXIsUnallocated)
+            continue;
+        lNb++;
+        GLI_gs_aDEFTableOfTextureAlreadyRead[i]->bIsAvailable = 1;      /* as the driver */
+    }
+    M_CHECK(lNb == 4);
+
+    GLI_fn_vSetRaymanSkin(GLI_C_lSkinSmooth);
+    M_CHECK(GLI_fn_p_stGetDrawnTexture(&s_stBody) == &s_stBody);
+    GLI_fn_vSetRaymanSkin(lSkin);
+    p_stDark = GLI_fn_p_stGetDrawnTexture(&s_stBody);
+    M_CHECK(p_stDark != &s_stBody && p_stDark->ulTextureCaps == 0x1234 && p_stDark->ulChromakeyColorRGBA == 7 && !GLI_fn_bIsGlowingTexture(p_stDark));
+    M_CHECK(GLI_fn_p_stGetDrawnTexture(&s_stOther) == &s_stOther && GLI_fn_p_stGetDrawnTexture(NULL) == NULL);
+    M_CHECK(GLI_fn_p_stGetDrawnTexture(&s_stEye) == &s_stEye);          /* not one of the level's */
+    M_CHECK(GLI_fn_bLoadSkinTexture(p_stDark, a_ucTexel) && memcmp(a_ucTexel, "\0\0\xFF\xFF", 4) == 0 && !GLI_fn_bLoadSkinTexture(&s_stBody, a_ucTexel));
+    GLI_gs_aDEFTableOfTextureAlreadyRead[2] = &s_stEye;
+    GLI_gs_aDEFTableOfTextureMemoryChannels[2] = 1;
+    GLI_fn_vAddSkinTextures();
+    p_stEye = GLI_fn_p_stGetDrawnTexture(&s_stEye);
+    M_CHECK(p_stEye != &s_stEye && GLI_fn_bIsGlowingTexture(p_stEye) && !GLI_fn_bIsGlowingTexture(&s_stEye));
+    p_stDark->bIsAvailable = 0;
+    M_CHECK(GLI_fn_p_stGetDrawnTexture(&s_stBody) == &s_stBody);
+
+    /* the shape of each entry */
+    fn_vBall(p_stShape, 10, 6, 1, 1);
+    p_stShape->a_stElement[0].hMaterial = (void *)&s_stMaterial;
+    s_stBody.ulTextureCaps = 0;         /* not see-through */
+    s_stMaterial.p_stTexture = &s_stBody;
+    GLI_fn_vLoadSkinObject(p_stObject, 0x1000);
+    M_CHECK(GLI_fn_p_stGetSkin(p_stObject) == p_stObject);
+    GLI_fn_vSetSkinColor(lSkin, 2);
+    M_CHECK(GLI_fn_lGetSkinColor(lSkin) == 0);
+    GLI_fn_vSetSkinColor(lSkin, 1);
+    M_CHECK(GLI_fn_p_stGetSkin(p_stObject) != p_stObject && GLI_fn_p_stGetSkinned(GLI_fn_p_stGetSkin(p_stObject)) == p_stObject);
+    GLI_fn_vForgetSkinRange(0x1000, 0x10);
+    GLI_fn_vSetRaymanSkin(99);
+    M_CHECK(GLI_fn_lGetRaymanSkin() == GLI_C_lSkinOriginal);
+}
+
+int main(int argc, char **argv)
 {
     static tdstShape s_stShape;
     static const unsigned char s_a_bKeepSecond[4] = { 0, 1, 0, 0 };
@@ -404,7 +579,10 @@ int main(void)
     fn_vBall(&s_stShape, 40, 40, 0, 1);                 /* 1640 points, 3120 triangles */
     M_CHECK(GLI_fn_p_stMakeSmoothObject(&s_stShape.stObject, NULL, GLI_C_lSmoothSegments) == NULL);
 
+    gs_szUserFolder = argv[1];
     fn_vCheckSkins(&s_stShape);
+    fn_vCheckFile(argv[2]);
+    fn_vCheckTextures(&s_stShape);
 
     printf("smooth_check: %d checks, %d failed\n", gs_iChecks, gs_iFailed);
     return gs_iFailed != 0;

@@ -12,6 +12,9 @@
 
 #include "ERM/CpaError.h"
 #include "GLI/Init_Gli.h"
+#ifdef RAYMAN2_WIDE_LEVELS
+#include "GLI/GLI_skins.h"
+#endif /* RAYMAN2_WIDE_LEVELS */
 #include "GLI/Specif/PC_InitGli.h"
 #include "GLI/Specif/GLI_Drivers.h"
 #include "GAM/Specif/PC_GameITF.h"
@@ -826,6 +829,13 @@ void __cdecl GLI_xLoadTextureInTexelField(struct GLI_tdstTexture_ *p_stTexture, 
 
     uwWidth = p_stTexture->uwWidth;
     uwHeight = p_stTexture->uwHeight;
+#ifdef RAYMAN2_WIDE_LEVELS
+    if (GLI_fn_bLoadSkinTexture(p_stTexture, pBuffer))
+    {
+        /* a skin's texture: its file's texels (GLI/GLI_skins.c) */
+    }
+    else
+#endif /* RAYMAN2_WIDE_LEVELS */
 #ifdef RAYMAN2_DREAMCAST_LEVELS
     if (GLI_fn_bLoadPvrTexture(p_stTexture, pBuffer))
     {
@@ -1001,6 +1011,10 @@ static void fn_vSyncTextureSizes(void)
 
 void __cdecl GLI_vComputeTextures(void)
 {
+#ifdef RAYMAN2_WIDE_LEVELS
+    /* before the unload, which gives back what the driver still has of them */
+    GLI_fn_vAddSkinTextures();
+#endif /* RAYMAN2_WIDE_LEVELS */
     GLI_fn_vBeforeTexturesLoad();
     fn_vSyncTextureSizes();
     GLI_vUnloadTexture();       /* 0x004269a0 */

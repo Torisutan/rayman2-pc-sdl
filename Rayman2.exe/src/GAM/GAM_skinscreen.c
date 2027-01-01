@@ -66,9 +66,12 @@ static int fn_bIsOpen(void)
 
 static void fn_vShow(long lCharacter, long lSkin)
 {
+    GAM_tdstCharacterSkin stSkin = GAM_fn_stGetCharacterSkin(lCharacter, lSkin);
+
     if (lCharacter != gs_lCharacter || lSkin != gs_lSkin)
         gs_xTurn = 0.0f;    /* each is first seen from the front */
-    GLI_fn_vSetRaymanSkin(GAM_fn_lGetSkinOfCharacter(lCharacter, lSkin));
+    GLI_fn_vSetRaymanSkin(stSkin.lSkin);
+    GLI_fn_vSetSkinColor(stSkin.lSkin, stSkin.lColor);
     gs_lCharacter = lCharacter;
     gs_lSkin = lSkin;
 }

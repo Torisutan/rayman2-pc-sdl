@@ -60,25 +60,35 @@ int GLI_fn_bAddPvrTexture(struct GLI_tdstTexture_ *p_stTexture, const unsigned c
     return 1;
 }
 
+static tdstPvrTexture *fn_p_stFindPvr(const struct GLI_tdstTexture_ *p_stTexture)
+{
+    long lPvr;
+
+    for (lPvr = 0; lPvr < gs_lNbPvrTextures; lPvr++)
+    {
+        if (gs_a_stPvrTexture[lPvr].p_stTexture == p_stTexture)
+            return &gs_a_stPvrTexture[lPvr];
+    }
+    return NULL;
+}
+
+int GLI_fn_bIsPvrTexture(const struct GLI_tdstTexture_ *p_stTexture)
+{
+    return fn_p_stFindPvr(p_stTexture) != NULL;
+}
+
 int GLI_fn_bLoadPvrTexture(struct GLI_tdstTexture_ *p_stTexture, uint32_t *p_ulBuffer)
 {
-    tdstPvrTexture *p_stPvr;
+    tdstPvrTexture *p_stPvr = fn_p_stFindPvr(p_stTexture);
     GLI_tdstPvrInfo stInfo;
     unsigned long *p_ulTexel;
     unsigned long ulTexel;
     unsigned long ulKey;
     long lTexel;
     long lNbTexels;
-    long lPvr;
 
-    for (lPvr = 0; lPvr < gs_lNbPvrTextures; lPvr++)
-    {
-        if (gs_a_stPvrTexture[lPvr].p_stTexture == p_stTexture)
-            break;
-    }
-    if (lPvr == gs_lNbPvrTextures)
+    if (p_stPvr == NULL)
         return 0;
-    p_stPvr = &gs_a_stPvrTexture[lPvr];
     if (sizeof(unsigned long) != sizeof(uint32_t) || !GLI_fn_bGetPvrInfo(p_stPvr->p_ucData, p_stPvr->lSize, &stInfo)
         || !GLI_fn_bDecodePvr(p_stPvr->p_ucData, p_stPvr->lSize, (unsigned long *)p_ulBuffer))
         return 0;
