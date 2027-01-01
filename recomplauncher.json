@@ -268,6 +268,17 @@
       "defaults": { "Rayman2/Rumble": "1" }
     },
     {
+      "id": "dreamcastlevels",
+      "label": "Dreamcast Levels",
+      "group": "Port Options",
+      "help": "The Dreamcast version's levels, with saves of their own. Needs the DCDATA folder of your own Dreamcast disc in the game folder.",
+      "choices": [
+        { "label": "On", "set": { "Rayman2/DreamcastLevels": "1" } },
+        { "label": "Off", "set": { "Rayman2/DreamcastLevels": "0" } }
+      ],
+      "defaults": { "Rayman2/DreamcastLevels": "0" }
+    },
+    {
       "id": "pad",
       "label": "Gamepad Buttons",
       "group": "Controls",

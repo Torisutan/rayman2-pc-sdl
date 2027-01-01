@@ -155,7 +155,8 @@ Gamepad (Xbox layout, other pads by position):
 - **Graphics**: renderer (OpenGL, Vulkan; macOS: Metal), HD textures (a pack of your own as `Data/TexturesHD.cnt`, none comes with the game), anisotropy (texture filtering), render scale, anti-aliasing, grass and surface depth (with Modern graphics on)
 - **Skin select** (64-bit): the character, then its skin, on a screen of their own with the character beside the list: up and down, Enter to choose, Esc for a step back. Rayman has the original and smooth (rounder)
 - **Modern graphics** (a new renderer in the making: 64-bit, Vulkan or Metal): on or off, quality (low to ultra: the settings here and in Graphics at once), shadows, glow light, bloom, water reflections, TAA (smooth edges from several pictures, while anti-aliasing is off)
-- Rumble, Dreamcast levels
+- Rumble
+- **Dreamcast levels**: the Dreamcast version's levels, with saves of their own. Copy the folder `DCDATA` from your own Dreamcast disc into the game folder, switch it on and start the game again
 
 Entries the renderer or the graphics card cannot do are greyed out. The Graphics options and Modern graphics are off by default.
 
@@ -196,7 +197,7 @@ CMake options (default in brackets):
 | `R2_GLI_MTL` | off | macOS: Metal renderer beside the OpenGL one (ubi.ini GLI_DllFile=GliMTL; needs glslc and spirv-cross) |
 | `R2_REGRESS` | on | The regression harness (inactive unless R2_REGRESS_OUT is set) |
 | `R2_WIDE_LEVELS` | off | 32-bit: the level loaders of the 64-bit builds, which always use them |
-| `R2_DREAMCAST_LEVELS` | off | Read the Dreamcast's levels (work in progress) |
+| `R2_DREAMCAST_LEVELS` | on | Levels from the player's own Dreamcast disc, when its DCDATA folder is beside the game |
 | `R2_PROFILER` | off | Profiler chronos sent to Tracy (needs R2_TRACY_DIR) |
 
 ## Tools

@@ -32,6 +32,9 @@ quality, shadows, glow light, bloom, water reflections, TAA), Skin select (64-bi
 as he was or smooth), then Rumble and Dreamcast levels. Entries the renderer or the graphics card cannot do are greyed out; what this build can never
 do is not listed.
 
+Dreamcast levels: copy the folder DCDATA from your own Dreamcast disc into the game folder, switch the
+entry on and start the game again. These games have saves of their own (SaveGame\Dreamcast).
+
 HD textures: a texture pack beside the original as Data\TexturesHD.cnt; the game comes with none.
 
 Gamepad (Xbox layout): A jump, X shoot, Y or LB+RB look, LB/RB and right stick camera, RT strafe,
