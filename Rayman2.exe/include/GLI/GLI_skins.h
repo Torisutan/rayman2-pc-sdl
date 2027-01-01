@@ -20,9 +20,13 @@ struct ISI_tdstColor_;
 long GLI_fn_lGetRaymanSkin(void);
 void GLI_fn_vSetRaymanSkin(long _lSkin);
 
+/* 1: everyone but Rayman is drawn with rounder parts, whatever his skin is; 0 (the default): with the original's */
+long GLI_fn_lGetSmoothNPCs(void);
+void GLI_fn_vSetSmoothNPCs(long _bSmooth);
+
 /**********************************************************************************************/
 /* Name: GLI_fn_vLoadSkinObject */
-/* Goal: Keeps a loaded object that is a part of Rayman, found by its textures' names (a level */
+/* Goal: Keeps a loaded object that is a part of a character, found by its textures' names (a level */
 /*       may have parts of its own, so no table of objects says it). _xSource: its address in */
 /*       the image */
 /**********************************************************************************************/

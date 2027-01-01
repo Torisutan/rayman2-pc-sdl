@@ -26,7 +26,8 @@ Settings and saves: Documents\UbiSoft\Rayman 2. The first start copies the game 
 options and saves there once. An empty file named portable.txt in the game folder keeps them in
 the game folder instead.
 
-Port Options (main menu): the pages Display (High FPS, VSync, FPS limit, Interpolation, Widescreen),
+Port Options (main menu): the pages Display (High FPS, VSync, FPS limit, Interpolation, Widescreen,
+Smooth NPCs),
 Graphics (renderer, HD textures, anisotropy, render scale, anti-aliasing, grass, surface depth), Modern graphics (64-bit, Vulkan: on or off,
 quality, shadows, glow light, bloom, water reflections, TAA), Skin select (64-bit: Rayman
 as he was or smooth), then Rumble and Dreamcast levels. Entries the renderer or the graphics card cannot do are greyed out; what this build can never

@@ -6,6 +6,11 @@ not listed here.
 
 ## Unreleased
 
+- **New: Smooth NPCs** (Port Options, Display; 64-bit version, every renderer; off by default): Ly, Globox and the other friends, people and
+  animals get rounder parts, made from the original's as the game runs. The robots keep their plates, the guardian Axel his crystal arms, Murfy and the bonus fairy their faces;
+  the walking shell and the rocket Rayman rides get a round body. It is apart from Rayman's skin and can be switched during
+  play (unbelievableflavour).
+
 ## v0.10.0 (2027-01-01)
 
 Grass, depth in planks and stones, a smoother Rayman and texture packs, all by unbelievableflavour. All of it is off at first

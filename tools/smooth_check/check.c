@@ -153,7 +153,7 @@ static int fn_iOpenEdges(const GEO_tdstGeometricObject *p_stObject)
 }
 
 /* what holds for every copy */
-static void fn_vCheckCopy(const tdstShape *p_stShape, const GLI_tdstSmoothObject *p_stSmooth)
+static void fn_vCheckCopy(const tdstShape *p_stShape, const GLI_tdstSmoothObject *p_stSmooth, int bSameNormals)
 {
     const GEO_tdstGeometricObject *p_stFrom = &p_stShape->stObject, *p_stTo = &p_stSmooth->stObject;
     int e, f, i, bPoints = 1, bIndices = 1, bUV = 1, bUsed = 1, bSource = 1, bNormals = 1;
@@ -161,7 +161,7 @@ static void fn_vCheckCopy(const tdstShape *p_stShape, const GLI_tdstSmoothObject
 
     M_CHECK(p_stTo->xNbPoints <= GLI_C_lSmoothMaxPoints);
     M_CHECK(memcmp(p_stTo->d_stListOfPoints, p_stFrom->d_stListOfPoints, (size_t)p_stFrom->xNbPoints * sizeof(MTH3D_tdstVector)) == 0);
-    M_CHECK(memcmp(p_stTo->d_stListOfPointsNormals, p_stFrom->d_stListOfPointsNormals, (size_t)p_stFrom->xNbPoints * sizeof(MTH3D_tdstVector)) == 0);
+    M_CHECK(!bSameNormals || memcmp(p_stTo->d_stListOfPointsNormals, p_stFrom->d_stListOfPointsNormals, (size_t)p_stFrom->xNbPoints * sizeof(MTH3D_tdstVector)) == 0);
     for (i = 0; i < p_stTo->xNbPoints; i++)
     {
         const MTH3D_tdstVector *p_stPoint = &p_stTo->d_stListOfPoints[i], *p_stNormal = &p_stTo->d_stListOfPointsNormals[i];
@@ -246,6 +246,36 @@ void GLI_fn_vHwLoadSkin(GEO_tdstGeometricObject *p_stSkin, const unsigned char *
     (void)p_stSkin; (void)d_bOwned; (void)xSource;
 }
 
+/* the frame's morphs, as GLI_hwdrv.c keeps them */
+static struct { const GEO_tdstGeometricObject *p_stMorph; GEO_tdstGeometricObject *p_stStart, *p_stEnd; float xRatio; } gs_a_stMorph[8];
+static int gs_iNbMorphs = 0;
+
+void GLI_fn_vHwSetMorph(GEO_tdstGeometricObject *p_stMorph, GEO_tdstGeometricObject *p_stStart, GEO_tdstGeometricObject *p_stEnd, MTH_tdxReal xRatio,
+                        long bWaiting)
+{
+    (void)bWaiting;
+    M_CHECK(gs_iNbMorphs < 8);
+    gs_a_stMorph[gs_iNbMorphs].p_stMorph = p_stMorph;
+    gs_a_stMorph[gs_iNbMorphs].p_stStart = p_stStart;
+    gs_a_stMorph[gs_iNbMorphs].p_stEnd = p_stEnd;
+    gs_a_stMorph[gs_iNbMorphs++].xRatio = xRatio;
+}
+
+long GLI_fn_bHwGetMorph(const GEO_tdstGeometricObject *p_stMorph, GEO_tdstGeometricObject **p_p_stStart, GEO_tdstGeometricObject **p_p_stEnd,
+                        MTH_tdxReal *p_xRatio)
+{
+    int i;
+
+    for (i = 0; i < gs_iNbMorphs && gs_a_stMorph[i].p_stMorph != p_stMorph; i++)
+        ;
+    if (i == gs_iNbMorphs)
+        return 0;
+    *p_p_stStart = gs_a_stMorph[i].p_stStart;
+    *p_p_stEnd = gs_a_stMorph[i].p_stEnd;
+    *p_xRatio = gs_a_stMorph[i].xRatio;
+    return 1;
+}
+
 /* what fopen is in the game */
 FILE *LDR_fn_p_stOpenFile(const char *szName, const char *szMode)
 {
@@ -253,7 +283,210 @@ FILE *LDR_fn_p_stOpenFile(const char *szName, const char *szMode)
     return NULL;
 }
 
-/* 1: the object of one texture is known as a part of Rayman */
+/* how far the points of the copy's face iFace, of iPieces, are outside of the original's flat one, at most */
+static float fn_xFaceRise(const tdstShape *p_stShape, const GLI_tdstSmoothObject *p_stSmooth, int iFace, int iPieces)
+{
+    const ACP_tdxIndex *a3_xCorner = p_stShape->a_a_stFace[0][iFace].a3_xIndex;
+    const GEO_tdstElementIndexedTriangles *p_stElement = p_stSmooth->stObject.d_stListOfElements[0];
+    const MTH3D_tdstVector *p_stA = &p_stShape->a_stPoint[a3_xCorner[0]], *p_stB = &p_stShape->a_stPoint[a3_xCorner[1]], *p_stC = &p_stShape->a_stPoint[a3_xCorner[2]];
+    float ux = p_stB->xX - p_stA->xX, uy = p_stB->xY - p_stA->xY, uz = p_stB->xZ - p_stA->xZ;
+    float vx = p_stC->xX - p_stA->xX, vy = p_stC->xY - p_stA->xY, vz = p_stC->xZ - p_stA->xZ;
+    float nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = sqrtf(nx * nx + ny * ny + nz * nz), xMost = 0.0f;
+    int i;
+
+    for (i = 3 * iFace * iPieces; i < 3 * (iFace + 1) * iPieces; i++)
+    {
+        const MTH3D_tdstVector *p = &p_stSmooth->stObject.d_stListOfPoints[p_stElement->d_stListOfFacesTripled[i / 3].a3_xIndex[i % 3]];
+
+        xMost = fmaxf(xMost, fabsf(((p->xX - p_stA->xX) * nx + (p->xY - p_stA->xY) * ny + (p->xZ - p_stA->xZ) * nz) / l));
+    }
+    return xMost;
+}
+
+/* a small sheet close above a face of a ball: the face does not rise over it when it is asked to, the others do as before */
+static void fn_vCheckInSight(tdstShape *p_stShape)
+{
+    static const unsigned char s_a_ucInSight[2] = { 0, GLI_C_ucSmoothInSight }, s_a_ucKept[2] = { 0, GLI_C_ucSmoothKeep | GLI_C_ucSmoothInSight };
+    const unsigned char *a3_d_ucHow[3] = { NULL, s_a_ucInSight, s_a_ucKept };
+    const int iFace = 12;
+    int iHow, i, k;
+
+    for (iHow = 0; iHow < 3; iHow++)
+    {
+        GLI_tdstSmoothObject *p_stSmooth;
+        MTH3D_tdstVector a3_stCorner[3], stMiddle = { 0.0f, 0.0f, 0.0f };
+        int a3_iNew[3];
+
+        fn_vBall(p_stShape, 8, 5, 0, 1);
+        p_stShape->stObject.xNbElements = 2;
+        p_stShape->a_xType[1] = GEO_C_xElementIndexedTriangles;
+        p_stShape->a_p_vElement[1] = &p_stShape->a_stElement[1];
+        p_stShape->a_stElement[1].d_stListOfFacesTripled = p_stShape->a_stElement[1].d_stListOfFacesTripledIndexUV = p_stShape->a_a_stFace[1];
+        p_stShape->a_stElement[1].d_stListOfElementUV = p_stShape->a_stUV;
+        for (i = 0; i < 3; i++)
+        {
+            a3_stCorner[i] = p_stShape->a_stPoint[p_stShape->a_a_stFace[0][iFace].a3_xIndex[i]];
+            stMiddle.xX += a3_stCorner[i].xX / 3.0f; stMiddle.xY += a3_stCorner[i].xY / 3.0f; stMiddle.xZ += a3_stCorner[i].xZ / 3.0f;
+        }
+        for (i = 0; i < 3; i++)
+        {
+            /* 0.3 of the face's size, 0.02 further out */
+            float l = sqrtf(stMiddle.xX * stMiddle.xX + stMiddle.xY * stMiddle.xY + stMiddle.xZ * stMiddle.xZ), s = 0.7f + 0.02f / l;
+
+            a3_iNew[i] = fn_iPoint(p_stShape, 0.3f * a3_stCorner[i].xX + s * stMiddle.xX, 0.3f * a3_stCorner[i].xY + s * stMiddle.xY,
+                                   0.3f * a3_stCorner[i].xZ + s * stMiddle.xZ, stMiddle.xX / l, stMiddle.xY / l, stMiddle.xZ / l);
+        }
+        fn_vFace(p_stShape, 1, a3_iNew[0], a3_iNew[1], a3_iNew[2]);
+        fn_vEnd(p_stShape);
+        p_stSmooth = GLI_fn_p_stMakeSmoothObject(&p_stShape->stObject, a3_d_ucHow[iHow], GLI_C_lSmoothSegments, 0.0f);
+        M_CHECK(p_stSmooth != NULL);
+        if (p_stSmooth == NULL)
+            continue;
+        fn_vCheckCopy(p_stShape, p_stSmooth, 1);
+        k = (int)(p_stSmooth->lSegments * p_stSmooth->lSegments);
+        if (iHow == 0)
+            M_CHECK(fn_xFaceRise(p_stShape, p_stSmooth, iFace, k) > 0.03f);
+        else
+            M_CHECK(fn_xFaceRise(p_stShape, p_stSmooth, iFace, k) < 1e-5f);
+        M_CHECK(fn_xFaceRise(p_stShape, p_stSmooth, iFace + 8, k) > 0.03f);     /* a face that does not touch it */
+        M_CHECK(p_stSmooth->d_bOwned[p_stSmooth->stObject.xNbElements - 1] == (iHow != 2));
+        GLI_fn_vFreeSmoothObject(p_stSmooth);
+    }
+}
+
+/* a flat sheet with one normal, and not its own (a pirate's buckle): there is nothing round to it */
+static void fn_vCheckSheet(tdstShape *p_stShape)
+{
+    int iNear;
+
+    for (iNear = 0; iNear < 2; iNear++)
+    {
+        GLI_tdstSmoothObject *p_stSmooth;
+
+        fn_vStart(p_stShape, 1);
+        p_stShape->stObject.xBoudingSphereRadius = 1.0f;
+        fn_iPoint(p_stShape, -0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+        fn_iPoint(p_stShape, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+        fn_iPoint(p_stShape, 0.0f, 0.6f, 0.3f, 0.0f, 0.0f, 1.0f);
+        fn_vFace(p_stShape, 0, 0, 1, 2);
+        fn_vEnd(p_stShape);
+        p_stSmooth = GLI_fn_p_stMakeSmoothObject(&p_stShape->stObject, NULL, GLI_C_lSmoothSegments, iNear ? 0.01f : 0.0f);
+        M_CHECK((p_stSmooth == NULL) == (iNear == 1));
+        GLI_fn_vFreeSmoothObject(p_stSmooth);
+    }
+}
+
+/* a shut mouth: two lips whose edges are 0.004 from each other, turned to different sides. The gap in the middle of the edge */
+static float fn_xMouthGap(tdstShape *p_stShape, float xNear)
+{
+    GLI_tdstSmoothObject *p_stSmooth;
+    MTH3D_tdstVector a2_stMiddle[2];
+    float s;
+    int i, j;
+
+    fn_vStart(p_stShape, 1);
+    p_stShape->stObject.xBoudingSphereRadius = 1.0f;
+    for (i = 0; i < 2; i++)
+    {
+        s = i ? 1.0f : -1.0f;
+        fn_iPoint(p_stShape, -0.5f, 0.0f, 0.002f * s, -0.5f, 0.55f, 0.669f * s);
+        fn_iPoint(p_stShape, 0.5f, 0.0f, 0.002f * s, 0.5f, 0.55f, 0.669f * s);
+        fn_iPoint(p_stShape, 0.0f, -0.5f, 0.8f * s, 0.0f, 0.0f, s);
+    }
+    fn_vFace(p_stShape, 0, 0, 1, 2);
+    fn_vFace(p_stShape, 0, 3, 5, 4);
+    fn_vEnd(p_stShape);
+    p_stSmooth = GLI_fn_p_stMakeSmoothObject(&p_stShape->stObject, NULL, GLI_C_lSmoothSegments, xNear);
+    M_CHECK(p_stSmooth != NULL);
+    if (p_stSmooth == NULL)
+        return 0.0f;
+    fn_vCheckCopy(p_stShape, p_stSmooth, 1);
+    memset(a2_stMiddle, 0, sizeof(a2_stMiddle));
+    for (i = 0; i < p_stSmooth->stObject.xNbPoints; i++)
+    {
+        const GLI_tdstSmoothSource *p_stSource = &p_stSmooth->d_stSource[i];
+
+        for (j = 0; j < 2; j++)
+        {
+            if (p_stSource->a3_xWeight[0] == 0.5f && p_stSource->a3_xWeight[1] == 0.5f && p_stSource->a3_xPoint[0] + p_stSource->a3_xPoint[1] == 6 * j + 1)
+                a2_stMiddle[j] = p_stSmooth->stObject.d_stListOfPoints[i];
+        }
+    }
+    GLI_fn_vFreeSmoothObject(p_stSmooth);
+    return sqrtf(powf(a2_stMiddle[0].xX - a2_stMiddle[1].xX, 2.0f) + powf(a2_stMiddle[0].xY - a2_stMiddle[1].xY, 2.0f)
+                 + powf(a2_stMiddle[0].xZ - a2_stMiddle[1].xZ, 2.0f));
+}
+
+/* 1: the object of one texture is drawn rounder, with the switches as they are */
+/* the shell of the walking ones: six sides, a flat tail, a nose; _xBelly moves a point of its thickest ring */
+static void fn_vShell(tdstShape *_p_stShape, float _xBelly)
+{
+    int iRing, i;
+
+    fn_vStart(_p_stShape, 2);
+    for (iRing = 0; iRing < 3; iRing++)
+    {
+        for (i = 0; i < 6; i++)
+        {
+            float a = (float)i * 1.04719755f + 0.3f, r = iRing == 1 ? 0.6f : 0.25f;
+
+            fn_iPoint(_p_stShape, r * cosf(a) + (iRing == 1 && i == 2 ? _xBelly : 0.0f), r * sinf(a), iRing == 1 ? 0.65f : -0.56f,
+                      iRing == 2 ? 0 : cosf(a), iRing == 2 ? 0 : sinf(a), iRing == 2 ? -1.0f : 0.1f);
+        }
+    }
+    fn_iPoint(_p_stShape, 0, 0, 1.3f, 0, 0, 1);
+    for (i = 0; i < 6; i++)
+    {
+        int n = (i + 1) % 6;
+
+        fn_vFace(_p_stShape, 0, i, n, 6 + n);
+        fn_vFace(_p_stShape, 0, i, 6 + n, 6 + i);
+        fn_vFace(_p_stShape, 0, 6 + i, 6 + n, 18);
+        if (i > 0 && i < 5)
+            fn_vFace(_p_stShape, 1, 12, 12 + n, 12 + i);
+    }
+    fn_vEnd(_p_stShape);
+}
+
+static void fn_vCheckShell(tdstShape *_p_stShape)
+{
+    GLI_tdstSmoothObject *p_stSmooth;
+    int i, iOff = 0, iBadNormal = 0, iFold = 0;
+
+    fn_vShell(_p_stShape, 0.0f);
+    M_CHECK(fn_iOpenEdges(&_p_stShape->stObject) == 0);
+    p_stSmooth = GLI_fn_p_stMakeShellObject(&_p_stShape->stObject, GLI_C_lShellSegments);
+    M_CHECK(p_stSmooth != NULL);
+    if (p_stSmooth != NULL)
+    {
+        fn_vCheckCopy(_p_stShape, p_stSmooth, 0);
+        M_CHECK(fn_iOpenEdges(&p_stSmooth->stObject) == 0);
+        for (i = 0; i < p_stSmooth->stObject.xNbPoints; i++)
+        {
+            MTH3D_tdstVector p = p_stSmooth->stObject.d_stListOfPoints[i], n = p_stSmooth->stObject.d_stListOfPointsNormals[i];
+            float r = sqrtf(p.xX * p.xX + p.xY * p.xY);
+            float s = p.xZ > 0.65f ? (p.xZ - 0.65f) / 0.65f : (0.65f - p.xZ) / 1.21f;
+            float want = p.xZ > 0.65f ? 0.6f * (1.0f - powf(s, 1.45f)) : 0.6f - 0.35f * powf(s, 1.8f);
+
+            if (n.xZ < -0.999f)
+                continue;
+            iOff += fabsf(r - want) > 1e-3f;                            /* round: one radius at one place along it */
+            iBadNormal += fabsf(n.xX * n.xX + n.xY * n.xY + n.xZ * n.xZ - 1.0f) > 1e-3f || (r > 0.01f && n.xX * p.xX + n.xY * p.xY <= 0.0f);
+            iFold += fabsf(p.xZ - 0.65f) < 1e-4f && fabsf(n.xZ) > 1e-2f;
+        }
+        M_CHECK(iOff == 0);
+        M_CHECK(iBadNormal == 0);
+        M_CHECK(iFold == 0);
+    }
+    GLI_fn_vFreeSmoothObject(p_stSmooth);
+    /* not a shell: a ring that is no ring, a ball, nothing */
+    fn_vShell(_p_stShape, 0.2f);
+    M_CHECK(GLI_fn_p_stMakeShellObject(&_p_stShape->stObject, GLI_C_lShellSegments) == NULL);
+    fn_vBall(_p_stShape, 10, 6, 1, 1);
+    M_CHECK(GLI_fn_p_stMakeShellObject(&_p_stShape->stObject, GLI_C_lShellSegments) == NULL);
+    M_CHECK(GLI_fn_p_stMakeShellObject(NULL, GLI_C_lShellSegments) == NULL);
+}
+
 static int fn_iIsPart(tdstShape *p_stShape, GLI_tdstTexture *p_stTexture, const char *szName)
 {
     GEO_tdstGeometricObject *p_stSkin;
@@ -263,6 +496,147 @@ static int fn_iIsPart(tdstShape *p_stShape, GLI_tdstTexture *p_stTexture, const 
     p_stSkin = GLI_fn_p_stGetSkin(&p_stShape->stObject);
     GLI_fn_vForgetSkinRange(0x1000, 0x10);
     return p_stSkin != &p_stShape->stObject;
+}
+
+/* a flat roof of eight sides, open below: with the rim asked for its outline is a circle's, and a square's corners stay */
+static void fn_vCheckRim(tdstShape *_p_stShape)
+{
+    static const unsigned char s_a_ucRim[1] = { GLI_C_ucSmoothRim };
+    GLI_tdstSmoothObject *p_stSmooth;
+    int iSides, iRim, i;
+
+    for (iSides = 4; iSides <= 8; iSides += 4)
+    {
+        for (iRim = 0; iRim < 2; iRim++)
+        {
+            float xNearest = 2.0f;
+
+            fn_vStart(_p_stShape, 1);
+            fn_iPoint(_p_stShape, 0, 0, 0.5f, 0, 0, 1);
+            for (i = 0; i < iSides; i++)
+            {
+                float xAngle = 6.2831853f * (float)i / (float)iSides;
+
+                fn_iPoint(_p_stShape, cosf(xAngle), sinf(xAngle), 0, 0.6f * cosf(xAngle), 0.6f * sinf(xAngle), 0.8f);
+            }
+            for (i = 0; i < iSides; i++)
+                fn_vFace(_p_stShape, 0, 0, 1 + i, 1 + (i + 1) % iSides);
+            fn_vEnd(_p_stShape);
+            p_stSmooth = GLI_fn_p_stMakeSmoothObject(&_p_stShape->stObject, iRim ? s_a_ucRim : NULL, GLI_C_lSmoothSegments, 0.01f);
+            M_CHECK(p_stSmooth != NULL);
+            if (p_stSmooth == NULL)
+                continue;
+            fn_vCheckCopy(_p_stShape, p_stSmooth, 1);
+            for (i = 1 + iSides; i < p_stSmooth->stObject.xNbPoints; i++)
+            {
+                const GLI_tdstSmoothSource *p_stSource = &p_stSmooth->d_stSource[i];
+                const MTH3D_tdstVector *p = &p_stSmooth->stObject.d_stListOfPoints[i];
+
+                if (p_stSource->a3_xWeight[2] == 0.0f && p_stSource->a3_xPoint[0] != 0 && p_stSource->a3_xPoint[1] != 0)
+                    xNearest = fminf(xNearest, sqrtf(p->xX * p->xX + p->xY * p->xY));
+            }
+            if (iSides == 8)
+                M_CHECK(iRim ? xNearest > 0.97f && xNearest < 1.01f : xNearest < 0.95f);
+            else
+                M_CHECK(xNearest < 0.8f);
+            GLI_fn_vFreeSmoothObject(p_stSmooth);
+        }
+    }
+}
+
+/* the robots and a few others keep the original's parts, whatever the case of the name */
+static void fn_vCheckKept(tdstShape *_p_stShape, GLI_tdstTexture *_p_stTexture)
+{
+    static const char *const a_szKept[] =
+    {
+        "piratesbire_corp01txynz", "pir_gorille_corp_dos", "big_pirat_torse", "smallpichapeau1", "smallpimeche_nz", "tallpi_cou3_txy", "rhop_corps06",
+        "freddox_corp01txy", "petigalion_reac01", "newsbire_torse2", "sbire_paraaa_corde1_txynz", "perceuse3_txy", "mach_canon_canon", "tonneau_metal", "crochet_doree", "chaise_dossier", "Rhop_Tete",
+        "gardeo_rubi2txy", "gardeo_avbras02txy", "gardeo_maintxy", "murpy_tete", "ludiv_cheveux3_nz", "popolopoi2_nz", "fransceco_ailes_nz", "fransceco_queue_nz"
+    };
+    char szName[128];
+    size_t i;
+
+    for (i = 0; i < sizeof(a_szKept) / sizeof(a_szKept[0]); i++)
+    {
+        snprintf(szName, sizeof(szName), "textures_personnages\\divers\\%s.tga", a_szKept[i]);
+        M_CHECK(!fn_iIsPart(_p_stShape, _p_stTexture, szName));
+    }
+    /* of these two only that */
+    M_CHECK(fn_iIsPart(_p_stShape, _p_stTexture, "textures_personnages\\divers\\gardeo_corps3txy.tga"));
+    M_CHECK(fn_iIsPart(_p_stShape, _p_stTexture, "textures_personnages\\divers\\murpy_moufle_nz.tga"));
+}
+
+/* a part that is morphed into another: the copy between them gets a skin between theirs */
+static void fn_vCheckMorph(GLI_tdstTexture *_p_stTexture, GLI_tdstMaterial *_p_stMaterial)
+{
+    static tdstShape s_a_stShape[2], s_a_stCopy[2], s_stThird;
+    GEO_tdstGeometricObject *p_stStart = &s_a_stShape[0].stObject, *p_stEnd = &s_a_stShape[1].stObject, *p_stCopy = &s_a_stCopy[0].stObject;
+    GEO_tdstGeometricObject *p_stOther = &s_a_stCopy[1].stObject, *p_stSkin, *p_stSecond, *p_stSmooth;
+    int i, iWrong;
+
+    for (i = 0; i < 2; i++)
+    {
+        fn_vBall(&s_a_stShape[i], 10, 6, 1, 1);
+        fn_vBall(&s_a_stCopy[i], 10, 6, 1, 1);
+        s_a_stShape[i].a_stElement[0].hMaterial = (void *)_p_stMaterial;
+    }
+    for (i = 0; i < p_stEnd->xNbPoints; i++)
+        s_a_stShape[1].a_stPoint[i].xX += 1.0f;             /* the end is the start one place further */
+    /* and it lists its first triangle from another corner */
+    i = s_a_stShape[1].a_a_stFace[0][0].a3_xIndex[0];
+    s_a_stShape[1].a_a_stFace[0][0].a3_xIndex[0] = s_a_stShape[1].a_a_stFace[0][0].a3_xIndex[1];
+    s_a_stShape[1].a_a_stFace[0][0].a3_xIndex[1] = s_a_stShape[1].a_a_stFace[0][0].a3_xIndex[2];
+    s_a_stShape[1].a_a_stFace[0][0].a3_xIndex[2] = (ACP_tdxIndex)i;
+
+    strcpy(_p_stTexture->szFileName, "textures_personnages\\divers\\baleine_corps.tga");
+    GLI_fn_vLoadSkinObject(p_stStart, 0x1000);
+    GLI_fn_vLoadSkinObject(p_stEnd, 0x3000);
+    M_CHECK(GLI_fn_p_stGetSkin(p_stCopy) == p_stCopy);      /* no morph yet */
+    gs_iNbMorphs = 0;
+    GLI_fn_vHwSetMorph(p_stCopy, p_stStart, p_stEnd, 0.25f, 0);
+    GLI_fn_vHwSetMorph(p_stOther, p_stStart, p_stEnd, 0.5f, 0);
+    p_stSmooth = GLI_fn_p_stGetSkin(p_stStart);
+    p_stSkin = GLI_fn_p_stGetSkin(p_stCopy);
+    M_CHECK(p_stSkin != p_stCopy && p_stSkin != p_stSmooth && GLI_fn_p_stGetSkinned(p_stSkin) == p_stCopy);
+    M_CHECK(p_stSkin->xNbPoints == p_stSmooth->xNbPoints && p_stSkin->xNbElements == p_stSmooth->xNbElements);
+    M_CHECK(p_stSkin->d_stListOfElements[0] != p_stSmooth->d_stListOfElements[0]);      /* a GPU twin of its own */
+    for (i = iWrong = 0; i < p_stSkin->xNbPoints; i++)
+        iWrong += fabsf(p_stSkin->d_stListOfPoints[i].xX - p_stSmooth->d_stListOfPoints[i].xX - 0.25f) > 1e-4f
+                  || fabsf(p_stSkin->d_stListOfPoints[i].xZ - p_stSmooth->d_stListOfPoints[i].xZ) > 1e-4f;
+    M_CHECK(iWrong == 0);
+    M_CHECK(fn_iOpenEdges(p_stSkin) == 0);
+    /* the renderer draws it from its two ends, told once a frame */
+    M_CHECK(gs_iNbMorphs == 3 && gs_a_stMorph[2].p_stMorph == p_stSkin && gs_a_stMorph[2].p_stStart == p_stSmooth && gs_a_stMorph[2].xRatio == 0.25f);
+    M_CHECK(GLI_fn_p_stGetSkin(p_stCopy) == p_stSkin && gs_iNbMorphs == 3);
+    p_stSecond = GLI_fn_p_stGetSkin(p_stOther);             /* two at the same time */
+    M_CHECK(p_stSecond != p_stSkin && p_stSecond != p_stOther && fabsf(p_stSecond->d_stListOfPoints[0].xX - 0.5f) < 1e-4f);
+    /* the next frame: the other copy is no more, a new one takes its skin */
+    gs_iNbMorphs = 0;
+    GLI_fn_vHwSetMorph(p_stCopy, p_stStart, p_stEnd, 0.75f, 0);
+    M_CHECK(GLI_fn_p_stGetSkin(p_stCopy) == p_stSkin && fabsf(p_stSkin->d_stListOfPoints[0].xX - 0.75f) < 1e-4f);
+    fn_vBall(&s_stThird, 10, 6, 1, 1);
+    GLI_fn_vHwSetMorph(&s_stThird.stObject, p_stStart, p_stEnd, 0.5f, 0);
+    M_CHECK(GLI_fn_p_stGetSkin(&s_stThird.stObject) == p_stSecond && GLI_fn_p_stGetSkinned(p_stSecond) == &s_stThird.stObject);
+    GLI_fn_vSetSmoothNPCs(0);
+    GLI_fn_vSetRaymanSkin(GLI_C_lSkinSmooth);
+    M_CHECK(GLI_fn_p_stGetSkin(p_stCopy) == p_stCopy);
+    GLI_fn_vSetRaymanSkin(GLI_C_lSkinOriginal);
+    GLI_fn_vSetSmoothNPCs(1);
+    /* the end's block is freed, then the start's */
+    GLI_fn_vForgetSkinRange(0x3000, 0x10);
+    M_CHECK(GLI_fn_p_stGetSkin(p_stCopy) == p_stCopy);
+    GLI_fn_vForgetSkinRange(0x1000, 0x10);
+    M_CHECK(GLI_fn_p_stGetSkinned(p_stStart) == p_stStart);
+
+    /* Rayman's morphs are the original's */
+    strcpy(_p_stTexture->szFileName, "textures_personnages\\divers\\ray_rt_corp02.tga");
+    GLI_fn_vLoadSkinObject(p_stStart, 0x1000);
+    GLI_fn_vLoadSkinObject(p_stEnd, 0x1004);
+    GLI_fn_vSetRaymanSkin(GLI_C_lSkinSmooth);
+    M_CHECK(GLI_fn_p_stGetSkin(p_stCopy) == p_stCopy);
+    GLI_fn_vSetRaymanSkin(GLI_C_lSkinOriginal);
+    GLI_fn_vForgetSkinRange(0x1000, 0x10);
+    gs_iNbMorphs = 0;
 }
 
 static void fn_vCheckSkins(tdstShape *p_stShape)
@@ -278,6 +652,46 @@ static void fn_vCheckSkins(tdstShape *p_stShape)
     M_CHECK(fn_iIsPart(p_stShape, &s_stTexture, "textures_personnages\\divers\\ray_rt_corp02.tga"));
     M_CHECK(!fn_iIsPart(p_stShape, &s_stTexture, "textures_personnages\\divers\\ray_pirapetitete3.tga"));
     M_CHECK(!fn_iIsPart(p_stShape, &s_stTexture, "textures_objets\\divers\\ray_ico_vie.tga"));
+
+    /* everyone else has a switch of their own */
+    M_CHECK(!fn_iIsPart(p_stShape, &s_stTexture, "textures_personnages\\divers\\globo_peau_txy.tga"));
+    M_CHECK(GLI_fn_lGetSmoothNPCs() == 0);
+    GLI_fn_vSetSmoothNPCs(1);
+    M_CHECK(GLI_fn_lGetSmoothNPCs() == 1);
+    M_CHECK(fn_iIsPart(p_stShape, &s_stTexture, "textures_personnages\\divers\\ray_rt_corp02.tga"));
+    M_CHECK(fn_iIsPart(p_stShape, &s_stTexture, "textures_personnages\\divers\\globo_peau_txy.tga"));
+    GLI_fn_vSetRaymanSkin(GLI_C_lSkinOriginal);
+    M_CHECK(!fn_iIsPart(p_stShape, &s_stTexture, "textures_personnages\\divers\\ray_rt_corp02.tga"));
+    M_CHECK(fn_iIsPart(p_stShape, &s_stTexture, "textures_personnages\\divers\\globo_peau_txy.tga"));
+    M_CHECK(fn_iIsPart(p_stShape, &s_stTexture, "Textures_Personnages\\Divers\\ray_pirapetitete3.tga"));
+    M_CHECK(!fn_iIsPart(p_stShape, &s_stTexture, "textures_objets\\divers\\ray_ico_vie.tga"));
+    fn_vCheckKept(p_stShape, &s_stTexture);
+    fn_vCheckMorph(&s_stTexture, &s_stMaterial);
+    /* the walking and the flying shell are turned round; what has their texture and another shape is made as the others */
+    M_CHECK(fn_iIsPart(p_stShape, &s_stTexture, "textures_metaux\\obus4.tga"));
+    fn_vShell(p_stShape, 0.0f);
+    p_stShape->a_stElement[0].hMaterial = (void *)&s_stMaterial;
+    M_CHECK(fn_iIsPart(p_stShape, &s_stTexture, "textures_metaux\\obus4.tga"));
+    M_CHECK(fn_iIsPart(p_stShape, &s_stTexture, "Textures_Metaux\\obus_fly.tga"));
+    GLI_fn_vSetSmoothNPCs(0);
+    M_CHECK(!fn_iIsPart(p_stShape, &s_stTexture, "textures_metaux\\obus4.tga"));
+    GLI_fn_vSetSmoothNPCs(1);
+    fn_vBall(p_stShape, 10, 6, 1, 1);
+    p_stShape->a_stElement[0].hMaterial = (void *)&s_stMaterial;
+    M_CHECK(fn_iIsPart(p_stShape, &s_stTexture, "textures_personnages\\divers\\pira_peau05.tga"));
+    M_CHECK(!fn_iIsPart(p_stShape, &s_stTexture, "textures_foret\\arbre.tga"));
+    /* switched while a part is there, as the menu does */
+    strcpy(s_stTexture.szFileName, "textures_personnages\\divers\\fee_torse.tga");
+    GLI_fn_vLoadSkinObject(p_stObject, 0x1000);
+    p_stSkin = GLI_fn_p_stGetSkin(p_stObject);
+    M_CHECK(p_stSkin != p_stObject && GLI_fn_p_stGetSkinned(p_stSkin) == p_stObject);
+    GLI_fn_vSetSmoothNPCs(0);
+    M_CHECK(GLI_fn_p_stGetSkin(p_stObject) == p_stObject);
+    GLI_fn_vSetSmoothNPCs(1);
+    M_CHECK(GLI_fn_p_stGetSkin(p_stObject) == p_stSkin);
+    GLI_fn_vForgetSkinRange(0x1000, 0x10);
+    GLI_fn_vSetSmoothNPCs(0);
+    GLI_fn_vSetRaymanSkin(GLI_C_lSkinSmooth);
 
     strcpy(s_stTexture.szFileName, "textures_personnages\\divers\\ray_rt_corp02.tga");
     GLI_fn_vLoadSkinObject(p_stObject, 0x1000);
@@ -305,11 +719,11 @@ int main(void)
     {
         fn_vBall(&s_stShape, 10, 6, i, 1);
         M_CHECK(fn_iOpenEdges(&s_stShape.stObject) == 0);
-        p_stSmooth = GLI_fn_p_stMakeSmoothObject(&s_stShape.stObject, NULL, GLI_C_lSmoothSegments);
+        p_stSmooth = GLI_fn_p_stMakeSmoothObject(&s_stShape.stObject, NULL, GLI_C_lSmoothSegments, 0.0f);
         M_CHECK(p_stSmooth != NULL);
         if (p_stSmooth == NULL)
             continue;
-        fn_vCheckCopy(&s_stShape, p_stSmooth);
+        fn_vCheckCopy(&s_stShape, p_stSmooth, 1);
         M_CHECK(p_stSmooth->lNbTrianglesBefore == 100 && p_stSmooth->lNbTriangles == 1600 && p_stSmooth->lSegments == 4);
         M_CHECK(p_stSmooth->stObject.xNbElements == 3);     /* 48 + 48 + 4 faces */
         M_CHECK(fn_iOpenEdges(&p_stSmooth->stObject) == 0);
@@ -319,24 +733,24 @@ int main(void)
 
     /* too many points for 16: fewer pieces, still closed */
     fn_vBall(&s_stShape, 20, 12, 0, 2);
-    p_stSmooth = GLI_fn_p_stMakeSmoothObject(&s_stShape.stObject, NULL, GLI_C_lSmoothSegments);
+    p_stSmooth = GLI_fn_p_stMakeSmoothObject(&s_stShape.stObject, NULL, GLI_C_lSmoothSegments, 0.0f);
     M_CHECK(p_stSmooth != NULL && p_stSmooth->lSegments == 3);
     if (p_stSmooth != NULL)
     {
-        fn_vCheckCopy(&s_stShape, p_stSmooth);
+        fn_vCheckCopy(&s_stShape, p_stSmooth, 1);
         M_CHECK(fn_iOpenEdges(&p_stSmooth->stObject) == 0);
     }
     GLI_fn_vFreeSmoothObject(p_stSmooth);
 
     /* an element that is kept is the original's own */
     fn_vBall(&s_stShape, 8, 5, 0, 2);
-    p_stSmooth = GLI_fn_p_stMakeSmoothObject(&s_stShape.stObject, s_a_bKeepSecond, GLI_C_lSmoothSegments);
+    p_stSmooth = GLI_fn_p_stMakeSmoothObject(&s_stShape.stObject, s_a_bKeepSecond, GLI_C_lSmoothSegments, 0.0f);
     M_CHECK(p_stSmooth != NULL);
     if (p_stSmooth != NULL)
     {
         int iLast = p_stSmooth->stObject.xNbElements - 1;
 
-        fn_vCheckCopy(&s_stShape, p_stSmooth);
+        fn_vCheckCopy(&s_stShape, p_stSmooth, 1);
         M_CHECK(p_stSmooth->stObject.d_stListOfElements[iLast] == &s_stShape.a_stElement[1] && !p_stSmooth->d_bOwned[iLast]);
         /* the border of the cut half lies on the kept half's straight edges */
         for (i = s_stShape.stObject.xNbPoints, j = 0; i < p_stSmooth->stObject.xNbPoints; i++)
@@ -375,11 +789,11 @@ int main(void)
     }
     fn_vEnd(&s_stShape);
     M_CHECK(fn_iOpenEdges(&s_stShape.stObject) == 0);
-    p_stSmooth = GLI_fn_p_stMakeSmoothObject(&s_stShape.stObject, NULL, GLI_C_lSmoothSegments);
+    p_stSmooth = GLI_fn_p_stMakeSmoothObject(&s_stShape.stObject, NULL, GLI_C_lSmoothSegments, 0.0f);
     M_CHECK(p_stSmooth != NULL);
     if (p_stSmooth != NULL)
     {
-        fn_vCheckCopy(&s_stShape, p_stSmooth);
+        fn_vCheckCopy(&s_stShape, p_stSmooth, 1);
         M_CHECK(fn_iOpenEdges(&p_stSmooth->stObject) == 0);
     }
     GLI_fn_vFreeSmoothObject(p_stSmooth);
@@ -397,13 +811,19 @@ int main(void)
     fn_vFace(&s_stShape, 0, 0, 2, 1);
     fn_vFace(&s_stShape, 0, 3, 4, 5);
     fn_vEnd(&s_stShape);
-    M_CHECK(GLI_fn_p_stMakeSmoothObject(&s_stShape.stObject, NULL, GLI_C_lSmoothSegments) == NULL);
+    M_CHECK(GLI_fn_p_stMakeSmoothObject(&s_stShape.stObject, NULL, GLI_C_lSmoothSegments, 0.0f) == NULL);
     s_stShape.a_a_stFace[0][0].a3_xIndex[1] = 99;       /* a point that is not there */
-    M_CHECK(GLI_fn_p_stMakeSmoothObject(&s_stShape.stObject, NULL, GLI_C_lSmoothSegments) == NULL);
-    M_CHECK(GLI_fn_p_stMakeSmoothObject(NULL, NULL, GLI_C_lSmoothSegments) == NULL);
+    M_CHECK(GLI_fn_p_stMakeSmoothObject(&s_stShape.stObject, NULL, GLI_C_lSmoothSegments, 0.0f) == NULL);
+    M_CHECK(GLI_fn_p_stMakeSmoothObject(NULL, NULL, GLI_C_lSmoothSegments, 0.0f) == NULL);
     fn_vBall(&s_stShape, 40, 40, 0, 1);                 /* 1640 points, 3120 triangles */
-    M_CHECK(GLI_fn_p_stMakeSmoothObject(&s_stShape.stObject, NULL, GLI_C_lSmoothSegments) == NULL);
+    M_CHECK(GLI_fn_p_stMakeSmoothObject(&s_stShape.stObject, NULL, GLI_C_lSmoothSegments, 0.0f) == NULL);
 
+    fn_vCheckInSight(&s_stShape);
+    fn_vCheckSheet(&s_stShape);
+    M_CHECK(fn_xMouthGap(&s_stShape, 0.0f) > 0.05f);
+    M_CHECK(fn_xMouthGap(&s_stShape, 0.01f) < 0.005f);
+    fn_vCheckShell(&s_stShape);
+    fn_vCheckRim(&s_stShape);
     fn_vCheckSkins(&s_stShape);
 
     printf("smooth_check: %d checks, %d failed\n", gs_iChecks, gs_iFailed);

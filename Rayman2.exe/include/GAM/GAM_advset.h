@@ -43,7 +43,8 @@
 #define GAM_C_hGraphicsRenderer             19031   /* "Renderer" with its value (GLI/Specif/GLI_Drivers.h) */
 #define GAM_C_hRaymanSkin                   19033   /* "Skin" with its value (GAM/GAM_characters.c) */
 #define GAM_C_hSkinTitle                    19034   /* "Skin select", Port Options entry and page title */
-#define GAM_C_lNbAdvancedSettingsTexts      35
+#define GAM_C_hSmoothNPCs                   19036   /* "Smooth NPCs" with its value */
+#define GAM_C_lNbAdvancedSettingsTexts      37
 
 /* ubi.ini key beside the original's Language, in its section: 0 or 1 */
 #define GAM_C_szIniDreamcastLevels          "DreamcastLevels"
@@ -84,6 +85,8 @@ extern void GAM_fn_vReadTextureSettings(void);
 
 /* ubi.ini key in the same section: what Rayman is drawn as (64-bit), "original" (default) or "smooth" (his parts rounder) */
 #define GAM_C_szIniRaymanSkin               "RaymanSkin"
+/* ubi.ini key in the same section: 1 all characters but Rayman are drawn with rounder parts (64-bit), 0 (default) not */
+#define GAM_C_szIniSmoothNPCs               "SmoothNPCs"
 
 #ifdef RAYMAN2_WIDE_LEVELS
 /* The skin page, for the screen shown in its place (GAM/GAM_skinscreen.c): its title as the menu
