@@ -470,7 +470,8 @@ log; the next start offers to open a GitHub report.
 ## Gamepad layout
 
 The standard layout follows the Rayman 3 Xbox version's (README, "Controls"). **Pad customisation:** the
-original control page shows and changes the gamepad's buttons while a gamepad is used. Rumble carries the
+original control page shows and changes the gamepad's buttons while a gamepad is used, and on its Keyboard page the keys
+of the same actions: the first key of each action's entries (`gs_a_stKeyBind`), never one another entry tests. Rumble carries the
 Dreamcast's script calls over to the PC's matching behaviours.
 
 ## Advanced settings and Dreamcast levels
@@ -479,6 +480,15 @@ Dreamcast's script calls over to the PC's matching behaviours.
 own objects, filled with the fork's rows (`gs_a_stSettings`), on the pages Display, Graphics and Modern
 graphics. A page holds at most 7 entries. What a build can never do is not on its page; what cannot be used now
 is inactive, a page's entry while none of its own can be used.
+
+F2 or the gamepad's right stick (`GAM/GAM_look.c`) shows the original look and the player's own in turn. While the original look is on,
+`fn_lReadSetting` answers the original's value for the rows in `gs_a_hLookSettings`, and the skin is the
+original; ubi.ini is not written, so the player's settings come back with the next press, when a page of
+Port Options opens, and at the next start. A new row that changes the look belongs in that list, unless
+Modern graphics switches it off anyway. The key and the gamepad's button are read beside the entry actions
+(`IPT_fn_bPollLookButton`), since the game's data has none for them; ubi.ini keeps them as `KeySwitchLook` and `PadSwitchLook`. Its entry is
+on the pad page's second page (`gs_stPadNext`, opened by the first's last line; its own last line opens the first), since a page holds seven; a button an
+action has is passed over.
 
 ## Dreamcast loading
 

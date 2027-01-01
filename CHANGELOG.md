@@ -6,6 +6,16 @@ not listed here.
 
 ## Unreleased
 
+- **New: F2, or a click of the right stick, switches between the original look and your own** during play: Modern graphics, HD
+  textures, anisotropy, render scale, anti-aliasing, the skin, Smooth NPCs and 3D objects, all at once. A short "DEFAULT" or
+  "ENHANCED" in the game's own letters says which one you see, in the game's five languages. Your settings are kept, also when you
+  quit while the original look is on. The key and the gamepad's button can be changed in the menu's Control pages
+  (unbelievableflavour).
+- **New: Keyboard page** under Options, Control: the keys to jump, shoot, look, turn the camera and strafe, and the one above, can
+  be changed as the gamepad's buttons can; `ubi.ini` keeps them (`KeyJump`, `KeyShoot`, `KeyLook`, `KeyCameraLeft`,
+  `KeyCameraRight`, `KeyStrafe`, `KeySwitchLook`). Gamepad buttons got a second page (NEXT, PREVIOUS) for its new line
+  (unbelievableflavour).
+
 ## v0.11.0 (2027-01-01)
 
 The Dreamcast version's levels, from your own disc, in the PC game. And from unbelievableflavour: a dark Rayman, rounder friends and

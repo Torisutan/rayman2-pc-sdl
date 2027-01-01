@@ -165,6 +165,7 @@ AGO_Icone g_TheIcones[MAX_ICONES];   /* 0x004E54A0 */
 #include "SCT/SctScene.h"
 #endif /* RAYMAN2_MODERN */
 #include "GAM/GAM_skinscreen.h"
+#include "GAM/GAM_look.h"
 tdst_JFFTXT g_JFFTXT[MAX_JFFTXT];     /* 0x004E1080 */
 
 #define M_vSetZValueForSprites(Z) (GLI_g_fZValueForSprite = (Z))
@@ -3130,6 +3131,7 @@ void __cdecl JFFTXT_vAffiche(GLD_tdstViewportAttributes *p_stVpt)
             }
         }
     }
+    GAM_fn_vWriteLookMessage(p_stVpt);
     g_GLI_bForceAAAColor = 0;
 }
 

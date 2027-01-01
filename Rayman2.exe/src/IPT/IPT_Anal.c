@@ -18,6 +18,7 @@
 #include "GAM/STRUCTUR/Engmode.h"
 #include <limits.h>
 #include "IPT/Specif/sdl_ipt.h"
+#include "GAM/GAM_look.h"
 
 unsigned char __cdecl IPT_fn_bIsEntryActionValid(IPT_tdxHandleToEntryElement _hEntryElement);
 
@@ -83,6 +84,8 @@ void __cdecl IPT_fn_vReadInput(void)
             }
         }
     }
+    if (IPT_fn_bPollLookButton())
+        GAM_fn_vPressLookKey();
     IPT_fn_vPollPadBindWait();
     IPT_fn_vPollMenuKeys();
 }

@@ -22,6 +22,27 @@ extern unsigned char IPT_fn_bChangePadBind(long lBind, unsigned char ucWhichTest
 /* Name of the button action lBind has now ("A", "LB", ...) */
 extern char *IPT_fn_szGetPadBindName(long lBind);
 
+/* The keyboard's keys of the same actions 0 to 5, and of GAM/GAM_look.c's switch: a menu line waits for the
+   action's key as for a button; Esc leaves it as it is, a key the game needs elsewhere is passed over */
+#define IPT_C_lNbKeyBind    7
+#define IPT_C_lLookKeyBind  6
+extern unsigned char IPT_fn_bStartKeyBindWait(long lBind);
+extern long IPT_fn_lGetKeyBindWait(void);
+extern char *IPT_fn_szGetKeyBindName(long lBind);
+
+/* The button of GAM/GAM_look.c's switch, an index: those no action of the layout has by default, then
+   none. One an action has been given meanwhile is passed over. Setting it keeps it in ubi.ini */
+#define IPT_C_lNoLookButton  3
+extern long IPT_fn_lGetLookButton(void);
+extern long IPT_fn_lNextLookButton(long lButton);
+extern void IPT_fn_vSetLookButton(long lButton);
+
+/* Its name ("RS", ...), NULL for none */
+extern char *IPT_fn_szGetLookButtonName(void);
+
+/* Each frame, after the devices are read (IPT_fn_vReadInput): TRUE when it or the switch's key was just pressed */
+extern unsigned char IPT_fn_bPollLookButton(void);
+
 /* After a level is loaded: Start leaves Esc's entry in the Menu level (its pages go to the
    main menu with it) and has it in the other levels (the pause) */
 extern void IPT_fn_vSetPadMenuLevel(unsigned char bMenuLevel);

@@ -93,7 +93,7 @@ installed game folder once with a folder dialog and remembers it (Windows
 
 ## Controls
 
-Keyboard: as in the original game.
+Keyboard: as in the original game, and F2 to switch between the original look and your own settings. Options, Control, Keyboard changes the keys to jump, shoot, look, turn the camera and strafe, and that of F2: choose a line and press the new key. A key another of these has changes places with it; keys the game needs elsewhere (the arrows, Enter, the second key of an action) are passed over, and Esc leaves the line as it was.
 
 Gamepad (Xbox layout, other pads by position):
 
@@ -107,6 +107,7 @@ Gamepad (Xbox layout, other pads by position):
 | LB / RB, right stick | camera left / right | list down / up |
 | RT | strafe | |
 | Start | menu | back (main menu) |
+| RS (click) | original look / your own (F2) | the same |
 
 ## Options
 
@@ -118,6 +119,8 @@ Gamepad (Xbox layout, other pads by position):
 - **Modern graphics** (a new renderer in the making: 64-bit, Vulkan or Metal): on or off, quality (low to ultra: the settings here and in Graphics at once), shadows, glow light, bloom, water reflections, TAA (smooth edges from several pictures, while anti-aliasing is off)
 - Footprints (in sand and mud, with Modern graphics on), Rumble
 - **Dreamcast levels**: the Dreamcast version's levels, with saves of their own. Copy the folder `DCDATA` from your own Dreamcast disc into the game folder, switch it on and start the game again
+
+F2 or a click of the right stick during play shows the original look (Modern graphics, HD textures, anisotropy, render scale, anti-aliasing, skin, Smooth NPCs and 3D objects) and, pressed again, your own settings. They are kept meanwhile. Options, Control changes the key (Keyboard) and the gamepad's button (Gamepad buttons, Next), or turns the button off.
 
 Entries the renderer or the graphics card cannot do are greyed out. The Graphics options and Modern graphics are off by default.
 
@@ -161,7 +164,8 @@ CMake options (default in brackets):
 | `python tools/run.py EXE --level Morb_00 --shot 10` | run in a sandbox (the install is never written), load a level, take screenshots |
 | `python tools/regress.py run EXE OUT` / `diff A B` | regression run and comparison |
 | `python3 tools/smooth_check.py` | check the rounder body parts and the skin files (GLI/GLI_smooth.c, GLI/GLI_skins.c, GLI/GLI_skinfile.c) without the game; needs SDL3 and pkg-config |
-| `python3 tools/skin_screen_check.py` | check the select screen's keys, gamepad buttons and lists (GAM/GAM_skinscreen.c, GAM/GAM_characters.c, IPT/Specif/sdl_ipt.c) without the game; needs SDL3 and pkg-config |
+| `python3 tools/skin_screen_check.py` | check the select screen's keys, gamepad buttons and lists, the gamepad's button of F2 and the keyboard's keys (GAM/GAM_skinscreen.c, GAM/GAM_characters.c, IPT/Specif/sdl_ipt.c) without the game; needs SDL3 and pkg-config |
+| `python3 tools/look_check.py` | check the key between the original look and the player's settings (GAM/GAM_advset.c, GAM/GAM_look.c) without the game; needs SDL3 and pkg-config |
 | `python3 tools/list_check.py` | check the list see-through triangles are sorted in (`GliShared/src/clip`) without the game: long rows, their order, a full list; builds `tools/list_check/check.c`; macOS or Linux, needs cc and SDL3 |
 
 ## Documentation
