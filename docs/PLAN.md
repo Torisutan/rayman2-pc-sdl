@@ -433,8 +433,11 @@ stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `origin
   by its kind (head, torso, hand, foot, two strands of hair, scarf; from its textures' names) when its size is about the usual one.
   What has no piece stays the original's: the hair as a propeller, the big parts of some levels. Until the driver has the file's
   texture, the original part is drawn.
-- `tools/arena_skin.py` makes files from the reader's own Rayman Arena disc; `tools/skin_file.py` writes them and describes the format.
-  No file of Arena is in the repository or a release.
+- `tools/arena_skin.py` makes files from the reader's own Rayman Arena disc, `tools/rayman3_skin.py` from their own Rayman 3, and
+  `tools/skin_file.py`, which both use, describes the format. No file of those games is in the repository or a release.
+- **Rayman 3's Rayman** is pieces, as Arena's is. The files are of the same kind, little-endian, and his body is in `fix.lvl`. His hands
+  are models of their own with their own texture, so a suit's file has two textures and each piece says which one it has. His hood takes
+  the place of the scarf, for which there is a triangle too small to be seen. The open mouth is his jaw moved as far as his own moves do.
 - **Hands on a barrel**: a hand goes along with its forearm, which the game turns the shortest way from the pose at rest. So that pose
   decides where a palm looks to, and for who has open hands it is a move of its own: as it stands, with the palms turned so that they
   are on the barrel when the forearms go to it (`with_palms_in` in `tools/body_bones.py`).
@@ -536,7 +539,7 @@ stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `origin
 - `R2_SKIN_REPORT=FILE` in the environment writes a line per part when it is first drawn: points and triangles
   before and after, textures. `python3 tools/smooth_check.py` checks the copies without the game (closed, original
   points kept, limits) and which objects get one, the skin files and which textures they replace, the poses and the timing of a
-  body, and the level reader on damaged files; with the game's folder as its argument also Ly; `python3 tools/arena_skin_check.py` the converter without the disc, `python3 tools/skin_screen_check.py` the select screen,
+  body, and the level reader on damaged files; with the game's folder as its argument also Ly; `python3 tools/arena_skin_check.py`, `tools/rayman3_files_check.py` and `tools/rayman3_skin_check.py` the converters without the disc or the game, `python3 tools/skin_screen_check.py` the select screen,
   and the keys and gamepad buttons it is steered with.
 
 ## Dreamcast render effects

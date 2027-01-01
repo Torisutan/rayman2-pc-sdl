@@ -34,8 +34,8 @@ as he was, smooth, dark or both; Ly), then Footprints (with Modern graphics), Ru
 do is not listed.
 
 External files (none come with the game; more in the repository's README, "External files"):
-HD textures: a texture pack beside the original as Data\TexturesHD.cnt. Skins from Rayman Arena (64-bit):
-made from your own disc. Dreamcast levels: the folder DCDATA from your own Dreamcast disc in the game
+HD textures: a texture pack beside the original as Data\TexturesHD.cnt. Skins from Rayman Arena and
+Rayman 3 (64-bit): made from your own disc or game. Dreamcast levels: the folder DCDATA from your own Dreamcast disc in the game
 folder, then switch the entry on and start the game again. These games have saves of their own
 (SaveGame\Dreamcast).
 

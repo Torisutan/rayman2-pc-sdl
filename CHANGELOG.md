@@ -11,6 +11,9 @@ not listed here.
   Arena (GameCube) disc: its Rayman and its dark Rayman, with one hand pose and without a blink, and Globox, Dark Globox,
   Razorbeard, Razorwife, the Teensies, Tily and two Henchmen. Cutscenes keep showing Rayman. The characters have their own sounds, too:
   voice, steps, landing, and what is heard when they are left alone. How to make them: README, "External files".
+- **New: Rayman as he is in Rayman 3** (Skin select; 64-bit version): `tools/rayman3_skin.py` makes four skins from your own
+  Rayman 3 (PC): his own look and his suits Vortex, Metal Fist and Lockjaw, in Rayman 2's moves. How to make them: README,
+  "External files".
 - **Fixed: Ly no longer floats in a jump with a somersault** or as she jumps off a wall: there Rayman jumps without his
   helicopter, and now so does she (64-bit version, every renderer).
 
