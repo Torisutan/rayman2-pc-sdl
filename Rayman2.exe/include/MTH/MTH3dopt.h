@@ -233,15 +233,12 @@ INLINE void MTH3D_M_vRangeOfBox(MTH3D_tdstVector *p_stMin, MTH3D_tdstVector *p_s
 	_mm_store_ss(p_xGreatest, _mm_shuffle_ps(xSum, xSum, 1));
 #undef MTH_M_xLoad3
 #else
-	MTH_tdxReal xValue0 = MTH_M_xMul(p_stMin->xX, p_stNormal->xX);
-	MTH_tdxReal xValue1 = MTH_M_xMul(p_stMin->xY, p_stNormal->xY);
-	MTH_tdxReal xValue2 = MTH_M_xMul(p_stMin->xZ, p_stNormal->xZ);
-	MTH_tdxReal xValue3 = MTH_M_xMul(p_stMax->xX, p_stNormal->xX);
-	MTH_tdxReal xValue4 = MTH_M_xMul(p_stMax->xY, p_stNormal->xY);
-	MTH_tdxReal xValue5 = MTH_M_xMul(p_stMax->xZ, p_stNormal->xZ);
+	MTH_tdxReal xAX = p_stMin->xX * p_stNormal->xX, xBX = p_stMax->xX * p_stNormal->xX;
+	MTH_tdxReal xAY = p_stMin->xY * p_stNormal->xY, xBY = p_stMax->xY * p_stNormal->xY;
+	MTH_tdxReal xAZ = p_stMin->xZ * p_stNormal->xZ, xBZ = p_stMax->xZ * p_stNormal->xZ;
 
-	*p_xLeast = MTH_M_xMin(xValue0, xValue3) + MTH_M_xMin(xValue1, xValue4) + MTH_M_xMin(xValue2, xValue5);
-	*p_xGreatest = MTH_M_xMax(xValue0, xValue3) + MTH_M_xMax(xValue1, xValue4) + MTH_M_xMax(xValue2, xValue5);
+	*p_xLeast = (xAX < xBX ? xAX : xBX) + (xAY < xBY ? xAY : xBY) + (xAZ < xBZ ? xAZ : xBZ);
+	*p_xGreatest = (xAX > xBX ? xAX : xBX) + (xAY > xBY ? xAY : xBY) + (xAZ > xBZ ? xAZ : xBZ);
 #endif
 }
 
