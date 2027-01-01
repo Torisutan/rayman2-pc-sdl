@@ -103,7 +103,7 @@ layout(set = 0, binding = 0, std430) readonly buffer GLM_tdstFrame
     vec4  v_WaveBase;       /* the three axes' phase, w: the float whose low bits are the index */
     vec4  v_WaveAmplitude;
     vec4  a16_v_WaveSine[16];
-    vec4  v_Up;             /* the world's up, in camera space */
+    vec4  v_Up;             /* the world's up, in camera space, w: the camera's height */
     vec4  v_Target;         /* the target's pixels: xy: to one of v_Screen's, zw: where the first is */
     vec4  v_GrassWind;      /* GLM_Grass.vert's: x: the time, 0 to 2 pi in GLM_C_ulWindTurn, y: the clumps' share, zw: where they thin out and end */
     vec4  v_GrassFeet;      /* the played actor's, in the world; w: 1: there is one */
