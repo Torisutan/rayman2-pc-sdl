@@ -58,6 +58,7 @@ static float *fn_d_xMake(const char *szName, const unsigned char *p_ucKey)
 int main(int argc, char **argv)
 {
     static unsigned int s_a_ulOut[C_lSize * C_lSize];
+    static const char *const s_a_szTemple[] = { "temple_terre_motif01_txy.tga", "temple_terre_passerelle_txy.tga", "templ_feu_mur03txy.tga", "eau_sol_txy.tga", "temple_del_mur01.tga" };
     static const unsigned char s_a_ucKey[3] = { 20, 20, 20 };
     float *d_xRelief;
     long i, lLow = 0, lBad = 0;
@@ -138,6 +139,27 @@ int main(int argc, char **argv)
     d_xRelief = fn_d_xMake("stele_ly.tga", NULL);
     fn_vCheck(!gs_stRelief.bEnds && d_xRelief != NULL && d_xRelief[C_lSize * C_lSize - 1] < 0.7f, "a repeated texture goes on at its other end");
     free(d_xRelief);
+
+    /* a light square painted over planks with a seam */
+    fn_vFill(1);
+    for ( i = 0 ; i < C_lSize * C_lSize ; i++ )
+    {
+        if ( i % C_lSize >= 20 && i % C_lSize < 44 && i / C_lSize >= 40 && i / C_lSize < 64 )
+        {
+            memset(gs_a_ucTexels + 4 * i, 200, 4);
+        }
+    }
+    d_xRelief = fn_d_xMake("textures_objets\\bois\\petittonneau_boum_txy.tga", NULL);
+    fn_vCheck(d_xRelief != NULL && d_xRelief[C_lSeam] < 0.2f && d_xRelief[50 * C_lSize + C_lSeam] < 0.2f, "a keg's seam is deep from end to end");
+    fn_vCheck(d_xRelief != NULL && d_xRelief[50 * C_lSize + 18] > 0.9f && d_xRelief[50 * C_lSize + 46] > 0.9f, "what is painted on it has no edge");
+    free(d_xRelief);
+    for ( i = 0 ; i < (long)SDL_arraysize(s_a_szTemple) ; i++ )
+    {
+        d_xRelief = fn_d_xMake(s_a_szTemple[i], NULL);
+        fn_vCheck(d_xRelief != NULL && gs_stRelief.xDepth > 0.0f, s_a_szTemple[i]);
+        free(d_xRelief);
+    }
+    fn_vFill(0);
 
     gs_lModern = 0;
     fn_vCheck(fn_d_xMake("stele_ly.tga", NULL) == NULL && gs_stRelief.xDepth == 0.0f, "nor has one for the original's draws");

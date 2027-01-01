@@ -45,12 +45,13 @@ typedef struct tdstReliefKind_
     long        bEnds;      /* it does not go on past its first and last row, another texture may: it is seen mirrored there */
     const tdstReliefBolt *a4_stBolt;    /* or NULL; with them the surface is at half the height */
     long        lSmooth;    /* more than the usual one: so many times as wide are its slopes */
+    long        bUpright;   /* planks that stand upright, with a picture painted over them: only what is dark all the way down is a seam */
 } tdstReliefKind;
 
 static const tdstReliefKind gs_a_stKind[] =
 {
     { "pirates_plancher",      0.125f, 0.09f, 0.03f, 0.20f, 0, NULL },
-    { "temple_terre_frisebas", 0.11f, 0.09f, 0.03f, 0.22f, 1, NULL },    /* the plank bridges of the first level: two halves, mirrored in the middle */
+    { "temple_terre_frisebas",0.11f, 0.09f, 0.03f, 0.22f, 1, NULL },    /* the plank bridges of the first level: two halves, mirrored in the middle */
     { "pirates_pon",           0.08f, 0.09f, 0.03f, 0.20f, 0, NULL },    /* the hanging bridges */
     { "pirates_planchbout",    0.08f, 0.09f, 0.03f, 0.20f, 0, NULL },    /* their broken ends */
     { "pirates_hublot01",      0.35f, 0.09f, 0.02f, 0.12f, 1, NULL, 2 },    /* the ships' walls: whole, with a window, */
@@ -67,7 +68,40 @@ static const tdstReliefKind gs_a_stKind[] =
     { "cage_top",              0.035f, 0.20f, 0.04f, 0.25f, 0, gs_a4_stCagePlate },
     { "cage_cote",             0.035f, 0.12f, 0.02f, 0.25f, 0, gs_a4_stCagePlate },
     { "marais_sol01",          0.175f, 0.14f, 0.00f, 0.13f, 0, NULL },    /* the mud of the marshes */
-    { "stele_",                0.08f, 0.12f, 0.02f, 0.30f, 0, NULL }
+    { "stele_",                0.08f, 0.12f, 0.02f, 0.30f, 0, NULL },
+    { "petittonneau_boum",     0.06f, 0.05f, 0.005f, 0.05f, 0, NULL, 1, 1 },    /* the powder keg, with its skull */
+    { "tnt_tonneaux2",         0.15f, 0.49f, 0.02f, 0.25f, 0, NULL, 1 },    /* kegs in a crate */
+    { "temple_terre_motif",    0.20f, 0.09f, 0.03f, 0.20f, 1, NULL, 1 },    /* the temples: of leaves, */
+    { "temple_terre_mur",      0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "temple_terre_sol_",     0.10f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "temple_terre_passer",   0.10f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "temple_terre_sousr",    0.20f, 0.09f, 0.03f, 0.20f, 1, NULL, 1 },
+    { "temple_terre_colon",    0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "temple_terre_cadre",    0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "temple_terre_escal",    0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "temple_terre_frise02",  0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "temple_terre_bigp",     0.20f, 0.09f, 0.03f, 0.20f, 1, NULL, 1 },
+    { "temple_terre_porte",    0.20f, 0.09f, 0.03f, 0.20f, 1, NULL, 1 },
+    { "temple_terre_varap",    0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "templ_feu_mur0",        0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },    /* of fire, */
+    { "templ_feu_colon",       0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "templ_feu_bas",         0.20f, 0.09f, 0.03f, 0.20f, 1, NULL, 1 },
+    { "templ_feu_motif0",      0.20f, 0.09f, 0.03f, 0.20f, 1, NULL, 1 },
+    { "templ_feu_pass",        0.10f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "templ_feu_sol02",       0.10f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "templ_feu_escal",       0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "templ_feu_main",        0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "templ_feu_trian0",      0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "templ_feu_pierlav",     0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "eau_mur",               0.20f, 0.09f, 0.03f, 0.20f, 1, NULL, 1 },    /* of water, */
+    { "eau_sol",               0.10f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "eau_frise",             0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "eau_bigp",              0.20f, 0.09f, 0.03f, 0.20f, 1, NULL, 1 },
+    { "temple_del_mur",        0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },    /* and of the carved faces */
+    { "temple_del_sol",        0.10f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "temple_del_friz",       0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "temple_del_porte",      0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "temple_del_dess",       0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 }
 };
 
 float __cdecl GLI_fn_xGetReliefScale(void)
@@ -214,6 +248,11 @@ float * __cdecl GLI_fn_d_xMakeRelief(const struct GLI_tdstTexture_ *p_stTexture,
 
         d_xWeight[i] = p_ucKey != NULL && SDL_memcmp(p_ucAt, p_ucKey, 3) == 0 ? 0.0f : 1.0f;
         d_xLight[i] = (0.3f * (float)p_ucAt[0] + 0.59f * (float)p_ucAt[1] + 0.11f * (float)p_ucAt[2]) / 255.0f;
+    }
+    if ( p_stKind->bUpright )
+    {
+        fn_vBlurAxis(d_xLight, d_xWeight, d_xRoom, lWidth, lHeight, lHeight / 2, 1, 0);
+        memcpy(d_xLight, d_xRoom, ulNb * sizeof(float));
     }
     fn_vBlur(d_xLight, d_xWeight, d_xAround, d_xRoom, lWidth, lHeight, SDL_max(1, (long)(p_stKind->xWide * (float)lWidth)), p_stKind->bEnds);
     for ( i = 0 ; i < ulNb ; i++ )
