@@ -7,6 +7,7 @@
 #include "AI.h"
 #include "SPO/HieExt.h"
 #include "HIE/Specif/PC_HieSpObj.h"
+#include "HIE/HieSkin.h"
 #include "GAM/Specif/PC_Init.h"
 #include "GLI/Specif/PC_Globals.h"
 #include "VIG/Specif/PC_Vignette.h"
@@ -518,6 +519,7 @@ void fn_vFirstInitEngine(void)
 #if defined(PS4)
     PS4_fn_vLog("Init: sound ready, reading remaining Game.dsb sections...");
 #endif
+    HIE_fn_vInitSkinSounds();
     SND_fn_vSetDopplerFactorSound(0);   /* 0x452a90 */
     SND_fn_bInitDataLoadSnd("Rayman2");
     if (SNA_fn_ucGetLoadDscType() == 1)

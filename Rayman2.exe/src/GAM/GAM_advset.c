@@ -40,6 +40,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <SDL3/SDL_stdinc.h>
+
 #include "AI.h"
 #include "AI/AITools.h"
 #include "AI/AI_Struc.h"
@@ -650,7 +652,23 @@ static ACP_tdxBool fn_bRendererChanged(void)
 #endif /* GRAPHICS_PAGE */
 
 #ifdef RAYMAN2_WIDE_LEVELS
-/* Which of the character's skins is drawn (GAM/GAM_characters.c). ubi.ini has the names of the skin and of
+/* Who is played (GAM/GAM_characters.c) */
+static void fn_vCharacterText(char *szValue, long lValue, long lLanguage)
+{
+    strcpy(szValue, GAM_fn_szGetCharacterTitle(lValue));
+}
+
+static long fn_lNextCharacter(long lCurrent)
+{
+    (void)lCurrent;     /* it has another number when more are loaded */
+    GLI_fn_vLoadRaymanSkins();
+    return (GAM_fn_lGetCharacter() + 1) % GAM_fn_lGetNbCharacters();
+}
+
+static const tdstSettingKind gs_stKindCharacter =
+    { NULL, 0, GAM_C_lCharacterRayman, FALSE, NULL, fn_lNextCharacter, fn_vCharacterText };
+
+/* Which of that one's skins is drawn. ubi.ini has the names of the skin and of
    its entry, not their numbers, which change with the files there are */
 static void fn_vSkinText(char *szValue, long lValue, long lLanguage)
 {
@@ -659,11 +677,15 @@ static void fn_vSkinText(char *szValue, long lValue, long lLanguage)
 
 static long fn_lNextSkin(long lCurrent)
 {
-    return (lCurrent + 1) % GAM_fn_lGetNbCharacterSkins(GAM_fn_lGetCharacter());
+    (void)lCurrent;
+    GLI_fn_vLoadRaymanSkins();
+    return (GAM_fn_lGetCharacterSkin() + 1) % GAM_fn_lGetNbCharacterSkins(GAM_fn_lGetCharacter());
 }
 
 static const tdstSettingKind gs_stKindSkin =
     { NULL, 0, 0, FALSE, NULL, fn_lNextSkin, fn_vSkinText };
+
+#define C_lMaxSkinName  40
 
 void GAM_fn_vKeepCharacterSkin(long lCharacter, long lNumber)
 {
@@ -676,19 +698,29 @@ void GAM_fn_vKeepCharacterSkin(long lCharacter, long lNumber)
         GAM_fn_vWriteStringInUbiIniFile(C_szIniSection, GAM_C_szIniRaymanColor, (char *)GLI_fn_szGetSkinColorTitle(stSkin.lSkin, stSkin.lColor));
 }
 
+static void fn_vSetCharacter(long lCharacter)
+{
+    GAM_fn_vKeepCharacterSkin(lCharacter, 0);
+}
+
 static void fn_vSetSkin(long lNumber)
 {
     GAM_fn_vKeepCharacterSkin(GAM_fn_lGetCharacter(), lNumber);
 }
 
+static void fn_vReadSkinName(char *szValue, long lSize)
+{
+    szValue[0] = '\0';
+    GAM_fn_vReadStringInUbiIniFile(C_szIniSection, GAM_C_szIniRaymanSkin, lSize, szValue);
+}
+
 /* a skin whose file is not there now stays in ubi.ini, for when it is back */
 static void fn_vReadSkin(void)
 {
-    char szValue[40];
+    char szValue[C_lMaxSkinName];
     long lSkin, l;
 
-    szValue[0] = '\0';
-    GAM_fn_vReadStringInUbiIniFile(C_szIniSection, GAM_C_szIniRaymanSkin, sizeof(szValue), szValue);
+    fn_vReadSkinName(szValue, sizeof(szValue));
     GLI_fn_vSetRaymanSkin(GLI_fn_lFindRaymanSkin(szValue));
     lSkin = GLI_fn_lGetRaymanSkin();
     szValue[0] = '\0';
@@ -907,6 +939,9 @@ static tdstSetting gs_a_stSettings[] =
       { "/C:ANTI-ALIASING - %s", "/C:ANTICRENELAGE - %s", "/C:ANTIALIASING - %s", "/C:ANTIALIASING - %s",
         "/C:KANTENGLAETTUNG - %s" } },
 #ifdef RAYMAN2_WIDE_LEVELS
+    { GAM_C_hRaymanCharacter, "R2:AdvancedSettings:RaymanCharacter", NULL,
+      &gs_stKindCharacter, NULL, C_lNoQuality, GAM_fn_lGetCharacter, fn_vSetCharacter,
+      { "/C:CHARACTER - %s", "/C:PERSONNAGE - %s", "/C:PERSONAJE - %s", "/C:PERSONAGGIO - %s", "/C:FIGUR - %s" } },
     { GAM_C_hRaymanSkin, "R2:AdvancedSettings:RaymanSkin", NULL,
       &gs_stKindSkin, NULL, C_lNoQuality, GAM_fn_lGetCharacterSkin, fn_vSetSkin,
       { "/C:SKIN - %s", "/C:APPARENCE - %s", "/C:ASPECTO - %s", "/C:ASPETTO - %s", "/C:AUSSEHEN - %s" } },
@@ -1018,6 +1053,13 @@ static void fn_vReadSettings(void)
 
 void GAM_fn_vReadTextureSettings(void)
 {
+#ifdef RAYMAN2_WIDE_LEVELS
+    char szSkin[C_lMaxSkinName];
+
+    /* loaded now, its texture is among the first ones */
+    fn_vReadSkinName(szSkin, sizeof(szSkin));
+    GLI_fn_lFindRaymanSkin(szSkin);
+#endif /* RAYMAN2_WIDE_LEVELS */
     fn_vSetSetting(fn_p_stSettingOfText(GAM_C_hGraphicsHdTextures), fn_lReadSetting(fn_p_stSettingOfText(GAM_C_hGraphicsHdTextures)));
 #ifdef RAYMAN2_MODERN
     /* not through their set functions: there are no textures yet to load again */
@@ -1159,9 +1201,10 @@ static tdstPage gs_stModern = { gs_a_stModernEntries, M_lNbOf(gs_a_stModernEntri
 /* The skin page, which the character select screen lies over (GAM/GAM_skinscreen.c) */
 static const tdstPageEntry gs_a_stSkinEntries[] =
 {
+    { GAM_C_hRaymanCharacter, NULL, NULL },
     { GAM_C_hRaymanSkin, NULL, NULL }
 };
-_Static_assert(GAM_C_hSkinTitle < GAM_C_hFirstAdvancedSettingsText + GAM_C_lNbAdvancedSettingsTexts, "the skin page's texts are not looked up here");
+_Static_assert(GAM_C_hRaymanCharacter < GAM_C_hFirstAdvancedSettingsText + GAM_C_lNbAdvancedSettingsTexts, "the skin page's texts are not looked up here");
 static tdstPage gs_stSkin = { gs_a_stSkinEntries, M_lNbOf(gs_a_stSkinEntries), GAM_C_hSkinTitle, TRUE };
 #endif /* RAYMAN2_WIDE_LEVELS */
 

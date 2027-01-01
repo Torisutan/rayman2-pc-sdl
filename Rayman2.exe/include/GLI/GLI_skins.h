@@ -30,6 +30,13 @@ long GLI_fn_lGetNbRaymanSkins(void);
 const char *GLI_fn_szGetRaymanSkinName(long _lSkin);
 long GLI_fn_lFindRaymanSkin(const char *_szName);
 
+/* Loads them all, which takes a while: only once the skins are shown. Before this only the ones asked for by their name
+   are there; a skin can have another number after it */
+void GLI_fn_vLoadRaymanSkins(void);
+
+/* what the menu shows for a skin file */
+const char *GLI_fn_szGetRaymanSkinTitle(long _lSkin);
+
 /* A skin file's entries in the menu, at least one; the one it has now, at first the first */
 long GLI_fn_lGetNbSkinColors(long _lSkin);
 const char *GLI_fn_szGetSkinColorTitle(long _lSkin, long _lColor);
@@ -48,6 +55,23 @@ long GLI_fn_bLoadSkinTexture(struct GLI_tdstTexture_ *_p_stTexture, void *_p_vBu
 
 /* Before a frame: a skin chosen since the level's load gets its textures loaded, only those */
 void GLI_fn_vLoadChosenSkin(void);
+
+/**********************************************************************************************/
+/* Name: GLI_fn_p_stGetBodySkin, GLI_fn_p_stPoseSkin */
+/* Goal: A skin that is one body with moves of its own (NULL: it is made of parts), and its */
+/*       object in a pose, until the next call (NULL: not ready to be drawn, Rayman stays). */
+/*       Needs no actor, but one of Rayman's parts loaded for the material */
+/**********************************************************************************************/
+struct GLI_tdstSkinFile_;
+struct GLI_tdstBodyPose_;
+const struct GLI_tdstSkinFile_ *GLI_fn_p_stGetBodySkin(long _lSkin);
+/* the chosen skin's, where the level has the Rayman it stands in for: not one of the Dreamcast's */
+const struct GLI_tdstSkinFile_ *GLI_fn_p_stGetWornBody(void);
+GEO_tdstGeometricObject *GLI_fn_p_stPoseSkin(long _lSkin, const struct GLI_tdstBodyPose_ *_p_stPose);
+
+/* while a body stands in for them; other actors have parts of him, too, so only during his own draw */
+void GLI_fn_vHideRaymanParts(long _bHidden);
+long GLI_fn_bIsRaymanTorso(const GEO_tdstGeometricObject *_p_stObject);
 
 /* What is drawn in the place of a texture: the one a skin has for it, or the texture itself; and whether
    what is yellow and red in a texture gives light, in the modern renderer */
@@ -102,7 +126,8 @@ void GLI_fn_vForgetSkinRange(SNA_tdxWideAddress _xBase, unsigned long _ulSize);
 /**********************************************************************************************/
 /* Name: GLI_fn_p_stGetSkin */
 /* Goal: What is drawn in the place of an object: its skin, or the object itself (it has */
-/*       none, or the original's is chosen) */
+/*       none, or the original's is chosen). */
+/*       NULL: a part of Rayman that is hidden */
 /**********************************************************************************************/
 GEO_tdstGeometricObject *GLI_fn_p_stGetSkin(GEO_tdstGeometricObject *_p_stObject);
 

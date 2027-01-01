@@ -160,7 +160,7 @@ CMake options (default in brackets):
 |---|---|
 | `python tools/run.py EXE --level Morb_00 --shot 10` | run in a sandbox (the install is never written), load a level, take screenshots |
 | `python tools/regress.py run EXE OUT` / `diff A B` | regression run and comparison |
-| `python3 tools/smooth_check.py` | check the rounder body parts and the skin files (GLI/GLI_smooth.c, GLI/GLI_skins.c, GLI/GLI_skinfile.c) without the game; needs SDL3 and pkg-config |
+| `python3 tools/smooth_check.py` | check the rounder body parts and the skin files (GLI/GLI_smooth.c, GLI/GLI_skins.c, GLI/GLI_skinfile.c, GLI/GLI_skinbody.c, GLI/GLI_levelfile.c, HIE/HieSkin.c) without the game, and with its folder as argument a body in Rayman's own moves; needs SDL3 and pkg-config |
 | `python3 tools/skin_screen_check.py` | check the select screen's keys, gamepad buttons and lists (GAM/GAM_skinscreen.c, GAM/GAM_characters.c, IPT/Specif/sdl_ipt.c) without the game; needs SDL3 and pkg-config |
 | `python3 tools/list_check.py` | check the list see-through triangles are sorted in (`GliShared/src/clip`) without the game: long rows, their order, a full list; builds `tools/list_check/check.c`; macOS or Linux, needs cc and SDL3 |
 

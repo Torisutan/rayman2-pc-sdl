@@ -32,8 +32,10 @@
 #define C_xListX            40.0f
 #define C_xMarkX            0.0f        /* before the line of the skin he has */
 #define C_xTitleY           40.0f
+#define C_xMoreAboveY       85.0f
 #define C_xFirstLineY       170.0f
 #define C_xLineHeight       84.0f
+#define C_lNbLines          8           /* of a list at once; a longer one scrolls */
 #define C_lMaxLine          48
 #define C_xAside            0.45f       /* the character's place, from the middle (0) to the right edge (1) */
 
@@ -64,12 +66,14 @@ static int fn_bIsOpen(void)
     return gs_eScreen == eScreenCharacters || gs_eScreen == eScreenSkins;
 }
 
+/* Each file remembers its own entry: what was only looked at goes back to the file's first */
 static void fn_vShow(long lCharacter, long lSkin)
 {
     GAM_tdstCharacterSkin stSkin = GAM_fn_stGetCharacterSkin(lCharacter, lSkin);
 
     if (lCharacter != gs_lCharacter || lSkin != gs_lSkin)
         gs_xTurn = 0.0f;    /* each is first seen from the front */
+    GLI_fn_vSetSkinColor(GLI_fn_lGetRaymanSkin(), 0);
     GLI_fn_vSetRaymanSkin(stSkin.lSkin);
     GLI_fn_vSetSkinColor(stSkin.lSkin, stSkin.lColor);
     gs_lCharacter = lCharacter;
@@ -83,6 +87,7 @@ static void fn_vShowCharacter(long lCharacter)
 
 static void fn_vOpen(void)
 {
+    GLI_fn_vLoadRaymanSkins();
     gs_eScreen = eScreenCharacters;
     gs_lCharacter = gs_lCharacterBefore = GAM_fn_lGetCharacter();
     gs_lSkin = gs_lSkinBefore = GAM_fn_lGetCharacterSkin();
@@ -185,12 +190,18 @@ static void fn_vWriteLine(struct GLD_tdstViewportAttributes_ *p_stVpt, const cha
 
 static void fn_vWriteList(struct GLD_tdstViewportAttributes_ *p_stVpt, long lNb, long lBar, long lMarked, long lLanguage)
 {
+    long lFirst = lBar - C_lNbLines / 2, l;
     char szLine[C_lMaxLine];
-    long l;
 
-    for (l = 0; l < lNb; l++)
+    if (lFirst > lNb - C_lNbLines)
+        lFirst = lNb - C_lNbLines;
+    if (lFirst < 0)
+        lFirst = 0;
+    if (lFirst > 0)
+        fn_vWriteLine(p_stVpt, "/O0:...", C_xListX, C_xMoreAboveY);
+    for (l = lFirst; l < lNb && l < lFirst + C_lNbLines; l++)
     {
-        MTH_tdxReal xY = C_xFirstLineY + C_xLineHeight * (MTH_tdxReal)l;
+        MTH_tdxReal xY = C_xFirstLineY + C_xLineHeight * (MTH_tdxReal)(l - lFirst);
 
         snprintf(szLine, sizeof(szLine), "%s%s", l == lBar ? "/O400:" : "/O0:",
                  gs_eScreen == eScreenCharacters ? GAM_fn_szGetCharacterTitle(l) : GAM_fn_szGetCharacterSkinTitle(gs_lCharacter, l, lLanguage));
@@ -198,6 +209,8 @@ static void fn_vWriteList(struct GLD_tdstViewportAttributes_ *p_stVpt, long lNb,
         if (l == lMarked)
             fn_vWriteLine(p_stVpt, l == lBar ? "/O400:-" : "/O0:-", C_xMarkX, xY);
     }
+    if (l < lNb)
+        fn_vWriteLine(p_stVpt, "/O0:...", C_xListX, C_xFirstLineY + C_xLineHeight * C_lNbLines);
 }
 
 void GAM_fn_vWriteSkinScreen(struct GLD_tdstViewportAttributes_ *p_stVpt)

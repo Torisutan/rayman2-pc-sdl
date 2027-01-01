@@ -42,6 +42,7 @@
 #include "GLI/VisuSet.h"
 #include "GLI/VisuS_st.h"
 #include "GLI/GLI_skins.h"
+#include "HIE/HieSkin.h"
 #include "IPO/IPOFunct.h"
 #include "PO/POProto.h"
 #include "POS.h"
@@ -726,7 +727,7 @@ static void SCT_fn_vWalkSceneCharacter(HIE_tdstSuperObject *_hSprObj, HIE_tdstSu
 {
 	POS_tdstCompletePosition	stMatrix, stFather, stBuffer;
 	POS_tdstCompletePosition	*p_stDrawn;
-	HIE_tdstSuperObject			*hFather, *hChild;
+	HIE_tdstSuperObject			*hFather, *hChild, *hSkin;
 	ACP_tdxIndex				i;
 
 	if (_hSprObj->hLocalMatrix == NULL || HIE_fn_SO_bIsSuperimposed(_hSprObj) || HIE_fn_SO_bIsHidden(_hSprObj)
@@ -751,11 +752,15 @@ static void SCT_fn_vWalkSceneCharacter(HIE_tdstSuperObject *_hSprObj, HIE_tdstSu
 		_lDrawMask &= ~GLI_C_lIsNotGrided;	/* else its transparency would not show */
 	}
 	SCT_fn_vWalkActorLights(_hSprObj, &stMatrix);
+	hSkin = HIE_fn_hBeginSkin(_hSprObj);
 	HIE_M_ForEachChildOf(_hSprObj, hChild, i)
 	{
 		if (HIE_fn_ulGetSuperObjectType(hChild) != HIE_C_ulActor)
 			SCT_fn_vWalkSceneObjects(hChild, _hSprObj, &stMatrix, _lDrawMask);
 	}
+	HIE_fn_vEndSkin();
+	if (hSkin != NULL)
+		SCT_fn_vWalkSceneObjects(hSkin, _hSprObj, &stMatrix, _lDrawMask);
 	SCT_gs_xSceneFade = 1.0f;
 }
 

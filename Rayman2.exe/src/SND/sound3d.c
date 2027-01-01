@@ -1133,6 +1133,13 @@ void __cdecl SND_fn_vSynchroSound(void)
         SND_fn_vQuitCriticalSectionThreadSnd();
 }
 
+static SND_tdpfnGetOwnResource gs_pfnGetOwnResource = NULL;
+
+void SND_fn_vSetOwnResource(SND_tdpfnGetOwnResource _pfnGetOwnResource)
+{
+	gs_pfnGetOwnResource = _pfnGetOwnResource;
+}
+
 /* 0x00452D20 */
 long SND_fn_lSendRequestSound(SND_tdxHandle indice,long type,SND_tduRefEvt evt,long prio,SND_td_pfn_vSoundCallback proc)
 {
@@ -1185,7 +1192,11 @@ long __cdecl SND_fn_lSendRequestChannelSound(
 	        break;
 		}
 		if (evt.pstPtr->eType == EVT_SON_PLAY)
+		{
 	        res_hi.pstPtr = evt.pstPtr->uParams.stPlay.uResource.pstPtr;
+			if (gs_pfnGetOwnResource != NULL)
+				res_hi = gs_pfnGetOwnResource(indice, (unsigned long)evt.pstPtr->Id, res_hi);
+		}
 		else if (evt.pstPtr->eType == EVT_SON_EXTRA)
 	        res_hi.pstPtr = evt.pstPtr->uParams.stExtraAll.uResource.pstPtr;
 		else

@@ -6,6 +6,10 @@
 #include "SND/sndreal.h"
 
 extern long SND_fn_lSendRequestSound(SND_tdxHandle indice,long type,SND_tduRefEvt evt,long prio,SND_td_pfn_vSoundCallback proc);
+
+/* asked for every sound that starts: the resource to play for an object's event, given the event's own */
+typedef tduRefRes (*SND_tdpfnGetOwnResource)(SND_tdxHandle indice,unsigned long ulEvent,tduRefRes uResource);
+void SND_fn_vSetOwnResource(SND_tdpfnGetOwnResource _pfnGetOwnResource);
 extern void SND_fn_vKillObjectSound(SND_tdxHandle indice);
 extern void SND_fn_vKillObjectSound2(SND_tdxHandle indice,long type);
 extern void SND_fn_vKillAllObjectTypeSound(long type);

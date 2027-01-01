@@ -47,6 +47,7 @@ ACP_tdxBool bViewingInMirror;   /* 0x005115C9 */
 #include "GAM/Actions/StdGame.h"
 
 #include "SPO/HieExt.h"
+#include "HIE/HieSkin.h"
 
 #include "ISI/ISI_Ext.h"
 #include "ISI/ISI_Func.h"
@@ -245,6 +246,7 @@ void HIE_fn_vSendCharacterToViewport
     MTH3D_tdstVector                    *p_stSphereCenter = NULL;
     MTH_tdxReal                         xSphereRadius = 0.0f;
     HIE_tdstSuperObject                 *hFather;
+    HIE_tdstSuperObject                 *hSkin;
 
     MTH3D_tdstVector                    stTransformedCenter;
     int                                 iLight;
@@ -387,9 +389,13 @@ void HIE_fn_vSendCharacterToViewport
         PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvLight );
         PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvSendToViewPort );
 
+        hSkin = HIE_fn_hBeginSkin(_hSprObj);
         HIE_M_ForEachChildOf(_hSprObj, hChild, i)
         if (HIE_fn_ulGetSuperObjectType(hChild)!=HIE_C_ulActor)
             HIE_fn_vSendCharacterModulesToViewPort(_hVpt, hChild, _DrawMask );
+        HIE_fn_vEndSkin();
+        if (hSkin != NULL)
+            HIE_fn_vSendCharacterModulesToViewPort(_hVpt, hSkin, _DrawMask);
 
         PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvSendToViewPort );
         PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvLight );

@@ -15,6 +15,9 @@ typedef struct GAM_tdstCharacterSkin_
     long lColor;
 } GAM_tdstCharacterSkin;
 
+/* Rayman himself, with the original as his first skin; the others follow in the order of their files */
+#define GAM_C_lCharacterRayman      0
+
 long GAM_fn_lGetNbCharacters(void);
 const char *GAM_fn_szGetCharacterTitle(long lCharacter);
 

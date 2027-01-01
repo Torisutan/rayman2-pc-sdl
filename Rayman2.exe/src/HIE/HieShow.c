@@ -6,7 +6,7 @@
   The menus have no Rayman to show: the Menu level's main actor is another one, and in the
   pause he stands still in whatever he was doing. So his idle is played here from the
   family's own animation, into matrices of this file: no actor, state or channel of the
-  game is touched.
+  game is touched. A skin with a body of its own plays its own idle instead.
  =======================================================================================
  */
 
@@ -32,15 +32,21 @@
 #include "GLI/watrplan.h"
 #include "GLI/Camera.h"
 #include "GLI/Vpt3D.h"
+#include "GLI/GLI_skins.h"
+#include "GLI/GLI_skinbody.h"
 
 #define C_lNbRaymanStates   312     /* no other family of the game has as many */
 #define C_lIdleState        0
 #define C_lMaxChannels      64
 #define C_lMaxFathers       16      /* how deep his channels hang on each other */
 
-/* where he stands before the camera, in the game's units; he is about 2 high */
+/* where he stands before the camera, in the game's units; he is about 2 high. A body that is taller
+   or wider stands as much further away */
 #define C_xDistance         3.2f
 #define C_xFeet             0.27f   /* under the middle, of the distance */
+#define C_xHeight           0.80f   /* what there is room for above the feet, of the distance */
+#define C_xMargin           1.1f    /* above his head: what is near is larger */
+#define C_xSideMargin       1.05f
 #define C_xLean             0.3f    /* radians to the player: seen a little from above, else the nose hides the eyes */
 
 typedef struct tdstPart_
@@ -54,6 +60,9 @@ typedef struct tdstPart_
 
 static tdstPart gs_a_stPart[C_lMaxChannels];
 static MTH_tdxReal gs_xTime = 0.0f;
+static GLI_tdstBodyPlayer gs_stPlayer;
+static const GLI_tdstSkinFile *gs_p_stPlayedFile = NULL;
+static MTH_tdxReal gs_xBodyHeight, gs_xBodyReach;   /* the most in the played file's idle; the reach is from his axis */
 static GLI_tdstLight gs_stAmbient, gs_stLamp;
 
 static tdxHandleToFamilyList fn_hRaymanFamily(void)
@@ -192,6 +201,64 @@ static void fn_vSendParts(struct GLD_tdstViewportAttributes_ *_p_stVpt, const PO
     }
 }
 
+/* The whole idle: arms may swing far beyond the first pose */
+static void fn_vMeasureBody(const GLI_tdstSkinFile *_p_stFile, const GLI_tdstSkinState *_p_stState)
+{
+    long lMove = (long)_p_stState->ulMove, lFrame, i;
+
+    gs_xBodyHeight = gs_xBodyReach = 0.0f;
+    for (lFrame = 0; lFrame < (long)_p_stFile->d_stMove[lMove].ulNbFrames; lFrame++)
+    {
+        GLI_tdstBodyPose stPose = { { lMove, lMove }, { lFrame, lFrame }, 0.0f, 0.0f };
+        const GEO_tdstGeometricObject *p_stObject = GLI_fn_p_stPoseSkin(GLI_fn_lGetRaymanSkin(), &stPose);
+
+        for (i = 0; p_stObject != NULL && i < p_stObject->xNbPoints; i++)
+        {
+            const MTH3D_tdstVector *p_stPoint = &p_stObject->d_stListOfPoints[i];
+
+            gs_xBodyHeight = fmaxf(gs_xBodyHeight, p_stPoint->xZ + _p_stState->xHeight);
+            gs_xBodyReach = fmaxf(gs_xBodyReach, sqrtf(p_stPoint->xX * p_stPoint->xX + p_stPoint->xY * p_stPoint->xY));
+        }
+    }
+}
+
+/* The body in its idle and how high it is moved; NULL: it cannot be drawn (yet) */
+static GEO_tdstGeometricObject *fn_p_stPoseBody(const GLI_tdstSkinFile *_p_stFile, MTH_tdxReal _xSeconds, MTH_tdxReal *_p_xHeight)
+{
+    const GLI_tdstSkinState *p_stState = &_p_stFile->d_stState[C_lIdleState];
+    GLI_tdstBodyPose stPose;
+    GEO_tdstGeometricObject *p_stObject;
+
+    if (gs_p_stPlayedFile != _p_stFile)
+        memset(&gs_stPlayer, 0, sizeof(gs_stPlayer));
+    GLI_fn_vStepBodyPlayer(&gs_stPlayer, _p_stFile, (long)p_stState->ulMove, p_stState->xHeight, 0, 0.0f, 0.0f, _xSeconds);
+    GLI_fn_vGetBodyPose(&gs_stPlayer, _p_stFile, 1.0f, &stPose);
+    p_stObject = GLI_fn_p_stPoseSkin(GLI_fn_lGetRaymanSkin(), &stPose);
+    if (p_stObject == NULL)
+        return NULL;
+    if (gs_p_stPlayedFile != _p_stFile)
+    {
+        fn_vMeasureBody(_p_stFile, p_stState);
+        /* the measuring has posed the same object */
+        p_stObject = GLI_fn_p_stPoseSkin(GLI_fn_lGetRaymanSkin(), &stPose);
+        gs_p_stPlayedFile = _p_stFile;
+    }
+    *_p_xHeight = stPose.xHeight;
+    return p_stObject;
+}
+
+static void fn_vSendBody(struct GLD_tdstViewportAttributes_ *_p_stVpt, GEO_tdstGeometricObject *_p_stObject, MTH_tdxReal _xHeight,
+                         const POS_tdstCompletePosition *_p_stPlace)
+{
+    POS_tdstCompletePosition stUp, stMatrix;
+    MTH3D_tdstVector stHeight = { 0.0f, 0.0f, _xHeight };
+
+    POS_fn_vSetIdentityMatrix(&stUp);
+    POS_fn_vSetTranslationVector(&stUp, &stHeight);
+    POS_fn_vMulMatrixMatrix(&stMatrix, (POS_tdstCompletePosition *)_p_stPlace, &stUp);
+    fn_vSendModule(_p_stVpt, &stMatrix, HIE_C_ulEDT_Geometric, _p_stObject, GLI_C_lAllIsEnable);
+}
+
 static void fn_vSetLight(GLI_tdstLight *_p_stLight, long _lType, MTH_tdxReal _xR, MTH_tdxReal _xG, MTH_tdxReal _xB)
 {
     memset(_p_stLight, 0, sizeof(*_p_stLight));
@@ -229,9 +296,11 @@ static void fn_vLean(MTH3D_tdstVector *_p_stAxis)
 
 void HIE_fn_vShowRayman(struct GLD_tdstViewportAttributes_ *_p_stVpt, MTH_tdxReal _xSeconds, MTH_tdxReal _xTurn, MTH_tdxReal _xAside)
 {
+    const GLI_tdstSkinFile *p_stFile = GLI_fn_p_stGetBodySkin(GLI_fn_lGetRaymanSkin());
     GLI_tdstCamera *p_stCamera = ((GLI_tdstSpecificAttributesFor3D *)_p_stVpt->p_vSpecificToXD)->p_stCam;
     POS_tdstCompletePosition stBefore, stFromCamera, stPlace;
-    MTH_tdxReal xEdge = -p_stCamera->stNormPlaneRight.xZ / p_stCamera->stNormPlaneRight.xX;
+    GEO_tdstGeometricObject *p_stBody;
+    MTH_tdxReal xEdge = -p_stCamera->stNormPlaneRight.xZ / p_stCamera->stNormPlaneRight.xX, xDistance = C_xDistance, xHeight = 0.0f;
     /* he faces the player, not the way the camera looks */
     MTH_tdxReal xAngle = _xTurn + atanf(_xAside * xEdge), xSin = sinf(xAngle), xCos = cosf(xAngle);
     /* the camera's space: X to the left of the picture, Y up, Z away from the player; an actor looks along -Y */
@@ -239,9 +308,17 @@ void HIE_fn_vShowRayman(struct GLD_tdstViewportAttributes_ *_p_stVpt, MTH_tdxRea
     char cFog = GLI_cGlobalFogIsOn, cSinus = GLI_fn_SinusEffect_vGetState();
 
     gs_xTime += _xSeconds;
-    stAt.xX = -_xAside * xEdge * C_xDistance;
-    stAt.xY = -C_xFeet * C_xDistance;
-    stAt.xZ = C_xDistance;
+    p_stBody = p_stFile != NULL ? fn_p_stPoseBody(p_stFile, _xSeconds, &xHeight) : NULL;
+    if (p_stBody != NULL)
+    {
+        /* the farthest point goes round towards the player, where it is larger: this keeps it in the picture at every turn */
+        MTH_tdxReal xRoom = (1.0f - _xAside) * xEdge / sqrtf(1.0f + xEdge * xEdge);
+
+        xDistance = fmaxf(xDistance, fmaxf(C_xMargin * gs_xBodyHeight / C_xHeight, C_xSideMargin * gs_xBodyReach / xRoom));
+    }
+    stAt.xX = -_xAside * xEdge * xDistance;
+    stAt.xY = -C_xFeet * xDistance;
+    stAt.xZ = xDistance;
     fn_vLean(&stI);
     fn_vLean(&stJ);
     fn_vLean(&stK);
@@ -264,7 +341,10 @@ void HIE_fn_vShowRayman(struct GLD_tdstViewportAttributes_ *_p_stVpt, MTH_tdxRea
     GLI_vAddLightToViewport(_p_stVpt, &gs_stAmbient);
     GLI_vAddLightToViewport(_p_stVpt, &gs_stLamp);
     GLI_vResetTableOfActiveLightsForChar(1);
-    fn_vSendParts(_p_stVpt, &stPlace);
+    if (p_stBody != NULL)
+        fn_vSendBody(_p_stVpt, p_stBody, xHeight, &stPlace);
+    else
+        fn_vSendParts(_p_stVpt, &stPlace);
     GLI_vPopLightsInViewport(_p_stVpt, 2);
     GLI_xSetViewportLightsOnOff(1);
     GLI_fn_SinusEffect_vSetState(cSinus);
