@@ -153,6 +153,15 @@ int main(int argc, char **argv)
     fn_vCheck(d_xRelief != NULL && d_xRelief[C_lSeam] < 0.2f && d_xRelief[50 * C_lSize + C_lSeam] < 0.2f, "a keg's seam is deep from end to end");
     fn_vCheck(d_xRelief != NULL && d_xRelief[50 * C_lSize + 18] > 0.9f && d_xRelief[50 * C_lSize + 46] > 0.9f, "what is painted on it has no edge");
     free(d_xRelief);
+    /* an edge of light stones with a seam, above and below what is dark */
+    for ( i = 0 ; i < C_lSize * C_lSize ; i++ )
+    {
+        memset(gs_a_ucTexels + 4 * i, i / C_lSize >= 32 && i / C_lSize < 88 ? 30 : SDL_abs((int)(i % C_lSize) - C_lSeam) <= 2 ? 70 : 140, 4);
+    }
+    d_xRelief = fn_d_xMake("templ_feu_souram01txy.tga", NULL);
+    fn_vCheck(d_xRelief != NULL && d_xRelief[16 * C_lSize + C_lSeam] < 0.5f && d_xRelief[16 * C_lSize + 20] > 0.95f, "a seam in the walkways' edge is deep, its stones are not");
+    fn_vCheck(d_xRelief != NULL && d_xRelief[50 * C_lSize + 20] < 0.1f, "so is all that is dark between them");
+    free(d_xRelief);
     for ( i = 0 ; i < (long)SDL_arraysize(s_a_szTemple) ; i++ )
     {
         d_xRelief = fn_d_xMake(s_a_szTemple[i], NULL);

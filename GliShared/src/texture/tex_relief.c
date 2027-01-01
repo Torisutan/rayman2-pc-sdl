@@ -46,12 +46,13 @@ typedef struct tdstReliefKind_
     const tdstReliefBolt *a4_stBolt;    /* or NULL; with them the surface is at half the height */
     long        lSmooth;    /* more than the usual one: so many times as wide are its slopes */
     long        bUpright;   /* planks that stand upright, with a picture painted over them: only what is dark all the way down is a seam */
+    float       xSeam;      /* or 0; of the texture's width: what is darker than its row so far to both sides is deep too, a seam in an edge */
 } tdstReliefKind;
 
 static const tdstReliefKind gs_a_stKind[] =
 {
     { "pirates_plancher",      0.125f, 0.09f, 0.03f, 0.20f, 0, NULL },
-    { "temple_terre_frisebas",0.11f, 0.09f, 0.03f, 0.22f, 1, NULL },    /* the plank bridges of the first level: two halves, mirrored in the middle */
+    { "temple_terre_frisebas", 0.11f, 0.09f, 0.03f, 0.22f, 1, NULL },    /* the plank bridges of the first level: two halves, mirrored in the middle */
     { "pirates_pon",           0.08f, 0.09f, 0.03f, 0.20f, 0, NULL },    /* the hanging bridges */
     { "pirates_planchbout",    0.08f, 0.09f, 0.03f, 0.20f, 0, NULL },    /* their broken ends */
     { "pirates_hublot01",      0.35f, 0.09f, 0.02f, 0.12f, 1, NULL, 2 },    /* the ships' walls: whole, with a window, */
@@ -93,6 +94,7 @@ static const tdstReliefKind gs_a_stKind[] =
     { "templ_feu_main",        0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
     { "templ_feu_trian0",      0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
     { "templ_feu_pierlav",     0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
+    { "templ_feu_souram",      0.20f, 0.40f, 0.02f, 0.20f, 0, NULL, 1, 0, 0.10f },
     { "eau_mur",               0.20f, 0.09f, 0.03f, 0.20f, 1, NULL, 1 },    /* of water, */
     { "eau_sol",               0.10f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
     { "eau_frise",             0.20f, 0.09f, 0.03f, 0.20f, 0, NULL, 1 },
@@ -255,6 +257,14 @@ float * __cdecl GLI_fn_d_xMakeRelief(const struct GLI_tdstTexture_ *p_stTexture,
         memcpy(d_xLight, d_xRoom, ulNb * sizeof(float));
     }
     fn_vBlur(d_xLight, d_xWeight, d_xAround, d_xRoom, lWidth, lHeight, SDL_max(1, (long)(p_stKind->xWide * (float)lWidth)), p_stKind->bEnds);
+    if ( p_stKind->xSeam > 0.0f )
+    {
+        fn_vBlurAxis(d_xLight, d_xWeight, d_xRoom, lWidth, lHeight, SDL_max(1, (long)(p_stKind->xSeam * (float)lWidth)), 0, 0);
+        for ( i = 0 ; i < ulNb ; i++ )
+        {
+            d_xAround[i] = SDL_max(d_xAround[i], d_xRoom[i]);
+        }
+    }
     for ( i = 0 ; i < ulNb ; i++ )
     {
         float xDown = SDL_clamp((d_xAround[i] - d_xLight[i] - p_stKind->xStart) / (p_stKind->xFull - p_stKind->xStart), 0.0f, 1.0f);
