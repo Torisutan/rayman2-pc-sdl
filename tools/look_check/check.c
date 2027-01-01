@@ -82,6 +82,9 @@ void GAM_fn_vWriteStringInUbiIniFile(char *_szKey, char *_szID, char *_szBuffer)
 long GLI_fn_lGetRaymanSkin(void) { return gs_lSkin; }
 void GLI_fn_vSetRaymanSkin(long _lSkin) { gs_lSkin = _lSkin == GLI_C_lSkinSmooth ? _lSkin : GLI_C_lSkinOriginal; }
 long GLI_fn_lGetNbRaymanSkins(void) { return GLI_C_lSkinSmooth + 1; }
+const char *GLI_fn_szGetRaymanSkinTitle(long _lSkin) { return ""; }
+const struct GLI_tdstSkinFile_ *GLI_fn_p_stGetBodySkin(long _lSkin) { return NULL; }
+void GLI_fn_vLoadRaymanSkins(void) { }
 const char *GLI_fn_szGetRaymanSkinName(long _lSkin) { return _lSkin == GLI_C_lSkinSmooth ? "smooth" : "original"; }
 long GLI_fn_lFindRaymanSkin(const char *_szName) { return strcmp(_szName, "smooth") == 0 ? GLI_C_lSkinSmooth : strcmp(_szName, "original") == 0 ? GLI_C_lSkinOriginal : -1; }
 long GLI_fn_lGetNbSkinColors(long _lSkin) { return 1; }
