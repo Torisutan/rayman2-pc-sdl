@@ -44,6 +44,10 @@ You need your own copy of the game. This repository contains no game data and no
 - Surface depth for Modern graphics: planks, carved stones, cages, released in v0.10.0
 - Skin select: a smooth Rayman beside the original, released in v0.10.0
 
+**New since v0.10.0** (in the next release):
+
+- Surface depth on more surfaces
+
 **In progress:**
 
 - Windows (32- and 64-bit) and Linux: builds released; all play identically (2026-12-25)
