@@ -347,6 +347,13 @@ static const tdstMove gs_a_stMovePerso[] =
     { 0x00, 0x00, 0x28, eMoveCopy }, { 0x28, 0x2C, 0x04, eMoveCopy }
 };
 
+/* tdstMSLight: the Dreamcast has no visual light (0 here) and ends after the three RLI bytes (measured, the 13 actors with
+   a light in all levels: the light lies behind it, 8 byte aligned) */
+static const tdstMove gs_a_stMoveMsLight[] =
+{
+    { 0x00, 0x00, 0x30, eMoveCopy }, { 0x30, 0x34, 0x04, eMoveCopy }, { 0x34, 0x38, 0x03, eMoveCopy }
+};
+
 #define M_Kind(eVisit, ulOld, ulNew, a_stMove, eArrayOf) \
     { eVisit, ulOld, ulNew, a_stMove, sizeof(a_stMove) / sizeof(tdstMove), eArrayOf }
 
@@ -390,6 +397,7 @@ static const tdstConvKind gs_a_stKind[] =
     M_Kind(eVisitZoneList, 8, 0xC, gs_a_stMoveZoneList, eVisitNone),
     M_Kind(eVisitZoneIndexArray, 2, 8, gs_a_stMoveZoneIndexArray, eVisitNone),
     M_Kind(eVisitPerso, 0x2C, 0x38, gs_a_stMovePerso, eVisitNone),
+    M_Kind(eVisitMsLight, 0x38, 0x40, gs_a_stMoveMsLight, eVisitNone),
     M_Kind(eVisitSector, 0x70, 0x88, gs_a_stMoveSector, eVisitNone),
     M_Kind(eVisitStaticLights, 4, 8, gs_a_stMoveSectorArray4, eVisitNone),
     M_Kind(eVisitGraphicInteraction, 8, 0xC, gs_a_stMoveSectorArray8, eVisitNone),

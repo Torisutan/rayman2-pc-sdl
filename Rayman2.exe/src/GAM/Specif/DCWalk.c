@@ -301,6 +301,27 @@ static void fn_vRadiosity(unsigned long ulRadiosity)
         fn_ulPointer(ulLods + 8 * ulIndex + 4);
 }
 
+/* An actor's light in its sector's list (SECT_tdstListOfDNMLights: light, next, previous, father). The father names a
+   table of its own on the disc, not the sector's anchor ulAnchor (measured, all levels, lists of one light at most): the
+   PC takes the light out of its father's list when it changes the sector. ulAnchor 0: in no sector's list. */
+static void fn_vLightNode(unsigned long ulNode, unsigned long ulAnchor)
+{
+    unsigned char *p_ucFather;
+    long lByte;
+
+    if (ulNode == 0)
+        return;
+    fn_ulPointer(ulNode);
+    fn_ulPointer(ulNode + 4);
+    fn_ulPointer(ulNode + 8);
+    p_ucFather = fn_p_ucDCAddress(ulNode + 0xC);
+    if (ulAnchor == 0 || p_ucFather == NULL)
+        return;
+    for (lByte = 0; lByte < 4; lByte++)
+        p_ucFather[lByte] = (unsigned char)(ulAnchor >> (8 * lByte));
+    fn_ulPointer(ulNode + 0xC);
+}
+
 static void fn_vSector(unsigned long ulSector)
 {
     /* the original SECT_tdstSector's minimised lists (arrays): graphic (lod, mode, sector),
@@ -334,6 +355,8 @@ static void fn_vSector(unsigned long ulSector)
         fn_ulPointer(d_ulElement[lIndex] + 0xC);
     }
     free(d_ulElement);
+    /* the actors' lights */
+    fn_vLightNode(fn_ulDCRead32(ulSector + 0x14), ulSector + 0x14);
     /* static lights */
     ulArray = fn_ulDCRead32(ulSector + 0xC);
     ulCount = ulArray ? fn_ulMin(fn_ulDCRead32(ulSector + 0x10), 256) : 0;
@@ -569,12 +592,11 @@ static void fn_vPerso(unsigned long ulPerso, unsigned char bPlaceholder)
         if (ulGraph)
             fn_vGraph(ulGraph);
     }
-    /* light: light, visual light, node in sector */
+    /* light: light, node in sector (no visual light as on the PC) */
     if (a_ulField[7] && fn_bOnce(eVisitMsLight, a_ulField[7]))
     {
         fn_vLight(fn_ulPointer(a_ulField[7] + 0x2C));
-        fn_ulPointer(a_ulField[7] + 0x30);
-        fn_ulPointer(a_ulField[7] + 0x34);
+        fn_vLightNode(fn_ulPointer(a_ulField[7] + 0x30), 0);
     }
     /* sector info: current sector, the actor's node for the sector's actor list */
     if (a_ulField[8] && fn_bOnce(eVisitSectInfo, a_ulField[8]))
