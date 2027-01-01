@@ -6,6 +6,10 @@ not listed here.
 
 ## Unreleased
 
+- **Surface depth in the main menu**: its rocks, path and flagpole have depth, and the rock at the left is rock all the way down; the
+  game draws its texture out into stripes there
+  (unbelievableflavour).
+
 ## v0.11.0 (2027-01-01)
 
 The Dreamcast version's levels, from your own disc, in the PC game. And from unbelievableflavour: a dark Rayman, rounder friends and

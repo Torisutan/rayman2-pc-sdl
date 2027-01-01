@@ -243,8 +243,9 @@ void main()
 
     if ( C_bRelief )
     {
-        stDx = dFdx(v_UV) * exp2(f.v_Screen.w);
-        stDy = dFdy(v_UV) * exp2(f.v_Screen.w);
+        GLM_fn_vLayRelief();
+        stDx = dFdx(g_stReliefUV) * exp2(f.v_Screen.w);
+        stDy = dFdy(g_stReliefUV) * exp2(f.v_Screen.w);
         stUV = GLM_fn_vRelief(stDx, stDy);
     }
     vec4 stColor = v_Draw.w != 0u || (C_bGlow && (v_Draw.x & C_ulGlow) != 0u) ? GLM_fn_vLit() : v_Color;
