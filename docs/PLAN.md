@@ -33,6 +33,7 @@ its own, not by conditions in the engine.
 | Macro | Set | Meaning |
 |---|---|---|
 | `WIN32`, `LINUX`, `OSX` | by target | Windows, Linux, macOS. The code asks for `WIN32`, everything else is its `#else`; `OSX` only where macOS differs from Linux |
+| `PS4` | PlayStation 4 (`docs/PS4.md`) | beside `LINUX`: the console's own calls instead of SDL's (`Rayman2.exe/src/PS4/`) |
 | `WIN64` | 64-bit Windows | beside `WIN32` |
 | `WIDE_POINTERS` | 64-bit targets | the original's data or allocator units hold a pointer |
 | `RAYMAN2_WIDE_LEVELS` | 64-bit always; 32-bit option | "64-bit data", below |

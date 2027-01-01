@@ -9,6 +9,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <math.h>
+#include <ctype.h>
 #include <pthread.h>
 #include <stdlib.h>
 #include <string.h>
@@ -127,6 +128,40 @@ static __inline size_t SDL_strlen(const char *s)     { return strlen(s); }
 #ifndef SDL_min
 #define SDL_min(x, y) (((x) < (y)) ? (x) : (y))
 #endif
+#ifndef SDL_max
+#define SDL_max(x, y) (((x) > (y)) ? (x) : (y))
+#endif
+#ifndef SDL_clamp
+#define SDL_clamp(x, a, b) (((x) < (a)) ? (a) : (((x) > (b)) ? (b) : (x)))
+#endif
+#ifndef SDL_arraysize
+#define SDL_arraysize(a) (sizeof(a) / sizeof((a)[0]))
+#endif
+static __inline const char *SDL_getenv(const char *name) { return getenv(name); }
+static __inline double SDL_atof(const char *s)       { return atof(s); }
+static __inline float  SDL_sqrtf(float x)            { return sqrtf(x); }
+static __inline int    SDL_memcmp(const void *a, const void *b, size_t n) { return memcmp(a, b, n); }
+static __inline int    SDL_isalnum(int c)            { return isalnum(c); }
+static __inline char  *SDL_strupr(char *s)
+{
+    char *pc;
+    for ( pc = s ; *pc != '\0' ; pc++ )
+        *pc = (char)toupper((unsigned char)*pc);
+    return s;
+}
+static __inline void   SDL_qsort(void *base, size_t n, size_t s, int (*compare)(const void *, const void *))
+{
+    qsort(base, n, s, compare);
+}
+
+/* files (src/PS4/ps4_sdlfile.c) */
+#define SDL_GLOB_CASEINSENSITIVE    (1u << 0)
+typedef Uint32 SDL_GlobFlags;
+extern const char *SDL_GetBasePath(void);
+static __inline bool SDL_CreateDirectory(const char *path) { return PS4_fn_bEnsureDirectoryRecursive(path) != 0; }
+extern void *SDL_LoadFile(const char *file, size_t *datasize);
+extern char **SDL_GlobDirectory(const char *path, const char *pattern, SDL_GlobFlags flags, int *count);
+
 static __inline const char *SDL_GetError(void)       { return PS4_fn_szGetLastError(); }
 
 static __inline SDL_Mutex *SDL_CreateMutex(void)

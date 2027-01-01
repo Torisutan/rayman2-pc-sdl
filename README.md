@@ -45,6 +45,7 @@ You need your own copy of the game. This repository contains no game data and no
 - Skin select: a smooth Rayman beside the original, released in v0.10.0
 - Footprints in sand and mud for Modern graphics
 - Reading the Dreamcast level files
+- PlayStation 4 (OpenOrbis), by SoftwareRat: build it yourself
 
 **New since v0.10.0** (in the next release):
 

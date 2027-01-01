@@ -61,7 +61,11 @@
 #define C_xNearOthers       0.01f
 /* the files with skins: in the folder of ubi.ini, and beside the program */
 #define C_szSkinFolder      "/Skins"
+#ifdef PS4
+#define C_szProgramSkins    "assets/misc"   /* a folder the packing tool knows */
+#else
 #define C_szProgramSkins    "Skins"
+#endif /* PS4 */
 #define C_szSkinPattern     "*.r2skin"
 #define C_lMaxSkinFiles     32
 #define C_lMaxFileName      32

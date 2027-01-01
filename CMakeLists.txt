@@ -96,8 +96,8 @@ if(MSVC)
 elseif(R2_PS4)
   target_compile_options(r2_common INTERFACE $<$<NOT:$<CONFIG:Debug>>:-O2>
     -fno-strict-aliasing -fwrapv -fcommon -fsigned-char -ffp-contract=off
-    -Wno-error=incompatible-pointer-types -Wno-error=implicit-function-declaration
-    -Wno-error=int-conversion -Wno-string-concatenation)
+    -Wno-error=incompatible-pointer-types -Werror=implicit-function-declaration
+    -Werror=int-conversion -Wno-string-concatenation)
 else()
   # MSVC's semantics, which the engine's code relies on: values read through a pointer of another
   # type (*(long *)&xFloat, everywhere in the math and the renderer), signed overflow that wraps, a
@@ -328,13 +328,14 @@ elseif(R2_PS4)
             ${OO_PS4_TOOLCHAIN}/samples/piglet/sce_module/libc.prx ${R2_PS4_PKG_DIR}/sce_module/libc.prx
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
             ${OO_PS4_TOOLCHAIN}/samples/piglet/sce_module/libSceFios2.prx ${R2_PS4_PKG_DIR}/sce_module/libSceFios2.prx
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${R2_SKIN} ${R2_PS4_PKG_DIR}/assets/misc/darkrayman.r2skin
     COMMAND ${OO_HOST_BIN_DIR}/create-gp4
             -out ${R2_PS4_GP4}
             --content-id=${R2_PS4_CONTENT_ID}
-            --files "eboot.bin sce_sys/about/right.sprx sce_sys/param.sfo sce_sys/icon0.png sce_module/libc.prx sce_module/libSceFios2.prx"
+            --files "eboot.bin sce_sys/about/right.sprx sce_sys/param.sfo sce_sys/icon0.png sce_module/libc.prx sce_module/libSceFios2.prx assets/misc/darkrayman.r2skin"
     COMMAND ${OO_HOST_BIN_DIR}/PkgTool.Core pkg_build ${R2_PS4_GP4} ${CMAKE_BINARY_DIR}
     WORKING_DIRECTORY ${R2_PS4_PKG_DIR}
-    DEPENDS ${R2_PS4_EBOOT} ${R2_PS4_SFO} ${R2_PS4_ICON0}
+    DEPENDS ${R2_PS4_EBOOT} ${R2_PS4_SFO} ${R2_PS4_ICON0} ${R2_SKIN}
     COMMENT "PS4: building installable PKG (${R2_PS4_CONTENT_ID}.pkg)"
     VERBATIM)
 

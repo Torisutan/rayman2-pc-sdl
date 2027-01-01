@@ -30,6 +30,7 @@ A native 64-bit PlayStation 4 port of [Torisutan/rayman2-pc-sdl](https://github.
    *(Additional fallback paths checked automatically: `/app0/sce_module/`, `/data/rayman2/sce_module/`, `/data/rayman2/`, and `/<sandbox>/common/lib/`.)*
 4. **Saves, Settings & Logs:**
    - Config (`ubi.ini`), Port Options, and save games: `/data/rayman2/user/`
+   - Skin files of your own (`.r2skin`): `/data/rayman2/user/Skins/`
    - Runtime log: `/data/rayman2/logs/rayman2.log`
 
 ## DualShock 4 Controls

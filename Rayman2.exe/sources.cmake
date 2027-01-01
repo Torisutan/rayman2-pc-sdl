@@ -83,7 +83,7 @@ elseif(R2_PS4)
     ${CMAKE_CURRENT_LIST_DIR}/src/MMG/sdl_mmg.c
     ${CMAKE_CURRENT_LIST_DIR}/src/SND/sdl_snd.c
     ${CMAKE_CURRENT_LIST_DIR}/src/TMR/sdl_timer.c)
-  r2_sources(R2_SOURCES PS4 ps4_erm.c ps4_errlog.c ps4_gamedir.c ps4_ino.c ps4_main.c ps4_mmg.c
+  r2_sources(R2_SOURCES PS4 ps4_erm.c ps4_errlog.c ps4_gamedir.c ps4_ino.c ps4_main.c ps4_mmg.c ps4_sdlfile.c
     ps4_snd.c ps4_timer.c ps4_userdir.c)
   r2_sources(R2_SOURCES LDR/Specif U_files.c U_script.c)
 else()

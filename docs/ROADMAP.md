@@ -33,6 +33,7 @@ change when measurements say so. Latest release: v0.10.0 (2027-01-01).
 | later | Footprints in sand and mud for Modern graphics | **done** (2027-01-01) | |
 | later | Path traced renderer | open, after the modern renderer | |
 | later | Reading the Dreamcast level files | **done** (2027-01-01: levels, their sound and saves, 32- and 64-bit) | |
+| later | PlayStation 4 (OpenOrbis), by SoftwareRat: build it yourself | **done** (2027-01-01: played on a console by its author; here only the build is checked) | |
 
 How the finished milestones were reached: [history/PLAN_full.md](history/PLAN_full.md).
 
