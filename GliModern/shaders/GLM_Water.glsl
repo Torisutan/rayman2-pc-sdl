@@ -216,7 +216,8 @@ void GLM_fn_vRipple()
         vec2  stWay = vec2(dot(stFrom, g_stWater.v_East), dot(stFrom, g_stWater.v_North));
         float xFar = length(stWay), xOut = max(xFar - f.a_v_Fall[i].w, 0.0);
 
-        if ( xOut > 16.0 || abs(xUnder) > 6.0 )
+        /* a sheet may go on under the water it falls into, as the main menu's does for half its height */
+        if ( xOut > 16.0 || xUnder < -6.0 || xUnder > max(6.0, f.a_v_Fall[i + C_lMaxFalls].x) )
             continue;
         g_stWater.xSplash = max(g_stWater.xSplash, smoothstep(3.5, 0.0, xOut) * mix(0.6, 1.0, smoothstep(-5.0, 0.0, xFar - f.a_v_Fall[i].w)) * g_stWater.xLevel);   /* most where its sheet comes down, and within that */
         g_stWater.v_Slope += stWay / max(xFar, 1e-3) * (sin(2.4 * xOut - 6.2831853 * 72.0 * f.v_WaveAmplitude.w + 0.8 * g_stWater.xCrest) * 0.55 * (1.0 - xOut / 16.0) * smoothstep(1.0, 0.25, xWide) * g_stWater.xLevel);
@@ -702,12 +703,14 @@ vec4 GLM_fn_vFoam(vec4 _stWater, vec3 _stLight, float _xFog, float _xThere, floa
 
     /* far away it is thinner than a pixel: a line around everything would be drawn */
     xFoam *= 0.85 * mix(0.6, 1.0, g_stWater.xCalm) * mix(1.0, g_stWater.bStill ? 0.6 : 0.3, smoothstep(0.1, 1.0, g_stWater.xWide)) * g_stWater.xLevel * _xFog;
-    /* but a waterfall's is seen from afar, as one white patch */
-    xFoam = max(xFoam, mix(0.6 * smoothstep(1.0 - g_stWater.xSplash, 1.9 - g_stWater.xSplash, xNet), g_stWater.xSplash * clamp(0.45 + 0.25 * g_stWater.xCrest, 0.1, 0.8), smoothstep(0.2, 0.7, g_stWater.xWide)) * _xFog);
+    /* but a waterfall's is seen from afar, as one white patch, and through the haze as its sheet is: the main menu's stands far off */
+    xFoam = max(xFoam, mix(0.6 * smoothstep(1.0 - g_stWater.xSplash, 1.9 - g_stWater.xSplash, xNet), g_stWater.xSplash * clamp(0.6 + 0.25 * g_stWater.xCrest, 0.2, 0.9), smoothstep(0.2, 0.7, g_stWater.xWide)) * smoothstep(0.0, 0.2, _xFog));
 
     vec3  stFoam = mix(_stLight, vec3(dot(_stLight, vec3(0.3, 0.6, 0.1))), 0.5) * ((M_ulKind & C_ulSwamp) != 0u ? vec3(0.6, 0.85, 0.35) : vec3(0.9, 0.96, 1.0));
 
     if ( g_stWater.bStill )
         stFoam = max(stFoam, vec3(0.44, 0.54, 0.56));     /* under a dark rock too it catches some of the sky */
+    /* what a fall churns up is as bright as its sheet, which the game does not light: at night too, as in the main menu */
+    stFoam = max(stFoam, vec3(0.72, 0.86, 0.88) * g_stWater.xSplash);
     return vec4(mix(_stWater.rgb, stFoam, xFoam), 1.0 - (1.0 - _stWater.a) * (1.0 - xFoam));
 }

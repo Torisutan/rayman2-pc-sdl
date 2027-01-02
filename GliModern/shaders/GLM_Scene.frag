@@ -176,9 +176,10 @@ vec4 GLM_fn_vMirror()
 {
     vec3  stUp = f.v_Up.xyz, stTo = normalize(v_Position);
     float xAngle = -dot(stTo, stUp);        /* 0: along the water, 1: straight down */
-    /* water that stands mirrors more, from higher up too; a stream is too restless for much */
+    /* water that stands mirrors more, from higher up too; a stream's ripples break it up, so it is no weaker than on the water as before */
     bool  bStill = C_bNatural && g_stWater.bStill;
-    float xMuch = (bStill ? 0.8 : C_bNatural && (M_ulKind & C_ulStreams) != 0u ? 0.3 : C_xMirror) * pow(1.0 - clamp(xAngle, 0.0, 1.0), bStill ? 1.8 : 3.0);
+    bool  bStream = C_bNatural && (M_ulKind & C_ulStreams) != 0u;
+    float xMuch = (bStill ? 0.8 : bStream ? 0.6 : C_xMirror) * pow(1.0 - clamp(xAngle, 0.0, 1.0), bStill ? 1.8 : bStream ? 2.2 : 3.0);
     vec3  stWay = stTo + 2.0 * xAngle * stUp;
 
     if ( xAngle <= 0.0 || xMuch < 0.02 || stWay.z < 0.05 )

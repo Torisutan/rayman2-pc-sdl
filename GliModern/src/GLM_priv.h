@@ -148,6 +148,7 @@ void GLM_fn_vClosePrints(void);
 long GLM_fn_bNaturalWater(void);
 long GLM_fn_bRichWater(void);
 long GLM_fn_bMistLevel(void);
+long GLM_fn_bHasScenery(const struct SCT_tdstScene_ *_p_stScene);     /* GLM_grass.c: not in the pause menu */
 long GLM_fn_bMakeRipples(void);
 long GLM_fn_bMakeBelow(long _lFormat, GLM_tdstExtent _stExtent);
 void GLM_fn_vPlaceWater(float *_a4_xEast, float *_p_xNorth, float *_p_xTime, const struct SCT_tdstScene_ *_p_stScene, const float *_a3_xUp);

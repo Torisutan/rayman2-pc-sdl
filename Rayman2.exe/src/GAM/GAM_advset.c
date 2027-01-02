@@ -408,6 +408,12 @@ static long fn_lReadListed(const tdstSettingKind *p_stKind, const char *szValue)
     return p_stKind->lDefault;
 }
 
+/* the same, but no text is the default where 0 is one of the values and not the default */
+static long fn_lReadListedOrDefault(const tdstSettingKind *p_stKind, const char *szValue)
+{
+    return (szValue[0] != '\0') ? fn_lReadListed(p_stKind, szValue) : p_stKind->lDefault;
+}
+
 /* the values' texts */
 static char *const gs_a_szSettingOn[] =
 {
@@ -580,7 +586,7 @@ static const tdstSettingKind gs_stKindModern =
 static const tdstSettingKind gs_stKindGrass =
     { gs_a_lGrass, M_lNbOf(gs_a_lGrass), 0, FALSE, fn_lReadListed, NULL, fn_vGrassText };
 static const tdstSettingKind gs_stKindWater =
-    { gs_a_lWater, M_lNbOf(gs_a_lWater), 1, FALSE, fn_lReadListed, NULL, fn_vWaterText };
+    { gs_a_lWater, M_lNbOf(gs_a_lWater), 1, FALSE, fn_lReadListedOrDefault, NULL, fn_vWaterText };
 static const tdstSettingKind gs_stKindPreset =
     { gs_a_lPresets, M_lNbOf(gs_a_lPresets), 1, FALSE, NULL, NULL, fn_vPresetText };
 #endif /* RAYMAN2_MODERN */
