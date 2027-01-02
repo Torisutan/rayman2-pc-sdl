@@ -1117,6 +1117,8 @@ static void fn_vCheckGame(const char *szLevels, const char *szSounds)
     fn_vCheckWalls(p_stFile);
     fn_vCheckBarrel(p_stFile);
     fn_vCheckJumps(p_stFile);
+    /* as she stands her hands are alike: the left ones are mirrored */
+    M_CHECK(p_stFile->d_p_ucForm[GLI_C_lLyIdle][GLI_C_lLyOpenLeft] == 0 && p_stFile->d_p_ucForm[GLI_C_lLyIdle][GLI_C_lLyOpenRight] == 0);
     /* she appears in a level as she floats */
     M_CHECK(p_stFile->d_stState[118].ulMove == GLI_C_lLyFly && p_stFile->d_stState[141].ulMove == GLI_C_lLyFly && p_stFile->d_stState[148].ulMove == GLI_C_lLyFly);
     printf("%ld points, %ld faces, %ld moves of %zu frames, %ld sounds\n", p_stFile->stBody.lNbPoints, p_stFile->stBody.lNbFaces, p_stFile->lNbMoves, ulNbFrames, p_stFile->lNbSounds);

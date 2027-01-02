@@ -442,8 +442,9 @@ static long fn_bMakeShape(GLI_tdstSkinFile *_p_stFile, const GLI_tdstActor *_p_s
     return 1;
 }
 
-/* which form of a part an object is: the nearest one with as many points */
-static unsigned char fn_ucFormOf(const GLI_tdstSkinForms *_p_stForms, const GLI_tdstActorPart *_p_stPart, const tdstObject *_p_stObject, MTH_tdxReal _xSize)
+/* which form of a part an object is: the nearest one with as many points. _xSide: -1 for an object of a
+   left part, which the family's table mirrors, as the forms are already */
+static unsigned char fn_ucFormOf(const GLI_tdstSkinForms *_p_stForms, const GLI_tdstActorPart *_p_stPart, const tdstObject *_p_stObject, MTH_tdxReal _xSize, MTH_tdxReal _xSide)
 {
     MTH_tdxReal xBest = -1.0f;
     unsigned char ucBest = GLI_C_ucNoForm;
@@ -457,7 +458,7 @@ static unsigned char fn_ucFormOf(const GLI_tdstSkinForms *_p_stForms, const GLI_
         MTH_tdxReal xAway = 0.0f;
 
         for (j = 0; j < 3 * _p_stObject->lNbPoints; j++)
-            xAway += fabsf(p_x[j] - _xSize * _p_stObject->a_a3_xPoint[j / 3][j % 3]);
+            xAway += fabsf(p_x[j] - (j % 3 == 0 ? _xSide : 1.0f) * _xSize * _p_stObject->a_a3_xPoint[j / 3][j % 3]);
         if (xBest >= 0.0f && xAway >= xBest)
             continue;
         xBest = xAway;
@@ -482,6 +483,7 @@ static long fn_bHasTexturesOf(const GLI_tdstLevelFile *_p_stA, const tdstObject 
 static void fn_vFindForms(GLI_tdstActorSource *_p_stSource, const GLI_tdstActor *_p_stActor, const GLI_tdstSkinFile *_p_stFile, const GLI_tdstActorSource *_p_stFirst)
 {
     tdstObject stObject, stHead;
+    MTH_tdxReal xSide;
     long i, j;
 
     memset(_p_stSource->a_a_ucForm, GLI_C_ucNoForm, sizeof(_p_stSource->a_a_ucForm));
@@ -489,13 +491,14 @@ static void fn_vFindForms(GLI_tdstActorSource *_p_stSource, const GLI_tdstActor 
     {
         if (!fn_bReadObject(_p_stSource->p_stLevel, GLI_fn_ulLevelObject(_p_stSource->p_stLevel, _p_stSource->ulFamily, i), &stObject))
             continue;
+        xSide = GLI_fn_bIsLevelObjectMirrored(_p_stSource->p_stLevel, _p_stSource->ulFamily, i) ? -1.0f : 1.0f;
         for (j = 0; j < _p_stActor->lNbForms; j++)
         {
             if (_p_stActor->a_stPart[j].lElements == GLI_C_lOtherElements
              && (!fn_bReadObject(_p_stFirst->p_stLevel, GLI_fn_ulLevelObject(_p_stFirst->p_stLevel, _p_stFirst->ulFamily, _p_stActor->a_stPart[j].a_lObject[0]), &stHead)
                  || !fn_bHasTexturesOf(_p_stSource->p_stLevel, &stObject, _p_stFirst->p_stLevel, &stHead)))
                 continue;
-            _p_stSource->a_a_ucForm[i][j] = fn_ucFormOf(&_p_stFile->d_stForms[j], &_p_stActor->a_stPart[j], &stObject, _p_stActor->xSize);
+            _p_stSource->a_a_ucForm[i][j] = fn_ucFormOf(&_p_stFile->d_stForms[j], &_p_stActor->a_stPart[j], &stObject, _p_stActor->xSize, xSide);
         }
     }
 }

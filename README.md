@@ -53,6 +53,7 @@ You need your own copy of the game. This repository contains no game data and no
 **New since v0.12.0** (in the next release):
 
 - New: play as the Spyglass Pirate
+- Fixed: Ly's left hand has its right shape
 
 **In progress:**
 
