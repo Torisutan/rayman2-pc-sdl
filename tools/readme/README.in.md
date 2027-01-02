@@ -41,7 +41,7 @@ or dark Rayman can be switched on beside it. Left Original, right Modern with th
 | ![The planks of a bridge stand out](docs/images/modern_planks.jpg) | ![A lamp shines back from the robot's metal](docs/images/modern_metal.jpg) |
 | ![A portal's light falls on the stones](docs/images/modern_portal.jpg) | ![Shadows in the grass](docs/images/modern_shadows.jpg) |
 | ![Dark Rayman's eyes glow](docs/images/modern_dark.jpg) | ![Ly with a rounder head, in the grass](docs/images/modern_friends.jpg) |
-| ![Ly rides the walking shell in Rayman's place](docs/images/modern_ly.jpg) | |
+| ![Ly rides the walking shell in Rayman's place](docs/images/modern_ly.jpg) | ![Whale Bay's water before, and with natural water](docs/images/modern_water.jpg) |
 
 ## Install
 

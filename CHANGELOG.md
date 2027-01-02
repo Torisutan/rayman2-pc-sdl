@@ -6,6 +6,12 @@ not listed here.
 
 ## Unreleased
 
+## v0.12.0 (2027-01-02)
+
+Water that ripples, flows and breaks on the beach with Modern graphics, and characters from your own Rayman Arena disc or Rayman 3, all
+by unbelievableflavour. The water is on with Modern graphics and can be switched in Port Options; on a slow card it costs time where much
+of it is in the picture, and "Off" is as fast as before. Settings and saves carry over.
+
 - **New: natural water for Modern graphics** (Port Options, Modern graphics, Water): rivers, lakes and seas ripple and flow with the
   current, get darker where they are deep and have foam along their edge. Waves roll onto the beach of Whale Bay, waterfalls raise
   foam where they land, swamps bubble. "Low" is the default; "Medium" also bends and lights the ground below and takes a fast card;
@@ -25,6 +31,20 @@ not listed here.
   does, and stands over its own shadow. It was held out in front (unbelievableflavour, #36).
 - **Fixed: Ly no longer floats in a jump with a somersault** or as she jumps off a wall: there Rayman jumps without his
   helicopter, and now so does she (64-bit version, every renderer) (unbelievableflavour, #36).
+
+### Downloads
+
+| System | 64-bit | 32-bit |
+|---|---|---|
+| Windows | `rayman2-pc-sdl-v0.12.0-win64.zip` | `rayman2-pc-sdl-v0.12.0-win32.zip` |
+| Linux, any distribution | `rayman2-pc-sdl-0.12.0-x86_64.AppImage` | `rayman2-pc-sdl-0.12.0-i686.AppImage` |
+| Debian 13 / Ubuntu 26.04+ | `rayman2-pc-sdl_0.12.0_amd64.deb` | `rayman2-pc-sdl_0.12.0_i386.deb` |
+| Linux, plain folder (start `AppRun`) | `rayman2-pc-sdl-0.12.0-linux-x86_64.tar.xz` | `rayman2-pc-sdl-0.12.0-linux-i686.tar.xz` |
+| macOS 11 or newer (Intel and Apple silicon) | `rayman2-pc-sdl-0.12.0-macos.dmg` | |
+
+On a 64-bit system take the 64-bit file (Windows: the Visual C++ 2015-2022 x64
+redistributable; Linux AppImage and folder: glibc 2.35 or newer, OpenGL 3.3). RecompLauncher
+picks the right file by itself.
 
 ## v0.11.0 (2027-01-01)
 

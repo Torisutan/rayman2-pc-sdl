@@ -3,7 +3,7 @@
 Milestones of this fork. The detailed plan, its rules and measurements are in [PLAN.md](PLAN.md);
 this page is the overview. Milestone numbers are not release numbers: the last column names the
 release that shipped a milestone or a large part of it ([CHANGELOG.md](../CHANGELOG.md)). Order can
-change when measurements say so. Latest release: v0.11.0 (2027-01-01).
+change when measurements say so. Latest release: v0.12.0 (2027-01-02).
 
 | Milestone | Content | Status | Released in |
 |---|---|---|---|
@@ -32,8 +32,8 @@ change when measurements say so. Latest release: v0.11.0 (2027-01-01).
 | later | Skin select: a smooth Rayman beside the original | **done** (2026-12-31, by unbelievableflavour) | v0.10.0 |
 | later | Ly as a character, dark Rayman, skin files, rounder friends and animals, round objects; a key to compare with the original look, a page for the keyboard, window mode | **done** (2027-01-01, by unbelievableflavour) | v0.11.0 |
 | later | Footprints in sand and mud for Modern graphics | **done** (2027-01-01) | v0.11.0 |
-| later | Natural water for Modern graphics: rivers, lakes, seas, swamps and waterfalls | **done** (2027-01-02, by unbelievableflavour) | |
-| later | Characters and skins made from your own Rayman Arena disc or Rayman 3 | **done** (2027-01-02, by unbelievableflavour) | |
+| later | Natural water for Modern graphics: rivers, lakes, seas, swamps and waterfalls | **done** (2027-01-02, by unbelievableflavour) | v0.12.0 |
+| later | Characters and skins made from your own Rayman Arena disc or Rayman 3 | **done** (2027-01-02, by unbelievableflavour) | v0.12.0 |
 | later | Path traced renderer | open, after the modern renderer | |
 | later | Reading the Dreamcast level files | **done** (2027-01-01: levels, their sound and saves, 32- and 64-bit) | v0.11.0 |
 | later | PlayStation 4 (OpenOrbis), by SoftwareRat: build it yourself | **done** (2027-01-01: played on a console by its author; here only the build is checked) | v0.11.0 |

@@ -45,19 +45,10 @@ You need your own copy of the game. This repository contains no game data and no
 - Skin select: a smooth Rayman beside the original, released in v0.10.0
 - Ly as a character, dark Rayman, skin files, rounder friends and animals, round objects; a key to compare with the original look, a page for the keyboard, window mode, released in v0.11.0
 - Footprints in sand and mud for Modern graphics, released in v0.11.0
-- Natural water for Modern graphics: rivers, lakes, seas, swamps and waterfalls
-- Characters and skins made from your own Rayman Arena disc or Rayman 3
+- Natural water for Modern graphics: rivers, lakes, seas, swamps and waterfalls, released in v0.12.0
+- Characters and skins made from your own Rayman Arena disc or Rayman 3, released in v0.12.0
 - Reading the Dreamcast level files, released in v0.11.0
 - PlayStation 4 (OpenOrbis), by SoftwareRat: build it yourself, released in v0.11.0
-
-**New since v0.11.0** (in the next release):
-
-- New: natural water for Modern graphics
-- New: make the Rayman Arena characters from your own disc
-- New: Rayman as he is in Rayman 3
-- New: play as the Hoodlum from Rayman 3
-- Changed: a character carries the barrel on its shoulder
-- Fixed: Ly no longer floats in a jump with a somersault
 
 **In progress:**
 
@@ -85,20 +76,20 @@ or dark Rayman can be switched on beside it. Left Original, right Modern with th
 | ![The planks of a bridge stand out](docs/images/modern_planks.jpg) | ![A lamp shines back from the robot's metal](docs/images/modern_metal.jpg) |
 | ![A portal's light falls on the stones](docs/images/modern_portal.jpg) | ![Shadows in the grass](docs/images/modern_shadows.jpg) |
 | ![Dark Rayman's eyes glow](docs/images/modern_dark.jpg) | ![Ly with a rounder head, in the grass](docs/images/modern_friends.jpg) |
-| ![Ly rides the walking shell in Rayman's place](docs/images/modern_ly.jpg) | |
+| ![Ly rides the walking shell in Rayman's place](docs/images/modern_ly.jpg) | ![Whale Bay's water before, and with natural water](docs/images/modern_water.jpg) |
 
 ## Install
 
-Latest release: **[v0.11.0](https://github.com/Torisutan/rayman2-pc-sdl/releases/tag/v0.11.0)**
-(2027-01-01): The Dreamcast version's levels, from your own disc, in the PC game. And from unbelievableflavour: play as Ly or as a dark Rayman, rounder friends and animals, round plums and cannon balls, footprints, more surfaces with depth, a page for the keyboard's keys, a window instead of fullscreen, and F2 to compare with the original look at any time. The new looks are off at first and can be switched in Port Options. Settings and saves carry over. Older ones: [Releases](https://github.com/Torisutan/rayman2-pc-sdl/releases).
+Latest release: **[v0.12.0](https://github.com/Torisutan/rayman2-pc-sdl/releases/tag/v0.12.0)**
+(2027-01-02): Water that ripples, flows and breaks on the beach with Modern graphics, and characters from your own Rayman Arena disc or Rayman 3, all by unbelievableflavour. The water is on with Modern graphics and can be switched in Port Options; on a slow card it costs time where much of it is in the picture, and "Off" is as fast as before. Settings and saves carry over. Older ones: [Releases](https://github.com/Torisutan/rayman2-pc-sdl/releases).
 
 | System | 64-bit | 32-bit |
 |---|---|---|
-| Windows | [`rayman2-pc-sdl-v0.11.0-win64.zip`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.11.0/rayman2-pc-sdl-v0.11.0-win64.zip) | [`rayman2-pc-sdl-v0.11.0-win32.zip`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.11.0/rayman2-pc-sdl-v0.11.0-win32.zip) |
-| Linux, any distribution | [`rayman2-pc-sdl-0.11.0-x86_64.AppImage`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.11.0/rayman2-pc-sdl-0.11.0-x86_64.AppImage) | [`rayman2-pc-sdl-0.11.0-i686.AppImage`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.11.0/rayman2-pc-sdl-0.11.0-i686.AppImage) |
-| Debian 13 / Ubuntu 26.04+ | [`rayman2-pc-sdl_0.11.0_amd64.deb`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.11.0/rayman2-pc-sdl_0.11.0_amd64.deb) | [`rayman2-pc-sdl_0.11.0_i386.deb`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.11.0/rayman2-pc-sdl_0.11.0_i386.deb) |
-| Linux, plain folder (start `AppRun`) | [`rayman2-pc-sdl-0.11.0-linux-x86_64.tar.xz`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.11.0/rayman2-pc-sdl-0.11.0-linux-x86_64.tar.xz) | [`rayman2-pc-sdl-0.11.0-linux-i686.tar.xz`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.11.0/rayman2-pc-sdl-0.11.0-linux-i686.tar.xz) |
-| macOS 11 or newer (Intel and Apple silicon) | [`rayman2-pc-sdl-0.11.0-macos.dmg`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.11.0/rayman2-pc-sdl-0.11.0-macos.dmg) | |
+| Windows | [`rayman2-pc-sdl-v0.12.0-win64.zip`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.12.0/rayman2-pc-sdl-v0.12.0-win64.zip) | [`rayman2-pc-sdl-v0.12.0-win32.zip`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.12.0/rayman2-pc-sdl-v0.12.0-win32.zip) |
+| Linux, any distribution | [`rayman2-pc-sdl-0.12.0-x86_64.AppImage`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.12.0/rayman2-pc-sdl-0.12.0-x86_64.AppImage) | [`rayman2-pc-sdl-0.12.0-i686.AppImage`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.12.0/rayman2-pc-sdl-0.12.0-i686.AppImage) |
+| Debian 13 / Ubuntu 26.04+ | [`rayman2-pc-sdl_0.12.0_amd64.deb`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.12.0/rayman2-pc-sdl_0.12.0_amd64.deb) | [`rayman2-pc-sdl_0.12.0_i386.deb`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.12.0/rayman2-pc-sdl_0.12.0_i386.deb) |
+| Linux, plain folder (start `AppRun`) | [`rayman2-pc-sdl-0.12.0-linux-x86_64.tar.xz`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.12.0/rayman2-pc-sdl-0.12.0-linux-x86_64.tar.xz) | [`rayman2-pc-sdl-0.12.0-linux-i686.tar.xz`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.12.0/rayman2-pc-sdl-0.12.0-linux-i686.tar.xz) |
+| macOS 11 or newer (Intel and Apple silicon) | [`rayman2-pc-sdl-0.12.0-macos.dmg`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.12.0/rayman2-pc-sdl-0.12.0-macos.dmg) | |
 
 On a 64-bit system take the 64-bit file: it needs no 32-bit libraries.
 
