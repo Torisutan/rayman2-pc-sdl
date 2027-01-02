@@ -354,6 +354,9 @@ comes first and clears the target itself: ending a pass and going on with it cos
   `GLM_Spray.vert`). The falls are those the water's foam knows, and the steep faces of a stream's own water, 4 units high or more; each one's foot is put on the highest water over its
   end, as the main menu's sheet goes on far below. Drawn after all blended triangles, faded before what is behind them by the depth, not lit, as the sheets are not. None from under
   water. `tools/pebbles_check.py` checks where they stand.
+- Wet from the water (2.1.2027; "Water detail" medium and high, `R2_WET`): the played actor's parts that were under water, and a little over it, are darker and shine once it is out, and drip;
+  after 16 s of the game's clock it is dry (`GLM_wet.c`, `GLM_Drop.vert`). It goes by the drawn parts of the played actor, not by their names, so any skin gets wet. Water is what
+  `GLM_prints.c` gathers as such, unless a floor is between. `tools/pebbles_check.py` and `tools/prints_check.py` check it.
 - Level water mirrors what is on the screen (31.12.2026, "Water reflections", on the Water page, of the quality levels ultra only): the scene without its blended triangles at half size, 12 steps
   along the reflection's way through the depth, a weak share that grows towards the horizon; what the screen does not show is not mirrored. Full HD, GPU ms a frame on the MX130:
   Whale_05 1.1 to 2.7 more (0.2 of it the half-size picture), Learn_30 0.4 to 0.8, levels without such water nothing; on the Intel UHD about 6 in Whale_05 (30.12.2026). Fewer steps or

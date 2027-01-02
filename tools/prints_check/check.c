@@ -5,6 +5,9 @@
 
 static long gs_lNbFailed;
 static long gs_lSetting = 1;
+static long gs_bWet = 0;
+
+long GLM_fn_bWet(void) { return gs_bWet; }
 
 long __cdecl GLD_PC_lGetQuality(long lQuality)
 {
@@ -198,6 +201,36 @@ static void fn_vCheckFeet(void)
     gs_lSetting = 1;
 }
 
+/* a river at x < 0 between rock, and what GLM_wet.c asks of it */
+static void fn_vCheckWater(void)
+{
+    const float a3_xUpstairs[3] = { 5, 0, 0 }, a3_xOver[3] = { -5, 0, 3 }, a3_xIn[3] = { -5, 0, 0 };
+    float xSurface;
+
+    fn_vStart();
+    fn_vAddFloor(-20, 0, 0, C_lKindOther);
+    fn_vAddFloor(-20, 0, 1, C_lKindWater);
+    fn_vAddFloor(0, 20, 0, C_lKindOther);
+    fn_vAddFloor(0, 20, 5, C_lKindOther);
+    fn_vAddFloor(0, 20, 6, C_lKindWater);
+    fn_vCheck(GLM_fn_bIsInWater(&xSurface, a3_xIn) && xSurface == 1, "what is in the river is in the water");
+    fn_vCheck(!GLM_fn_bIsInWater(&xSurface, a3_xOver), "what is over it is not");
+    fn_vCheck(!GLM_fn_bIsInWater(&xSurface, a3_xUpstairs), "nor what is under the floor of another pool");
+    fn_vCheck(GLM_fn_xLandsOn(a3_xOver) == 1 && GLM_fn_xLandsOn(a3_xUpstairs) == 0, "a drop lands on the water, or on the ground");
+    fn_vFoot(5, 0.5f, 0);
+    fn_vFoot(5, 0, 0);
+    fn_vCheck(fn_lNbPrints() == 0, "a foot leaves nothing on rock");
+    gs_lSetting = 0;
+    GLM_gs_bPrintFaces = 1;
+    GLM_gs_bOtherFaces = gs_bWet = 1;
+    GLM_fn_vMakePrints(0, 0, 1);
+    fn_vCheck(GLM_gs_lNbPrintFaces != 0, "footprints switched off: what gets wet keeps the ground");
+    gs_bWet = 0;
+    GLM_fn_vMakePrints(0, 0, 1);
+    fn_vCheck(GLM_gs_lNbPrintFaces == 0, "both off: it is let go");
+    gs_lSetting = 1;
+}
+
 int main(void)
 {
     const float a3_a3_xWall[3][3] = { { 0, 0, 0 }, { 0, 5, 0 }, { 0.5f, 0, 5 } };
@@ -296,5 +329,6 @@ int main(void)
     fn_vCheck(fn_lNbPrints() == C_lMaxPrints, "the oldest ones go");
 
     fn_vCheckFeet();
+    fn_vCheckWater();
     return gs_lNbFailed != 0;
 }

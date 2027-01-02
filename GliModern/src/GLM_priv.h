@@ -194,6 +194,20 @@ void GLM_fn_vMakeSpray(long _lColorFormat, long _lDepthFormat, long _lSamples);
 void GLM_fn_vRecordSpray(void);
 void GLM_fn_vCloseSpray(void);
 
+/* ---- Wet from the water (GLM_wet.c) ------------------------------------------------ */
+long GLM_fn_bWet(void);
+void GLM_fn_vForgetWet(void);
+void GLM_fn_vWetActor(const struct SCT_tdstScene_ *_p_stScene);
+float GLM_fn_xWetOf(const struct SCT_tdstSceneObject_ *_p_stObject);     /* 0: dry */
+long GLM_fn_lSectorOfDrops(void);       /* in the scene's d_stSector; -1: no drops */
+void GLM_fn_vChooseDrops(uint32_t _ulDraw);
+void GLM_fn_vMakeDrops(long _lColorFormat, long _lDepthFormat, long _lSamples);
+void GLM_fn_vRecordDrops(void);
+void GLM_fn_vCloseDrops(void);
+/* GLM_prints.c, whose faces they are */
+long GLM_fn_bIsInWater(float *_p_xSurface, const float *_a3_xAt);
+float GLM_fn_xLandsOn(const float *_a3_xFrom);
+
 /* ---- What glows (GLM_glow.c) ------------------------------------------------------- */
 #define GLM_C_lMaxGlows     32
 
