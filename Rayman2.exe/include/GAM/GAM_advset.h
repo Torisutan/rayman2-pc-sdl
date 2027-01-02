@@ -101,7 +101,7 @@
 #define GAM_C_szIniModernGrass              "ModernGrass"
 /* ubi.ini key in the same section: 1 depth in planks and carved stones, 0 (default) not */
 #define GAM_C_szIniModernRelief             "ModernRelief"
-/* ubi.ini key in the same section: 1 footprints in sand and mud, 0 (default) not */
+/* ubi.ini key in the same section: 1 footprints in sand and mud, and wet ones, 0 (default) not */
 #define GAM_C_szIniModernPrints             "ModernPrints"
 
 /* What the textures are loaded with, from ubi.ini, before the first are loaded (the other settings: at a level load's end) */

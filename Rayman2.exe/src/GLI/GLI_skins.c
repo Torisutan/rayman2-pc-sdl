@@ -29,6 +29,7 @@
 #include "GLI/GLI_ball.h"
 #include "GLI/GLI_skinfile.h"
 #include "GLI/GLI_skinbody.h"
+#include "GLI/GLI_skinfeet.h"
 #include "GLI/GLI_hwdrv.h"
 #include "GLI/GLI_ly.h"
 #include "GLI/GLI_pvrtex.h"
@@ -1315,6 +1316,13 @@ GEO_tdstGeometricObject *GLI_fn_p_stPoseSkin(long _lSkin, const struct GLI_tdstB
     if (p_stInstalled->p_stBody == NULL)
         p_stInstalled->p_stBody = GLI_fn_p_stMakeBody(p_stInstalled->p_stFile, &p_stInstalled->stGameMaterial);
     return p_stInstalled->p_stBody != NULL ? GLI_fn_p_stPoseBody(p_stInstalled->p_stBody, _p_stPose) : NULL;
+}
+
+long GLI_fn_bGetSkinFeet(const GEO_tdstGeometricObject *_p_stObject, GLI_tdstBodyFoot *_a2_stOut)
+{
+    tdstInstalled *p_stInstalled = fn_p_stInstalledSkin(gs_lRaymanSkin);
+
+    return p_stInstalled != NULL && p_stInstalled->p_stBody != NULL && GLI_fn_bGetFeetOfBody(p_stInstalled->p_stBody, _p_stObject, _a2_stOut);
 }
 
 static tdstSkin *fn_p_stFindPart(const GEO_tdstGeometricObject *_p_stObject)

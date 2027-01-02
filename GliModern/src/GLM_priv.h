@@ -135,6 +135,7 @@ void GLM_fn_vCloseGrass(void);
 /* ---- Footprints (GLM_prints.c) ----------------------------------------------------- */
 void GLM_fn_vCornerInWorld(float *_a3_xOut, const struct SCT_tdstSceneObject_ *_p_stObject, long _lPoint);     /* GLM_grass.c */
 void GLM_fn_vForgetPrints(void);
+long GLM_fn_bIsInWater(float *_p_xSurface, const float *_a3_xAt);
 
 /* GLM_scene.c: another level, the elements are others */
 void GLM_fn_vForgetFromAbove(void);

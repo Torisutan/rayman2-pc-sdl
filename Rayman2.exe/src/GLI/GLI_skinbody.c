@@ -11,6 +11,7 @@
  */
 
 #include "GLI/GLI_skinbody.h"
+#include "GLI/GLI_skinfeet.h"
 #include "GLI/GLI_smooth.h"
 #include "GLI/GLI_hwdrv.h"
 
@@ -48,6 +49,9 @@ struct GLI_tdstBody_
     long                    bHasFrames;
     const tdstFrame         *p_stStart, *p_stEnd;   /* stShown is between these by xRatio; NULL: not posed yet */
     MTH_tdxReal             xRatio;
+    GLI_tdstBodyPose        stPose;         /* which that is */
+    GLI_tdstBodyFeet        *p_stFeet;      /* NULL: not looked for yet, or none */
+    long                    bHasFeet;       /* looked for */
 };
 
 static long fn_bLoops(const GLI_tdstSkinMove *_p_stMove)
@@ -316,6 +320,7 @@ void GLI_fn_vFreeBody(GLI_tdstBody *_p_stBody)
     free(_p_stBody->d_xUsed);
     free(_p_stBody->d_xType);
     free(_p_stBody->d_bOwned);
+    GLI_fn_vFreeBodyFeet(_p_stBody->p_stFeet);
     free(_p_stBody);
 }
 
@@ -446,6 +451,7 @@ GEO_tdstGeometricObject *GLI_fn_p_stPoseBody(GLI_tdstBody *_p_stBody, const GLI_
     _p_stBody->p_stStart = p_stStart;
     _p_stBody->p_stEnd = p_stEnd;
     _p_stBody->xRatio = _p_stPose->xRatio;
+    _p_stBody->stPose = *_p_stPose;
     /* the engine lights the shown object's points itself where the driver does not */
     for (i = 0; i < p_stShown->xNbPoints; i++)
     {
@@ -459,4 +465,19 @@ GEO_tdstGeometricObject *GLI_fn_p_stPoseBody(GLI_tdstBody *_p_stBody, const GLI_
     fn_vSetSphere(p_stShown);
     GLI_fn_vHwSetMorph(p_stShown, &p_stStart->stObject, &p_stEnd->stObject, _p_stPose->xRatio, 0);
     return p_stShown;
+}
+
+long GLI_fn_bGetFeetOfBody(GLI_tdstBody *_p_stBody, const GEO_tdstGeometricObject *_p_stObject, GLI_tdstBodyFoot *_a2_stOut)
+{
+    if (_p_stObject != &_p_stBody->stShown.stObject || _p_stBody->p_stStart == NULL)
+        return 0;
+    if (!_p_stBody->bHasFeet)
+    {
+        _p_stBody->bHasFeet = 1;
+        _p_stBody->p_stFeet = GLI_fn_p_stFindBodyFeet(_p_stBody->p_stFile);
+    }
+    if (_p_stBody->p_stFeet == NULL)
+        return 0;
+    GLI_fn_vGetBodyFeet(_p_stBody->p_stFeet, &_p_stBody->stPose, _p_stObject->d_stListOfPoints, _a2_stOut);
+    return 1;
 }

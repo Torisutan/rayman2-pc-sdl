@@ -59,3 +59,8 @@ void GLI_fn_vForgetBodyFrames(GLI_tdstBody *_p_stBody);
 /*       NULL: no memory */
 /**********************************************************************************************/
 GEO_tdstGeometricObject *GLI_fn_p_stPoseBody(GLI_tdstBody *_p_stBody, const GLI_tdstBodyPose *_p_stPose);
+
+/* Its feet in the pose of the last GLI_fn_p_stPoseBody, the right one first (GLI/GLI_skinfeet.h), if _p_stObject is what that
+   gave. 0: it is another object, or the body has no two feet */
+struct GLI_tdstBodyFoot_;
+long GLI_fn_bGetFeetOfBody(GLI_tdstBody *_p_stBody, const GEO_tdstGeometricObject *_p_stObject, struct GLI_tdstBodyFoot_ *_a2_stOut);

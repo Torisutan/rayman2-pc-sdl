@@ -68,6 +68,10 @@ const struct GLI_tdstSkinFile_ *GLI_fn_p_stGetBodySkin(long _lSkin);
 /* the chosen skin's, where the level has the Rayman it stands in for: not one of the Dreamcast's */
 const struct GLI_tdstSkinFile_ *GLI_fn_p_stGetWornBody(void);
 GEO_tdstGeometricObject *GLI_fn_p_stPoseSkin(long _lSkin, const struct GLI_tdstBodyPose_ *_p_stPose);
+/* The feet of the chosen skin's body as it is drawn now, if an object that is drawn is that body (GLI/GLI_skinfeet.h). 0: it is
+   something else, or has no two feet */
+struct GLI_tdstBodyFoot_;
+long GLI_fn_bGetSkinFeet(const GEO_tdstGeometricObject *_p_stObject, struct GLI_tdstBodyFoot_ *_a2_stOut);
 
 /* while a body stands in for them; other actors have parts of him, too, so only during his own draw */
 void GLI_fn_vHideRaymanParts(long _bHidden);
