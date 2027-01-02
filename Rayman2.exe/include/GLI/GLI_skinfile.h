@@ -4,8 +4,8 @@
   Name        : GLI_skinfile.h
   Description : A skin for Rayman from a file (GLI/GLI_skinfile.c): textures, and what wears them: the
                 original's parts (each texture stands for one of theirs), pieces that take the place
-                of parts, or one body with bones and moves of its own. The textures are packed by
-                tools/skin_pack.py, which describes the file. A skin the game makes itself
+                of parts, or one body with bones and moves of its own. Made by tools/skin_pack.py and
+                tools/skin_file.py, which describe the file. A skin the game makes itself
                 (GLI/GLI_ly.c) has the same form
  =======================================================================================
  */
@@ -189,8 +189,8 @@ typedef struct GLI_tdstSkinSizes_
     MTH_tdxReal xFootApart;             /* each foot further to its side */
     MTH_tdxReal xFootLift;              /* the foot's joint above his foot */
     MTH_tdxReal xArmStretch;            /* so many times as long an arm gets at the most */
-    MTH_tdxReal xBehindBarrel;          /* its waist behind the middle of a barrel it holds */
-    MTH_tdxReal xStepBack;              /* and leans when it has to be further back than this */
+    MTH_tdxReal xBehindBarrel;          /* not used any more: for a barrel it held in front of it */
+    MTH_tdxReal xStepBack;              /* as this */
     MTH_tdxReal xBarrelSide;            /* its hands from the middle: to the side, behind, below */
     MTH_tdxReal xHandsBehind;
     MTH_tdxReal xHandsBelow;
@@ -266,6 +266,7 @@ typedef struct GLI_tdstSkinFile_
     long                   lNbStates;
     const GLI_tdstSkinState *d_stState;
     MTH_tdxReal            xSeat;           /* how far under its waist is what the body sits on */
+    MTH_tdxReal            a3_xLoad[3];     /* from a barrel Rayman carries to where the body has it */
     long                   lNbMountStates;  /* so many more follow them in d_stState, for what he rides (GLI/GLI_raymoves.h) */
     GLI_tdstSkinSkeleton   stSkeleton;
     long                   lNbFollowed;

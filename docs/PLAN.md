@@ -438,7 +438,7 @@ stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `origin
   hold more later. Nothing in a file is believed: checksum, counts and indices are checked, and a damaged one is left out.
 - **Which skins there are** (`GLI/GLI_skins.c`): one list for all, Ly as well: first what the game makes itself, then the files beside the program, then
   those beside ubi.ini, each folder by name; of two with the same name the later one is used, and the earlier one when that is damaged. At the start only the one ubi.ini names
-  is loaded. The others follow when Skin select is opened (0.1 s for Ly), so who never goes there does not wait for them. The driver has
+  is loaded. The others follow when Skin select is opened (0.3 s for Ly and ten files), so who never goes there does not wait for them. The driver has
   only the chosen one's textures; another's are loaded when it is chosen or looked at there (`GLI_fn_vLoadChosenSkin`). They have the sizes
   of the file and the holes and the tiling of the originals they stand for; one the level has no original for is not used.
   The texture is chosen as it is selected (`GLI_vDoMaterialSelection`, `GLI_fn_vGetSceneMaterial`), not in the material: an eye's
@@ -452,7 +452,26 @@ stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `origin
   by its kind (head, torso, hand, foot, two strands of hair, scarf; from its textures' names) when its size is about the usual one.
   What has no piece stays the original's: the hair as a propeller, the big parts of some levels. Until the driver has the file's
   texture, the original part is drawn.
-- **A character of its own**: a file can hold one body with bones, its own moves and a table from each of the 312 states
+- `tools/arena_skin.py` makes files from the reader's own Rayman Arena disc, `tools/rayman3_skin.py` from their own Rayman 3, and
+  `tools/skin_file.py`, which both use, describes the format. No file of those games is in the repository or a release.
+- **Rayman 3's Rayman** is pieces, as Arena's is. The files are of the same kind, little-endian, and his body is in `fix.lvl`. His hands
+  are models of their own with their own texture, so a suit's file has two textures and each piece says which one it has. His hood takes
+  the place of the scarf, for which there is a triangle too small to be seen. The open mouth is his jaw moved as far as his own moves do.
+- **Rayman 3's Hoodlum** is a character of his own (below), from `wood_10`, one of the levels he is in: `tools/rayman3_character.py`, `tools/rayman3_hoodlum.py`.
+  His gun and his balloon are meshes without bones and become a bone each; a balloon that is not there has no size. He wears a robe and has
+  no legs, so the two bones of its hem are his feet where he does as Rayman does, with the gun on his back. What he does
+  fits what Rayman does at that moment: he jumps as Rayman does, with the somersault, and his balloon is out only where
+  Rayman's hair is a propeller. He lands without a sound.
+- **The Hoodlum's shots**: the ball starts at Rayman's hand, which the game decides: beside the gun, 0.85 ahead, in turn 0.58 to the right and 0.24 to the left.
+  So he turns until the muzzle, 2.2 to 2.9 ahead, is on the ball's way, in a move for each hand, and his gun kicks after the ball has left.
+  By one hand he shoots as from his balloon.
+- **His skins**: the hat in orange is another texture on the same model, so a second look in the same file. The one with a beret has
+  a model and a gun of his own, from `wood_50`, on the same 12 bones: a file of its own with the moves of `wood_10`, which the menu
+  puts under the same character by its name, `BERET HOODLUM`.
+- **Hands on a barrel**: a hand goes along with its forearm, which the game turns the shortest way from the pose at rest. So that pose
+  decides where a palm looks to, and for who has open hands it is a move of its own: as it stands, with the palms turned so that they
+  are on the barrel when the forearms go to it (`with_palms_in` in `tools/body_bones.py`).
+- **A character of its own** (Globox and seven others): a file can hold one body with bones, its own moves and a table from each of the 312 states
   of Rayman's family to a move, in place of pieces. `GLI/GLI_skinbody.c` makes an object of every frame when it is first shown,
   with a GPU twin, and draws the morph between two: two frames of a move, or for 0.1 s the last frame shown and the next move.
   A walk goes with the speed over the ground (half to twice its own), a move that ends with the length of the state (0.6 to 1.8
@@ -465,8 +484,14 @@ stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `origin
   sits where he sits: what is straight under its waist, between its legs, is where the lowest point of his torso is, turned as that is. Its feet are
   where his are, and its hands as near as its arms get. So it jumps, turns over and leans with him. A state without him has no body
   (`GLI_fn_bIsRaymanTorso`). Without those levels it has one pose, that of the water, under his torso.
-- **A body that does as Rayman does**: a body has no move of its own for everything he does; Ly has some
-  ten in all. In the other states the game makes the pose from Rayman's own animation: where his hands and
+- **Shots** of a body: Arena's shot moves the upper body only, so `tools/arena_body.py` lays it over what the legs do (standing, running,
+  the four ways round a target, falling and swimming, flying, a ledge) and writes a move for each. Rayman's shot is a state that throws, in which the
+  ball leaves after a tenth of a second, and one that follows through; the frame where Arena's leaves the mouth, the cannon or the hand is
+  put on that moment. On a ledge or a net the arm that holds on and the trunk stay still, only the head and the other arm shoot. Globox
+  blows himself up to fly: what hangs on such a part keeps its size and place there and is only turned. The ball itself and where it
+  starts stay Rayman's. Both of his hands' shots are the character's one.
+- **A body that does as Rayman does**: a body has no move of its own for everything he does. Arena has none between two walls, with a keg,
+  under a net and in water; Ly has some ten in all. In those states the game makes the pose from Rayman's own animation: where his hands and
   feet go, the body's go, and its arms and legs bend to get there. What a file says for it: its bones (`BONE`: which hangs on which, which are
   arms and legs, how large the body is against him) and the states (`FOLW`). A state that is not in that list keeps the body's own move, and a
   file without the two sections has its own moves only. What holds him in a state is in one table for all bodies, in `GLI/GLI_raymoves.c`: his feet,
@@ -474,31 +499,45 @@ stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `origin
   - By his hands (ledges, nets, purple lums) the hands go where his are; on the ground the feet; else his torso says where the body is.
   - Ahead under a net he goes from hand to hand, and the other one swings far below: the body hangs on the one that is up, which is exactly where his is.
   - Between two walls hands and feet go as far as the walls are, each by its own points. Arms too short for that stretch.
-  - A barrel is on his bent back, and the game decides where that is: the body stands behind it, as far as its own belly needs, with a hand on each
-    side. To throw it up he swings it back over himself; the body takes a step back with it.
-  - Arms and legs have one to four bones. A foot that hangs on nothing is put down as a whole.
+  - A barrel is on his bent back, where a body of another shape has no room. So the body stands on its own spot, and the barrel is seen on its right
+    shoulder, or on its head where that is in the way: where it lies lowest on the body, found once from its faces as it stands bent like him. Its hands go to
+    the barrel's sides, as far down around it as its arms need. Only the draw is moved (`HIE/HieSkin.c`): for the game the barrel is where
+    it always was. How much of the way it is moved depends on the barrel's place only, all of it where he carries it and nothing of it where he lets it go,
+    so there is no jump when it is thrown. What he carries is the actor that is where a part of his animation is that is not seen.
+  - Arms and legs have one to four bones. A foot that hangs on nothing, as Globox's, is put down as a whole.
 - **His animations** are read from the level `Ly_10` beside the one that is played (`GLI/GLI_levelfile.c`), not from the family that is loaded: so
   a body is posed the same everywhere, also where the main actor is of another family, and can be checked without the game. They are read once (about 0.15 s, with the two families he rides in), when a body is first worn or
   shown; who plays as Rayman never reads them. The level's file is let go right after (9 MB); his poses stay (2 MB), as another body may need them.
   A pose is made when its move is first needed. Where that level is missing, or is not as the PC version has it, the log says so once and every
   state has the nearest move of the body's own, which the table of the file names for it.
 - **Parts with more than one shape** (`FORM`, optional): a hand that is open or a fist, eyes that close. Every frame of a move says which shape
-  a part has, and for the poses made from Rayman's the part says it for each kind of hold. Ly has ten of them.
-- **Holes**: a texture of a file in which something has alpha 0 is drawn cut out; one without is solid.
+  a part has, and for the poses made from Rayman's the part says it for each kind of hold. Ly has ten of them; Arena's characters have none.
+- **Holes**: a texture of a file in which something has alpha 0 is drawn cut out, as Tily's wings; one without is solid.
+- **Swinging** on a purple lum: Rayman's hand is at one place in all four of his moves, and the line the game draws ends there. The converter
+  puts the hand the character hangs by at that place in every frame.
 - **Sounds**: a file with a body may have sounds, and a table of which stand for which of Rayman's sound events (`HIE/HieSkinSnd.c`, asked by
   `SND/sound3d.c` for every sound that starts). Only the resource is replaced: the event stays Rayman's, and with it place, distance and the stop of
   a sound that goes round. His voice has event numbers of its own (0x5A and 0x5B, some in 0x3B), as have the helicopter (0x3F) and the ball he bounces
-  (0x3E000B, silent for a body). Water and the energy ball stay the game's. What a character has no sound for stays Rayman's.
+  (0x3E000B, silent for a body). Water and the energy ball stay the game's. `tools/arena_sound.py` reads the voices from the banks of Arena's
+  battles and makes each as loud as the one it replaces. What a character has no sound for stays Rayman's: the propeller of the Razorwife, and
+  its end for the Teensies and Tily. Dark Globox has Globox's propeller and jump; his own cry is as long as the jump.
 - **Steps and waits**: a body's feet touch the ground at other times than Rayman's, so his step events (0x3D0001, 06, 08, 09, 0A, 12) are silent for
-  a body, and a third table has what is heard at which frame of its own moves (`HIE_fn_vPlayMoveSounds`). The game's own steps
-  are heard in water and on marsh (sound materials 5 and 1), and so is the landing. What is heard with a long wait comes at most every 15 seconds and
-  ends with the move.
+  a body, and a third table has what is heard at which frame of its own moves (`HIE_fn_vPlayMoveSounds`). Arena keeps those frames in the files of its
+  levels, a list for each move of each character; its steps do not differ by ground, so the game's are heard in water and on marsh (sound materials
+  5 and 1), and so is the landing. A long wait has its own music or voice in Arena. It is heard at most every 15 seconds and ends with the move.
+  Dark Globox has none there, and has Globox's with Globox's wait.
 - A body and the pieces of a file are see-through when he is (after a hit, when he comes back).
 - The objects made of a body's frames, and their GPU twins, are freed when a level is left (`GLI_fn_vForgetBodyFrames`): one character with all his
   moves takes up to 48 MB on the GPU.
 - **Cutscenes show Rayman**: their director (`Gen_Cinematique`) hides the main actor and has another one, of a family of its own, play.
   So the body goes at the cut without a test for it. A talk or a scene during play in which he only gets no input keeps the body.
   Three of his states have no parts at all: then no body is drawn either.
+- Which move stands for which state is in `tools/arena_body.py`. What the states are was seen and measured in the game,
+  each state of the main actor for a while at one place, with his way over the ground. Riding
+  has no move in Arena; Dark Globox is only in its battles: he climbs, hangs and is hit as there, and has the wait,
+  the walk, the run, the side steps, the slide and the pull-up of Globox. `tools/arena_borrow.py` carries those over: both models were made
+  in the same stance, so each of his 23 bones turns as the one of Globox's 17 at that place, his feet go where Globox's go, and the knee,
+  which Globox has not, follows.
 - **Ly** (`GLI/GLI_ly.c`) is the same thing in memory as a file with a body: bones, moves, states that follow Rayman, sounds, a texture. The one
   difference is where it comes from: the game's own levels, so nothing is added to the game and nothing is asked of the player.
   `GLI/GLI_levelfile.c` reads the fix and the levels `Ly_10` and `Rhop_10` beside the level that is loaded (about 0.1 s): their blocks
@@ -533,7 +572,7 @@ stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `origin
 - `R2_SKIN_REPORT=FILE` in the environment writes a line per part when it is first drawn: points and triangles
   before and after, textures. `python3 tools/smooth_check.py` checks the copies without the game (closed, original
   points kept, limits) and which objects get one, the skin files and which textures they replace, the poses and the timing of a
-  body, and the level reader on damaged files; with the game's folder as its argument also Ly, `python3 tools/skin_screen_check.py` the select screen,
+  body, and the level reader on damaged files; with the game's folder as its argument also Ly; `python3 tools/arena_skin_check.py`, `tools/rayman3_files_check.py`, `tools/rayman3_skin_check.py` and `tools/rayman3_character_check.py` the converters without the disc or the game, `python3 tools/skin_screen_check.py` the select screen,
   and the keys and gamepad buttons it is steered with.
 
 ## Dreamcast render effects

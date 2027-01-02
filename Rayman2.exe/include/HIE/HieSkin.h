@@ -23,6 +23,10 @@ void HIE_fn_vSetSkinBlend(MTH_tdxReal _xBlend);
 HIE_tdstSuperObject *HIE_fn_hBeginSkin(HIE_tdstSuperObject *_hActor);
 void HIE_fn_vEndSkin(void);
 
+/* around a draw of the world: what the body carries is seen where the body has it, and is again where the game has it */
+void HIE_fn_vRaiseLoad(void);
+void HIE_fn_vLowerLoad(void);
+
 /* once, with the sound: the body's own sounds in the place of the main actor's (HIE/HieSkinSnd.c) */
 void HIE_fn_vInitSkinSounds(void);
 
@@ -38,5 +42,7 @@ void HIE_fn_vEndMoveSounds(HIE_tdstSuperObject *_hActor);
 #define HIE_fn_vSetSkinBlend(_xBlend)               ((void)0)
 #define HIE_fn_hBeginSkin(_hActor)                  ((HIE_tdstSuperObject *)NULL)
 #define HIE_fn_vEndSkin()                           ((void)0)
+#define HIE_fn_vRaiseLoad()                         ((void)0)
+#define HIE_fn_vLowerLoad()                         ((void)0)
 #define HIE_fn_vInitSkinSounds()                    ((void)0)
 #endif /* RAYMAN2_WIDE_LEVELS */

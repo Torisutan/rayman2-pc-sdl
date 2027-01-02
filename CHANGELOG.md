@@ -10,6 +10,21 @@ not listed here.
   current, get darker where they are deep and have foam along their edge. Waves roll onto the beach of Whale Bay, waterfalls raise
   foam where they land, swamps bubble. "Low" is the default; "Medium" also bends and lights the ground below and takes a fast card;
   "Off" is the water as before. Water reflections are on the same page (unbelievableflavour, #35).
+- **New: make the Rayman Arena characters from your own disc** (Skin select; 64-bit version): a skin file can also have shapes for Rayman's parts, or a
+  whole character with its own body, moves and colours. `tools/arena_skin.py` makes ten such files from your own Rayman
+  Arena (GameCube) disc: its Rayman and its dark Rayman, with one hand pose and without a blink, and Globox, Dark Globox,
+  Razorbeard, Razorwife, the Teensies, Tily and two Henchmen. Cutscenes keep showing Rayman. The characters have their own sounds, too:
+  voice, steps, landing, and what is heard when they are left alone. How to make them: README, "External files" (unbelievableflavour, #36).
+- **New: Rayman as he is in Rayman 3** (Skin select; 64-bit version): `tools/rayman3_skin.py` makes four skins from your own
+  Rayman 3 (PC): his own look and his suits Vortex, Metal Fist and Lockjaw, in Rayman 2's moves. How to make them: README,
+  "External files" (unbelievableflavour, #36).
+- **New: play as the Hoodlum from Rayman 3** (Skin select; 64-bit version): `tools/rayman3_character.py` makes him from your own
+  Rayman 3 (PC), with three skins: the hat in two colours, and a beret. He has his own moves and sounds, shoots with his gun and
+  floats on his balloon. How to make him: README, "External files" (unbelievableflavour, #36).
+- **Changed: a character carries the barrel on its shoulder** (Ly and skin files with a body of their own; 64-bit version), as Rayman
+  does, and stands over its own shadow. It was held out in front (unbelievableflavour, #36).
+- **Fixed: Ly no longer floats in a jump with a somersault** or as she jumps off a wall: there Rayman jumps without his
+  helicopter, and now so does she (64-bit version, every renderer) (unbelievableflavour, #36).
 
 ## v0.11.0 (2027-01-01)
 
