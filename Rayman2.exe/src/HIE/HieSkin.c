@@ -199,7 +199,7 @@ static void fn_vStepLoad(long _lState)
 {
     const GLI_tdstSkinFile *p_stFile = gs_stWorn.p_stFile;
     HIE_tdstSuperObject *hLoad = NULL;
-    MTH3D_tdstVector stPlace, stWay;
+    MTH3D_tdstVector stPlace = { 0.0f, 0.0f, 0.0f }, stWay;
     MTH_tdxReal a3_xPlace[3], xRaised;
 
     if (p_stFile != NULL && p_stFile->d_bToMake != NULL && !gs_stWorn.bOnMount && GLI_fn_lKindOfState(_lState) == GLI_C_lCarries)

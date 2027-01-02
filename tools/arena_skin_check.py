@@ -113,7 +113,7 @@ class File(unittest.TestCase):
 class UserFolder(unittest.TestCase):
     def folder(self, system, **variables):
         with unittest.mock.patch.object(skin_file.sys, "platform", system), \
-             unittest.mock.patch.dict(skin_file.os.environ, {"HOME": "/home/me", **variables}, clear=True):
+             unittest.mock.patch.dict(skin_file.os.environ, {"HOME": "/home/me", "USERPROFILE": "/home/me", **variables}, clear=True):
             return skin_file.default_user_dir().replace("\\", "/")
 
     def test_it_is_where_the_game_looks(self):
