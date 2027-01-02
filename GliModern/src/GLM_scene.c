@@ -1463,7 +1463,7 @@ static long GLM_fn_bAddFall(const GEO_tdstGeometricObject *_p_stGeo, const GEO_t
                 xEdge = SDL_sqrtf(xEdge2);
                 if ( lPass == 2 )
                 {
-                    xWide += SDL_sqrtf(xFar2) * xEdge;
+                    xWide += (SDL_sqrtf(xFar2) + 0.5f * xEdge) * xEdge;    /* to its end: a narrow fall has one such edge, with the foot in its middle */
                     continue;
                 }
                 for ( k = 0 ; k < 3 ; k++ )
@@ -1511,7 +1511,9 @@ static long GLM_fn_lCollect(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_st
     static ISI_tdstColor s_a_stColor[C_lMaxPoints];
     static float s_a_a3_xCamera[C_lMaxPoints][3];       /* the object's points, when it has blended elements */
     static const uint32_t s_ulInFront = C_ulInFrontBits;
-    const long bMist = GLM_fn_bNaturalWater() && GLM_fn_bMistLevel();
+    /* the pause menu draws its own over an empty world, and the water near the played actor with it */
+    const long bNatural = GLM_fn_bNaturalWater() && GLM_fn_bHasScenery(_p_stScene);
+    const long bMist = bNatural && GLM_fn_bMistLevel();
     GLM_tdstDraw *d_stOut = (GLM_tdstDraw *)(_p_stData->p_ucMapped + C_ulDrawOffset);
     unsigned char *d_ucColor = _p_stData->p_ucMapped + C_ulColorOffset;
     float a4_a3_xPlane[4][3], xInFront;
@@ -1712,7 +1714,7 @@ static long GLM_fn_lCollect(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_st
                         stDraw.ulFlags |= C_ulMist;
                         GLM_gs_bRipples = 1;
                     }
-                    else if ( GLM_fn_bNaturalWater() && !(stDraw.ulFlags & (C_ulAdditive | C_ulChrome)) )
+                    else if ( bNatural && !(stDraw.ulFlags & (C_ulAdditive | C_ulChrome)) )
                     {
                         stDraw.ulFlags |= GLM_fn_ulLiquid(p_stObject, p_stMaterial, (const float (*)[3])s_a_a3_xCamera,
                                                           (const GEO_tdstElementIndexedTriangles *)p_stObject->p_stGeo->d_stListOfElements[p_stElement->wIndex]);
@@ -1725,7 +1727,7 @@ static long GLM_fn_lCollect(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_st
                     }
                     GLM_gs_bReadsDepth = 1;
                 }
-                if ( (stDraw.ulFlags & (C_ulTexture | C_ulChrome)) == C_ulTexture && GLM_fn_bNaturalWater()
+                if ( (stDraw.ulFlags & (C_ulTexture | C_ulChrome)) == C_ulTexture && bNatural
                      && M_p_stLookOfTexture(p_stMaterial->p_stTexture)->lSurface == GLI_C_lSurfaceFall
                      && GLM_fn_bAddFall(p_stObject->p_stGeo, (const GEO_tdstElementIndexedTriangles *)p_stObject->p_stGeo->d_stListOfElements[p_stElement->wIndex],
                                         (const float (*)[3])s_a_a3_xCamera, _p_stView->a4_xUp) )
@@ -1755,7 +1757,7 @@ static long GLM_fn_lCollect(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_st
                 stDraw.ulFlags |= C_ulMorph;
             }
             bRelief = stDraw.ulFlags >> C_lReliefShift != 0;
-            if ( !bRelief && !bMist && (stDraw.ulFlags & (C_ulTexture | C_ulChrome)) == C_ulTexture && GLM_fn_bNaturalWater() )
+            if ( !bRelief && !bMist && (stDraw.ulFlags & (C_ulTexture | C_ulChrome)) == C_ulTexture && bNatural )
             {
                 uint32_t ulLiquid = GLM_fn_ulLiquid(p_stObject, p_stMaterial, (const float (*)[3])p_stObject->p_stGeo->d_stListOfPoints,
                                                     (const GEO_tdstElementIndexedTriangles *)p_stObject->p_stGeo->d_stListOfElements[p_stElement->wIndex]);
