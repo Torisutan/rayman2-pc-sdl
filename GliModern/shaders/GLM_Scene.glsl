@@ -119,7 +119,7 @@ layout(set = 0, binding = 0, std430) readonly buffer GLM_tdstFrame
     vec4  v_GrassFeet;      /* the played actor's, in the world; w: 1: there is one */
     GLM_tdstShadow stGrassShadow;   /* its strongest one */
     vec4  v_East;           /* a level way of the world, in camera space; w: where the camera is along it (GLM_water.c) */
-    vec4  a_v_Fall[16];     /* where the waterfalls land, in camera space; w: how wide they are there, 0: no more of them. 8 on, x: how high they are; the 9th's z: as v_East's w, along up x east, y: 1: the card has time for all of the water */
+    vec4  a_v_Fall[16];     /* where the waterfalls land, in camera space; w: how wide they are there, 0: no more of them. 8 on, x: how high they are; the 9th's z: as v_East's w, along up x east */
                             /* the lights begin at a multiple of 256 */
     GLM_tdstLight a_stLight[1024];  /* the fragment shader reads these two as uniforms */
     uint  a_ulObjectLight[8192];

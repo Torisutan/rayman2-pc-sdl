@@ -9,6 +9,7 @@ layout(set = 0, binding = 11) uniform sampler2D u_Below;   /* the scene without 
 
 const float C_xMistTile = 84.0;         /* units the ripples' tile is drawn out to: a fifth of GLM_water.c's C_xWorldTurn, so it has no seam */
 const float C_xMistBillows = 3.0;
+const float C_xRippleTile = 14.0;       /* units of the map: GLM_scene.c's, a 30th of C_xWorldTurn */
 const float C_xRippleMiddle = 0.58;     /* GLM_Ripple.frag's height, on average */
 const float C_xFoamWide = 2.0;          /* units from the edge to where its foam ends */
 const float C_xLapWide = 5.0;           /* C_xFoamWide of a lake: no foam, but the low waves that come back from its banks */
@@ -41,12 +42,6 @@ struct GLM_tdstWater
     float xBubble;      /* of a swamp: light on one */
 };
 GLM_tdstWater g_stWater;
-
-/* false: without what costs the most and shows the least, for slow cards (GLM_fn_bRichWater) */
-bool GLM_fn_bRich()
-{
-    return f.a_v_Fall[C_lMaxFalls].y > 0.0;
-}
 
 /* where a place of camera space is on the map, in units */
 vec2 GLM_fn_vWorld(vec3 _stAt)
@@ -136,37 +131,51 @@ void GLM_fn_vRipple()
 
     g_stWater.v_East = f.v_East.xyz;
     g_stWater.v_North = cross(stUp, f.v_East.xyz);
-    g_stWater.bStill = (v_Draw.x & (C_ulSwamp | C_ulFall | C_ulStreams | C_ulSea)) == 0u;
-    g_stWater.xCalm = (v_Draw.x & C_ulSwamp) != 0u ? 0.35 : 1.0;
+    g_stWater.bStill = (M_ulKind & (C_ulSwamp | C_ulFall | C_ulStreams | C_ulSea)) == 0u;
+    g_stWater.xCalm = (M_ulKind & C_ulSwamp) != 0u ? 0.35 : 1.0;
     g_stWater.xBubble = g_stWater.xSplash = 0.0;
     g_stWater.xLevel = smoothstep(0.7, 0.9, abs(dot(stFace, stUp)) * inversesqrt(max(dot(stFace, stFace), 1e-20)));
 
-    /* They lie on the texture, so the stream takes them along the way the game moves it. Its scrolling starts again at whole numbers:
-       both sizes fit into it a whole number of times, the second one turned and 2.24 times as small */
-    vec2  stAt = GLM_fn_vRippleAt();
-    vec2  stTurned = vec2(2.0 * stAt.x - stAt.y, stAt.x + 2.0 * stAt.y);
     vec2  stFlat = vec2(dot(v_Position, g_stWater.v_East), dot(v_Position, g_stWater.v_North)), stMap = GLM_fn_vWorld(v_Position);
-    vec2  stFlatX = dFdx(stFlat), stFlatY = dFdy(stFlat), stUVX = dFdx(v_UV), stUVY = dFdy(v_UV);
-    float xSide = stUVX.x * stUVY.y - stUVX.y * stUVY.x < 0.0 ? -1.0 : 1.0;
-    vec2  stWayU = (stFlatX * stUVY.y - stFlatY * stUVX.y) * xSide, stWayV = (stFlatY * stUVX.x - stFlatX * stUVY.x) * xSide;    /* where the texture's u and v go */
+    vec2  stFlatX = dFdx(stFlat), stFlatY = dFdy(stFlat);
     vec2  stWide = abs(stFlatX) + abs(stFlatY);
     float xWide = max(stWide.x, stWide.y);      /* of a pixel: what is smaller than two is left out */
     g_stWater.xWide = xWide;
     g_stWater.xLight = 1.0;
     g_stWater.xComb = 0.0;
 
-    /* not read where the pixels are wider than they are, nor on what falls */
-    vec3  stLongAt = xWide < 1.4 && g_stWater.xLevel > 0.0 ? textureLod(sampler2D(u_Ripple, u_a_Sampler[0]), stAt, 0.0).xyz : vec3(0.5, 0.5, C_xRippleMiddle);
-    vec3  stShortAt = xWide < 0.6 && g_stWater.xLevel > 0.0 ? textureLod(sampler2D(u_Ripple, u_a_Sampler[0]), stTurned, 0.0).xyz : vec3(0.5, 0.5, C_xRippleMiddle);
-    vec2  stLong = stLongAt.xy * 2.0 - 1.0, stShort = stShortAt.xy * 2.0 - 1.0;
+    if ( !C_bRich && (M_ulKind & (C_ulStreams | C_ulFall)) == 0u )
+    {
+        /* nothing takes them along: one size of them lies on the map itself, whose ways are known */
+        vec3  stLongAt = xWide < 1.4 && g_stWater.xLevel > 0.0 ? textureLod(sampler2D(u_Ripple, u_a_Sampler[0]), stMap / C_xRippleTile, 0.0).xyz : vec3(0.5, 0.5, C_xRippleMiddle);
+        float xNear = smoothstep(1.4, 0.3, xWide);
 
-    g_stWater.xCrest = ((stLongAt.z - C_xRippleMiddle) * smoothstep(1.4, 0.3, xWide) + (stShortAt.z - C_xRippleMiddle) * smoothstep(0.6, 0.12, xWide)) * 7.0;
+        g_stWater.xCrest = (stLongAt.z - C_xRippleMiddle) * xNear * 7.0;
+        g_stWater.v_Slope = (stLongAt.xy * 2.0 - 1.0) * (1.3 * xNear * g_stWater.xCalm * g_stWater.xLevel);
+    }
+    else
+    {
+        /* They lie on the texture, so the stream takes them along the way the game moves it. Its scrolling starts again at whole numbers:
+           both sizes fit into it a whole number of times, the second one turned and 2.24 times as small */
+        vec2  stAt = GLM_fn_vRippleAt();
+        vec2  stTurned = vec2(2.0 * stAt.x - stAt.y, stAt.x + 2.0 * stAt.y);
+        vec2  stUVX = dFdx(v_UV), stUVY = dFdy(v_UV);
+        float xSide = stUVX.x * stUVY.y - stUVX.y * stUVY.x < 0.0 ? -1.0 : 1.0;
+        vec2  stWayU = (stFlatX * stUVY.y - stFlatY * stUVX.y) * xSide, stWayV = (stFlatY * stUVX.x - stFlatX * stUVY.x) * xSide;    /* where the texture's u and v go */
 
-    stShort = vec2(2.0 * stShort.x + stShort.y, 2.0 * stShort.y - stShort.x) * 0.447;
-    stWayU *= inversesqrt(max(dot(stWayU, stWayU), 1e-20));
-    stWayV *= inversesqrt(max(dot(stWayV, stWayV), 1e-20));
-    g_stWater.v_Slope = mat2(stWayU, stWayV) * (stLong * smoothstep(1.4, 0.3, xWide) + stShort * (0.9 * smoothstep(0.6, 0.12, xWide))) * (g_stWater.xCalm * g_stWater.xLevel);
-    if ( (v_Draw.x & C_ulSea) != 0u )
+        /* not read where the pixels are wider than they are, nor on what falls */
+        vec3  stLongAt = xWide < 1.4 && g_stWater.xLevel > 0.0 ? textureLod(sampler2D(u_Ripple, u_a_Sampler[0]), stAt, 0.0).xyz : vec3(0.5, 0.5, C_xRippleMiddle);
+        vec3  stShortAt = C_bRich && xWide < 0.6 && g_stWater.xLevel > 0.0 ? textureLod(sampler2D(u_Ripple, u_a_Sampler[0]), stTurned, 0.0).xyz : vec3(0.5, 0.5, C_xRippleMiddle);
+        vec2  stLong = stLongAt.xy * 2.0 - 1.0, stShort = stShortAt.xy * 2.0 - 1.0;
+
+        g_stWater.xCrest = ((stLongAt.z - C_xRippleMiddle) * smoothstep(1.4, 0.3, xWide) + (stShortAt.z - C_xRippleMiddle) * smoothstep(0.6, 0.12, xWide)) * 7.0;
+
+        stShort = vec2(2.0 * stShort.x + stShort.y, 2.0 * stShort.y - stShort.x) * 0.447;
+        stWayU *= inversesqrt(max(dot(stWayU, stWayU), 1e-20));
+        stWayV *= inversesqrt(max(dot(stWayV, stWayV), 1e-20));
+        g_stWater.v_Slope = mat2(stWayU, stWayV) * (stLong * smoothstep(1.4, 0.3, xWide) + stShort * (0.9 * smoothstep(0.6, 0.12, xWide))) * (g_stWater.xCalm * g_stWater.xLevel);
+    }
+    if ( (M_ulKind & C_ulSea) != 0u )
     {
         /* the swell: long waves of the world, most of them one way; whole numbers of them in C_xFlowTurn's units and in the time */
         vec2  stWorld = stMap * C_xFlowTurn;
@@ -187,7 +196,7 @@ void GLM_fn_vRipple()
         g_stWater.xLight = 1.0 + xMuch * (1.3 * (xHigh - 0.35) - 0.9 * max(xSteep, 0.0));
         g_stWater.xComb = smoothstep(0.75, 1.0, xHigh) * smoothstep(0.55, 0.95, xMuch);
     }
-    else if ( (v_Draw.x & (C_ulStreams | C_ulFall)) == 0u )
+    else if ( (M_ulKind & (C_ulStreams | C_ulFall)) == 0u )
     {
         float xSeen = g_stWater.xLevel * smoothstep(0.25, 0.05, xWide);
         vec3  stRings = vec3(0.0);
@@ -220,12 +229,11 @@ void GLM_fn_vRipple()
 vec4 GLM_fn_vFlow(uint _ulSampler)
 {
     vec2  stAt = GLM_fn_vWorld(v_Position) * C_xFlowTurn;
-    vec2  stDx = dFdx(v_UV) * exp2(f.v_Screen.w), stDy = dFdy(v_UV) * exp2(f.v_Screen.w);
     vec2  stEddy = vec2(sin(15.0 * stAt.y + 1.7 * sin(9.0 * stAt.x)), sin(13.0 * stAt.x + 1.9 * sin(11.0 * stAt.y + 1.0)));
     float xTurn = f.v_WaveAmplitude.w * (g_stWater.xCalm < 1.0 ? 4.0 : 8.0) + 0.35 * (stEddy.x + stEddy.y);
     float xFirst = fract(xTurn), xSecond = fract(xTurn + 0.5);
     float xShare = smoothstep(g_stWater.bStill ? 0.4 : 0.3, g_stWater.bStill ? 0.6 : 0.7, abs(2.0 * xFirst - 1.0));     /* the second's */
-    bool  bStreams = (v_Draw.x & C_ulStreams) != 0u || !GLM_fn_bRich();   /* the game takes it along, and its picture shows the way */
+    bool  bStreams = (M_ulKind & C_ulStreams) != 0u || !C_bRich;   /* the game takes it along, and its picture shows the way */
     vec2  stWay = stEddy * ((g_stWater.bStill ? 0.08 : 0.16) * g_stWater.xLevel);
     vec2  stStir = g_stWater.v_Slope * (g_stWater.bStill ? 0.004 : 0.02);     /* still water keeps its picture sharp */
     vec2  stAside = _ulSampler == 0u && !bStreams ? vec2(0.37, 0.61) : vec2(0.0);      /* another part of it; not where it has an edge */
@@ -234,17 +242,27 @@ vec4 GLM_fn_vFlow(uint _ulSampler)
 
     /* Each of these two is the dear kind of reading (the texture's own, anisotropic), and most of the time only one of them shows.
        A stream has no more than one: it is taken along by the game already */
-    if ( bStreams || xShare < 1.0 )
-        t = textureGrad(sampler2D(M_u_Texture, u_a_Sampler[nonuniformEXT(_ulSampler)]), stFirstAt, stDx, stDy);
-    if ( !bStreams && xShare > 0.0 )
-        t = mix(t, textureGrad(sampler2D(M_u_Texture, u_a_Sampler[nonuniformEXT(_ulSampler)]), v_UV + stAside * g_stWater.xLevel + stWay * (xSecond - 0.5) + stStir, stDx, stDy), xShare);
+    if ( bStreams )
+    {
+        t = texture(sampler2D(M_u_Texture, u_a_Sampler[nonuniformEXT(_ulSampler)]), stFirstAt, f.v_Screen.w);
+    }
+    else
+    {
+        vec2 stDx = dFdx(v_UV) * exp2(f.v_Screen.w), stDy = dFdy(v_UV) * exp2(f.v_Screen.w);
+
+        if ( xShare < 1.0 )
+            t = textureGrad(sampler2D(M_u_Texture, u_a_Sampler[nonuniformEXT(_ulSampler)]), stFirstAt, stDx, stDy);
+        if ( xShare > 0.0 )
+            t = mix(t, textureGrad(sampler2D(M_u_Texture, u_a_Sampler[nonuniformEXT(_ulSampler)]), v_UV + stAside * g_stWater.xLevel + stWay * (xSecond - 0.5) + stStir, stDx, stDy), xShare);
+    }
     g_stWater.v_Mean = textureLod(sampler2D(M_u_Texture, u_a_Sampler[nonuniformEXT(_ulSampler)]), v_UV, 12.0).rgb;
 
     /* the ripples turn to the light and away from it. Two sheets lie over each other in places: nothing even is added, its edge would show */
-    if ( (v_Draw.x & C_ulFall) != 0u )
+    if ( (M_ulKind & C_ulFall) != 0u )
     {
         /* a second, finer sheet that falls twice as fast */
         vec2 stTexels = vec2(textureSize(sampler2D(M_u_Texture, u_a_Sampler[0]), 0));
+        vec2 stDx = dFdx(v_UV) * exp2(f.v_Screen.w), stDy = dFdy(v_UV) * exp2(f.v_Screen.w);
         float xSize = 0.5 * log2(max(max(dot(stDx * stTexels, stDx * stTexels), dot(stDy * stTexels, stDy * stTexels)), 1e-12)) + 1.0;
         vec3 stFine = textureLod(sampler2D(M_u_Texture, u_a_Sampler[nonuniformEXT(_ulSampler)]), v_UV * 2.0 + 0.37, max(xSize, 0.0)).rgb;
 
@@ -289,7 +307,7 @@ float GLM_fn_xTwinkle(float _xSquare, float _xTurn)
 vec3 GLM_fn_vGlitter(vec3 _stLight)
 {
     if ( g_stWater.bStill )
-        return (0.25 + 0.75 * _stLight) * ((GLM_fn_xTwinkle(1.7, 0.0) + (GLM_fn_bRich() ? GLM_fn_xTwinkle(2.9, 31.0) : 0.0)) * g_stWater.xLevel * smoothstep(0.03, 0.35, dot(_stLight, vec3(0.3, 0.6, 0.1))));
+        return (0.25 + 0.75 * _stLight) * ((GLM_fn_xTwinkle(1.7, 0.0) + (C_bRich ? GLM_fn_xTwinkle(2.9, 31.0) : 0.0)) * g_stWater.xLevel * smoothstep(0.03, 0.35, dot(_stLight, vec3(0.3, 0.6, 0.1))));
 
     /* most of it ahead, whichever way the camera looks: the levels have no sun */
     vec3  stAhead = v_Position - f.v_Up.xyz * dot(v_Position, f.v_Up.xyz);
@@ -311,7 +329,7 @@ vec4 GLM_fn_vTop(vec4 _stWater, vec3 _stLight, float _xFog)
 
         return _stWater * (1.0 - xPane) + vec4(_stLight * vec3(0.62, 0.76, 0.84), 1.0) * xPane;
     }
-    if ( (v_Draw.x & C_ulSwamp) != 0u )
+    if ( (M_ulKind & C_ulSwamp) != 0u )
         return _stWater + vec4(_stLight * vec3(0.5, 0.6, 0.35) * (g_stWater.xBubble * 0.6 * _xFog), 0.0);
     return _stWater;
 }
@@ -340,11 +358,15 @@ float GLM_fn_xToEdge(float _xThere)
     float xBefore = -abs(dot(stThere, stUp) - xSurface);
 
     stNearer *= inversesqrt(max(dot(stNearer, stNearer), 1e-12));
-    for ( int i = 1 ; i <= C_lEdgeSteps ; i++ )
+    for ( int i = 1 ; i <= C_lEdgeSteps && C_bRich ; i++ )
     {
         float xFar = GLM_fn_xFoamWide() * float(i) / float(C_lEdgeSteps);
         vec3  stAt = v_Position + stNearer * xFar;
-        vec2  stPixel = gl_FragCoord.xy + (stAt.xy / max(stAt.z, 1e-3) - v_Position.xy * gl_FragCoord.w) * f.v_Projection.xy * f.v_Target.xy;
+        vec2  stAway = (stAt.xy / max(stAt.z, 1e-3) - v_Position.xy * gl_FragCoord.w) * f.v_Projection.xy * f.v_Target.xy;
+
+        if ( dot(stAway, stAway) < 1.0 )
+            continue;       /* far away: still the same pixel */
+        vec2  stPixel = gl_FragCoord.xy + stAway;
         float xHigher = -abs(xSurface) * (GLM_fn_xThereAt(ivec2(clamp(stPixel, vec2(0.0), stLast))) / max(stAt.z, 1e-3) - 1.0);
 
         if ( xHigher > 0.0 )
@@ -363,21 +385,21 @@ float GLM_fn_xToEdge(float _xThere)
    takes its net along, a sea's is wider. _stAt: of what is seen there, in camera space */
 float GLM_fn_xNetBelow(vec3 _stAt)
 {
-    float xSeen = smoothstep(0.5, 0.1, g_stWater.xWide * ((v_Draw.x & C_ulSea) != 0u ? 0.5 : 1.0));
+    float xSeen = smoothstep(0.5, 0.1, g_stWater.xWide * ((M_ulKind & C_ulSea) != 0u ? 0.5 : 1.0));
 
-    if ( xSeen <= 0.0 || !GLM_fn_bRich() )
+    if ( xSeen <= 0.0 || !C_bRich )
         return 0.0;
     vec2  stWorld = GLM_fn_vWorld(_stAt);
     /* up and down a wall too, not in stripes */
     stWorld += vec2(0.6, 0.4) * dot(_stAt - v_Position, f.v_Up.xyz);
     vec2  stOne = stWorld / 14.0, stTwo = stWorld.yx / 10.0;
 
-    if ( (v_Draw.x & C_ulSea) != 0u )
+    if ( (M_ulKind & C_ulSea) != 0u )
     {
         stOne = stWorld / 28.0;
         stTwo = stWorld.yx / 20.0;
     }
-    else if ( (v_Draw.x & C_ulStreams) != 0u )
+    else if ( (M_ulKind & C_ulStreams) != 0u )
     {
         /* the texture's place before it: the game moves that. Not the place right above, each triangle has its own way to there and it would show */
         vec2  stAbove = GLM_fn_vRippleAt();
@@ -420,7 +442,7 @@ vec3 GLM_fn_vBlurred(vec2 _stAt, vec2 _stSize, float _xWide)
     vec4  stSum = vec4(textureLod(u_Below, _stAt / _stSize, 0.0).rgb, 1.0);
     vec2  stLow = f.v_Target.zw + 0.5, stHigh = f.v_Target.zw + f.v_Screen.xy * f.v_Target.xy - 0.5;
 
-    for ( int i = 0 ; i < 4 && _xWide > 0.5 && GLM_fn_bRich() ; i++ )
+    for ( int i = 0 ; i < 4 && _xWide > 0.5 && C_bRich ; i++ )
     {
         float xTurn = 1.5708 * float(i) + 0.4;
         vec2  stBeside = clamp(_stAt + vec2(cos(xTurn), sin(xTurn)) * _xWide * ((i & 1) == 0 ? 1.0 : 0.55), stLow, stHigh);
@@ -431,16 +453,30 @@ vec3 GLM_fn_vBlurred(vec2 _stAt, vec2 _stSize, float _xWide)
     return stSum.rgb / stSum.a;
 }
 
-/* _stWater: the surface's colour with its alpha in it, as it is mixed; _stLight: what lights it, _xFog: what the fog leaves of it. The bottom is
+/* _stWater: the surface's colour with its alpha in it, as it is mixed; _stLight: what lights it, _xFog: what the fog leaves of it, _xThere: how far away what is seen through it is. The bottom is
    seen where the ripples bend the way to it, and the deeper it is the less. What was mixed over the bottom already (sparks) stays: the colour given is what has to be added to the bottom as it is there */
-vec4 GLM_fn_vDepth(vec4 _stWater, vec3 _stLight, float _xFog)
+vec4 GLM_fn_vDepth(vec4 _stWater, vec3 _stLight, float _xFog, float _xThere)
 {
     float xSurface = dot(v_Position, f.v_Up.xyz);
     vec2  stScale = f.v_Target.xy;
     vec3  stBend = g_stWater.v_East * g_stWater.v_Slope.x + g_stWater.v_North * g_stWater.v_Slope.y;
-    float xStraight = GLM_fn_xThereAt(ivec2(gl_FragCoord.xy));
+    float xStraight = _xThere;
     float xDeep = xSurface * (1.0 - xStraight * gl_FragCoord.w);
     vec2  stAside = stBend.xy * f.v_Projection.xy * stScale * (0.22 * clamp(xDeep, 0.0, 1.5) * gl_FragCoord.w);
+
+    if ( !C_bRich )
+    {
+        /* nothing is bent, so nothing has to be read: what is mixed with the bottom can not colour it, but makes it as dark */
+        float xUnder = max(xDeep, 0.0), xShows = smoothstep(0.0, 0.15, xDeep) * _xFog;
+        float xMuch = 1.0 - exp(-(g_stWater.xCalm < 1.0 ? 1.1 : g_stWater.bStill ? 0.55 : 0.22) * xUnder);
+        vec3  stLeaves = g_stWater.xCalm < 1.0 ? vec3(0.25) : g_stWater.bStill ? vec3(0.30, 0.62, 0.66) : vec3(0.5, 0.68, 0.74);
+        vec3  stOwn = g_stWater.xCalm < 1.0 ? 0.3 * g_stWater.v_Mean : (0.5 * g_stWater.v_Mean + vec3(0.02, 0.10, 0.11)) * (g_stWater.bStill ? 0.55 : 0.3);
+
+        _stWater *= mix(0.6, 1.0, 1.0 - exp(-1.6 * xUnder));
+        _stWater.rgb += (1.0 - _stWater.a) * _stLight * stOwn * (xMuch * xShows);
+        _stWater.a = 1.0 - (1.0 - _stWater.a) * mix(1.0, dot(stLeaves, vec3(0.3, 0.6, 0.1)), xMuch * xShows);
+        return _stWater;
+    }
     float xMost = 0.012 * f.v_Screen.y * stScale.y;     /* right before the camera it would tear things apart */
     vec2  stAt = gl_FragCoord.xy + stAside * (xMost / (xMost + length(stAside)));
 
@@ -484,7 +520,7 @@ vec4 GLM_fn_vDepth(vec4 _stWater, vec3 _stLight, float _xFog)
     else if ( g_stWater.xCalm >= 1.0 )
     {
         /* a sea is clear close by and dim further on, a river a little dim wherever it is deep */
-        bool  bSea = (v_Draw.x & C_ulSea) != 0u;
+        bool  bSea = (M_ulKind & C_ulSea) != 0u;
         vec3  stThere = v_Position * (xBent * gl_FragCoord.w);
         /* the net lies on the ground: on a wall it would be drawn out into stripes */
         vec3  stStraight = v_Position * (xStraight * gl_FragCoord.w), stGround = cross(dFdx(stStraight), dFdy(stStraight));
@@ -493,7 +529,7 @@ vec4 GLM_fn_vDepth(vec4 _stWater, vec3 _stLight, float _xFog)
 
         /* a sea's own picture hides most of its ground: out of focus or not, it looks the same */
         stBottom = GLM_fn_vBlurred(stAt, stSize, bSea ? 0.0 : 0.0035 * f.v_Screen.y * stScale.y * xDim);
-        float xNet = xBelow > 0.05 && xGround > 0.0 ? GLM_fn_xNetBelow(stThere) * xGround * smoothstep(0.05, 0.6, xBelow) * exp(-(bSea ? 0.035 : 0.25) * xBelow) : 0.0;
+        float xNet = xBelow > 0.05 && xGround > 0.0 && (!bSea || v_Position.z < 60.0) ? GLM_fn_xNetBelow(stThere) * xGround * smoothstep(0.05, 0.6, xBelow) * exp(-(bSea ? 0.035 : 0.25) * xBelow) : 0.0;
 
         if ( bSea )
             xNet *= smoothstep(60.0, 20.0, v_Position.z);
@@ -527,7 +563,7 @@ vec4 GLM_fn_vFromBelow(vec4 _stWater, vec3 _stLight, float _xFog, float _xThere)
     vec3  stPane = _stLight * (0.25 * g_stWater.v_Mean + vec3(0.03, 0.12, 0.12)) * clamp(1.0 + 0.5 * g_stWater.xCrest, 0.6, 1.6);
 
     /* not what stands before the surface */
-    if ( GLM_fn_xThereAt(ivec2(stAt)) >= v_Position.z )
+    if ( C_bRich && GLM_fn_xThereAt(ivec2(stAt)) >= v_Position.z )
         _stWater.rgb += (1.0 - _stWater.a) * (textureLod(u_Below, stAt / vec2(textureSize(u_Below, 0)), 0.0).rgb - texelFetch(u_Below, ivec2(gl_FragCoord.xy), 0).rgb);
     _stWater = mix(_stWater, vec4(stPane, 1.0), xPane);
 
@@ -558,7 +594,7 @@ float GLM_fn_xNet(vec2 stAt)
 
         xNet = mix(0.45, 1.0 - min(abs(xLarge) * 9.0, 1.0), smoothstep(0.04, 0.01, xPixel));
     }
-    if ( xPixel < 0.018 )
+    if ( C_bRich && xPixel < 0.018 )
     {
         float xSmall = textureLod(sampler2D(u_Ripple, u_a_Sampler[0]), vec2(7.0 * stAt.x - 6.0 * stAt.y, 6.0 * stAt.x + 7.0 * stAt.y), 0.0).z - C_xRippleMiddle;
 
@@ -624,7 +660,9 @@ vec4 GLM_fn_vFoam(vec4 _stWater, vec3 _stLight, float _xFog, float _xThere, floa
     if ( _xFog < 0.004 )
         return _stWater;
     float xShore = 1.0 - clamp(GLM_fn_xToEdge(_xThere) / GLM_fn_xFoamWide(), 0.0, 1.0);
-    bool  bSea = (v_Draw.x & C_ulSea) != 0u;
+    bool  bSea = (M_ulKind & C_ulSea) != 0u;
+    vec3  stThere = v_Position * (_xThere * gl_FragCoord.w);
+    float xFlat = bSea ? GLM_fn_xFlat(cross(dFdx(stThere), dFdy(stThere))) : 0.0;      /* before the ways part: it asks the neighbours */
 
     /* most of the water is far from its edge */
     if ( xShore <= 0.0 && g_stWater.xSplash <= 0.0 && !(bSea && (g_stWater.xComb > 0.0 || _xDeep < 2.6)) )
@@ -633,19 +671,20 @@ vec4 GLM_fn_vFoam(vec4 _stWater, vec3 _stLight, float _xFog, float _xThere, floa
     float xClose = xShore * xShore * (0.85 + 0.4 * g_stWater.xCrest);    /* 0: open water, 1: all foam */
     float xFoam = smoothstep(1.0 - xClose, 1.9 - xClose, xNet) * smoothstep(0.0, 0.25, xShore);
 
-    if ( (v_Draw.x & C_ulSea) != 0u )
+    if ( bSea )
     {
         /* towards a beach waves roll in, by how deep it is: each front reaches the land as GLM_fn_vSwash takes it up the sand */
-        vec3  stThere = v_Position * (_xThere * gl_FragCoord.w);
-        vec3  stFace = cross(dFdx(stThere), dFdy(stThere));
-        float xBeach = GLM_fn_xFlat(stFace) * smoothstep(2.6, 1.2, _xDeep);
-        vec4  stRun = GLM_fn_vRun(GLM_fn_vWorld(v_Position));
-        float xWave = fract(stRun.w);
-        float xFront = smoothstep(0.0, 0.04, xWave) * smoothstep(0.35, 0.04, xWave) * smoothstep(2.4, 0.4, _xDeep);
-
         xFoam = max(xFoam, 0.8 * smoothstep(1.05 - 0.6 * g_stWater.xComb, 1.5 - 0.6 * g_stWater.xComb, xNet));
-        xFoam = mix(xFoam, smoothstep(1.0 - xFront, 1.7 - xFront, xNet), xBeach);
-        _stWater += GLM_fn_vFilm(_stLight, _xFog) * ((1.0 - _stWater.a) * xBeach * mix(0.7, 1.0, smoothstep(0.0, 0.1, stRun.x)));
+        if ( _xDeep < 2.6 )
+        {
+            vec4  stRun = GLM_fn_vRun(GLM_fn_vWorld(v_Position));
+            float xWave = fract(stRun.w);
+            float xFront = smoothstep(0.0, 0.04, xWave) * smoothstep(0.35, 0.04, xWave) * smoothstep(2.4, 0.4, _xDeep);
+
+            float xBeach = xFlat * smoothstep(2.6, 1.2, _xDeep);
+            xFoam = mix(xFoam, smoothstep(1.0 - xFront, 1.7 - xFront, xNet), xBeach);
+            _stWater += GLM_fn_vFilm(_stLight, _xFog) * ((1.0 - _stWater.a) * xBeach * mix(0.7, 1.0, smoothstep(0.0, 0.1, stRun.x)));
+        }
     }
 
     if ( g_stWater.bStill )
@@ -658,7 +697,7 @@ vec4 GLM_fn_vFoam(vec4 _stWater, vec3 _stLight, float _xFog, float _xThere, floa
 
         xFoam = xShore > 0.0 ? max(0.9 * xLine, 0.4 * xBack) : 0.0;
     }
-    else if ( (v_Draw.x & C_ulSwamp) != 0u )
+    else if ( (M_ulKind & C_ulSwamp) != 0u )
         xFoam *= 0.35;
 
     /* far away it is thinner than a pixel: a line around everything would be drawn */
@@ -666,7 +705,7 @@ vec4 GLM_fn_vFoam(vec4 _stWater, vec3 _stLight, float _xFog, float _xThere, floa
     /* but a waterfall's is seen from afar, as one white patch */
     xFoam = max(xFoam, mix(0.6 * smoothstep(1.0 - g_stWater.xSplash, 1.9 - g_stWater.xSplash, xNet), g_stWater.xSplash * clamp(0.45 + 0.25 * g_stWater.xCrest, 0.1, 0.8), smoothstep(0.2, 0.7, g_stWater.xWide)) * _xFog);
 
-    vec3  stFoam = mix(_stLight, vec3(dot(_stLight, vec3(0.3, 0.6, 0.1))), 0.5) * ((v_Draw.x & C_ulSwamp) != 0u ? vec3(0.6, 0.85, 0.35) : vec3(0.9, 0.96, 1.0));
+    vec3  stFoam = mix(_stLight, vec3(dot(_stLight, vec3(0.3, 0.6, 0.1))), 0.5) * ((M_ulKind & C_ulSwamp) != 0u ? vec3(0.6, 0.85, 0.35) : vec3(0.9, 0.96, 1.0));
 
     if ( g_stWater.bStill )
         stFoam = max(stFoam, vec3(0.44, 0.54, 0.56));     /* under a dark rock too it catches some of the sky */

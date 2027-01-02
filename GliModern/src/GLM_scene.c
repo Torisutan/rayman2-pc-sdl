@@ -71,6 +71,7 @@
 #define C_ulBright       0x800000ul
 #define C_ulLuminous     (C_ulBright | C_ulReliefOut)     /* never both otherwise: no lamp has a relief */
 #define C_ulNatural      0xE00000ul  /* C_ulBright and both ends: nothing else has all three */
+#define M_bNatural(x)    (((x) & C_ulNatural) == C_ulNatural)
 #define C_ulSwamp        0x1000000ul
 #define C_ulMist         0x1000000ul /* C_ulSwamp's, without C_ulNatural */
 #define C_ulFall         0x2000000ul
@@ -103,7 +104,11 @@
 #define C_lSky      10          /* the blended one's corners, over nothing */
 #define C_lLimit    11          /* before a see-through object: the light behind it down to white */
 #define C_lWide     12          /* the four of C_lRelief again for C_szWideLevel, made there: the levels' know nothing of its rules */
-#define C_lNbPipelines  16
+#define C_lNatural  16          /* C_lOpaque to C_lCutOut + C_lGlow again for water that ripples, in shaders of their own: all else does not pay for it */
+#define C_lWater    20          /* C_lBlended's for it, one for each of GLM_gs_a_ulKind: a card is faster with a kind alone */
+#define C_lNbKinds  6
+#define C_lRich     10          /* more: the ten with all of it; the light kind has less to do (GLM_fn_bRichWater) */
+#define C_lNbPipelines  36
 #define C_xSkyDistance  100000.0f   /* behind all else */
 
 typedef struct GLM_tdstView_
@@ -162,7 +167,7 @@ typedef struct GLM_tdstDrawCall_
     float             xKey;         /* the object's distance, squared */
     uint32_t          ulIndex;      /* of its GLM_tdstDraw: the feed's order */
     GLM_tdstElement   stElement;
-    unsigned char     ucPipeline;   /* C_lOpaque or C_lCutOut, + C_lGlow, + C_lRelief */
+    unsigned char     ucPipeline;   /* C_lOpaque or C_lCutOut, + C_lGlow, + C_lRelief or C_lNatural */
     unsigned char     bNoZTest;
     unsigned char     bNoZWrite;
     unsigned char     bLate;        /* one of them: after the sky */
@@ -187,6 +192,7 @@ typedef struct GLM_tdstBlended_
     uint32_t       bNoZTest;
     uint32_t       bAdds;           /* its light is added: above white where many meet */
     uint32_t       bHides;          /* a see-through object's: what is behind it is white at most */
+    uint32_t       ulWater;         /* of natural water: its place in GLM_gs_a_ulKind + 1; 0: of none */
 } GLM_tdstBlended;
 
 /* after the draws: the start colours, the blended triangles' corners */
@@ -227,7 +233,10 @@ static long                  GLM_gs_bRestless = 0;         /* see-through triang
 static long                  GLM_gs_bMirror = 0;           /* water that mirrors */
 static long                  GLM_gs_bWideRelief = 0;       /* the frame's reliefs are C_lWide's */
 static long                  GLM_gs_bRipples = 0;          /* anything with GLM_Ripple.frag's picture on it */
-static long                  GLM_gs_bNatural = 0;          /* water that ripples and bends what is under it */
+/* the kinds of see-through water, as the shader has them in a constant; 1: none of its bits, it stands */
+static const uint32_t        GLM_gs_a_ulKind[C_lNbKinds] = { 1, C_ulStreams, C_ulSwamp, C_ulSea, C_ulSwash, C_ulFall | C_ulStreams };
+static long                  GLM_gs_bBelow = 0;            /* water that bends what is under it: reads GLM_C_lImageBelow */
+static long                  GLM_gs_lWater = C_lNatural;   /* the frame's water is this kind: + C_lRich or not */
 static long                  GLM_gs_bReadsDepth = 0;       /* the frame has soft sprites or water, which read the depth */
 
 static void GLM_fn_vDropPipelines(void)
@@ -329,7 +338,7 @@ static long GLM_fn_bMirror(void)
 static void GLM_fn_vWriteDepth(const GLM_tdstHandOver *_p_stFrame)
 {
     GLM_fn_vSetSceneDepth(_p_stFrame->lFrame, _p_stFrame->lSamples != 1 ? GLM_C_lImageDepthOne : GLM_C_lImageDepth,
-                          GLM_gs_bMirror ? GLM_C_lImageMirror : GLM_C_lNoImage, GLM_gs_bNatural ? GLM_C_lImageBelow : GLM_C_lNoImage);
+                          GLM_gs_bMirror ? GLM_C_lImageMirror : GLM_C_lNoImage, GLM_gs_bBelow ? GLM_C_lImageBelow : GLM_C_lNoImage);
 }
 
 static GLM_tdstExtent GLM_fn_stMirrorExtent(const GLM_tdstHandOver *_p_stFrame)
@@ -351,7 +360,7 @@ static long GLM_fn_bMakeImages(const GLM_tdstHandOver *_p_stFrame)
     {
         return 0;
     }
-    if ( GLM_fn_bNaturalWater() && !GLM_fn_bMakeBelow(C_lSceneColorFormat, _p_stFrame->stExtent) )
+    if ( GLM_fn_bRichWater() && !GLM_fn_bMakeBelow(C_lSceneColorFormat, _p_stFrame->stExtent) )
     {
         return 0;
     }
@@ -401,9 +410,11 @@ static long GLM_fn_bMakePipelines(const GLM_tdstHandOver *_p_stFrame)
         { 0, 0, GLM_C_lType3Floats, 0 }, { 1, 0, GLM_C_lType3Floats, 12 }, { 2, 0, GLM_C_lType2Floats, 24 }, { 3, 0, GLM_C_lTypeWord, 32 },
         { 4, 0, GLM_C_lType3Floats, 0 }, { 5, 0, GLM_C_lType3Floats, 12 }, { 6, 0, GLM_C_lTypeWord, 36 } };
     long i, bRelief = GLM_fn_xGetReliefScale() > 0.0f, bWide = bRelief && GLM_fn_bIsWideLevel();
+    long lWater = !GLM_fn_bNaturalWater() ? -1 : GLM_fn_bRichWater() ? C_lNatural + C_lRich : C_lNatural;      /* the first of its five */
 
     if ( GLM_gs_a_hPipeline[C_lLimit] != NULL && GLM_gs_lSamples == _p_stFrame->lSamples
-         && (!bRelief || GLM_gs_a_hPipeline[C_lRelief + C_lGlow + C_lCutOut] != NULL) && (!bWide || GLM_gs_a_hPipeline[C_lNbPipelines - 1] != NULL) )
+         && (!bRelief || GLM_gs_a_hPipeline[C_lRelief + C_lGlow + C_lCutOut] != NULL) && (!bWide || GLM_gs_a_hPipeline[C_lNatural - 1] != NULL)
+         && (lWater < 0 || GLM_gs_a_hPipeline[lWater + C_lRich - 1] != NULL) )
     {
         return 1;
     }
@@ -415,26 +426,32 @@ static long GLM_fn_bMakePipelines(const GLM_tdstHandOver *_p_stFrame)
     GLM_gs_lSamples = _p_stFrame->lSamples;
     for ( i = 0 ; i < C_lNbPipelines ; i++ )
     {
-        long bOfRelief = i >= C_lWide || (i < C_lShade && (i & C_lRelief) != 0), bObject = i < C_lShade || i >= C_lWide;
-        long bCorners = !bObject && i != C_lShade, bCutOut = bObject && (i & C_lCutOut) != 0;
+        long bNatural = i >= C_lNatural, lOfWater = bNatural ? (i - C_lNatural) % C_lRich : 0;
+        long lLike = !bNatural ? i : lOfWater >= C_lWater - C_lNatural ? C_lBlended : lOfWater;      /* the one it is made like */
+        long bOfRelief = !bNatural && (i >= C_lWide || (i < C_lShade && (i & C_lRelief) != 0)), bObject = lLike < C_lShade || lLike >= C_lWide;
+        long bCorners = !bObject && i != C_lShade, bCutOut = bObject && (lLike & C_lCutOut) != 0;
         GLM_tdstPipelineDesc stDesc;
 
-        /* those there stay: the relief was switched on, or the menu entered */
-        if ( GLM_gs_a_hPipeline[i] != NULL || (bOfRelief && !bRelief) || (i >= C_lWide && !bWide) )
+        /* those there stay: the relief or the water was switched on, or the menu entered */
+        if ( GLM_gs_a_hPipeline[i] != NULL || (bOfRelief && !bRelief) || (bOfRelief && i >= C_lWide && !bWide)
+             || (bNatural && (lWater < 0 || i < lWater || i >= lWater + C_lRich)) )
         {
             continue;
         }
         GLM_fn_vInitPipeline(&stDesc, i == C_lShade ? GLM_C_lShaderShadeVertex : GLM_C_lShaderSceneVertex,
                              i == C_lShade ? GLM_C_lShaderShadeFragment : GLM_C_lShaderSceneFragment);
-        stDesc.lNbConstants = 7;
-        stDesc.a7_ulConstant[0] = bCutOut != 0;
-        stDesc.a7_ulConstant[1] = bCorners != 0;
-        stDesc.a7_ulConstant[2] = !bObject || (i & C_lGlow);
-        stDesc.a7_ulConstant[3] = bCutOut && _p_stFrame->lSamples != 1;     /* the cut's edge as samples */
-        stDesc.a7_ulConstant[4] = i == C_lLimit;
-        stDesc.a7_ulConstant[5] = bOfRelief != 0;
-        stDesc.a7_ulConstant[6] = i >= C_lWide;
-        stDesc.bCoverage = stDesc.a7_ulConstant[3] != 0;        /* nothing reads the scene's alpha */
+        stDesc.lNbConstants = GLM_C_lMaxConstants;
+        stDesc.a10_ulConstant[0] = bCutOut != 0;
+        stDesc.a10_ulConstant[1] = bCorners != 0;
+        stDesc.a10_ulConstant[2] = !bObject || (lLike & C_lGlow);
+        stDesc.a10_ulConstant[3] = bCutOut && _p_stFrame->lSamples != 1;     /* the cut's edge as samples */
+        stDesc.a10_ulConstant[4] = i == C_lLimit;
+        stDesc.a10_ulConstant[5] = bOfRelief != 0;
+        stDesc.a10_ulConstant[6] = bOfRelief && i >= C_lWide;
+        stDesc.a10_ulConstant[7] = bNatural != 0;
+        stDesc.a10_ulConstant[8] = i >= C_lNatural + C_lRich;
+        stDesc.a10_ulConstant[9] = lOfWater >= C_lWater - C_lNatural ? GLM_gs_a_ulKind[lOfWater - (C_lWater - C_lNatural)] : 0;
+        stDesc.bCoverage = stDesc.a10_ulConstant[3] != 0;        /* nothing reads the scene's alpha */
         stDesc.d_stAttribute = bCorners ? a7_stCornerAttribute : a7_stAttribute;
         stDesc.lNbAttributes = 7;
         stDesc.a2_ulStride[0] = bCorners ? sizeof(GLM_tdstCorner) : GLM_C_ulElementSize;
@@ -955,9 +972,23 @@ static void GLM_fn_vMakePicture(GLM_tdstDraw *_p_stDraw, GLM_tdstFrame *_p_stDat
     GLM_gs_bAboveWhite |= (_p_stDraw->ulFlags & C_ulAdditive) != 0;
 }
 
+/* which of GLM_gs_a_ulKind a draw's flags say, + 1; 0: no natural water. A fall is one whether the game moves it or not */
+static uint32_t GLM_fn_ulWaterOf(uint32_t _ulFlags)
+{
+    if ( !M_bNatural(_ulFlags) )
+    {
+        return 0;
+    }
+    if ( (_ulFlags & C_ulSwash) == C_ulSwash )
+    {
+        return 5;
+    }
+    return _ulFlags & C_ulFall ? 6 : _ulFlags & C_ulSea ? 4 : _ulFlags & C_ulSwamp ? 3 : _ulFlags & C_ulStreams ? 2 : 1;
+}
+
 /* room for a triangle in GLM_gs_a_stBlended, NULL: full. The key is the original's (GLI_InsertListNode): the upper
    half of the farthest corner's 0.25 / z as a float, and of the same one the last triangle sent is drawn first */
-static GLM_tdstBlended *GLM_fn_p_stNewBlended(float _xInverse, long _bNoZTest, long _bAdds, long _bHides)
+static GLM_tdstBlended *GLM_fn_p_stNewBlended(float _xInverse, long _bNoZTest, long _bAdds, long _bHides, uint32_t _ulWater)
 {
     GLM_tdstBlended *p_stBlended = &GLM_gs_a_stBlended[GLM_gs_lNbBlended];
     uint32_t ulBits;
@@ -972,6 +1003,7 @@ static GLM_tdstBlended *GLM_fn_p_stNewBlended(float _xInverse, long _bNoZTest, l
     p_stBlended->bNoZTest = _bNoZTest != 0;
     p_stBlended->bAdds = _bAdds != 0;
     p_stBlended->bHides = _bHides != 0;
+    p_stBlended->ulWater = _ulWater;
     GLM_gs_lNbBlended++;
     return p_stBlended;
 }
@@ -1090,7 +1122,7 @@ static void GLM_fn_vAddBlended(const GEO_tdstGeometricObject *_p_stGeo, const GE
                 continue;
             }
         }
-        p_stBlended = GLM_fn_p_stNewBlended(0.25f / xFar + _xDepthOffset, _bNoZTest, _ulFlags & C_ulAdditive, !(_ulFlags & (C_ulAdditive | C_ulWater)));
+        p_stBlended = GLM_fn_p_stNewBlended(0.25f / xFar + _xDepthOffset, _bNoZTest, _ulFlags & C_ulAdditive, !(_ulFlags & (C_ulAdditive | C_ulWater)), GLM_fn_ulWaterOf(_ulFlags));
         if ( p_stBlended == NULL )
         {
             return;
@@ -1221,7 +1253,7 @@ static void GLM_fn_vAddSwash(const GEO_tdstElementIndexedTriangles *_p_stElement
         {
             GLM_tdstCorner *p_stCorner;
 
-            if ( i % 3 == 0 && (p_stBlended = GLM_fn_p_stNewBlended(0.25f / xFar, 1, 0, 0)) == NULL )
+            if ( i % 3 == 0 && (p_stBlended = GLM_fn_p_stNewBlended(0.25f / xFar, 1, 0, 0, GLM_fn_ulWaterOf(C_ulNatural | C_ulSwash))) == NULL )
             {
                 return;
             }
@@ -1372,10 +1404,10 @@ static long GLM_fn_lAddSprites(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p
         /* a tint is over all: nearer than the near plane */
         p_stFirst = GLM_fn_p_stNewBlended(bScreen ? 1.0f / _p_stView->a4_xScreen[2]
                                           : 0.25f / SDL_max(a4_a3_xCamera[0][2], SDL_max(a4_a3_xCamera[1][2], a4_a3_xCamera[2][2])) + stDraw.xDepthOffset, bNoZTest,
-                                          stDraw.ulFlags & C_ulAdditive, 0);
+                                          stDraw.ulFlags & C_ulAdditive, 0, 0);
         p_stSecond = GLM_fn_p_stNewBlended(bScreen ? 1.0f / _p_stView->a4_xScreen[2]
                                            : 0.25f / SDL_max(a4_a3_xCamera[3][2], SDL_max(a4_a3_xCamera[2][2], a4_a3_xCamera[0][2])) + stDraw.xDepthOffset, bNoZTest,
-                                          stDraw.ulFlags & C_ulAdditive, 0);
+                                          stDraw.ulFlags & C_ulAdditive, 0, 0);
         if ( p_stFirst != NULL ) memcpy(p_stFirst->a3_stCorner, &a6_stCorner[0], sizeof(p_stFirst->a3_stCorner));
         if ( p_stSecond != NULL ) memcpy(p_stSecond->a3_stCorner, &a6_stCorner[3], sizeof(p_stSecond->a3_stCorner));
     }
@@ -1716,7 +1748,8 @@ static long GLM_fn_lCollect(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_st
                     {
                         stDraw.ulFlags |= GLM_fn_ulLiquid(p_stObject, p_stMaterial, (const float (*)[3])s_a_a3_xCamera,
                                                           (const GEO_tdstElementIndexedTriangles *)p_stObject->p_stGeo->d_stListOfElements[p_stElement->wIndex]);
-                        GLM_gs_bNatural = GLM_gs_bRipples = 1;
+                        GLM_gs_bRipples = 1;
+                        GLM_gs_bBelow |= GLM_fn_bRichWater();
                     }
                     if ( !bMist && GLM_fn_bMirror() )
                     {
@@ -1772,7 +1805,7 @@ static long GLM_fn_lCollect(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_st
             p_stCall->xKey = a4_xSphere[0] * a4_xSphere[0] + a4_xSphere[1] * a4_xSphere[1] + a4_xSphere[2] * a4_xSphere[2];
             p_stCall->ulIndex = (uint32_t)lNbDraws++;
             p_stCall->ucPipeline = (unsigned char)(((stDraw.ulFlags & C_ulTexture) != 0 && (stDraw.ulFlags & (C_ulColourKey | C_ulAlphaTest)) != 0 ? C_lCutOut : C_lOpaque) + ((stDraw.ulFlags & C_ulGlow) ? C_lGlow : 0)
-                                                   + (bRelief ? C_lRelief : 0));
+                                                   + (bRelief ? C_lRelief : M_bNatural(stDraw.ulFlags) ? C_lNatural : 0));
             p_stCall->bNoZTest = (p_stMaterial->ulFlags & GLI_C_ulSceneNoZTest) != 0;
             p_stCall->bNoZWrite = (p_stMaterial->ulFlags & GLI_C_ulSceneNoZWrite) != 0;
             p_stCall->bLate = p_stCall->bNoZTest || p_stCall->bNoZWrite;
@@ -1910,9 +1943,9 @@ static int SDLCALL GLM_fn_iCompareCalls(const void *_p_vA, const void *_p_vB)
         {
             return (int)(p_stA->ucPipeline & C_lCutOut) - (int)(p_stB->ucPipeline & C_lCutOut);
         }
-        if ( ((p_stA->ucPipeline ^ p_stB->ucPipeline) & C_lRelief) != 0 )
+        if ( ((p_stA->ucPipeline ^ p_stB->ucPipeline) & (C_lRelief | C_lNatural)) != 0 )
         {
-            return (int)(p_stA->ucPipeline & C_lRelief) - (int)(p_stB->ucPipeline & C_lRelief);     /* the dear ones after what may hide them */
+            return (int)(p_stA->ucPipeline & (C_lRelief | C_lNatural)) - (int)(p_stB->ucPipeline & (C_lRelief | C_lNatural));     /* the dear ones after what may hide them */
         }
         if ( p_stA->xKey != p_stB->xKey )
         {
@@ -1936,13 +1969,12 @@ static const GLM_tdstBlended *GLM_fn_p_stSorted(long _lPlace)
    fills the picture, and what glows under it is meant to shine through */
 static void GLM_fn_vRecordBlended(void)
 {
-    long lFirst = 0, lEnd, bAdded = 0;
+    long lFirst = 0, lEnd, bAdded = 0, lPipeline = -1, lWanted;
 
     if ( GLM_gs_lNbBlended == 0 )
     {
         return;
     }
-    GLM_fn_vSetPipeline(GLM_gs_a_hPipeline[C_lBlended]);
     GLM_fn_vSetCorners(C_ulCornerOffset);
     GLM_fn_vSetCull(GLI_C_lHwCullNone);
     while ( lFirst < GLM_gs_lNbBlended )
@@ -1954,7 +1986,7 @@ static void GLM_fn_vRecordBlended(void)
         {
             const GLM_tdstBlended *p_stBlended = GLM_fn_p_stSorted(lEnd);
 
-            if ( p_stBlended->bNoZTest != p_stFirst->bNoZTest || (bAdded && p_stBlended->bHides) != bLimit )
+            if ( p_stBlended->bNoZTest != p_stFirst->bNoZTest || p_stBlended->ulWater != p_stFirst->ulWater || (bAdded && p_stBlended->bHides) != bLimit )
             {
                 break;
             }
@@ -1965,7 +1997,13 @@ static void GLM_fn_vRecordBlended(void)
         {
             GLM_fn_vSetPipeline(GLM_gs_a_hPipeline[C_lLimit]);
             GLM_fn_vDraw((uint32_t)(3 * lFirst), (uint32_t)(3 * (lEnd - lFirst)));
-            GLM_fn_vSetPipeline(GLM_gs_a_hPipeline[C_lBlended]);
+            lPipeline = C_lLimit;
+        }
+        lWanted = p_stFirst->ulWater == 0 ? C_lBlended : GLM_gs_lWater + C_lWater - C_lNatural + (long)p_stFirst->ulWater - 1;
+        if ( lPipeline != lWanted )
+        {
+            lPipeline = lWanted;
+            GLM_fn_vSetPipeline(GLM_gs_a_hPipeline[lPipeline]);
         }
         GLM_fn_vDraw((uint32_t)(3 * lFirst), (uint32_t)(3 * (lEnd - lFirst)));
         lFirst = lEnd;
@@ -2054,7 +2092,8 @@ static void GLM_fn_vRecordCalls(long _lFirst, long _lNbCalls)
         if ( lPipeline != p_stCall->ucPipeline )
         {
             lPipeline = p_stCall->ucPipeline;
-            GLM_fn_vSetPipeline(GLM_gs_a_hPipeline[GLM_gs_bWideRelief && (lPipeline & C_lRelief) ? lPipeline - C_lRelief + C_lWide : lPipeline]);
+            GLM_fn_vSetPipeline(GLM_gs_a_hPipeline[lPipeline >= C_lNatural ? lPipeline - C_lNatural + GLM_gs_lWater
+                                                   : GLM_gs_bWideRelief && (lPipeline & C_lRelief) ? lPipeline - C_lRelief + C_lWide : lPipeline]);
         }
         if ( lCull != p_stCall->ucCull )
         {
@@ -2098,6 +2137,12 @@ static void GLM_fn_vRecordBehind(const GLM_tdstHandOver *_p_stFrame, long _lImag
     GLM_fn_vUseImage(_lImage, 1, 1, 0);
 }
 
+/* where the picture without the blended ones is. With samples it is mixed right into what water bends: no copy */
+static long GLM_fn_lBeforeBlended(const GLM_tdstHandOver *_p_stFrame)
+{
+    return GLM_gs_bBelow && _p_stFrame->lSamples != 1 ? GLM_C_lImageBelow : GLM_C_lImageScene;
+}
+
 /* all but the blended ones, then those: in one rendering, or in two where soft sprites read the depth */
 static void GLM_fn_vRecordPartOfScene(const GLM_tdstHandOver *_p_stFrame, long _bFirst, long _bLast)
 {
@@ -2108,9 +2153,9 @@ static void GLM_fn_vRecordPartOfScene(const GLM_tdstHandOver *_p_stFrame, long _
     stRendering.lLoad = _bFirst ? GLM_C_lLoadClear : GLM_C_lLoadKeep;
     memcpy(stRendering.a4_xClear, _p_stFrame->a4_xClearColor, sizeof(stRendering.a4_xClear));
     stRendering.bDropColor = bSamples && _bLast;
-    if ( bSamples && (_bLast || GLM_gs_bMirror || GLM_gs_bNatural) )
+    if ( bSamples && (_bLast || GLM_gs_bMirror || GLM_gs_bBelow) )
     {
-        stRendering.lResolve = GLM_C_lImageScene;
+        stRendering.lResolve = _bLast ? GLM_C_lImageScene : GLM_fn_lBeforeBlended(_p_stFrame);
     }
     stRendering.lDepth = GLM_C_lImageDepth;
     stRendering.bDepthRead = !_bFirst;      /* by the sprites too */
@@ -2157,7 +2202,7 @@ static void GLM_fn_vRecordMirrorPass(const GLM_tdstHandOver *_p_stFrame)
 
     GLM_fn_vInitRendering(&stRendering, GLM_C_lImageMirror, GLM_fn_stMirrorExtent(_p_stFrame));
     GLM_fn_vBeginRendering(&stRendering);
-    GLM_fn_vDrawOver(GLM_C_lTargetMirror, GLM_C_lImageScene, -1, stRendering.stExtent, 1.0f, 0.0f);
+    GLM_fn_vDrawOver(GLM_C_lTargetMirror, GLM_fn_lBeforeBlended(_p_stFrame), -1, stRendering.stExtent, 1.0f, 0.0f);
     GLM_fn_vEndRendering();
 }
 
@@ -2167,10 +2212,9 @@ static long GLM_fn_bIsRippleWanted(const GLM_tdstHandOver *_p_stFrame)
     return GLM_gs_bRipples;
 }
 
-static long GLM_fn_bIsNaturalWanted(const GLM_tdstHandOver *_p_stFrame)
+static long GLM_fn_bIsBelowWanted(const GLM_tdstHandOver *_p_stFrame)
 {
-    (void)_p_stFrame;
-    return GLM_gs_bNatural;
+    return GLM_gs_bBelow && _p_stFrame->lSamples == 1;
 }
 
 static long GLM_fn_bIsBlendedWanted(const GLM_tdstHandOver *_p_stFrame)
@@ -2259,10 +2303,10 @@ static const GLM_tdstPass GLM_gs_a_stPass[] =
     { "shadow", 0, C_ulBit(GLM_C_lImageShadow), 0, 0, GLM_fn_bIsShadowWanted, GLM_fn_vRecordShadows },
     { "glow", 0, C_ulBit(GLM_C_lImageGlow) | C_ulBit(GLM_C_lImageGlowWay), 0, 0, GLM_fn_bIsGlowWanted, GLM_fn_vRecordGlows },
     { "ripple", 0, C_ulBit(GLM_C_lImageRipple), 0, 0, GLM_fn_bIsRippleWanted, GLM_fn_vRecordRipples },
-    { "scene", C_ulBit(GLM_C_lImageBehind) | C_ulLights | C_ulBit(GLM_C_lImageRipple), C_ulScene | C_ulDepths, 0, 0, NULL, GLM_fn_vRecordScenePass },
+    { "scene", C_ulBit(GLM_C_lImageBehind) | C_ulLights | C_ulBit(GLM_C_lImageRipple), C_ulScene | C_ulDepths | C_ulBit(GLM_C_lImageBelow), 0, 0, NULL, GLM_fn_vRecordScenePass },
     { "motion", C_ulBit(GLM_C_lImageDepth), C_ulBit(GLM_C_lImageMotion), 0, 0, GLM_fn_bIsMotionWanted, GLM_fn_vRecordMotionPass },
-    { "mirror", C_ulBit(GLM_C_lImageScene), C_ulBit(GLM_C_lImageMirror), 0, 0, GLM_fn_bIsMirrorWanted, GLM_fn_vRecordMirrorPass },
-    { "below", C_ulBit(GLM_C_lImageScene), C_ulBit(GLM_C_lImageBelow), 0, 0, GLM_fn_bIsNaturalWanted, GLM_fn_vRecordBelow },
+    { "mirror", C_ulBit(GLM_C_lImageScene) | C_ulBit(GLM_C_lImageBelow), C_ulBit(GLM_C_lImageMirror), 0, 0, GLM_fn_bIsMirrorWanted, GLM_fn_vRecordMirrorPass },
+    { "below", C_ulBit(GLM_C_lImageScene), C_ulBit(GLM_C_lImageBelow), 0, 0, GLM_fn_bIsBelowWanted, GLM_fn_vRecordBelow },
     { "blended", C_ulLights | C_ulDepths | C_ulBit(GLM_C_lImageMirror) | C_ulBit(GLM_C_lImageRipple) | C_ulBit(GLM_C_lImageBelow), C_ulScene, C_ulScene, 0, GLM_fn_bIsBlendedWanted, GLM_fn_vRecordBlendedPass },
     { "steady", C_ulBit(GLM_C_lImageScene) | C_ulBit(GLM_C_lImageMotion) | C_ulBit(GLM_C_lImageDepth), 0, 0, 0, GLM_fn_bIsSteadyWanted, GLM_fn_vRecordSteady },  /* its own two images, by turns */
     { "bloom", C_ulBit(GLM_C_lImageScene), 0, 0, 0, GLM_fn_bIsBloomWanted, GLM_fn_vRecordBloomPass },    /* its own images: between its steps */
@@ -2332,9 +2376,9 @@ long GLM_fn_bDrawScene(const GLM_tdstHandOver *_p_stFrame, struct GLD_tdstViewpo
     stView.a4_xTarget[2] = _p_stFrame->stViewport.xLeft;
     stView.a4_xTarget[3] = _p_stFrame->stViewport.xTop;
     memcpy(p_stData->p_ucMapped, &stView, sizeof(stView));
-    GLM_gs_bReadsDepth = GLM_gs_bAboveWhite = GLM_gs_bRestless = GLM_gs_bMirror = GLM_gs_bNatural = GLM_gs_bRipples = 0;
+    GLM_gs_bReadsDepth = GLM_gs_bAboveWhite = GLM_gs_bRestless = GLM_gs_bMirror = GLM_gs_bBelow = GLM_gs_bRipples = 0;
+    GLM_gs_lWater = GLM_fn_bRichWater() ? C_lNatural + C_lRich : C_lNatural;
     memset(GLM_gs_a16_a4_xFall, 0, sizeof(GLM_gs_a16_a4_xFall));
-    GLM_gs_a16_a4_xFall[C_lMaxFalls][1] = (float)GLM_fn_bRichWater();
     GLM_gs_a16_a4_xFall[C_lMaxFalls][2] = xNorth;
     GLM_gs_lNbFalls = 0;
     GLM_gs_lNbCalls = p_stScene != NULL ? GLM_fn_lCollect(p_stData, p_stScene, &stView, _p_stVpt) : 0;
@@ -2352,7 +2396,7 @@ long GLM_fn_bDrawScene(const GLM_tdstHandOver *_p_stFrame, struct GLD_tdstViewpo
     }
     GLM_gs_bReadsDepth = GLM_gs_bReadsDepth && GLM_gs_lNbBlended != 0;
     GLM_gs_bMirror = GLM_gs_bMirror && GLM_gs_bReadsDepth;
-    GLM_gs_bNatural = GLM_gs_bNatural && GLM_gs_bReadsDepth;
+    GLM_gs_bBelow = GLM_gs_bBelow && GLM_gs_bReadsDepth;
     if ( GLM_gs_bReadsDepth || GLM_fn_bIsMotionWanted(_p_stFrame) )
     {
         GLM_fn_vWriteDepth(_p_stFrame);

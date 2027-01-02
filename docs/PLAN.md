@@ -324,7 +324,7 @@ comes first and clears the target itself: ending a pass and going on with it cos
   difference from a picture with 4 samples at 200 %, eight pictures in motion: at 50 % 0.5 to 1.6 where plain stretching has 0.9 to 2.2, at 75 % 0.4 to 1.3 (0.6 to 1.5), at
   100 % 0.3 to 1.0. FSR 1 as published took 3.4 ms (its sharpening 0.8 of it) for 1 % less difference; the curve alone 0.86, but slanted outlines get small steps.
   `R2_FSR=0` in the environment: the driver's plain stretching, for comparisons.
-- Natural water (1.1.2027; "Water detail" on the Modern graphics page's Water page, `ModernWater`: off the water as before, low the light kind, medium all of it, the default;
+- Natural water (1.1.2027; "Water detail" on the Modern graphics page's Water page, `ModernWater`: off the water as before, low the light kind, the default, medium all of it;
   of the quality levels low has it off, medium low; `R2_RIPPLE` in the environment says it for a run: 0, 1 or 2): see-through water ripples, bends what is under it, gets darker with its depth and has foam along its edge
   (`GLM_Water.glsl`, `GLM_water.c`). Only its look: the surface stays where the game has it. The ripples are a picture that is drawn anew each frame (`GLM_Ripple.frag`) and lie on the water's
   texture, so the game's scrolling takes them along. The kinds come from the texture's name, the object's size and its scrolling (`GLM_fn_ulWaterKind`):
@@ -336,11 +336,13 @@ comes first and clears the target itself: ending a pass and going on with it cos
   - Ly's walks (`Ly_10`, `Ly_20`) are high up in mist with nothing under it, drawn with a forest water's texture: the level's name tells (`GLM_fn_bMistLevel`). It stays as the game
     has it, without ripples or reflections, but thicker and thinner in slow billows (`GLM_fn_xMist`).
   From under water the surface bends what is above it and is a dark pane where it is looked along (`GLM_fn_vFromBelow`: the menu's Delete). On low the water is the light
-  kind (`GLM_fn_bRichWater`): no out-of-focus ground, no net of light, no eddies, a shorter search for the edge.
-  Acid and lava are as the game has them. GPU ms a frame on an M1 Pro, a window of 1280x720 on a 1080p screen, MSAA 4x, median of three, river (Learn_10) / sea (Whale_05) / lake (Ly_20).
-  Without reflections, the water as before: 1.9 / 2.1 / 2.0, the light kind: 2.6 / 3.8 / 2.8. With reflections, the water as before: 2.7 / 3.7 / 3.1, all of it: 3.4 / 5.2 / 4.4. Of the sea's
-  the reflections are 1.4, bending and colouring the ground 0.6, the search for the edge with its foam 0.6; its ground is not out of focus, which cost 0.5 and showed nothing; the tile of ripples is 0.1 to 0.3. A level without water (Earth_30) costs the same as before. The numbers
-  depend on what else the machine does: only runs of one series compare. Not measured on the slow cards.
+  kind (`GLM_fn_bRichWater`): nothing under it is bent, so the picture below is not copied; no out-of-focus ground, no net of light, no eddies, one size of ripples, and the edge is only
+  known from the ground behind it. Acid and lava are as the game has them.
+  Each kind of see-through water has a program of its own (constants 7 to 9 of `GLM_Scene.frag`, `GLM_gs_a_ulKind`), so what is no water does not pay for it: with one program for all,
+  a level without water took 0.5 ms more on the Intel UHD, and the sea alone is a tenth (Intel) to a fifth (MX130) faster on its own. With anti-aliasing the samples are mixed right into the picture that the water bends.
+  GPU ms a frame, Full HD, Whale_05 with the sea over three quarters of the screen (2.1.2027), without reflections: @TIMES@
+  What is left is spread over all of it: ripples, flow, foam and the ground a tenth to a fifth each. On an M1 Pro, 1280x720 on a 1080p screen, MSAA 4x, before this, river (Learn_10) /
+  sea (Whale_05) / lake: the water as before 1.9 / 2.1 / 2.0, the light kind 2.6 / 3.8 / 2.8; with reflections 2.7 / 3.7 / 3.1, all of it 3.4 / 5.2 / 4.4.
 - Level water mirrors what is on the screen (31.12.2026, "Water reflections", on the Water page, of the quality levels ultra only): the scene without its blended triangles at half size, 12 steps
   along the reflection's way through the depth, a weak share that grows towards the horizon; what the screen does not show is not mirrored. Full HD, GPU ms a frame on the MX130:
   Whale_05 1.1 to 2.7 more (0.2 of it the half-size picture), Learn_30 0.4 to 0.8, levels without such water nothing; on the Intel UHD about 6 in Whale_05 (30.12.2026). Fewer steps or

@@ -147,12 +147,12 @@ typedef struct GLM_tdstAttribute_
 #define GLM_C_ulSetsCull        1u      /* said while drawing, not here */
 #define GLM_C_ulSetsDepth       2u
 
-#define GLM_C_lMaxConstants     7
+#define GLM_C_lMaxConstants     10
 
 typedef struct GLM_tdstPipelineDesc_
 {
     long        lVertex, lFragment;                 /* GLM_C_lShader* */
-    uint32_t    a7_ulConstant[GLM_C_lMaxConstants]; /* the shaders' constant_id 0, 1, .. */
+    uint32_t    a10_ulConstant[GLM_C_lMaxConstants]; /* the shaders' constant_id 0, 1, .. */
     long        lNbConstants;
     const GLM_tdstAttribute *d_stAttribute;
     long        lNbAttributes;

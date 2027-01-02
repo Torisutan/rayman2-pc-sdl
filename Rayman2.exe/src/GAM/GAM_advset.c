@@ -580,7 +580,7 @@ static const tdstSettingKind gs_stKindModern =
 static const tdstSettingKind gs_stKindGrass =
     { gs_a_lGrass, M_lNbOf(gs_a_lGrass), 0, FALSE, fn_lReadListed, NULL, fn_vGrassText };
 static const tdstSettingKind gs_stKindWater =
-    { gs_a_lWater, M_lNbOf(gs_a_lWater), 2, FALSE, fn_lReadListed, NULL, fn_vWaterText };
+    { gs_a_lWater, M_lNbOf(gs_a_lWater), 1, FALSE, fn_lReadListed, NULL, fn_vWaterText };
 static const tdstSettingKind gs_stKindPreset =
     { gs_a_lPresets, M_lNbOf(gs_a_lPresets), 1, FALSE, NULL, NULL, fn_vPresetText };
 #endif /* RAYMAN2_MODERN */

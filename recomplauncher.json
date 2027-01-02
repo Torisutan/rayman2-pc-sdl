@@ -168,13 +168,13 @@
       "id": "modernwater",
       "label": "Water Detail",
       "group": "Modern Graphics",
-      "help": "Water ripples, flows and has a depth, with foam along its edge. Low is a lighter kind for slow cards, Off the original water. With Modern Graphics only.",
+      "help": "Water ripples, flows and has a depth, with foam along its edge. Medium also bends and lights the ground below and takes a fast card, Off is the original water. With Modern Graphics only.",
       "choices": [
         { "label": "Medium", "set": { "Rayman2/ModernWater": "2" } },
         { "label": "Low", "set": { "Rayman2/ModernWater": "1" } },
         { "label": "Off", "set": { "Rayman2/ModernWater": "0" } }
       ],
-      "defaults": { "Rayman2/ModernWater": "2" },
+      "defaults": { "Rayman2/ModernWater": "1" },
       "when": { "Rayman2/ModernGraphics": "1" }
     },
     {

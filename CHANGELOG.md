@@ -6,6 +6,11 @@ not listed here.
 
 ## Unreleased
 
+- **New: natural water for Modern graphics** (Port Options, Modern graphics, Water): rivers, lakes and seas ripple and flow with the
+  current, get darker where they are deep and have foam along their edge. Waves roll onto the beach of Whale Bay, waterfalls raise
+  foam where they land, swamps bubble. "Low" is the default; "Medium" also bends and lights the ground below and takes a fast card;
+  "Off" is the water as before. Water reflections are on the same page (unbelievableflavour, #35).
+
 ## v0.11.0 (2027-01-01)
 
 The Dreamcast version's levels, from your own disc, in the PC game. And from unbelievableflavour: play as Ly or as a dark Rayman,

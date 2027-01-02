@@ -63,7 +63,7 @@ long GLM_fn_bMakeImagePipeline(long _lTarget, long _lFormat, long _lDepthFormat,
     GLM_gs_a_lTargetFormat[_lTarget] = _lFormat;
     GLM_gs_a_lTargetSamples[_lTarget] = _lSamples;
     GLM_fn_vInitPipeline(&stDesc, GLM_C_lShaderImageVertex, GLM_gs_a_stOver[_lTarget].lFragment);
-    stDesc.a7_ulConstant[0] = GLM_gs_a_stOver[_lTarget].ulStep;
+    stDesc.a10_ulConstant[0] = GLM_gs_a_stOver[_lTarget].ulStep;
     stDesc.lNbConstants = 1;
     stDesc.a2_lColorFormat[0] = _lFormat;
     stDesc.lDepthFormat = _lDepthFormat;
