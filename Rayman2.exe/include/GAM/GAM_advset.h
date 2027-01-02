@@ -60,7 +60,7 @@
 #define GAM_C_hModernWater                  19055   /* "Water detail" with its value */
 #define GAM_C_hWaterTitle                   19056   /* Modern graphics entry and page title: the water's settings */
 #define GAM_C_hModernWildlife               19057   /* "Water wildlife" with its value */
-#define GAM_C_hModernUnderwater             19058   /* "Underwater effect" with its value */
+#define GAM_C_hModernUnderwater             19058   /* "Underwater camera" with its value */
 #define GAM_C_hModernPebbles                19059   /* "Underwater pebbles" with its value */
 #define GAM_C_lNbAdvancedSettingsTexts      60
 

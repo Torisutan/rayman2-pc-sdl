@@ -203,7 +203,7 @@
     },
     {
       "id": "modernunderwater",
-      "label": "Underwater Effect",
+      "label": "Underwater Camera Effect",
       "group": "Modern Graphics",
       "help": "While the camera is under water the picture sways a little, its rim is darker and softer, and light falls in from above. With Modern Graphics only.",
       "choices": [

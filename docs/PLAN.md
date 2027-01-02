@@ -360,7 +360,7 @@ comes first and clears the target itself: ending a pass and going on with it cos
 - Wet from the water (2.1.2027; "Water detail" medium, `R2_WET`): the played actor's parts that were under water, and a little over it, are darker and shine once it is out, and drip;
   after 16 s of the game's clock it is dry (`GLM_wet.c`, `GLM_Drop.vert`). It goes by the drawn parts of the played actor, not by their names, so any skin gets wet. Water is what
   `GLM_prints.c` gathers as such, unless a floor is between; under a hole in the surface, as The Fairy Glade has one, the actor is still in it. `tools/pebbles_check.py` and `tools/prints_check.py` check it.
-- The camera under water (2.1.2027; "Underwater effect", `ModernUnderwater`, off by default, on the Water page; `R2_UNDER`, 0 or 1, says it for a run): the finished picture sways by up to
+- The camera under water (2.1.2027; "Underwater camera", `ModernUnderwater`, off by default, on the Water page; `R2_UNDER`, 0 or 1, says it for a run): the finished picture sways by up to
   2.2 % of its height, its rim is soft and turns to the water's blue, it loses some red, and light falls in from above in beams (`GLM_Tone.frag`'s second kind, so nothing is spent without it). `GLM_under.c` says how much:
   from none at the surface to all of it half a unit below, over 0.2 s at least where the picture cuts. It goes by the camera, not by Rayman, with the faces of `GLM_prints.c` and under holes
   in the surface as the wet look does; displays and text are drawn later and stand still. It costs 0.5 ms a frame at 1280x720 on an M1 Pro, only while under water. `tools/pebbles_check.py` checks when it is there.

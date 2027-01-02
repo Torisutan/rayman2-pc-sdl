@@ -1047,7 +1047,7 @@ static tdstSetting gs_a_stSettings[] =
       { "/C:WATER WILDLIFE - %s", "/C:FAUNE AQUATIQUE - %s", "/C:FAUNA DEL AGUA - %s", "/C:FAUNA ACQUATICA - %s", "/C:WASSERTIERE - %s" } },
     { GAM_C_hModernUnderwater, "R2:AdvancedSettings:ModernUnderwater", GAM_C_szIniModernUnderwater,
       &gs_stKindOff, fn_bModernOn, GLD_PC_C_lQualityUnderwater, NULL, NULL,
-      { "/C:UNDERWATER EFFECT - %s", "/C:EFFET SOUS EAU - %s", "/C:EFECTO SUBMARINO - %s", "/C:EFFETTO SUBACQUEO - %s", "/C:UNTERWASSEREFFEKT - %s" } },
+      { "/C:UNDERWATER CAMERA - %s", "/C:CAM\xE9RA SOUS EAU - %s", "/C:C\xE1MARA SUBMARINA - %s", "/C:CAMERA SUBACQUEA - %s", "/C:UNTERWASSERKAMERA - %s" } },
     { GAM_C_hModernGrass, "R2:AdvancedSettings:ModernGrass", GAM_C_szIniModernGrass,
       &gs_stKindGrass, fn_bModernOn, GLD_PC_C_lQualityGrass, NULL, NULL,
       { "/C:GRASS - %s", "/C:HERBE - %s", "/C:HIERBA - %s", "/C:ERBA - %s", "/C:GRAS - %s" } },
