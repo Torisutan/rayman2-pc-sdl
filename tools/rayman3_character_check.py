@@ -114,13 +114,22 @@ class Hoodlum(unittest.TestCase):
         local, _ = rayman3_hoodlum.struck(under, {}, over, {}, True)
         self.assertEqual((local[hand], local[trunk]), (under[hand], under[trunk]))
 
+    def test_a_gun_of_any_length_hangs_by_its_middle(self):
+        for near, far in ((0.0, 2.0), (-1.0, 0.6)):
+            body = self.body(gun=mesh(0, 0.0, ((0.0, 0.0, near), (0.0, 0.0, far), (0.0, 0.1, near))))
+            turn, place = body_matrix.split({move[0]: move[2] for move in body.moves}["carry"][0][rayman3_hoodlum.ON_BACK])
+            middle = body_matrix.plus(body_matrix.moved(turn, (0.0, 0.0, (near + far) / 2)), place)
+            self.assertAlmostEqual(middle[2], rayman3_hoodlum.SIZE * rayman3_hoodlum.BACK_HEIGHT, places=5)
+
     def test_other_meshes_than_his(self):
         with self.assertRaisesRegex(ValueError, "bones they should have"):
             self.body(gun=mesh(1, 0.0))
 
     def test_the_file_has_its_sections(self):
-        file = rayman3_character.write_character("X", "Y", (2, 2, [RED] * 4), self.body(), ([([1, -1], False)], [], []))
+        file = rayman3_character.write_character("X", ["Y", "Z"], [(2, 2, [RED] * 4)] * 2, self.body(), ([([1, -1], False)], [], []))
         found = {file[place:place + 4] for place in range(16, len(file), 4)}
+        looks = file.index(b"LOOK") + 8
+        self.assertEqual((file[looks], file[looks + 4:looks + 5], file[looks + 24:looks + 25]), (2, b"Y", b"Z"))
         self.assertLessEqual({b"TEXT", b"LOOK", b"BODY", b"MOVE", b"STAT", b"SNDS", b"SEVT", b"MSND", b"BONE", b"FOLW"}, found)
 
 
@@ -253,7 +262,7 @@ class Messages(unittest.TestCase):
     """what goes wrong at the player's is told in a sentence"""
 
     def test_a_game_without_the_hoodlum(self):
-        for lost, said in (("World/SOUND/data.HST", "Data.hst is not there"), ("WOOD_10/Wood_10.LVL", "wood_10/wood_10.lvl is not there")):
+        for lost, said in (("World/SOUND/data.HST", "Data.hst is not there"), ("WOOD_10/Wood_10.LVL", "wood_10/wood_10.lvl is not there"), ("Wood_50/wood_50.PTR", "wood_50/wood_50.ptr is not there")):
             with tempfile.TemporaryDirectory() as folder:
                 make_game(folder)
                 os.remove(os.path.join(folder, "Gamedatabin", lost))
@@ -266,10 +275,19 @@ class Messages(unittest.TestCase):
             self.assertFalse(os.path.exists(os.path.join(folder, "user")))
 
     def test_his_names_are_ones_the_game_takes(self):
-        file_name, name, look = rayman3_character.HOODLUM
-        for shown in (name, look):
-            self.assertRegex(shown, r"^[A-Z0-9 ]{1,15}$")
-        self.assertRegex(file_name, r"^[a-z0-9_]+$")
+        for file_name, name, *_, looks in rayman3_character.HOODLUMS:
+            for shown in (name, *(look for look, _ in looks)):
+                self.assertRegex(shown, r"^[A-Z0-9 ]{1,15}$")
+            self.assertRegex(file_name, r"^[a-z0-9_]+$")
+
+    def test_all_are_skins_of_one_character(self):
+        """the menu puts a name that ends in another's under that one"""
+        (_, giver, *_), *others = rayman3_character.HOODLUMS
+        self.assertTrue(others)
+        for _, name, *_ in others:
+            self.assertTrue(name.endswith(" " + giver))
+        looks = [look for *_, own in rayman3_character.HOODLUMS for look, _ in own]
+        self.assertEqual(len(set(looks)), len(looks))
 
 
 if __name__ == "__main__":

@@ -1,6 +1,7 @@
-"""The Hoodlum with the hat of Rayman 3: one body of his meshes, and his own moves (for tools/rayman3_character.py).
+"""The Hoodlum of Rayman 3: one body of his meshes, and his own moves (for tools/rayman3_character.py).
 
-He is a level's own: his meshes and moves are in the files of wood_10, as in those of every level he is in. His gun and the
+He is a level's own: his meshes and moves are in the files of wood_10, as in those of every level he is in. The one with a
+beret has other meshes, in other levels, on the same bones. His gun and the
 balloon he floats on are meshes without bones. He wears a robe and has no legs: where the game has him do as Rayman does,
 its hem goes where Rayman's feet are, and his gun is on his back.
 """
@@ -14,8 +15,6 @@ from body_moves import LOOPS, STANDS, Move, held_at, states_in
 from rayman3_files import BONE_ELEMENT, TRIANGLE_ELEMENT
 
 LEVEL = "wood_10"
-# points and triangles of his meshes, and their textures
-BODY, GUN, BALLOON = ((282, 534), "cagsniper_elite"), ((68, 122), "cagsniper_gun"), ((48, 92), "cag_ballon")
 SMALL_WEIGHT = 0.004
 # He is half as tall again as Rayman in his own game; here he has to go where Rayman goes
 SIZE = 0.72
@@ -34,7 +33,7 @@ TRUNKS = body_bones.Trunk(TRUNK, TRUNK, HEAD, {HEAD: TRUNK, HAT: HEAD, ON_BACK: 
 # Where his palms look to in the mesh as it was made, with his hands up before him
 PALMS = {LEFT_WRIST: (0.43, -0.9, 0.11), RIGHT_WRIST: (-0.43, -0.9, 0.11)}
 # How the gun hangs on his back: aslant, and its middle so high
-ASLANT, GUNS_MIDDLE, BACK_HEIGHT, BACK_WIDTH = math.radians(-55), 0.78, 1.45, 0.45
+ASLANT, BACK_HEIGHT, BACK_WIDTH = math.radians(-55), 1.45, 0.45
 
 # In the air Rayman's place is at his feet and his torso this high
 IN_AIR = 1.0
@@ -198,10 +197,11 @@ def with_gun_on_back(model, pose):
     points, weights = model[0], model[4]
     back = max(point[1] for point, own in zip(posed(points, weights, pose), weights)
                if holder(own) not in (ON_BACK, AIR_BAG) and abs(point[0]) < SIZE * BACK_WIDTH and abs(point[2] - SIZE * BACK_HEIGHT) < SIZE * BACK_WIDTH)
-    depth = max(point[1] for point, own in zip(points, weights) if holder(own) == ON_BACK)
+    gun = [point for point, own in zip(points, weights) if holder(own) == ON_BACK]
+    depth = max(point[1] for point in gun)
     c, s = math.cos(ASLANT), math.sin(ASLANT)
     turn = (c, 0.0, s), (0.0, 1.0, 0.0), (-s, 0.0, c)
-    middle = moved(turn, (0.0, 0.0, SIZE * GUNS_MIDDLE))
+    middle = moved(turn, (0.0, 0.0, (min(point[2] for point in gun) + max(point[2] for point in gun)) / 2))
     pose = list(pose)
     pose[ON_BACK] = joined(turn, (pose[TRUNK][0][3] - middle[0], back + depth, SIZE * BACK_HEIGHT - middle[2]))
     return pose

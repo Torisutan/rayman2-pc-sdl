@@ -100,10 +100,11 @@ def make_game(folder, name="Gamedatabin"):
     table = [(0, place) for place in writer.pointers] + [(1, 0)]
     files = {"FIX.lvl": bytes(writer.data), "fix.PTR": struct.pack("<I", len(table)) + b"".join(struct.pack("<II", *row) for row in table),
              "tex32_1.cnt": archive({"rayhands_x": picture(GREEN)}), "Tex32_2.cnt": archive({"RAYMAN": picture(RED)}),
-             "WOOD_10/Wood_10.LVL": bytes(8), "WOOD_10/wood_10.ptr": bytes(4),
+             "WOOD_10/Wood_10.LVL": bytes(8), "WOOD_10/wood_10.ptr": bytes(4), "Wood_50/WOOD_50.lvl": bytes(8), "Wood_50/wood_50.PTR": bytes(4),
              "World/SOUND/Wood_10.HXC": b"", "World/SOUND/DATA.hos": b"", "World/SOUND/data.HST": b""}
     os.makedirs(os.path.join(data, "World", "SOUND"))
-    os.makedirs(os.path.join(data, "WOOD_10"))
+    for level in ("WOOD_10", "Wood_50"):
+        os.makedirs(os.path.join(data, level))
     for file_name, content in files.items():
         with open(os.path.join(data, file_name), "wb") as file:
             file.write(content)

@@ -14,9 +14,9 @@ not listed here.
 - **New: Rayman as he is in Rayman 3** (Skin select; 64-bit version): `tools/rayman3_skin.py` makes four skins from your own
   Rayman 3 (PC): his own look and his suits Vortex, Metal Fist and Lockjaw, in Rayman 2's moves. How to make them: README,
   "External files".
-- **New: play as the Hoodlum with the hat from Rayman 3** (Skin select; 64-bit version): `tools/rayman3_character.py` makes him from
-  your own Rayman 3 (PC). He has his own moves and sounds, shoots with his gun and floats on his balloon. How to make him: README,
-  "External files".
+- **New: play as the Hoodlum from Rayman 3** (Skin select; 64-bit version): `tools/rayman3_character.py` makes him from your own
+  Rayman 3 (PC), with three skins: the hat in two colours, and a beret. He has his own moves and sounds, shoots with his gun and
+  floats on his balloon. How to make him: README, "External files".
 - **Changed: a character carries the barrel on its shoulder** (Ly and skin files with a body of their own; 64-bit version), as Rayman
   does, and stands over its own shadow. It was held out in front.
 - **Fixed: Ly no longer floats in a jump with a somersault** or as she jumps off a wall: there Rayman jumps without his

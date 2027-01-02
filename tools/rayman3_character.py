@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Make the Hoodlum with the hat, a character for Rayman 2, from your own copy of Rayman 3 (PC).
+"""Make the Hoodlum, a character for Rayman 2, from your own copy of Rayman 3 (PC).
 
   python3 tools/rayman3_character.py GAME [USER_DIR]
 
@@ -7,9 +7,9 @@ GAME      the folder Rayman 3 is installed in (the one with Gamedatabin in it); 
 USER_DIR  the folder the port's ubi.ini is in; default: $RAYMAN2_USER_DIR, else where the port keeps it on this
           system. With a portable.txt that is the game folder: give it here
 
-Writes one file in USER_DIR/Skins, which Port Options then lists. He has his own moves and sounds and does as Rayman does
-where he has none. The model, moves, sounds and textures are Ubisoft's: the file is for the owner of the game and not to be
-passed on.
+Writes a file for each of HOODLUMS below in USER_DIR/Skins, which Port Options then lists as one character with three
+skins. He has his own moves and sounds and does as Rayman does where he has none. The models, moves, sounds and textures
+are Ubisoft's: the files are for the owner of the game and not to be passed on.
 
 The file is described in tools/skin_file.py.
 """
@@ -25,8 +25,14 @@ import rayman3_sound
 from rayman3_files import Level, Moves, archives_of, convert_game, find_models, read_texture
 from skin_file import check_own_skins, pack_file, save, skin_path, texture_section
 
-# The Hoodlum: file, his name, what the menu lists him as
-HOODLUM = "hoodlum", "HOODLUM", "NORMAL"
+# Each file: its name, his name, the level his meshes are in, the points and triangles of his body and of his gun, and
+# what the menu lists, each with the texture of his body. One whose name ends in HOODLUM is a skin of that character
+HOODLUMS = (
+    ("hoodlum", "HOODLUM", rayman3_hoodlum.LEVEL, (282, 534), (68, 122), (("NORMAL", "cagsniper_elite"), ("ORANGE", "cagsniper"))),
+    ("hoodlum_beret", "BERET HOODLUM", "wood_50", (308, 566), (130, 236), (("BERET", "cagsniper2"),)),
+)
+BALLOON = 48, 92
+GUN_TEXTURE, BALLOON_TEXTURE = "cagsniper_gun", "cag_ballon"
 # A look is one texture: those of his body, his gun and his balloon lie in it here (left, top, width, height), each with
 # its edge repeated around it
 SHEET, EDGE = (1024, 512), 16
@@ -56,35 +62,45 @@ def with_uvs_on_sheet(mesh, place):
     return (points, normals, [tuple((first + value * of) / whole for value, first, of, whole in zip(uv, start, size, SHEET)) for uv in uvs], *rest)
 
 
-def write_character(name, look, texture, body, sounds):
+def write_character(name, looks, textures, body, sounds):
     return pack_file(name, (
-        (b"TEXT", texture_section([texture])), (b"LOOK", body_moves.look_section([look])),
+        (b"TEXT", texture_section(textures)), (b"LOOK", body_moves.look_section(looks)),
         (b"BODY", body_moves.body_section(body.model)), (b"MOVE", body_moves.move_section(body.moves)),
         (b"STAT", body_moves.state_section(rayman3_hoodlum.state_table())),
         *rayman3_sound.sections(sounds), *rayman3_hoodlum.follow_sections(body)))
 
 
+def meshes_of(data, name, *sizes):
+    """those of a body, his gun and his balloon in a level, with their UVs on the sheet"""
+    level = Level(data, name)
+    places = find_models(level, sizes, sizes[1:])
+    if len(places) != len(sizes):
+        raise ValueError("the Hoodlum of %s is not as he is known" % name)
+    return [with_uvs_on_sheet(rayman3_hoodlum.read_mesh(level, places[size]), place) for size, place in zip(sizes, PLACES)]
+
+
 def convert(data, folder):
-    check_own_skins(folder, [HOODLUM[:2]])
+    check_own_skins(folder, [own[:2] for own in HOODLUMS])
     archives = archives_of(data)
     level = Level(data, rayman3_hoodlum.LEVEL)
-    meshes = rayman3_hoodlum.BODY, rayman3_hoodlum.GUN, rayman3_hoodlum.BALLOON
-    places = find_models(level, [size for size, _ in meshes], [size for size, _ in meshes[1:]])
-    if len(places) != len(meshes):
-        raise ValueError("the Hoodlum is not as he is known")
     moves = Moves(level)
-    parts = [with_uvs_on_sheet(rayman3_hoodlum.read_mesh(level, places[size]), place) for (size, _), place in zip(meshes, PLACES)]
-    body = rayman3_hoodlum.Body(moves, *parts)
-    sounds = rayman3_sound.Sounds(data, level, moves).of_body(body)
-    file_name, name, look = HOODLUM
+    sounds, others = None, [read_texture(archives, texture) for texture in (GUN_TEXTURE, BALLOON_TEXTURE)]
+    files = []
+    for file_name, name, own_level, body_size, gun_size, looks in HOODLUMS:
+        body = rayman3_hoodlum.Body(moves, *meshes_of(data, own_level, body_size, gun_size, BALLOON))
+        # their moves come from the same frames, so they sound the same
+        sounds = sounds or rayman3_sound.Sounds(data, level, moves).of_body(body)
+        sheets = [on_sheet([read_texture(archives, texture), *others]) for _, texture in looks]
+        files.append((file_name, write_character(name, [look for look, _ in looks], sheets, body, sounds),
+                      "%d triangles, %d moves, %d sounds" % (len(body.model[3]), len(body.moves), len(sounds[0]))))
     os.makedirs(folder, exist_ok=True)
-    save(skin_path(folder, file_name), write_character(name, look, on_sheet([read_texture(archives, texture) for _, texture in meshes]), body, sounds),
-         "%d triangles, %d moves, %d sounds" % (len(body.model[3]), len(body.moves), len(sounds[0])))
+    for file_name, *what in files:
+        save(skin_path(folder, file_name), *what)
 
 
 def files_read():
-    level = rayman3_hoodlum.LEVEL
-    return (*(level + "/" + level + end for end in (".lvl", ".ptr")), *rayman3_sound.files_read())
+    levels = dict.fromkeys((rayman3_hoodlum.LEVEL, *(own[2] for own in HOODLUMS)))
+    return (*(level + "/" + level + end for level in levels for end in (".lvl", ".ptr")), *rayman3_sound.files_read())
 
 
 def main():

@@ -438,7 +438,7 @@ stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `origin
 - **Rayman 3's Rayman** is pieces, as Arena's is. The files are of the same kind, little-endian, and his body is in `fix.lvl`. His hands
   are models of their own with their own texture, so a suit's file has two textures and each piece says which one it has. His hood takes
   the place of the scarf, for which there is a triangle too small to be seen. The open mouth is his jaw moved as far as his own moves do.
-- **Rayman 3's Hoodlum with the hat** is a character of his own (below), from `wood_10`, one of the levels he is in: `tools/rayman3_character.py`, `tools/rayman3_hoodlum.py`.
+- **Rayman 3's Hoodlum** is a character of his own (below), from `wood_10`, one of the levels he is in: `tools/rayman3_character.py`, `tools/rayman3_hoodlum.py`.
   His gun and his balloon are meshes without bones and become a bone each; a balloon that is not there has no size. He wears a robe and has
   no legs, so the two bones of its hem are his feet where he does as Rayman does, with the gun on his back. What he does
   fits what Rayman does at that moment: he jumps as Rayman does, with the somersault, and his balloon is out only where
@@ -446,6 +446,9 @@ stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `origin
 - **The Hoodlum's shots**: the ball starts at Rayman's hand, which the game decides: beside the gun, 0.85 ahead, in turn 0.58 to the right and 0.24 to the left.
   So he turns until the muzzle, 2.2 to 2.9 ahead, is on the ball's way, in a move for each hand, and his gun kicks after the ball has left.
   By one hand he shoots as from his balloon.
+- **His skins**: the hat in orange is another texture on the same model, so a second look in the same file. The one with a beret has
+  a model and a gun of his own, from `wood_50`, on the same 12 bones: a file of its own with the moves of `wood_10`, which the menu
+  puts under the same character by its name, `BERET HOODLUM`.
 - **Hands on a barrel**: a hand goes along with its forearm, which the game turns the shortest way from the pose at rest. So that pose
   decides where a palm looks to, and for who has open hands it is a move of its own: as it stands, with the palms turned so that they
   are on the barrel when the forearms go to it (`with_palms_in` in `tools/body_bones.py`).
