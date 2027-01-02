@@ -45,6 +45,8 @@ You need your own copy of the game. This repository contains no game data and no
 - Skin select: a smooth Rayman beside the original, released in v0.10.0
 - Ly as a character, dark Rayman, skin files, rounder friends and animals, round objects; a key to compare with the original look, a page for the keyboard, window mode, released in v0.11.0
 - Footprints in sand and mud for Modern graphics, released in v0.11.0
+- Natural water for Modern graphics: rivers, lakes, seas, swamps and waterfalls
+- Characters and skins made from your own Rayman Arena disc or Rayman 3
 - Reading the Dreamcast level files, released in v0.11.0
 - PlayStation 4 (OpenOrbis), by SoftwareRat: build it yourself, released in v0.11.0
 

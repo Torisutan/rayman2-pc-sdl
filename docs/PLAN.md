@@ -340,7 +340,8 @@ comes first and clears the target itself: ending a pass and going on with it cos
   known from the ground behind it. Acid and lava are as the game has them.
   Each kind of see-through water has a program of its own (constants 7 to 9 of `GLM_Scene.frag`, `GLM_gs_a_ulKind`), so what is no water does not pay for it: with one program for all,
   a level without water took 0.5 ms more on the Intel UHD, and the sea alone is a tenth (Intel) to a fifth (MX130) faster on its own. With anti-aliasing the samples are mixed right into the picture that the water bends.
-  GPU ms a frame, Full HD, Whale_05 with the sea over three quarters of the screen (2.1.2027), without reflections: @TIMES@
+  GPU ms a frame, Full HD, Whale_05 with the sea over three quarters of the screen (2.1.2027), without reflections: Intel UHD / MX130: the water as before 11.9 / 4.9, low 15.2 / 5.5, medium 19.3 / 7.2
+  (as first made, in one program: 22.5 / 8.0); a swamp over half of it (Jail_10) 6.1 / 1.4, low 10.7 / 2.5, medium 15.3 / 3.7; a level without water (Earth_30) as before. The cards' clocks differ from run to run.
   What is left is spread over all of it: ripples, flow, foam and the ground a tenth to a fifth each. On an M1 Pro, 1280x720 on a 1080p screen, MSAA 4x, before this, river (Learn_10) /
   sea (Whale_05) / lake: the water as before 1.9 / 2.1 / 2.0, the light kind 2.6 / 3.8 / 2.8; with reflections 2.7 / 3.7 / 3.1, all of it 3.4 / 5.2 / 4.4.
 - Level water mirrors what is on the screen (31.12.2026, "Water reflections", on the Water page, of the quality levels ultra only): the scene without its blended triangles at half size, 12 steps
