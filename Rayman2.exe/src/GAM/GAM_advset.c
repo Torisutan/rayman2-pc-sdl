@@ -408,11 +408,13 @@ static long fn_lReadListed(const tdstSettingKind *p_stKind, const char *szValue)
     return p_stKind->lDefault;
 }
 
+#ifdef RAYMAN2_MODERN
 /* the same, but no text is the default where 0 is one of the values and not the default */
 static long fn_lReadListedOrDefault(const tdstSettingKind *p_stKind, const char *szValue)
 {
     return (szValue[0] != '\0') ? fn_lReadListed(p_stKind, szValue) : p_stKind->lDefault;
 }
+#endif /* RAYMAN2_MODERN */
 
 /* the values' texts */
 static char *const gs_a_szSettingOn[] =
