@@ -40,7 +40,8 @@ static const struct
     M_stCode(GLM_gs_a_ulPrintVertex), M_stCode(GLM_gs_a_ulPrintFragment),
     M_stCode(GLM_gs_a_ulRippleFragment),
     M_stCode(GLM_gs_a_ulPebbleVertex), M_stCode(GLM_gs_a_ulPebbleFragment),
-    M_stCode(GLM_gs_a_ulFishVertex), M_stCode(GLM_gs_a_ulFishFragment)
+    M_stCode(GLM_gs_a_ulFishVertex), M_stCode(GLM_gs_a_ulFishFragment),
+    M_stCode(GLM_gs_a_ulSprayVertex), M_stCode(GLM_gs_a_ulSprayFragment)
 };
 static VkShaderModule GLM_gs_a_hShader[GLM_C_lNbShaders];       /* until GLM_fn_vPipelinesMade */
 static long GLM_gs_bShaders = 0;        /* there are some */

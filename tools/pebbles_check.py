@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check GLM_pebbles.c (the stones on river beds) and GLM_fish.c (the fish over them) on made-up beds and water.
+"""Check GLM_pebbles.c (the stones on river beds), GLM_fish.c (the fish over them) and GLM_spray.c (the spray at waterfalls) on made-up beds, water and falls.
 
   python3 tools/pebbles_check.py [CMAKE_BUILD_DIR]      default build/fp: its compile flags are used
 
@@ -12,7 +12,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCES = os.path.join(ROOT, "GliModern", "src")
-CHECKS = ("check", "fish")
+CHECKS = ("check", "fish", "spray")
 
 
 def main():
@@ -24,12 +24,12 @@ def main():
     out = os.path.join(ROOT, "build", "pebbles_check")
     os.makedirs(out, exist_ok=True)
     libs = subprocess.run(["pkg-config", "--libs", "sdl3"], capture_output=True, text=True).stdout.split() or ["-L/opt/homebrew/lib", "-lSDL3"]
-    env = {k: v for k, v in os.environ.items() if k not in ("R2_PEBBLES", "R2_FISH")}
+    env = {k: v for k, v in os.environ.items() if k not in ("R2_PEBBLES", "R2_FISH", "R2_SPRAY")}
     failed = 0
     for check in CHECKS:
         exe = os.path.join(out, check)
         source = os.path.join(ROOT, "tools", "pebbles_check", check + ".c")
-        subprocess.run([words[0], *flags, "-I" + SOURCES, "-g", "-fsanitize=address,undefined", source, "-o", exe, *libs], check=True, cwd=entry["directory"])
+        subprocess.run([words[0], *flags, "-I" + SOURCES, "-g", "-fsanitize=address,undefined", source, "-o", exe, *libs, "-lm"], check=True, cwd=entry["directory"])
         failed += subprocess.run([exe], env=env).returncode != 0
     sys.exit(1 if failed else 0)
 

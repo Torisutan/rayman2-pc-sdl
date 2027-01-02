@@ -124,7 +124,6 @@ typedef struct GLM_tdstGrassView_
 void GLM_fn_vForgetGrass(void);
 void GLM_fn_vMakeGrass(long _lColorFormat, long _lDepthFormat, long _lSamples);
 const float *GLM_fn_p_xGetGrassThing(long _lThing, uint32_t _ulFirst);
-long GLM_fn_bHasScenery(const struct SCT_tdstScene_ *_p_stScene);
 long GLM_fn_bStartGrass(GLM_tdstGrassView *_p_stView, const struct SCT_tdstScene_ *_p_stScene);
 void GLM_fn_vChooseGrass(const void *_hSector, const float *_a12_xCamera, const float _a4_a3_xPlane[4][3], uint32_t _ulDraw);
 /* the chosen cells one after the other, and what lights each: moving lights in the objects' lists, the first << 16 | how many, and GLM_fn_ulGlowsOn */
@@ -184,6 +183,16 @@ long GLM_fn_bSwimFish(const struct SCT_tdstScene_ *_p_stScene, const float *_a12
 long GLM_fn_lChooseFish(const void *_hSector, const float *_a12_xCamera, const float _a4_a3_xPlane[4][3], uint32_t _ulDraw);
 void GLM_fn_vRecordFish(void);
 void GLM_fn_vCloseFish(void);
+
+/* ---- Spray at waterfalls (GLM_spray.c) --------------------------------------------- */
+long GLM_fn_bSpray(void);
+void GLM_fn_vClearSpray(const float *_a3_xEast, const float *_a3_xUp);
+void GLM_fn_vAddSpray(const float *_a3_xFoot, float _xWidth, float _xHeight, uint32_t _ulDraw);
+long GLM_fn_lGetNbSprays(void);
+void GLM_fn_vAddSprayWater(const float *_a3_xA, const float *_a3_xB, const float *_a3_xC);
+void GLM_fn_vMakeSpray(long _lColorFormat, long _lDepthFormat, long _lSamples);
+void GLM_fn_vRecordSpray(void);
+void GLM_fn_vCloseSpray(void);
 
 /* ---- What glows (GLM_glow.c) ------------------------------------------------------- */
 #define GLM_C_lMaxGlows     32
