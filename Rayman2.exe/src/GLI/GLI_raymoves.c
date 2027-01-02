@@ -500,7 +500,7 @@ static void fn_vPoseAs(GLI_tdstBones *_p_stTo, const GLI_tdstSkinFile *_p_stFile
     /* without the barrel a carrier is as on his feet */
     GLI_fn_vPoseAsRayman(_p_stTo, &_p_stFile->stSkeleton, _p_stRest, _p_stHis, _lKind == GLI_C_lCarries ? GLI_C_lOnFeet : _lKind);
     if (_lKind == GLI_C_lCarries)
-        GLI_fn_vCarryAsRayman(_p_stTo, _p_stFile, _p_stRest, _p_stHis);
+        GLI_fn_vCarryAsRayman(_p_stTo, _p_stFile, _a_ucForm, _p_stRest, _p_stHis);
 }
 
 void GLI_fn_vNeedMove(const GLI_tdstSkinFile *_p_stFile, long _lMove)

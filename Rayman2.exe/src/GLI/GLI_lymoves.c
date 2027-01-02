@@ -11,17 +11,10 @@
  */
 
 #include "GLI/GLI_lymoves.h"
-#include "GLI/GLI_raymoves.h"
 
-#include <math.h>
 #include <stdlib.h>
-#include <string.h>
-
-#define C_ulMaxFrames       2048u
-#define C_xRate             30.0f
 
 /* her states */
-#define C_lLyStand          0
 #define C_lLyRuns           1
 #define C_lLyWalks          3
 #define C_lLyLands          6
@@ -33,7 +26,6 @@
 #define C_lFloats           0       /* of the family that floats */
 
 #define C_ulNbStands        3u      /* before and after the dance */
-#define C_ulMixFrames       6u      /* from one part of the wait to the next */
 #define C_ulStartFrames     8u      /* from falling to floating */
 #define C_ulEndFrames       5u
 #define C_ulRollsOnFrames   5u
@@ -41,14 +33,8 @@
 #define C_ulStartFloats     6u      /* floats on after that */
 #define C_xFloatHeight      0.9f    /* of her hips */
 
-
-typedef struct tdstStates_
-{
-    short wFirst, wLast, wMove;
-} tdstStates;
-
 /* the states in which she does what is her own; in the others she follows him */
-static const tdstStates gs_a_stStates[] =
+const GLI_tdstActorStates GLI_a_stLyStates[GLI_C_lNbLyStates] =
 {
     { 0, 0, GLI_C_lLyIdle }, { 5, 5, GLI_C_lLyIdle }, { 13, 13, GLI_C_lLyIdle }, { 31, 31, GLI_C_lLyIdle }, { 64, 64, GLI_C_lLyIdle },
     { 70, 71, GLI_C_lLyIdle }, { 77, 79, GLI_C_lLyIdle }, { 128, 129, GLI_C_lLyIdle }, { 145, 145, GLI_C_lLyIdle },
@@ -106,222 +92,19 @@ const GLI_tdstSkinSkeleton GLI_stLySkeleton =
     GLI_C_lNbBones, GLI_C_lBoneHips, gs_a_stBone, (long)(sizeof(gs_a_stLimb) / sizeof(gs_a_stLimb[0])), gs_a_stLimb, &gs_stSizes, GLI_C_lLyIdle
 };
 
-typedef struct tdstPose_
-{
-    GLI_tdstBones stBones;
-    unsigned char a_ucForm[GLI_C_lNbLyForms];
-} tdstPose;
-
-typedef struct tdstPoses_
-{
-    uint32_t    ulNb;
-    uint32_t    ulRate;
-    tdstPose    *d_stPose;
-} tdstPoses;
-
-typedef struct tdstMaker_
-{
-    GLI_tdstSkinFile    *p_stFile;
-    GLI_tdstSkinMove    *p_stMove;
-    const MTH_tdxReal   **p_p_xMatrix;
-    const unsigned char **p_p_ucForm;
-    tdstPoses           stStand;
-} tdstMaker;
-
-long GLI_fn_bIsLyPose(const GLI_tdstLevelPose *_p_stPose)
-{
-    long i;
-
-    for (i = 0; i < GLI_C_lNbBones; i++)
-    {
-        if (!_p_stPose->a_stChannel[i].bUsed)
-            return 0;
-    }
-    return 1;
-}
-
-/* a part that this pose does not have is hidden; what is always seen has its first form */
-static void fn_vSetForms(unsigned char *_a_ucForm, const GLI_tdstSkinForms *_d_stForms, const GLI_tdstLySource *_p_stSource, const GLI_tdstLevelPose *_p_stPose)
-{
-    static const long s_a_lBone[GLI_C_lNbLyForms] =
-    {
-        GLI_C_lBoneTail, GLI_C_lBoneFootRight, GLI_C_lBoneFootLeft, GLI_C_lBoneHandRight, GLI_C_lBoneHandRight, GLI_C_lBoneHandLeft, GLI_C_lBoneHandLeft,
-        GLI_C_lBoneHead, GLI_C_lBoneHead, GLI_C_lBoneHead
-    };
-    long i;
-
-    for (i = 0; i < GLI_C_lNbLyForms; i++)
-    {
-        long lObject = _p_stPose->a_stChannel[s_a_lBone[i]].lObject;
-        unsigned char ucForm = lObject >= 0 && lObject < GLI_C_lMaxLyObjects ? _p_stSource->a_a_ucForm[lObject][i] : GLI_C_ucNoForm;
-
-        _a_ucForm[i] = ucForm != GLI_C_ucNoForm ? ucForm : _d_stForms[i].ucHidden != GLI_C_ucNoForm ? _d_stForms[i].ucHidden : 0;
-    }
-}
-
-/* freed with free; 0: not there */
-static long fn_bGetPoses(tdstPoses *_p_stPoses, const GLI_tdstLySource *_p_stSource, long _lState)
-{
-    GLI_tdstLevelAnim stAnim;
-    GLI_tdstLevelPose stPose;
-    uint32_t i;
-    long j;
-
-    memset(_p_stPoses, 0, sizeof(*_p_stPoses));
-    if (!GLI_fn_bGetLevelAnim(_p_stSource->p_stLevel, _p_stSource->ulFamily, _lState, &stAnim) || stAnim.ulNbFrames > C_ulMaxFrames)
-        return 0;
-    _p_stPoses->d_stPose = (tdstPose *)malloc(stAnim.ulNbFrames * sizeof(tdstPose));
-    if (_p_stPoses->d_stPose == NULL)
-        return 0;
-    _p_stPoses->ulNb = stAnim.ulNbFrames;
-    _p_stPoses->ulRate = stAnim.ulRate;
-    for (i = 0; i < stAnim.ulNbFrames; i++)
-    {
-        tdstPose *p_stTo = &_p_stPoses->d_stPose[i];
-
-        if (!GLI_fn_bGetLevelPose(_p_stSource->p_stLevel, &stAnim, i, &stPose) || !GLI_fn_bIsLyPose(&stPose))
-        {
-            free(_p_stPoses->d_stPose);
-            memset(_p_stPoses, 0, sizeof(*_p_stPoses));
-            return 0;
-        }
-        for (j = 0; j < GLI_C_lNbBones; j++)
-            p_stTo->stBones.a_stBone[j] = stPose.a_stChannel[j].stPlace;
-        fn_vSetForms(p_stTo->a_ucForm, _p_stSource->d_stForms, _p_stSource, &stPose);
-    }
-    return 1;
-}
-
-static long fn_bIsFinite(const tdstPose *_p_stPose)
-{
-    const MTH_tdxReal *p_x = (const MTH_tdxReal *)_p_stPose->stBones.a_stBone;
-    size_t i;
-
-    for (i = 0; i < GLI_C_lNbBones * sizeof(GLI_tdstPlace) / sizeof(MTH_tdxReal); i++)
-    {
-        if (!isfinite(p_x[i]))
-            return 0;
-    }
-    return 1;
-}
-
-/* the skin's next move; 0: no memory, or a pose that is none */
-static long fn_bAddMove(tdstMaker *_p_stMaker, const tdstPose *_d_stPose, uint32_t _ulNb, MTH_tdxReal _xRate, uint32_t _ulFlags, MTH_tdxReal _xSpeed)
-{
-    GLI_tdstSkinMove *p_stMove = &_p_stMaker->p_stMove[_p_stMaker->p_stFile->lNbMoves];
-    MTH_tdxReal *d_xMatrix = (MTH_tdxReal *)GLI_fn_p_vOwn(_p_stMaker->p_stFile, (size_t)_ulNb * GLI_C_lNbBones * 12 * sizeof(MTH_tdxReal));
-    unsigned char *d_ucForm = (unsigned char *)GLI_fn_p_vOwn(_p_stMaker->p_stFile, (size_t)_ulNb * GLI_C_lNbLyForms);
-    uint32_t i;
-
-    if (d_xMatrix == NULL || d_ucForm == NULL)
-        return 0;
-    _p_stMaker->p_p_xMatrix[_p_stMaker->p_stFile->lNbMoves] = d_xMatrix;
-    _p_stMaker->p_p_ucForm[_p_stMaker->p_stFile->lNbMoves] = d_ucForm;
-    for (i = 0; i < _ulNb; i++)
-    {
-        if (!fn_bIsFinite(&_d_stPose[i]))
-            return 0;
-        GLI_fn_vSetMatrices(&d_xMatrix[12 * GLI_C_lNbBones * i], &GLI_stLySkeleton, &_d_stPose[i].stBones);
-        memcpy(&d_ucForm[i * GLI_C_lNbLyForms], _d_stPose[i].a_ucForm, GLI_C_lNbLyForms);
-    }
-    p_stMove->ulNbFrames = _ulNb;
-    p_stMove->ulFlags = _ulFlags;
-    p_stMove->xRate = _xRate;
-    p_stMove->xSpeed = _xSpeed;
-    _p_stMaker->p_stFile->lNbMoves++;
-    return 1;
-}
-
-/* how fast the ground goes by under the lower foot */
-static MTH_tdxReal fn_xSpeedOf(const tdstPoses *_p_stPoses)
-{
-    MTH_tdxReal a2_xWay[2] = { 0.0f, 0.0f };
-    uint32_t i, ulNb = 0;
-
-    for (i = 0; i < _p_stPoses->ulNb; i++)
-    {
-        const GLI_tdstPlace *p_stNow = _p_stPoses->d_stPose[i].stBones.a_stBone, *p_stNext = _p_stPoses->d_stPose[(i + 1) % _p_stPoses->ulNb].stBones.a_stBone;
-        long lNow = p_stNow[GLI_C_lBoneFootLeft].a3_xPlace[2] < p_stNow[GLI_C_lBoneFootRight].a3_xPlace[2] ? GLI_C_lBoneFootLeft : GLI_C_lBoneFootRight;
-        long lNext = p_stNext[GLI_C_lBoneFootLeft].a3_xPlace[2] < p_stNext[GLI_C_lBoneFootRight].a3_xPlace[2] ? GLI_C_lBoneFootLeft : GLI_C_lBoneFootRight;
-
-        if (lNow != lNext)
-            continue;
-        a2_xWay[0] += p_stNext[lNow].a3_xPlace[0] - p_stNow[lNow].a3_xPlace[0];
-        a2_xWay[1] += p_stNext[lNow].a3_xPlace[1] - p_stNow[lNow].a3_xPlace[1];
-        ulNb++;
-    }
-    return ulNb != 0 ? hypotf(a2_xWay[0], a2_xWay[1]) / (MTH_tdxReal)ulNb * (MTH_tdxReal)_p_stPoses->ulRate : 0.0f;
-}
-
-static long fn_bAddOwnMove(tdstMaker *_p_stMaker, const GLI_tdstLySource *_p_stLy, long _lState, uint32_t _ulFlags, long _bWalks)
-{
-    tdstPoses stPoses;
-    long bAdded;
-
-    bAdded = fn_bGetPoses(&stPoses, _p_stLy, _lState)
-             && fn_bAddMove(_p_stMaker, stPoses.d_stPose, stPoses.ulNb, (MTH_tdxReal)stPoses.ulRate, _ulFlags, _bWalks ? fn_xSpeedOf(&stPoses) : 0.0f);
-    free(stPoses.d_stPose);
-    return bAdded;
-}
-
-static void fn_vMixPoses(tdstPose *_p_stTo, const tdstPose *_p_stA, const tdstPose *_p_stB, MTH_tdxReal _xRatio)
-{
-    tdstPose stMix;
-
-    _xRatio = _xRatio * _xRatio * (3.0f - 2.0f * _xRatio);
-    GLI_fn_vMixBones(&stMix.stBones, &GLI_stLySkeleton, &_p_stA->stBones, &_p_stB->stBones, _xRatio);
-    memcpy(stMix.a_ucForm, _xRatio < 0.5f ? _p_stA->a_ucForm : _p_stB->a_ucForm, sizeof(stMix.a_ucForm));
-    *_p_stTo = stMix;
-}
-
-/* she stands, dances and stands again */
-static long fn_bAddWait(tdstMaker *_p_stMaker, const GLI_tdstLySource *_p_stLy)
-{
-    const tdstPoses *p_stStand = &_p_stMaker->stStand;
-    uint32_t ulBefore = C_ulNbStands * p_stStand->ulNb, ulNb, i;
-    tdstPoses stDance;
-    tdstPose *d_stPose = NULL;
-    long bAdded = 0;
-
-    if (fn_bGetPoses(&stDance, _p_stLy, C_lLyDances) && ulBefore == GLI_C_ulLyDanceFrame && stDance.ulNb > 2 * C_ulMixFrames)
-    {
-        ulNb = 2 * ulBefore + stDance.ulNb;
-        d_stPose = (tdstPose *)malloc(ulNb * sizeof(tdstPose));
-        for (i = 0; i < ulNb && d_stPose != NULL; i++)
-        {
-            uint32_t ulOfDance = i - ulBefore, ulToEnd = ulBefore + stDance.ulNb - 1 - i;
-            const tdstPose *p_stStands = &p_stStand->d_stPose[(i < ulBefore ? i : i + ulBefore - stDance.ulNb) % p_stStand->ulNb];
-
-            if (i < ulBefore || i >= ulBefore + stDance.ulNb)
-                d_stPose[i] = *p_stStands;
-            else
-            {
-                d_stPose[i] = stDance.d_stPose[ulOfDance];
-                if (ulOfDance < C_ulMixFrames || ulToEnd < C_ulMixFrames)
-                    fn_vMixPoses(&d_stPose[i], p_stStands, &d_stPose[i],
-                                 (MTH_tdxReal)((ulOfDance < ulToEnd ? ulOfDance : ulToEnd) + 1) / (MTH_tdxReal)(C_ulMixFrames + 1));
-            }
-        }
-        bAdded = d_stPose != NULL && fn_bAddMove(_p_stMaker, d_stPose, ulNb, C_xRate, GLI_C_ulMoveLoops, 0.0f);
-    }
-    free(d_stPose);
-    free(stDance.d_stPose);
-    return bAdded;
-}
-
 /* once around, and then she falls */
-static long fn_bAddSomersault(tdstMaker *_p_stMaker, const GLI_tdstLySource *_p_stLy)
+static long fn_bAddSomersault(GLI_tdstActorMaker *_p_stMaker, const GLI_tdstActorSource *_p_stLy)
 {
-    tdstPoses stRoll = { 0, 0, NULL }, stOn = { 0, 0, NULL }, stFall = { 0, 0, NULL };
-    tdstPose *d_stPose = NULL;
+    GLI_tdstActorPoses stRoll = { 0, 0, NULL }, stOn = { 0, 0, NULL }, stFall = { 0, 0, NULL };
+    GLI_tdstActorPose *d_stPose = NULL;
     uint32_t i, ulNb;
     long bAdded = 0;
 
-    if (fn_bGetPoses(&stRoll, _p_stLy, C_lLyRolls) && fn_bGetPoses(&stOn, _p_stLy, C_lLyRollsOn) && fn_bGetPoses(&stFall, _p_stLy, C_lLyFalls)
+    if (GLI_fn_bGetActorPoses(&stRoll, _p_stMaker->p_stActor, _p_stLy, C_lLyRolls) && GLI_fn_bGetActorPoses(&stOn, _p_stMaker->p_stActor, _p_stLy, C_lLyRollsOn) && GLI_fn_bGetActorPoses(&stFall, _p_stMaker->p_stActor, _p_stLy, C_lLyFalls)
      && stOn.ulNb > C_ulRollsOnFrames)
     {
         ulNb = stRoll.ulNb + C_ulRollsOnFrames + C_ulAfterRollFrames;
-        d_stPose = (tdstPose *)malloc(ulNb * sizeof(tdstPose));
+        d_stPose = (GLI_tdstActorPose *)malloc(ulNb * sizeof(GLI_tdstActorPose));
         for (i = 0; i < ulNb && d_stPose != NULL; i++)
         {
             if (i < stRoll.ulNb)
@@ -329,10 +112,10 @@ static long fn_bAddSomersault(tdstMaker *_p_stMaker, const GLI_tdstLySource *_p_
             else if (i < stRoll.ulNb + C_ulRollsOnFrames)
                 d_stPose[i] = stOn.d_stPose[i - stRoll.ulNb];
             else
-                fn_vMixPoses(&d_stPose[i], &stOn.d_stPose[C_ulRollsOnFrames], &stFall.d_stPose[0],
+                GLI_fn_vMixActorPoses(&d_stPose[i], _p_stMaker->p_stActor, &stOn.d_stPose[C_ulRollsOnFrames], &stFall.d_stPose[0],
                              (MTH_tdxReal)(i - stRoll.ulNb - C_ulRollsOnFrames + 1) / (MTH_tdxReal)C_ulAfterRollFrames);
         }
-        bAdded = d_stPose != NULL && fn_bAddMove(_p_stMaker, d_stPose, ulNb, C_xRate, 0, 0.0f);
+        bAdded = d_stPose != NULL && GLI_fn_bAddActorMove(_p_stMaker, d_stPose, ulNb, GLI_C_xActorRate, 0, 0.0f);
     }
     free(d_stPose);
     free(stRoll.d_stPose);
@@ -342,7 +125,7 @@ static long fn_bAddSomersault(tdstMaker *_p_stMaker, const GLI_tdstLySource *_p_
 }
 
 /* above where Rayman is, as high as she falls */
-static void fn_vPutAbove(tdstPoses *_p_stPoses)
+static void fn_vPutAbove(GLI_tdstActorPoses *_p_stPoses)
 {
     MTH_tdxReal a3_xMiddle[3] = { 0.0f, 0.0f, 0.0f };
     uint32_t i;
@@ -364,14 +147,14 @@ static void fn_vPutAbove(tdstPoses *_p_stPoses)
     }
 }
 
-static long fn_bAddFloats(tdstMaker *_p_stMaker, const GLI_tdstLySource *_p_stLy, const GLI_tdstLySource *_p_stFloating)
+static long fn_bAddFloats(GLI_tdstActorMaker *_p_stMaker, const GLI_tdstActorSource *_p_stLy, const GLI_tdstActorSource *_p_stFloating)
 {
-    tdstPose a_stStart[C_ulStartFrames + C_ulStartFloats], a_stEnd[C_ulEndFrames];
-    tdstPoses stFall = { 0, 0, NULL }, stFloat = { 0, 0, NULL };
+    GLI_tdstActorPose a_stStart[C_ulStartFrames + C_ulStartFloats], a_stEnd[C_ulEndFrames];
+    GLI_tdstActorPoses stFall = { 0, 0, NULL }, stFloat = { 0, 0, NULL };
     uint32_t i, ulNbStart = C_ulStartFrames + C_ulStartFloats;
     long bAdded = 0;
 
-    if (fn_bGetPoses(&stFall, _p_stLy, C_lLyFalls) && fn_bGetPoses(&stFloat, _p_stFloating, C_lFloats) && stFloat.ulNb > ulNbStart)
+    if (GLI_fn_bGetActorPoses(&stFall, _p_stMaker->p_stActor, _p_stLy, C_lLyFalls) && GLI_fn_bGetActorPoses(&stFloat, _p_stMaker->p_stActor, _p_stFloating, C_lFloats) && stFloat.ulNb > ulNbStart)
     {
         fn_vPutAbove(&stFloat);
         /* it ends where the floating begins */
@@ -379,88 +162,31 @@ static long fn_bAddFloats(tdstMaker *_p_stMaker, const GLI_tdstLySource *_p_stLy
         {
             a_stStart[i] = stFloat.d_stPose[stFloat.ulNb - ulNbStart + i];
             if (i < C_ulStartFrames)
-                fn_vMixPoses(&a_stStart[i], &stFall.d_stPose[i % stFall.ulNb], &a_stStart[i], (MTH_tdxReal)i / (MTH_tdxReal)C_ulStartFrames);
+                GLI_fn_vMixActorPoses(&a_stStart[i], _p_stMaker->p_stActor, &stFall.d_stPose[i % stFall.ulNb], &a_stStart[i], (MTH_tdxReal)i / (MTH_tdxReal)C_ulStartFrames);
         }
         for (i = 0; i < C_ulEndFrames; i++)
-            fn_vMixPoses(&a_stEnd[i], &stFloat.d_stPose[i], &stFall.d_stPose[0], (MTH_tdxReal)(i + 1) / (MTH_tdxReal)C_ulEndFrames);
-        bAdded = fn_bAddMove(_p_stMaker, a_stStart, ulNbStart, C_xRate, 0, 0.0f)
-                 && fn_bAddMove(_p_stMaker, stFloat.d_stPose, stFloat.ulNb, (MTH_tdxReal)stFloat.ulRate, GLI_C_ulMoveLoops, 0.0f)
-                 && fn_bAddMove(_p_stMaker, a_stEnd, C_ulEndFrames, C_xRate, 0, 0.0f);
+            GLI_fn_vMixActorPoses(&a_stEnd[i], _p_stMaker->p_stActor, &stFloat.d_stPose[i], &stFall.d_stPose[0], (MTH_tdxReal)(i + 1) / (MTH_tdxReal)C_ulEndFrames);
+        bAdded = GLI_fn_bAddActorMove(_p_stMaker, a_stStart, ulNbStart, GLI_C_xActorRate, 0, 0.0f)
+                 && GLI_fn_bAddActorMove(_p_stMaker, stFloat.d_stPose, stFloat.ulNb, (MTH_tdxReal)stFloat.ulRate, GLI_C_ulMoveLoops, 0.0f)
+                 && GLI_fn_bAddActorMove(_p_stMaker, a_stEnd, C_ulEndFrames, GLI_C_xActorRate, 0, 0.0f);
     }
     free(stFall.d_stPose);
     free(stFloat.d_stPose);
     return bAdded;
 }
 
-/* in the order of their numbers */
-static long fn_bAddOwnMoves(tdstMaker *_p_stMaker, const GLI_tdstLySource *_p_stLy, const GLI_tdstLySource *_p_stFloating)
+/* in the order of their numbers, after the first one */
+long GLI_fn_bAddLyMoves(GLI_tdstActorMaker *_p_stMaker, const GLI_tdstActorSource *_a_stSource)
 {
-    const tdstPoses *p_stStand = &_p_stMaker->stStand;
+    const GLI_tdstActorSource *p_stLy = &_a_stSource[0], *p_stFloating = &_a_stSource[1];
 
-    return fn_bAddMove(_p_stMaker, p_stStand->d_stPose, p_stStand->ulNb, (MTH_tdxReal)p_stStand->ulRate, GLI_C_ulMoveLoops, 0.0f)
-           && fn_bAddWait(_p_stMaker, _p_stLy)
-           && fn_bAddOwnMove(_p_stMaker, _p_stLy, C_lLyWalks, GLI_C_ulMoveLoops, 1)
-           && fn_bAddOwnMove(_p_stMaker, _p_stLy, C_lLyRuns, GLI_C_ulMoveLoops, 1)
-           && fn_bAddOwnMove(_p_stMaker, _p_stLy, C_lLyJumps, 0, 0)
-           && fn_bAddOwnMove(_p_stMaker, _p_stLy, C_lLyFalls, GLI_C_ulMoveLoops, 0)
-           && fn_bAddOwnMove(_p_stMaker, _p_stLy, C_lLyLands, 0, 0)
-           && fn_bAddSomersault(_p_stMaker, _p_stLy)
-           && fn_bAddFloats(_p_stMaker, _p_stLy, _p_stFloating);
-}
-
-/* -1: none of her own */
-static long fn_lOwnMoveOf(long _lState)
-{
-    size_t n;
-
-    for (n = 0; n < sizeof(gs_a_stStates) / sizeof(gs_a_stStates[0]); n++)
-    {
-        if (_lState >= gs_a_stStates[n].wFirst && _lState <= gs_a_stStates[n].wLast)
-            return gs_a_stStates[n].wMove;
-    }
-    return -1;
-}
-
-/* what she does not do herself follows him (GLI/GLI_raymoves.c); without his animations she stands. 0: no memory */
-static long fn_bAddStates(GLI_tdstSkinFile *_p_stFile)
-{
-    GLI_tdstSkinState *d_stState = (GLI_tdstSkinState *)GLI_fn_p_vOwn(_p_stFile, GLI_C_lNbRaymanStates * sizeof(GLI_tdstSkinState));
-    uint32_t *d_ulFollowed = (uint32_t *)GLI_fn_p_vOwn(_p_stFile, GLI_C_lNbRaymanStates * sizeof(uint32_t));
-    long i;
-
-    if (d_stState == NULL || d_ulFollowed == NULL)
-        return 0;
-    for (i = 0; i < GLI_C_lNbRaymanStates; i++)
-    {
-        long lOwn = fn_lOwnMoveOf(i);
-
-        d_stState[i].ulMove = lOwn >= 0 ? (uint32_t)lOwn : GLI_C_lLyIdle;
-        if (lOwn < 0)
-            d_ulFollowed[_p_stFile->lNbFollowed++] = (uint32_t)i;
-    }
-    _p_stFile->d_stState = d_stState;
-    _p_stFile->lNbStates = GLI_C_lNbRaymanStates;
-    _p_stFile->d_ulFollowed = d_ulFollowed;
-    return 1;
-}
-
-long GLI_fn_bMakeLyMoves(GLI_tdstSkinFile *_p_stFile, const GLI_tdstLySource *_p_stLy, const GLI_tdstLySource *_p_stFloating)
-{
-    tdstMaker stMaker;
-    long bMade;
-
-    memset(&stMaker, 0, sizeof(stMaker));
-    stMaker.p_stFile = _p_stFile;
-    stMaker.p_stMove = (GLI_tdstSkinMove *)GLI_fn_p_vOwn(_p_stFile, GLI_C_lNbLyMoves * sizeof(GLI_tdstSkinMove));
-    stMaker.p_p_ucForm = (const unsigned char **)GLI_fn_p_vOwn(_p_stFile, GLI_C_lNbLyMoves * sizeof(unsigned char *));
-    /* freed with the skin, as a file's is */
-    _p_stFile->d_p_xMatrix = stMaker.p_p_xMatrix = (const MTH_tdxReal **)calloc(GLI_C_lNbLyMoves, sizeof(MTH_tdxReal *));
-    if (stMaker.p_stMove == NULL || stMaker.p_p_ucForm == NULL || stMaker.p_p_xMatrix == NULL)
-        return 0;
-    _p_stFile->d_stMove = stMaker.p_stMove;
-    _p_stFile->d_p_ucForm = stMaker.p_p_ucForm;
-    _p_stFile->stSkeleton = GLI_stLySkeleton;
-    bMade = fn_bGetPoses(&stMaker.stStand, _p_stLy, C_lLyStand) && fn_bAddOwnMoves(&stMaker, _p_stLy, _p_stFloating) && fn_bAddStates(_p_stFile);
-    free(stMaker.stStand.d_stPose);
-    return bMade;
+    return _p_stMaker->stStand.ulNb * C_ulNbStands == GLI_C_ulLyDanceFrame
+           && GLI_fn_bAddActorWait(_p_stMaker, p_stLy, C_lLyDances, C_ulNbStands)
+           && GLI_fn_bAddActorState(_p_stMaker, p_stLy, C_lLyWalks, GLI_C_ulMoveLoops, 1)
+           && GLI_fn_bAddActorState(_p_stMaker, p_stLy, C_lLyRuns, GLI_C_ulMoveLoops, 1)
+           && GLI_fn_bAddActorState(_p_stMaker, p_stLy, C_lLyJumps, 0, 0)
+           && GLI_fn_bAddActorState(_p_stMaker, p_stLy, C_lLyFalls, GLI_C_ulMoveLoops, 0)
+           && GLI_fn_bAddActorState(_p_stMaker, p_stLy, C_lLyLands, 0, 0)
+           && fn_bAddSomersault(_p_stMaker, p_stLy)
+           && fn_bAddFloats(_p_stMaker, p_stLy, p_stFloating);
 }

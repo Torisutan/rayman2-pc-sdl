@@ -439,7 +439,7 @@ stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `origin
   hold more later. Nothing in a file is believed: checksum, counts and indices are checked, and a damaged one is left out.
 - **Which skins there are** (`GLI/GLI_skins.c`): one list for all, Ly as well: first what the game makes itself, then the files beside the program, then
   those beside ubi.ini, each folder by name; of two with the same name the later one is used, and the earlier one when that is damaged. At the start only the one ubi.ini names
-  is loaded. The others follow when Skin select is opened (0.3 s for Ly and ten files), so who never goes there does not wait for them. The driver has
+  is loaded. The others follow when Skin select is opened (0.3 s for Ly, the pirate and ten files), so who never goes there does not wait for them. The driver has
   only the chosen one's textures; another's are loaded when it is chosen or looked at there (`GLI_fn_vLoadChosenSkin`). They have the sizes
   of the file and the holes and the tiling of the originals they stand for; one the level has no original for is not used.
   The texture is chosen as it is selected (`GLI_vDoMaterialSelection`, `GLI_fn_vGetSceneMaterial`), not in the material: an eye's
@@ -469,8 +469,8 @@ stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `origin
 - **His skins**: the hat in orange is another texture on the same model, so a second look in the same file. The one with a beret has
   a model and a gun of his own, from `wood_50`, on the same 12 bones: a file of its own with the moves of `wood_10`, which the menu
   puts under the same character by its name, `BERET HOODLUM`.
-- **Hands on a barrel**: a hand goes along with its forearm, which the game turns the shortest way from the pose at rest. So that pose
-  decides where a palm looks to, and for who has open hands it is a move of its own: as it stands, with the palms turned so that they
+- **Hands at rest**: a hand goes along with its forearm, which the game turns the shortest way from the pose at rest. So that pose
+  decides where a palm looks to, and which side of a hand is its palm, and for who has open hands it is a move of its own: as it stands, with the palms turned so that they
   are on the barrel when the forearms go to it (`with_palms_in` in `tools/body_bones.py`).
 - **A character of its own** (Globox and seven others): a file can hold one body with bones, its own moves and a table from each of the 312 states
   of Rayman's family to a move, in place of pieces. `GLI/GLI_skinbody.c` makes an object of every frame when it is first shown,
@@ -502,7 +502,9 @@ stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `origin
   - Between two walls hands and feet go as far as the walls are, each by its own points. Arms too short for that stretch.
   - A barrel is on his bent back, where a body of another shape has no room. So the body stands on its own spot, and the barrel is seen on its right
     shoulder, or on its head where that is in the way: where it lies lowest on the body, found once from its faces as it stands bent like him. Its hands go to
-    the barrel's sides, as far down around it as its arms need. Only the draw is moved (`HIE/HieSkin.c`): for the game the barrel is where
+    the barrel's sides, as far down around it as his are or as its arms need, and lie on it: the hand is turned at the wrist until its palm, the flat side
+    that looks to the body at rest, is on the barrel, and its joint goes to where that puts it. The elbow bends away from the barrel. `tools/smooth_check.py`
+    measures every hand's distance and palm; with skin files behind the game's folder also theirs. Only the draw is moved (`HIE/HieSkin.c`): for the game the barrel is where
     it always was. How much of the way it is moved depends on the barrel's place only, all of it where he carries it and nothing of it where he lets it go,
     so there is no jump when it is thrown. What he carries is the actor that is where a part of his animation is that is not seen.
   - Arms and legs have one to four bones. A foot that hangs on nothing, as Globox's, is put down as a whole.
@@ -539,6 +541,9 @@ stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `origin
   the walk, the run, the side steps, the slide and the pull-up of Globox. `tools/arena_borrow.py` carries those over: both models were made
   in the same stance, so each of his 23 bones turns as the one of Globox's 17 at that place, his feet go where Globox's go, and the knee,
   which Globox has not, follows.
+- **An actor of the levels as a character** (`GLI/GLI_actor.c`, `GLI/GLI_actormoves.c`): what Ly and the pirate have alike. Each is a table
+  (`GLI_tdstActor`): the levels, how its family is known, its parts and bones, its size, its sounds, its own moves and the states of
+  Rayman it has them in. Another actor is another table and, where its own animations do not fit as they are, a function for its moves.
 - **Ly** (`GLI/GLI_ly.c`) is the same thing in memory as a file with a body: bones, moves, states that follow Rayman, sounds, a texture. The one
   difference is where it comes from: the game's own levels, so nothing is added to the game and nothing is asked of the player.
   `GLI/GLI_levelfile.c` reads the fix and the levels `Ly_10` and `Rhop_10` beside the level that is loaded (about 0.1 s): their blocks
@@ -553,6 +558,13 @@ stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `origin
   floats so, too, while she appears in a level. In every other state she does as Rayman does.
 - **Her voice**: samples of the game's banks 206, 143 and 31, by name. The events of his jump, his death and his helicopter play hers, the
   rest of his voice is silent (she has nothing for being hit); steps, landing, water and the energy ball stay the game's. Without the banks: Rayman's voice.
+- **The pirate with the spyglass** (`GLI/GLI_spyglass.c`; `big_pirat` in the textures, `Pirate_lunette` in the logs of the Dreamcast version) is an actor of `Bonux`, among others. There he is 3.8 high, here 0.6 of
+  that. He has 20 parts in every state and the flying bomb in one: what is not in a pose is hidden in the bone it hangs on. Standing, running,
+  jumping, falling and landing are his own; he walks as he runs, slower, looks at his bomb when he is left alone, hops back when he is hit, and
+  gets up when something has flattened him. For the helicopter he hangs from his bomb by one hand, as he
+  does on his way up in a jump, state 7, and his legs sway towards how he falls, state 9; what Rayman throws as he flies (states 201-204 and
+  272-277) he throws with the other. The round of the bomb is a picture that turns to the camera (object 23 of his table, `bombe_boum`),
+  which a body does not have: `fn_bAddBall` puts a ball with that picture in its place. He throws, climbs, swims, rides and carries as Rayman does. None of the sounds in the banks says it is his: he is silent, and his propeller is Rayman's.
 - A file has textures for the original's parts, pieces or a body, never two of them. With pieces or a body the entries of the menu are
   colours: each has the texture of its own number, for the same shapes.
 - **Characters and skins** (`GAM/GAM_characters.c`): the menu has characters, each with skins. A file without a body has skins of
@@ -573,7 +585,7 @@ stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `origin
 - `R2_SKIN_REPORT=FILE` in the environment writes a line per part when it is first drawn: points and triangles
   before and after, textures. `python3 tools/smooth_check.py` checks the copies without the game (closed, original
   points kept, limits) and which objects get one, the skin files and which textures they replace, the poses and the timing of a
-  body, and the level reader on damaged files; with the game's folder as its argument also Ly; `python3 tools/arena_skin_check.py`, `tools/rayman3_files_check.py`, `tools/rayman3_skin_check.py` and `tools/rayman3_character_check.py` the converters without the disc or the game, `python3 tools/skin_screen_check.py` the select screen,
+  body, and the level reader on damaged files; with the game's folder as its argument also Ly and the pirate; `python3 tools/arena_skin_check.py`, `tools/rayman3_files_check.py`, `tools/rayman3_skin_check.py` and `tools/rayman3_character_check.py` the converters without the disc or the game, `python3 tools/skin_screen_check.py` the select screen,
   and the keys and gamepad buttons it is steered with.
 
 ## Dreamcast render effects
