@@ -54,6 +54,7 @@ You need your own copy of the game. This repository contains no game data and no
 
 - New: play as the Spyglass Pirate
 - Fixed: Ly's left hand has its right shape
+- Fixed: a character's hands are on the barrel it carries
 
 **In progress:**
 

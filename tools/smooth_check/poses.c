@@ -742,6 +742,9 @@ static void fn_vCheckJumps(const GLI_tdstSkinFile *p_stFile)
 }
 
 /* where the middle of the barrel was in the game while he stands with it, and when it leaves his hands */
+#define C_xHandsApart       0.94f       /* his hands under the barrel, and its middle from half-way between them */
+#define C_xAboveHands       0.42f
+#define C_xBehindHands      0.14f
 static const float gs_a3_xCarriedAt[3] = { -0.23f, 0.08f, 1.57f }, gs_a3_xThrownAt[3] = { 0.14f, -0.51f, 2.53f };
 
 /* the barrel is on her shoulder, beside her head, and she on her own spot */
@@ -807,10 +810,200 @@ static void fn_vPlaceOf(float *a3_xTo, const GLI_tdstSkinFile *p_stFile, long lM
         a3_xTo[i] = p_x[4 * i] * a3_xJoint[0] + p_x[4 * i + 1] * a3_xJoint[1] + p_x[4 * i + 2] * a3_xJoint[2] + p_x[4 * i + 3];
 }
 
+/* where he has the barrel in his hands, as the game's own pictures have it. 0: it is not between them */
+static int fn_iFindBarrel(float *a3_xBarrel, const GLI_tdstRaymanPose *p_stHis)
+{
+    const float *a3_xRight = p_stHis->a2_stHand[0].a3_xPlace, *a3_xLeft = p_stHis->a2_stHand[1].a3_xPlace;
+    const float xX = a3_xLeft[0] - a3_xRight[0], xZ = a3_xLeft[2] - a3_xRight[2], xApart = sqrtf(xX * xX + xZ * xZ);
+
+    if (!p_stHis->a2_bHand[0] || !p_stHis->a2_bHand[1] || xX <= 0.0f || hypotf(xApart - C_xHandsApart, a3_xLeft[1] - a3_xRight[1]) > 0.1f)
+        return 0;
+    a3_xBarrel[0] = 0.5f * (a3_xRight[0] + a3_xLeft[0]) - C_xAboveHands * xZ / xApart;
+    a3_xBarrel[1] = 0.5f * (a3_xRight[1] + a3_xLeft[1]) + C_xBehindHands;
+    a3_xBarrel[2] = 0.5f * (a3_xRight[2] + a3_xLeft[2]) + C_xAboveHands * xX / xApart;
+    return 1;
+}
+
+/* how far a point is from the barrel, below 0: in it */
+static float fn_xFromBarrel(const float *a3_xBarrel, const float *a3_x)
+{
+    return fmaxf(hypotf(a3_x[0] - a3_xBarrel[0], a3_x[2] - a3_xBarrel[2]) - 0.62f, fabsf(a3_x[1] - a3_xBarrel[1]) - 0.7f);
+}
+
+/* whether a bone is this one or hangs on it */
+static int fn_iHangsOn(const GLI_tdstSkinSkeleton *p_stSkeleton, long lBone, long lOn)
+{
+    while (lBone != lOn && p_stSkeleton->d_stBone[lBone].ucFather != GLI_C_ucNoFather)
+        lBone = p_stSkeleton->d_stBone[lBone].ucFather;
+    return lBone == lOn;
+}
+
+/* the points of a hand in a frame, in the forms of another frame; a hidden one is left out */
+static long fn_lHandPoints(float (*d_a3_xTo)[3], const GLI_tdstSkinFile *p_stFile, long lMove, long lFrame, const unsigned char *a_ucForm, long lHand)
+{
+    long lNb = 0, i, j;
+
+    for (i = 0; i < p_stFile->stBody.lNbPoints; i++)
+    {
+        const GLI_tdstSkinWeight *p_stWeight = &p_stFile->stBody.d_stWeight[i];
+        const long lMost = p_stWeight->a3_xWeight[0] >= 0.5f ? 0 : p_stWeight->a3_xWeight[1] >= 0.5f ? 1 : -1;
+        const float *p_x, *p_xPoint = &p_stFile->stBody.d_xPoint[3 * i];
+        int bHidden = 0;
+
+        if (lMost < 0 || !fn_iHangsOn(&p_stFile->stSkeleton, p_stWeight->a4_ucMatrix[lMost], lHand))
+            continue;
+        for (j = 0; j < p_stFile->lNbForms; j++)
+        {
+            const GLI_tdstSkinForms *p_stForms = &p_stFile->d_stForms[j];
+
+            if (i < p_stForms->lFirstPoint || i >= p_stForms->lFirstPoint + p_stForms->lNbPoints)
+                continue;
+            p_xPoint = &p_stForms->d_xPoint[3 * (a_ucForm[j] * p_stForms->lNbPoints + i - p_stForms->lFirstPoint)];
+            bHidden = a_ucForm[j] == p_stForms->ucHidden;
+        }
+        if (bHidden)
+            continue;
+        p_x = &p_stFile->d_p_xMatrix[lMove][12 * (p_stFile->stBody.lNbMatrices * lFrame + p_stWeight->a4_ucMatrix[lMost])];
+        for (j = 0; j < 3; j++)
+            d_a3_xTo[lNb][j] = p_x[4 * j] * p_xPoint[0] + p_x[4 * j + 1] * p_xPoint[1] + p_x[4 * j + 2] * p_xPoint[2] + p_x[4 * j + 3];
+        lNb++;
+    }
+    return lNb;
+}
+
+/* Which way the palm looks, as three of the hand's points have it: across the plane in which the hand lies, to the body's middle at rest */
+typedef struct tdstPalm_
+{
+    long    a3_lPoint[3];
+    float   xSign;
+} tdstPalm;
+
+static void fn_vAcrossPoints(float *a3_xTo, float (*d_a3_x)[3], const long *a3_lPoint)
+{
+    float a3_xA[3], a3_xB[3], xLength;
+    int i;
+
+    for (i = 0; i < 3; i++)
+    {
+        a3_xA[i] = d_a3_x[a3_lPoint[1]][i] - d_a3_x[a3_lPoint[0]][i];
+        a3_xB[i] = d_a3_x[a3_lPoint[2]][i] - d_a3_x[a3_lPoint[0]][i];
+    }
+    for (i = 0; i < 3; i++)
+        a3_xTo[i] = a3_xA[(i + 1) % 3] * a3_xB[(i + 2) % 3] - a3_xA[(i + 2) % 3] * a3_xB[(i + 1) % 3];
+    xLength = sqrtf(a3_xTo[0] * a3_xTo[0] + a3_xTo[1] * a3_xTo[1] + a3_xTo[2] * a3_xTo[2]);
+    for (i = 0; i < 3 && xLength > 1.0e-5f; i++)
+        a3_xTo[i] /= xLength;
+}
+
+/* of all planes through three of its points the one the points are nearest to */
+static tdstPalm fn_stFindPalm(float (*d_a3_x)[3], long lNb, int iSide)
+{
+    tdstPalm stPalm = { { 0, 0, 0 }, 1.0f }, stTry = stPalm;
+    float a3_x[3], xLeast = 1.0e6f, xMiddle, xOff, x;
+    long i, j;
+
+    for (stTry.a3_lPoint[0] = 0; stTry.a3_lPoint[0] < lNb; stTry.a3_lPoint[0]++)
+    {
+        for (stTry.a3_lPoint[1] = stTry.a3_lPoint[0] + 1; stTry.a3_lPoint[1] < lNb; stTry.a3_lPoint[1]++)
+        {
+            for (stTry.a3_lPoint[2] = stTry.a3_lPoint[1] + 1; stTry.a3_lPoint[2] < lNb; stTry.a3_lPoint[2]++)
+            {
+                fn_vAcrossPoints(a3_x, d_a3_x, stTry.a3_lPoint);
+                if (fabsf(a3_x[0]) + fabsf(a3_x[1]) + fabsf(a3_x[2]) < 0.9f)
+                    continue;
+                for (i = 0, xMiddle = 0.0f, xOff = 0.0f; i < lNb; i++)
+                {
+                    for (j = 0, x = 0.0f; j < 3; j++)
+                        x += a3_x[j] * d_a3_x[i][j];
+                    xMiddle += x / (float)lNb;
+                    xOff += x * x / (float)lNb;
+                }
+                xOff -= xMiddle * xMiddle;
+                if (xOff >= xLeast)
+                    continue;
+                xLeast = xOff;
+                stPalm = stTry;
+                stPalm.xSign = (a3_x[0] > 0.0f) == (iSide == 0) ? 1.0f : -1.0f;
+            }
+        }
+    }
+    return stPalm;
+}
+
+/* Picking up, carrying and throwing: both hands lie on the barrel with their palms, one at each side. Where he has swung it
+   away it can be further than the arms get, and while he stands or walks with it never */
+static void fn_vCheckHands(const GLI_tdstSkinFile *p_stFile)
+{
+    static const uint32_t s_a_ulHolds[] = { C_lHoldState, 100, 103, 104, 105, C_lThrowState, 106, 107, 114, 115, 151, 152 };
+    const long lNbSteady = 5, lRest = (long)p_stFile->stSkeleton.ulRestMove;
+    float (*d_a3_x)[3] = (float (*)[3])malloc((size_t)p_stFile->stBody.lNbPoints * sizeof(float[3]));
+    float a3_xBarrel[3], a3_xPalm[3], a3_xMiddle[3], xNearest, xLooks, xShouldered, xLength, xWorstPalm = 1.0f, xDeepest = 1.0f, xFurthest = -1.0f;
+    long lNbHeld = 0, lNbSteadyOff = 0, lNbOff = 0, lHand, lMove, lNb, h, i, j, k;
+    tdstPalm stPalm;
+
+    M_CHECK(d_a3_x != NULL);
+    for (h = 0; d_a3_x != NULL && h < p_stFile->stSkeleton.lNbLimbs; h++)
+    {
+        const GLI_tdstSkinLimb *p_stLimb = &p_stFile->stSkeleton.d_stLimb[h];
+
+        if (p_stLimb->ucKind != GLI_C_ucLimbArm)
+            continue;
+        lHand = p_stLimb->a4_ucBone[p_stLimb->ucNbBones - 1];
+        lNb = fn_lHandPoints(d_a3_x, p_stFile, lRest, 0, p_stFile->lNbForms > 0 ? p_stFile->d_p_ucForm[p_stFile->d_stState[C_lHoldState].ulMove] : NULL, lHand);
+        stPalm = fn_stFindPalm(d_a3_x, lNb, p_stLimb->ucSide);
+        for (i = 0; i < (long)(sizeof(s_a_ulHolds) / sizeof(s_a_ulHolds[0])); i++)
+        {
+            const GLI_tdstRaymanMove *p_stHis = GLI_fn_p_stGetRaymanMove((long)s_a_ulHolds[i]);
+
+            for (j = 0; j < p_stFile->lNbFollowed && p_stFile->d_ulFollowed[j] != s_a_ulHolds[i]; j++)
+                ;
+            if (p_stHis == NULL || j == p_stFile->lNbFollowed)
+                continue;
+            lMove = (long)p_stFile->d_stState[s_a_ulHolds[i]].ulMove;
+            for (j = 0; j < (long)p_stHis->ulNbFrames; j++)
+            {
+                if (!fn_iFindBarrel(a3_xBarrel, &p_stHis->d_stPose[j]))
+                    continue;
+                if (i == 0 && j == 0)
+                    M_CHECK(hypotf(a3_xBarrel[0] - gs_a3_xCarriedAt[0], a3_xBarrel[2] - gs_a3_xCarriedAt[2]) < 0.05f);
+                xShouldered = GLI_fn_xShouldered(a3_xBarrel);
+                for (k = 0; k < 3; k++)
+                    a3_xBarrel[k] += xShouldered * p_stFile->a3_xLoad[k];
+                lNb = fn_lHandPoints(d_a3_x, p_stFile, lMove, j, p_stFile->lNbForms > 0 ? &p_stFile->d_p_ucForm[lMove][p_stFile->lNbForms * j] : NULL, lHand);
+                memset(a3_xMiddle, 0, sizeof(a3_xMiddle));
+                for (k = 0, xNearest = 1.0e6f; k < 3 * lNb; k++)
+                {
+                    a3_xMiddle[k % 3] += d_a3_x[k / 3][k % 3] / (float)lNb;
+                    xNearest = fminf(xNearest, fn_xFromBarrel(a3_xBarrel, d_a3_x[k / 3]));
+                }
+                fn_vAcrossPoints(a3_xPalm, d_a3_x, stPalm.a3_lPoint);
+                xLength = hypotf(a3_xBarrel[0] - a3_xMiddle[0], a3_xBarrel[2] - a3_xMiddle[2]);
+                xLooks = stPalm.xSign * (a3_xPalm[0] * (a3_xBarrel[0] - a3_xMiddle[0]) + a3_xPalm[2] * (a3_xBarrel[2] - a3_xMiddle[2])) / xLength;
+                lNbHeld++;
+                if (!(xNearest > -0.1f && xNearest < 0.1f && xLooks > 0.7f && (p_stLimb->ucSide == 0) == (a3_xMiddle[0] < a3_xBarrel[0])))
+                {
+                    lNbOff++;
+                    lNbSteadyOff += i < lNbSteady;
+                }
+                if (i >= lNbSteady)
+                    continue;
+                xWorstPalm = fminf(xWorstPalm, xLooks);
+                xDeepest = fminf(xDeepest, xNearest);
+                xFurthest = fmaxf(xFurthest, xNearest);
+            }
+        }
+    }
+    free(d_a3_x);
+    printf("%s: %ld hands on a barrel, %ld off it; as it stands and walks %.2f to %.2f from it, palms %.2f at the least\n",
+           p_stFile->szName, lNbHeld, lNbOff, xDeepest, xFurthest, xWorstPalm);
+    M_CHECK(lNbHeld > 0);
+    M_CHECK(lNbSteadyOff == 0);
+    M_CHECK(lNbOff <= lNbHeld / 12);
+}
+
 /* what holds for every body that does as Rayman does, Ly's and one as of a file */
 static void fn_vCheckFollowing(const GLI_tdstSkinFile *p_stFile)
 {
-    const GLI_tdstSkinSizes *p_stSizes = p_stFile->stSkeleton.p_stSizes;
     long a2_lHand[2] = { 0, 0 }, lNbBad = 0, i, j, k, lSide;
 
     for (i = 0; i < p_stFile->stSkeleton.lNbLimbs; i++)
@@ -843,21 +1036,10 @@ static void fn_vCheckFollowing(const GLI_tdstSkinFile *p_stFile)
                 for (k = 0; k < 3; k++)
                     lNbBad += !(fabsf(a2_a3_x[lSide][k] - p_stHis->d_stPose[j].a2_stHand[lSide].a3_xPlace[k]) < 0.02f);
             }
-            /* both hands are on the barrel, one at each side */
-            if (lState == C_lHoldState)
-            {
-                for (lSide = 0; lSide < 2; lSide++)
-                {
-                    const float xAside = a2_a3_x[lSide][0] - gs_a3_xCarriedAt[0] - p_stFile->a3_xLoad[0], xUp = a2_a3_x[lSide][2] - gs_a3_xCarriedAt[2] - p_stFile->a3_xLoad[2];
-
-                    lNbBad += !(fabsf(sqrtf(xAside * xAside + xUp * xUp) - p_stSizes->xBarrelSide) < 0.1f);
-                    lNbBad += !(fabsf(a2_a3_x[lSide][1] - gs_a3_xCarriedAt[1] - p_stFile->a3_xLoad[1]) < 0.6f);
-                    lNbBad += !(lSide == 0 ? xAside < 0.0f : xAside > 0.0f);
-                }
-            }
         }
     }
     M_CHECK(lNbBad == 0);
+    fn_vCheckHands(p_stFile);
 }
 
 /* riding: it sits where he sits, its feet are beside what he rides, and its hands are where his are as far as the arms get */
@@ -919,6 +1101,7 @@ static void fn_vCheckRiding(const GLI_tdstSkinFile *p_stFile, float xMostOfHands
 enum { C_lDollWaist, C_lDollChest, C_lDollHead, C_lDollArmRight, C_lDollHandRight, C_lDollArmLeft, C_lDollHandLeft, C_lDollFootRight, C_lDollFootLeft, C_lNbDollBones };
 #define C_lDollPoints       6
 #define C_xDollHalf         0.2f
+#define C_xDollHandFlat     0.06f
 #define C_xDollSeat         0.45f   /* half-way from the front of both feet to the back of the waist */
 
 static void fn_vMakeDoll(GLI_tdstSkinFile *p_stFile)
@@ -960,8 +1143,10 @@ static void fn_vMakeDoll(GLI_tdstSkinFile *p_stFile)
             s_a_xMatrix[12 * i + 5 * j] = 1.0f;
         for (j = 0; j < C_lDollPoints; j++)
         {
+            const float xHalf = (i == C_lDollHandRight || i == C_lDollHandLeft) && j / 2 == 0 ? C_xDollHandFlat : C_xDollHalf;
+
             for (k = 0; k < 3; k++)
-                s_a_xPoint[3 * (C_lDollPoints * i + j) + k] = s_a_stBone[i].a3_xJoint[k] + (j / 2 == k ? (j % 2 ? C_xDollHalf : -C_xDollHalf) : 0.0f);
+                s_a_xPoint[3 * (C_lDollPoints * i + j) + k] = s_a_stBone[i].a3_xJoint[k] + (j / 2 == k ? (j % 2 ? xHalf : -xHalf) : 0.0f);
             s_a_stWeight[C_lDollPoints * i + j].a4_ucMatrix[0] = (unsigned char)i;
             s_a_stWeight[C_lDollPoints * i + j].a3_xWeight[0] = 1.0f;
         }
@@ -1250,6 +1435,22 @@ static void fn_vCheckSpyglass(const char *szLevels, const char *szSounds)
     GLI_fn_vFreeSkinFile(p_stFile);
 }
 
+/* a skin of a file, as tools/arena_skin.py and tools/rayman3_hoodlum.py make them */
+static void fn_vCheckSkinOfFile(const char *szPath, const char *szLevels)
+{
+    size_t ulSize = 0;
+    void *d_vData = SDL_LoadFile(szPath, &ulSize);
+    GLI_tdstSkinFile *p_stFile = d_vData != NULL ? GLI_fn_p_stReadSkinFile(d_vData, ulSize) : NULL;
+
+    M_CHECK(p_stFile != NULL && p_stFile->lNbFollowed > 0);
+    if (p_stFile != NULL && p_stFile->lNbFollowed > 0)
+    {
+        fn_vFollow(p_stFile, szLevels);
+        fn_vCheckFollowing(p_stFile);
+    }
+    GLI_fn_vFreeSkinFile(p_stFile);
+}
+
 static int gs_iLogged = 0;
 
 static void SDLCALL fn_vCountLog(void *p_vData, int iCategory, SDL_LogPriority ePriority, const char *szMessage)
@@ -1297,6 +1498,7 @@ static void fn_vCheckWithoutHisMoves(void)
 int main(int iNbArguments, char **a_szArgument)
 {
     char szPath[1024];
+    int i;
 
     if (iNbArguments < 2)
         return 2;
@@ -1313,6 +1515,8 @@ int main(int iNbArguments, char **a_szArgument)
     {
         fn_vCheckGame(a_szArgument[2], a_szArgument[3]);
         fn_vCheckSpyglass(a_szArgument[2], a_szArgument[3]);
+        for (i = 4; i < iNbArguments; i++)
+            fn_vCheckSkinOfFile(a_szArgument[i], a_szArgument[2]);
     }
     else
         fn_vCheckWithoutHisMoves();

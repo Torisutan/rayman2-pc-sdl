@@ -469,8 +469,8 @@ stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `origin
 - **His skins**: the hat in orange is another texture on the same model, so a second look in the same file. The one with a beret has
   a model and a gun of his own, from `wood_50`, on the same 12 bones: a file of its own with the moves of `wood_10`, which the menu
   puts under the same character by its name, `BERET HOODLUM`.
-- **Hands on a barrel**: a hand goes along with its forearm, which the game turns the shortest way from the pose at rest. So that pose
-  decides where a palm looks to, and for who has open hands it is a move of its own: as it stands, with the palms turned so that they
+- **Hands at rest**: a hand goes along with its forearm, which the game turns the shortest way from the pose at rest. So that pose
+  decides where a palm looks to, and which side of a hand is its palm, and for who has open hands it is a move of its own: as it stands, with the palms turned so that they
   are on the barrel when the forearms go to it (`with_palms_in` in `tools/body_bones.py`).
 - **A character of its own** (Globox and seven others): a file can hold one body with bones, its own moves and a table from each of the 312 states
   of Rayman's family to a move, in place of pieces. `GLI/GLI_skinbody.c` makes an object of every frame when it is first shown,
@@ -502,7 +502,9 @@ stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `origin
   - Between two walls hands and feet go as far as the walls are, each by its own points. Arms too short for that stretch.
   - A barrel is on his bent back, where a body of another shape has no room. So the body stands on its own spot, and the barrel is seen on its right
     shoulder, or on its head where that is in the way: where it lies lowest on the body, found once from its faces as it stands bent like him. Its hands go to
-    the barrel's sides, as far down around it as its arms need. Only the draw is moved (`HIE/HieSkin.c`): for the game the barrel is where
+    the barrel's sides, as far down around it as his are or as its arms need, and lie on it: the hand is turned at the wrist until its palm, the flat side
+    that looks to the body at rest, is on the barrel, and its joint goes to where that puts it. The elbow bends away from the barrel. `tools/smooth_check.py`
+    measures every hand's distance and palm; with skin files behind the game's folder also theirs. Only the draw is moved (`HIE/HieSkin.c`): for the game the barrel is where
     it always was. How much of the way it is moved depends on the barrel's place only, all of it where he carries it and nothing of it where he lets it go,
     so there is no jump when it is thrown. What he carries is the actor that is where a part of his animation is that is not seen.
   - Arms and legs have one to four bones. A foot that hangs on nothing, as Globox's, is put down as a whole.

@@ -11,6 +11,8 @@ not listed here.
   as high as Rayman and has no voice.
 - **Fixed: Ly's left hand has its right shape**: open while she stands and floats, as the right one is, and not half closed; in a few
   frames her left shoe, too (64-bit version, every renderer).
+- **Fixed: a character's hands are on the barrel it carries** (Ly and skin files with a body of their own; 64-bit version, every
+  renderer). They went past it or through it.
 
 ## v0.12.0 (2027-01-02)
 

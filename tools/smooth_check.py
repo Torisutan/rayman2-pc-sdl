@@ -9,6 +9,7 @@ undefined-behaviour sanitizers and runs them.
   python3 tools/smooth_check.py           macOS or Linux; needs cc (clang or gcc) and SDL3 with pkg-config
   python3 tools/smooth_check.py GAME      also makes Ly and the pirate (GLI/GLI_actor.c) from the levels of the game in the folder GAME, and has her and
                                           a made-up body do as Rayman does
+  python3 tools/smooth_check.py GAME SKIN...   and these skin files with a body
 
 Exit code 0 when every check holds.
 """
@@ -106,7 +107,7 @@ def main():
         failed |= subprocess.run([poses, folder]).returncode       # without Rayman's moves, which are looked for once
     if world:
         with tempfile.TemporaryDirectory() as folder:
-            failed |= subprocess.run([poses, folder] + world).returncode
+            failed |= subprocess.run([poses, folder] + world + sys.argv[2:]).returncode
     sys.exit(failed != 0)
 
 

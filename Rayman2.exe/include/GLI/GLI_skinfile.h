@@ -189,9 +189,9 @@ typedef struct GLI_tdstSkinSizes_
     MTH_tdxReal xFootApart;             /* each foot further to its side */
     MTH_tdxReal xFootLift;              /* the foot's joint above his foot */
     MTH_tdxReal xArmStretch;            /* so many times as long an arm gets at the most */
-    MTH_tdxReal xBehindBarrel;          /* not used any more: for a barrel it held in front of it */
-    MTH_tdxReal xStepBack;              /* as this */
-    MTH_tdxReal xBarrelSide;            /* its hands from the middle: to the side, behind, below */
+    MTH_tdxReal xBehindBarrel;          /* not used any more, as the four below: for a barrel it held in front of it */
+    MTH_tdxReal xStepBack;
+    MTH_tdxReal xBarrelSide;
     MTH_tdxReal xHandsBehind;
     MTH_tdxReal xHandsBelow;
 } GLI_tdstSkinSizes;
