@@ -410,7 +410,7 @@ static long GLM_fn_bMakePipelines(const GLM_tdstHandOver *_p_stFrame)
         { 0, 0, GLM_C_lType3Floats, 0 }, { 1, 0, GLM_C_lType3Floats, 12 }, { 2, 0, GLM_C_lType2Floats, 24 }, { 3, 0, GLM_C_lTypeWord, 32 },
         { 4, 0, GLM_C_lType3Floats, 0 }, { 5, 0, GLM_C_lType3Floats, 12 }, { 6, 0, GLM_C_lTypeWord, 36 } };
     long i, bRelief = GLM_fn_xGetReliefScale() > 0.0f, bWide = bRelief && GLM_fn_bIsWideLevel();
-    long lWater = !GLM_fn_bNaturalWater() ? -1 : GLM_fn_bRichWater() ? C_lNatural + C_lRich : C_lNatural;      /* the first of its five */
+    long lWater = !GLM_fn_bNaturalWater() ? -1 : GLM_fn_bRichWater() ? C_lNatural + C_lRich : C_lNatural;      /* the first of its ten */
 
     if ( GLM_gs_a_hPipeline[C_lLimit] != NULL && GLM_gs_lSamples == _p_stFrame->lSamples
          && (!bRelief || GLM_gs_a_hPipeline[C_lRelief + C_lGlow + C_lCutOut] != NULL) && (!bWide || GLM_gs_a_hPipeline[C_lNatural - 1] != NULL)
