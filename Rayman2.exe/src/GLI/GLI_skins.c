@@ -31,6 +31,7 @@
 #include "GLI/GLI_skinbody.h"
 #include "GLI/GLI_hwdrv.h"
 #include "GLI/GLI_ly.h"
+#include "GLI/GLI_spyglass.h"
 #include "GLI/GLI_pvrtex.h"
 #include "GLI/GLI_raymoves.h"
 #include "GLI/GLI_Defn.h"
@@ -399,6 +400,7 @@ static void fn_vFindSkins(void)
         return;
     gs_lNbInstalled = 0;
     fn_vFindSkin(GLI_C_szLyFile, strlen(GLI_C_szLyFile), GLI_fn_p_stMakeLy, "");
+    fn_vFindSkin(GLI_C_szSpyglassFile, strlen(GLI_C_szSpyglassFile), GLI_fn_p_stMakeSpyglass, "");
     if (SDL_GetBasePath() != NULL)
     {
         snprintf(szProgram, sizeof(szProgram), "%s%s", SDL_GetBasePath(), C_szProgramSkins);

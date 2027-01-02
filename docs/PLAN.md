@@ -439,7 +439,7 @@ stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `origin
   hold more later. Nothing in a file is believed: checksum, counts and indices are checked, and a damaged one is left out.
 - **Which skins there are** (`GLI/GLI_skins.c`): one list for all, Ly as well: first what the game makes itself, then the files beside the program, then
   those beside ubi.ini, each folder by name; of two with the same name the later one is used, and the earlier one when that is damaged. At the start only the one ubi.ini names
-  is loaded. The others follow when Skin select is opened (0.3 s for Ly and ten files), so who never goes there does not wait for them. The driver has
+  is loaded. The others follow when Skin select is opened (0.3 s for Ly, the pirate and ten files), so who never goes there does not wait for them. The driver has
   only the chosen one's textures; another's are loaded when it is chosen or looked at there (`GLI_fn_vLoadChosenSkin`). They have the sizes
   of the file and the holes and the tiling of the originals they stand for; one the level has no original for is not used.
   The texture is chosen as it is selected (`GLI_vDoMaterialSelection`, `GLI_fn_vGetSceneMaterial`), not in the material: an eye's
@@ -539,7 +539,7 @@ stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `origin
   the walk, the run, the side steps, the slide and the pull-up of Globox. `tools/arena_borrow.py` carries those over: both models were made
   in the same stance, so each of his 23 bones turns as the one of Globox's 17 at that place, his feet go where Globox's go, and the knee,
   which Globox has not, follows.
-- **An actor of the levels as a character** (`GLI/GLI_actor.c`, `GLI/GLI_actormoves.c`): what Ly is made with. She is a table
+- **An actor of the levels as a character** (`GLI/GLI_actor.c`, `GLI/GLI_actormoves.c`): what Ly and the pirate have alike. Each is a table
   (`GLI_tdstActor`): the levels, how its family is known, its parts and bones, its size, its sounds, its own moves and the states of
   Rayman it has them in. Another actor is another table and, where its own animations do not fit as they are, a function for its moves.
 - **Ly** (`GLI/GLI_ly.c`) is the same thing in memory as a file with a body: bones, moves, states that follow Rayman, sounds, a texture. The one
@@ -556,6 +556,11 @@ stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `origin
   floats so, too, while she appears in a level. In every other state she does as Rayman does.
 - **Her voice**: samples of the game's banks 206, 143 and 31, by name. The events of his jump, his death and his helicopter play hers, the
   rest of his voice is silent (she has nothing for being hit); steps, landing, water and the energy ball stay the game's. Without the banks: Rayman's voice.
+- **The pirate with the spyglass** (`GLI/GLI_spyglass.c`; `big_pirat` in the textures, `Pirate_lunette` in the logs of the Dreamcast version) is an actor of `Bonux`, among others. There he is 3.8 high, here 0.6 of
+  that. He has 20 parts in every state and the flying bomb in one: what is not in a pose is hidden in the bone it hangs on. Standing, running,
+  jumping, falling and landing are his own; he walks as he runs, slower, looks at his bomb when he is left alone, hops back when he is hit, and
+  gets up when something has flattened him. For the helicopter the propeller of the bomb turns over his head while he hangs as he does on
+  his way up in a jump, state 7, and his legs sway towards how he falls, state 9. He throws, climbs, swims, rides and carries as Rayman does. None of the sounds in the banks says it is his: he is silent, and his propeller is Rayman's.
 - A file has textures for the original's parts, pieces or a body, never two of them. With pieces or a body the entries of the menu are
   colours: each has the texture of its own number, for the same shapes.
 - **Characters and skins** (`GAM/GAM_characters.c`): the menu has characters, each with skins. A file without a body has skins of
@@ -576,7 +581,7 @@ stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `origin
 - `R2_SKIN_REPORT=FILE` in the environment writes a line per part when it is first drawn: points and triangles
   before and after, textures. `python3 tools/smooth_check.py` checks the copies without the game (closed, original
   points kept, limits) and which objects get one, the skin files and which textures they replace, the poses and the timing of a
-  body, and the level reader on damaged files; with the game's folder as its argument also Ly; `python3 tools/arena_skin_check.py`, `tools/rayman3_files_check.py`, `tools/rayman3_skin_check.py` and `tools/rayman3_character_check.py` the converters without the disc or the game, `python3 tools/skin_screen_check.py` the select screen,
+  body, and the level reader on damaged files; with the game's folder as its argument also Ly and the pirate; `python3 tools/arena_skin_check.py`, `tools/rayman3_files_check.py`, `tools/rayman3_skin_check.py` and `tools/rayman3_character_check.py` the converters without the disc or the game, `python3 tools/skin_screen_check.py` the select screen,
   and the keys and gamepad buttons it is steered with.
 
 ## Dreamcast render effects

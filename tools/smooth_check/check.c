@@ -9,6 +9,7 @@
 #include "GLI/GLI_skinfile.h"
 #include "GLI/GLI_skinbody.h"
 #include "GLI/GLI_ly.h"
+#include "GLI/GLI_spyglass.h"
 #include "FIL/Specif/PC_File.h"
 #include "GLI/GLI_Defn.h"
 #include "GLI/GLI_hwdrv.h"
@@ -340,6 +341,8 @@ int GLI_fn_bIsPvrTexture(const struct GLI_tdstTexture_ *p_stTexture) { (void)p_s
 char *fn_szGetLevelsDataPath(void) { return ""; }
 char *fn_szGetSoundDataPath(void) { return ""; }
 GLI_tdstSkinFile *GLI_fn_p_stMakeLy(const char *_szLevels, const char *_szSounds) { (void)_szLevels; (void)_szSounds; gs_iNbLyMade++; return gs_p_stLy; }
+/* his level is not there: a skin less */
+GLI_tdstSkinFile *GLI_fn_p_stMakeSpyglass(const char *_szLevels, const char *_szSounds) { (void)_szLevels; (void)_szSounds; return NULL; }
 unsigned char *GLI_fn_d_ucLoadPicture(const char *_szName, long *_p_lWidth, long *_p_lHeight) { (void)_szName; (void)_p_lWidth; (void)_p_lHeight; return NULL; }
 
 /* how far the points of the copy's face iFace, of iPieces, are outside of the original's flat one, at most */

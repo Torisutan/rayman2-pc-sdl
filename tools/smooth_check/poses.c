@@ -1,9 +1,10 @@
 /* Poses check (tools/smooth_check.py): a level written here through GLI/GLI_levelfile.c, whole, cut
    short and damaged; poses through GLI/GLI_bodymoves.c; and with the game's own levels, if their
-   folders are given, a made-up body that does as Rayman does, and the skin that GLI/GLI_ly.c makes of them.
+   folders are given, a made-up body that does as Rayman does, and the skins that GLI/GLI_ly.c and GLI/GLI_spyglass.c make of them.
    The arguments: an empty folder, and World/Levels and World/Sound of a game. */
 #include "GLI/GLI_ly.h"
 #include "GLI/GLI_lymoves.h"
+#include "GLI/GLI_spyglass.h"
 #include "GLI/GLI_raymoves.h"
 #include "LDR/Specif/u_files.h"
 
@@ -860,7 +861,7 @@ static void fn_vCheckFollowing(const GLI_tdstSkinFile *p_stFile)
 }
 
 /* riding: it sits where he sits, its feet are beside what he rides, and its hands are where his are as far as the arms get */
-static void fn_vCheckRiding(const GLI_tdstSkinFile *p_stFile, float xMostOfHands)
+static void fn_vCheckRiding(const GLI_tdstSkinFile *p_stFile, float xMostOfHands, float xMostOfFeet)
 {
     const GLI_tdstSkinSkeleton *p_stSkeleton = &p_stFile->stSkeleton;
     long lNbMoves = 0, lNbOff = 0, lNbCrossed = 0, lNbFar = 0, lNbSeat = 0, lNbSeatCrossed = 0, lState, i, k;
@@ -899,7 +900,7 @@ static void fn_vCheckRiding(const GLI_tdstSkinFile *p_stFile, float xMostOfHands
                     a2_xFoot[p_stLimb->ucSide] = a3_x[0];
                 for (k = 0; k < 3 && lState == C_lRideState; k++)
                     lNbFar += !(fabsf(a3_x[k] - (p_stLimb->ucKind == GLI_C_ucLimbLeg ? p_stPose->a2_stFoot : p_stPose->a2_stHand)[p_stLimb->ucSide].a3_xPlace[k])
-                                < (p_stLimb->ucKind == GLI_C_ucLimbLeg ? 0.11f : xMostOfHands));
+                                < (p_stLimb->ucKind == GLI_C_ucLimbLeg ? xMostOfFeet : xMostOfHands));
             }
             if (lState >= GLI_C_lFirstSeatState)
                 lNbSeatCrossed += !(a2_xFoot[1] - a2_xFoot[0] > 0.0f);
@@ -1010,7 +1011,7 @@ static void fn_vCheckDoll(const char *szLevels)
     fn_vCheckFollowing(p_stFile);
     M_CHECK(fabsf(p_stFile->xSeat - C_xDollSeat) < 0.001f);
     fn_vCheckShouldered();
-    fn_vCheckRiding(p_stFile, 0.4f);
+    fn_vCheckRiding(p_stFile, 0.4f, 0.11f);
     for (i = 0; i < p_stFile->lNbFollowed; i++)
     {
         lState = (long)p_stFile->d_ulFollowed[i];
@@ -1045,27 +1046,13 @@ static void fn_vCheckDoll(const char *szLevels)
     GLI_fn_vFreeSkinFile(p_stFile);
 }
 
-static void fn_vCheckGame(const char *szLevels, const char *szSounds)
+/* no number in a skin that the game makes is past what it counts, and its texture is painted. How many frames its moves have */
+static size_t fn_ulCheckWhole(const GLI_tdstSkinFile *p_stFile)
 {
-    Uint64 ulStart = SDL_GetTicksNS();
-    GLI_tdstSkinFile *p_stFile = GLI_fn_p_stMakeLy(szLevels, szSounds);
     unsigned char *d_ucTexel;
     long i, lNbBad = 0;
     size_t ul, ulNbFrames = 0;
 
-    printf("Ly is made in %.0f ms (with the sanitizers)\n", (double)(SDL_GetTicksNS() - ulStart) / 1e6);
-    M_CHECK(p_stFile != NULL);
-    if (p_stFile == NULL)
-        return;
-    M_CHECK(p_stFile->lNbMoves == GLI_C_lNbLyMoves && p_stFile->d_bToMake == NULL);
-    fn_vFollow(p_stFile, szLevels);
-    fn_vCheckFollowing(p_stFile);
-    fn_vCheckRiding(p_stFile, 0.1f);
-    fn_vCheckDoll(szLevels);
-    M_CHECK(p_stFile->lNbLooks == 1 && strcmp(p_stFile->a_stLook[0].szName, "ORIGINAL") == 0);
-    M_CHECK(strcmp(p_stFile->szName, "LY") == 0 && p_stFile->lNbStates == C_lNbRaymanStates && p_stFile->lNbMoves > GLI_C_lNbLyMoves);
-    M_CHECK(p_stFile->stBody.lNbMatrices == GLI_C_lNbBones && p_stFile->lNbForms == GLI_C_lNbLyForms && p_stFile->lNbSounds > 0);
-    M_CHECK(p_stFile->a_stTexture[0].bCutOut && p_stFile->a_stTexture[0].d_ucTexel == NULL);
     for (i = 0; i < 6 * p_stFile->stBody.lNbFaces; i++)
         lNbBad += p_stFile->stBody.d_uwFace[i] >= (i % 6 < 3 ? p_stFile->stBody.lNbPoints : p_stFile->stBody.lNbUV);
     for (i = 0; i < 2 * p_stFile->stBody.lNbUV; i++)
@@ -1079,10 +1066,10 @@ static void fn_vCheckGame(const char *szLevels, const char *szSounds)
 
         ulNbFrames += p_stMove->ulNbFrames;
         lNbBad += p_stMove->ulNbFrames == 0 || !(p_stMove->xRate > 0.0f);
-        for (ul = 0; ul < (size_t)p_stMove->ulNbFrames * GLI_C_lNbBones * 12; ul++)
+        for (ul = 0; ul < (size_t)p_stMove->ulNbFrames * (size_t)p_stFile->stBody.lNbMatrices * 12; ul++)
             lNbBad += !(fabsf(p_stFile->d_p_xMatrix[i][ul]) < 20.0f);
-        for (ul = 0; ul < (size_t)p_stMove->ulNbFrames * GLI_C_lNbLyForms; ul++)
-            lNbBad += p_stFile->d_p_ucForm[i][ul] >= p_stFile->d_stForms[ul % GLI_C_lNbLyForms].lNbForms;
+        for (ul = 0; ul < (size_t)p_stMove->ulNbFrames * (size_t)p_stFile->lNbForms; ul++)
+            lNbBad += p_stFile->d_p_ucForm[i][ul] >= p_stFile->d_stForms[ul % (size_t)p_stFile->lNbForms].lNbForms;
     }
     M_CHECK(lNbBad == 0);
     for (i = 0; i < p_stFile->lNbSoundEvents; i++)
@@ -1101,6 +1088,29 @@ static void fn_vCheckGame(const char *szLevels, const char *szSounds)
     d_ucTexel = (unsigned char *)malloc((size_t)(p_stFile->a_stTexture[0].lWidth * p_stFile->a_stTexture[0].lHeight * 4));
     M_CHECK(d_ucTexel != NULL && p_stFile->a_stTexture[0].p_fn_bPaint(fn_d_ucLoadPicture, d_ucTexel) && gs_lNbPictures > 0);
     free(d_ucTexel);
+    return ulNbFrames;
+}
+
+static void fn_vCheckGame(const char *szLevels, const char *szSounds)
+{
+    Uint64 ulStart = SDL_GetTicksNS();
+    GLI_tdstSkinFile *p_stFile = GLI_fn_p_stMakeLy(szLevels, szSounds);
+    size_t ulNbFrames;
+
+    printf("Ly is made in %.0f ms (with the sanitizers)\n", (double)(SDL_GetTicksNS() - ulStart) / 1e6);
+    M_CHECK(p_stFile != NULL);
+    if (p_stFile == NULL)
+        return;
+    M_CHECK(p_stFile->lNbMoves == GLI_C_lNbLyMoves && p_stFile->d_bToMake == NULL);
+    fn_vFollow(p_stFile, szLevels);
+    fn_vCheckFollowing(p_stFile);
+    fn_vCheckRiding(p_stFile, 0.1f, 0.11f);
+    fn_vCheckDoll(szLevels);
+    M_CHECK(p_stFile->lNbLooks == 1 && strcmp(p_stFile->a_stLook[0].szName, "ORIGINAL") == 0);
+    M_CHECK(strcmp(p_stFile->szName, "LY") == 0 && p_stFile->lNbStates == C_lNbRaymanStates && p_stFile->lNbMoves > GLI_C_lNbLyMoves);
+    M_CHECK(p_stFile->stBody.lNbMatrices == GLI_C_lNbBones && p_stFile->lNbForms == GLI_C_lNbLyForms && p_stFile->lNbSounds > 0);
+    M_CHECK(p_stFile->a_stTexture[0].bCutOut && p_stFile->a_stTexture[0].d_ucTexel == NULL);
+    ulNbFrames = fn_ulCheckWhole(p_stFile);
     fn_vCheckEar(p_stFile);
     fn_vCheckSides(p_stFile);
     fn_vCheckFeet(p_stFile);
@@ -1114,6 +1124,127 @@ static void fn_vCheckGame(const char *szLevels, const char *szSounds)
     /* without the sounds: a skin without a voice */
     p_stFile = GLI_fn_p_stMakeLy(szLevels, gs_szFolder);
     M_CHECK(p_stFile != NULL && p_stFile->lNbSounds == 0 && p_stFile->lNbSoundEvents == 0 && p_stFile->lNbMoveSounds == 0);
+    GLI_fn_vFreeSkinFile(p_stFile);
+}
+
+/* the lowest and the highest point of a frame, without what its form hides */
+static void fn_vHeightOf(float *p_xLow, float *p_xHigh, const GLI_tdstSkinFile *p_stFile, long lMove, long lFrame, long lBone)
+{
+    long i, j;
+
+    *p_xLow = 1.0e6f;
+    *p_xHigh = -1.0e6f;
+    for (i = 0; i < p_stFile->stBody.lNbPoints; i++)
+    {
+        const long lOf = p_stFile->stBody.d_stWeight[i].a4_ucMatrix[0];
+        const float *p_x = &p_stFile->d_p_xMatrix[lMove][12 * (p_stFile->stBody.lNbMatrices * lFrame + lOf) + 8], *p_xPoint = &p_stFile->stBody.d_xPoint[3 * i];
+        long bHidden = 0;
+        float xHeight;
+
+        if (lBone >= 0 && lOf != lBone)
+            continue;
+        for (j = 0; j < p_stFile->lNbForms; j++)
+        {
+            const GLI_tdstSkinForms *p_stForms = &p_stFile->d_stForms[j];
+            const long lForm = p_stFile->d_p_ucForm[lMove][p_stFile->lNbForms * lFrame + j];
+
+            if (i < p_stForms->lFirstPoint || i >= p_stForms->lFirstPoint + p_stForms->lNbPoints)
+                continue;
+            p_xPoint = &p_stForms->d_xPoint[3 * (lForm * p_stForms->lNbPoints + i - p_stForms->lFirstPoint)];
+            bHidden = lForm == p_stForms->ucHidden;
+        }
+        xHeight = p_x[0] * p_xPoint[0] + p_x[1] * p_xPoint[1] + p_x[2] * p_xPoint[2] + p_x[3];
+        if (bHidden)
+            continue;
+        *p_xLow = fminf(*p_xLow, xHeight);
+        *p_xHigh = fmaxf(*p_xHigh, xHeight);
+    }
+}
+
+/* how many frames of a move have a part as it is seen */
+static long fn_lNbSeen(const GLI_tdstSkinFile *p_stFile, long lMove, long lForm)
+{
+    long lNb = 0, i;
+
+    for (i = 0; i < (long)p_stFile->d_stMove[lMove].ulNbFrames; i++)
+        lNb += p_stFile->d_p_ucForm[lMove][p_stFile->lNbForms * i + lForm] != p_stFile->d_stForms[lForm].ucHidden;
+    return lNb;
+}
+
+static void fn_vCheckSpyglass(const char *szLevels, const char *szSounds)
+{
+    static const long s_a_lOnGround[] = { GLI_C_lSpyIdle, GLI_C_lSpyWait, GLI_C_lSpyWalk, GLI_C_lSpyRun, GLI_C_lSpyLand, GLI_C_lSpyFlat, GLI_C_lSpyFlatEnd };
+    static const long s_a_lFollows[] = { 10, 33, 53, 72, 88, 89, 90, 95, 99, 119, 192, 263 };
+    GLI_tdstSkinFile *p_stFile = GLI_fn_p_stMakeSpyglass(szLevels, szSounds);
+    float xLow, xHigh, xOfRotor, xOfHead, xUnused, xLowest;
+    long lNbBad = 0, i, j;
+    size_t ulNbFrames;
+
+    M_CHECK(p_stFile != NULL);
+    if (p_stFile == NULL)
+        return;
+    M_CHECK(strcmp(p_stFile->szName, "SPYGLASS PIRATE") == 0 && p_stFile->lNbMoves == GLI_C_lNbSpyMoves && p_stFile->lNbForms == GLI_C_lNbSpyForms);
+    fn_vFollow(p_stFile, szLevels);
+    ulNbFrames = fn_ulCheckWhole(p_stFile);
+    fn_vCheckFollowing(p_stFile);
+    fn_vCheckRiding(p_stFile, 0.25f, 0.35f);       /* his arms and legs are short: as it bounces they do not get all the way */
+    for (i = 0; i < (long)(sizeof(s_a_lFollows) / sizeof(s_a_lFollows[0])); i++)
+        M_CHECK(p_stFile->d_stState[s_a_lFollows[i]].ulMove >= GLI_C_lNbSpyMoves);
+    /* as high as Rayman, and on the ground */
+    fn_vHeightOf(&xLow, &xHigh, p_stFile, GLI_C_lSpyIdle, 0, -1);
+    M_CHECK(fabsf(xLow) < 0.05f && xHigh > 1.9f && xHigh < 2.5f);
+    for (i = 0; i < (long)(sizeof(s_a_lOnGround) / sizeof(s_a_lOnGround[0])); i++)
+    {
+        xLowest = 1.0e6f;
+        for (j = 0; j < (long)p_stFile->d_stMove[s_a_lOnGround[i]].ulNbFrames; j++)
+        {
+            fn_vHeightOf(&xLow, &xHigh, p_stFile, s_a_lOnGround[i], j, -1);
+            lNbBad += !(xLow > -0.18f);
+            xLowest = fminf(xLowest, xLow);
+        }
+        M_CHECK(xLowest < 0.1f);
+    }
+    M_CHECK(lNbBad == 0);
+    M_CHECK(p_stFile->d_stMove[GLI_C_lSpyWalk].xSpeed > 0.5f && p_stFile->d_stMove[GLI_C_lSpyWalk].xSpeed < p_stFile->d_stMove[GLI_C_lSpyRun].xSpeed);
+    /* he has his bomb only while he waits, and its propeller also over his head as he flies */
+    for (i = 0; i < p_stFile->lNbMoves; i++)
+    {
+        lNbBad += (fn_lNbSeen(p_stFile, i, GLI_C_lSpyFormBomb) > 0) != (i == GLI_C_lSpyWait);
+        lNbBad += (fn_lNbSeen(p_stFile, i, GLI_C_lSpyFormPropeller) > 0) != (i == GLI_C_lSpyWait || (i >= GLI_C_lSpyFlyStart && i <= GLI_C_lSpyFlyEnd));
+    }
+    M_CHECK(lNbBad == 0);
+    M_CHECK(fn_lNbSeen(p_stFile, GLI_C_lSpyWait, GLI_C_lSpyFormBomb) < (long)p_stFile->d_stMove[GLI_C_lSpyWait].ulNbFrames / 2);
+    M_CHECK(fn_lNbSeen(p_stFile, GLI_C_lSpyFly, GLI_C_lSpyFormPropeller) == (long)p_stFile->d_stMove[GLI_C_lSpyFly].ulNbFrames);
+    for (i = 0; i < (long)p_stFile->d_stMove[GLI_C_lSpyFly].ulNbFrames; i++)
+    {
+        fn_vHeightOf(&xOfRotor, &xHigh, p_stFile, GLI_C_lSpyFly, i, GLI_C_lSpyPropeller);
+        fn_vHeightOf(&xUnused, &xOfHead, p_stFile, GLI_C_lSpyFly, i, GLI_C_lSpyHead);
+        lNbBad += !(xOfRotor > xOfHead && xOfRotor < xOfHead + 0.3f && xHigh - xOfRotor < 0.01f);
+    }
+    M_CHECK(lNbBad == 0);
+    for (i = 0; i < 6; i++)
+        M_CHECK(p_stFile->d_stState[22 + i].ulMove == (uint32_t)(GLI_C_lSpyFlyStart + i % 3));
+    /* his legs sway as he flies, and nothing jumps, also not from the last frame to the first */
+    fn_vHeightOf(&xLow, &xHigh, p_stFile, GLI_C_lSpyFly, 0, GLI_C_lSpyFootLeft);
+    fn_vHeightOf(&xLowest, &xHigh, p_stFile, GLI_C_lSpyFly, (long)p_stFile->d_stMove[GLI_C_lSpyFly].ulNbFrames / 2, GLI_C_lSpyFootLeft);
+    fn_vHeightOf(&xUnused, &xHigh, p_stFile, GLI_C_lSpyFly, 0, GLI_C_lSpyFootRight);
+    fn_vHeightOf(&xOfHead, &xHigh, p_stFile, GLI_C_lSpyFly, (long)p_stFile->d_stMove[GLI_C_lSpyFly].ulNbFrames / 2, GLI_C_lSpyFootRight);
+    M_CHECK(fmaxf(fabsf(xLow - xLowest), fabsf(xUnused - xOfHead)) > 0.15f);
+    for (i = 0; i < (long)p_stFile->d_stMove[GLI_C_lSpyFly].ulNbFrames; i++)
+    {
+        fn_vHeightOf(&xLow, &xHigh, p_stFile, GLI_C_lSpyFly, i, GLI_C_lSpyFootLeft);
+        fn_vHeightOf(&xLowest, &xHigh, p_stFile, GLI_C_lSpyFly, (i + 1) % (long)p_stFile->d_stMove[GLI_C_lSpyFly].ulNbFrames, GLI_C_lSpyFootLeft);
+        lNbBad += !(fabsf(xLow - xLowest) < 0.15f);
+    }
+    M_CHECK(lNbBad == 0);
+    /* both hands are fists as he runs: the left ones are mirrored */
+    M_CHECK(p_stFile->d_p_ucForm[GLI_C_lSpyRun][GLI_C_lSpyFormHandRight] == 2 && p_stFile->d_p_ucForm[GLI_C_lSpyRun][GLI_C_lSpyFormHandLeft] == 2);
+    /* no voice, and not Rayman's */
+    M_CHECK(p_stFile->lNbSounds == 0 && p_stFile->lNbMoveSounds == 0 && p_stFile->lNbSoundEvents > 0);
+    for (i = 0; i < p_stFile->lNbSoundEvents; i++)
+        lNbBad += p_stFile->d_stSoundEvent[i].ulNbChoices != 0;
+    M_CHECK(lNbBad == 0);
+    printf("The pirate: %ld points, %ld faces, %ld moves of %zu frames\n", p_stFile->stBody.lNbPoints, p_stFile->stBody.lNbFaces, p_stFile->lNbMoves, ulNbFrames);
     GLI_fn_vFreeSkinFile(p_stFile);
 }
 
@@ -1175,8 +1306,12 @@ int main(int iNbArguments, char **a_szArgument)
     fn_vCheckDamagedLevel();
     /* levels that are not the game's */
     M_CHECK(GLI_fn_p_stMakeLy(gs_szFolder, gs_szFolder) == NULL);
+    M_CHECK(GLI_fn_p_stMakeSpyglass(gs_szFolder, gs_szFolder) == NULL);
     if (iNbArguments > 3)
+    {
         fn_vCheckGame(a_szArgument[2], a_szArgument[3]);
+        fn_vCheckSpyglass(a_szArgument[2], a_szArgument[3]);
+    }
     else
         fn_vCheckWithoutHisMoves();
     printf("poses_check: %d checks, %d failed\n", gs_iChecks, gs_iFailed);

@@ -6,6 +6,10 @@ not listed here.
 
 ## Unreleased
 
+- **New: play as the Spyglass Pirate** (Skin select; 64-bit version, every renderer): the fat pirate with the red headscarf and the flying bomb, out of
+  your own copy of Rayman 2, as Ly is. He has his own run, jump, fall and landing, and floats under the propeller of his bomb. He is made
+  as high as Rayman and has no voice.
+
 ## v0.12.0 (2027-01-02)
 
 Water that ripples, flows and breaks on the beach with Modern graphics, and characters from your own Rayman Arena disc or Rayman 3, all
