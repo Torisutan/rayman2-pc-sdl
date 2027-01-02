@@ -106,7 +106,7 @@ r2_sources(R2_WIDE_SOURCES GAM GAM_characters.c GAM_skinscreen.c)
 r2_sources(R2_WIDE_SOURCES GAM/Specif WideAcz.c WideAlw.c WideAni.c WideCine.c WideColl.c WideDynm.c
   WideEng.c WideFml.c WideLgt.c WideLoad.c WideLvl.c WideMicr.c WideOTyp.c WideSnd.c WideStdG.c
   WideSwap.c WideTbl.c WideWLst.c WideZdx.c)
-r2_sources(R2_WIDE_SOURCES GLI GLI_ball.c GLI_bodymoves.c GLI_levelfile.c GLI_ly.c GLI_lymoves.c GLI_raymoves.c GLI_skinbody.c GLI_skinfile.c GLI_skins.c GLI_smooth.c)
+r2_sources(R2_WIDE_SOURCES GLI GLI_ball.c GLI_bodymoves.c GLI_levelfile.c GLI_ly.c GLI_lymoves.c GLI_raymoves.c GLI_skinbody.c GLI_skinfeet.c GLI_skinfile.c GLI_skins.c GLI_smooth.c)
 r2_sources(R2_WIDE_SOURCES GLI/Specif WideCam.c WideGeo.c WideLight.c WideTex.c WideVmt.c)
 r2_sources(R2_WIDE_SOURCES GMT/Specif WideGmt.c)
 r2_sources(R2_WIDE_SOURCES HIE HieShow.c HieSkin.c HieSkinSnd.c)

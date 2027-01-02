@@ -271,7 +271,14 @@ comes first and clears the target itself: ending a pass and going on with it cos
     slower than the actor has come down; one on its way forward is as low for a moment, but faster. The makers' own footprints (`fn_v_FootPath_*`) are dead in the retail game.
   - A print is the ground's own triangles, cut to the foot's rectangle, drawn after the opaque scene with twice its colour times what is there. So it takes the ground's light and
     shadow, and ends where the sand does. The dent and its rim are worked out in `GLM_Print.frag`. At most 512, the oldest go.
-  - Checked by `tools/prints_check.py`.
+  - A skin's body (2.1.2027, `GLI/GLI_skinfeet.c`) has no such parts, and no file says what its feet are. Found out of its bones, faces and its walk, no character by name: a leg's
+    last bone with the bones that hang together with it alone (toes). Two feet that share a face are a robe's hem: no prints. Legs that are not told, or stay up in the walk (the
+    Teensies are carried), give way to the lowest bone on each side. When a foot stands is worked out once for each move: low for that move, not on its way to the front, in a walk
+    only the longest time in a round. `GLM_fn_vStep` is the same for all, so a raised foot of theirs counts as high: Ly lifts hers by less than that asks.
+  - Wet ones (2.1.2027): a foot under a face of water is wet, and leaves a darker place on ground that takes no dent; each step keeps 0.87 of the water, below 0.15 there is none,
+    and a print dries in 9 s. Grass and moss hide theirs. So all of a level's flat ground is gathered, not only sand and mud: at most 1711 faces at the start of 46 levels
+    (Plum_20), 0.14 ms at the load and 160 KB, M1 Pro. Rayman's prints in sand and mud stayed the same (Water_10, Chase_10, Whale_05). Lava is no water here.
+  - Checked by `tools/prints_check.py`; with the folder of a game and skin files, those walk over made-up sand, too.
 - Lights are read as uniforms (30.12.2026): out of the storage buffer an MX130 took much longer where one lit surface fills the picture (the water of Nave_15, 5 lights:
   5.7 to 4.1 ms a frame; Intel UHD 14.8 to 12.3; Learn_30 as before). A light over the whole picture still costs it 0.45 ms.
 - Bloom and tone map (30.12.2026, `GLM_bloom.c`, `GLM_Tone.frag`; `R2_BLOOM=0`, `R2_TONEMAP=0` in the environment: none): what is brighter than white, which only added colours and

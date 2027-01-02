@@ -6,6 +6,12 @@ not listed here.
 
 ## Unreleased
 
+- **New: every character leaves its own footprints** (Port Options, Footprints; needs Modern graphics; 64-bit version): Ly and
+  skin files with a body of their own, as large as their feet and where they step. Before, only Rayman had them. Who has no
+  feet to be seen, as the Hoodlum in his robe, leaves none.
+- **New: wet footprints**: with Footprints on, who comes out of the water leaves a few on stone, wood and metal. Each is fainter than
+  the one before, and they dry in nine seconds. None show in grass.
+
 ## v0.12.0 (2027-01-02)
 
 Water that ripples, flows and breaks on the beach with Modern graphics, and characters from your own Rayman Arena disc or Rayman 3, all

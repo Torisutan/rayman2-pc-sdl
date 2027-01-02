@@ -10,7 +10,7 @@
 layout(location = 0) in vec3 a_Position;    /* in the world */
 layout(location = 1) in vec2 a_Place;       /* on the print: x to the toe, y to its left; the sole is -1 to 1 */
 layout(location = 2) in vec2 a_Light;       /* the way to the light, along those two */
-layout(push_constant) uniform GLM_tdstPrintPush { uint ulDraw; float xStrength; float xDark; float xRim; } w;
+layout(push_constant) uniform GLM_tdstPrintPush { uint ulDraw; float xStrength; float xDark; float xRim; float xWet; } w;
 layout(location = 0) out vec2 v_Place;
 layout(location = 1) flat out vec2 v_Light;
 layout(location = 2) out float v_Strength;

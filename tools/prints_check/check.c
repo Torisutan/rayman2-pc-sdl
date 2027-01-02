@@ -39,6 +39,7 @@ GLM_tdxHandleToPipeline GLM_fn_hMakePipeline(const GLM_tdstPipelineDesc *_p_stDe
 void GLM_fn_vDropPipeline(GLM_tdxHandleToPipeline *_p_hPipeline) { }
 void GLM_fn_vInitPipeline(GLM_tdstPipelineDesc *_p_stDesc, long _lVertex, long _lFragment) { }
 const SCT_tdstScene *SCT_fn_p_stBuildLevelScenery(void) { return NULL; }
+long GLI_fn_bGetSkinFeet(const GEO_tdstGeometricObject *_p_stObject, struct GLI_tdstBodyFoot_ *_a2_stOut) { return 0; }
 
 static void fn_vCheck(int bGood, const char *szWhat)
 {
@@ -198,6 +199,92 @@ static void fn_vCheckFeet(void)
     gs_lSetting = 1;
 }
 
+static long fn_lKindOf(long lSurface, unsigned long ulFlags)
+{
+    GLI_tdstTextureLook stLook;
+    GLI_tdstTexture stTexture;
+    GLI_tdstSceneMaterial stMaterial;
+
+    memset(&stLook, 0, sizeof(stLook));
+    memset(&stTexture, 0, sizeof(stTexture));
+    memset(&stMaterial, 0, sizeof(stMaterial));
+    stLook.lSurface = lSurface;
+    stTexture.p_stSpecParam = (void *)&stLook;
+    stMaterial.p_stTexture = &stTexture;
+    stMaterial.ulFlags = ulFlags;
+    return GLM_fn_lKindOfPrints(&stMaterial);
+}
+
+static void fn_vCheckKinds(void)
+{
+    GLI_tdstSceneMaterial stBare;
+
+    memset(&stBare, 0, sizeof(stBare));
+    fn_vCheck(fn_lKindOf(GLI_C_lSurfaceSand, 0) == C_lKindSand && fn_lKindOf(GLI_C_lSurfaceMud, 0) == C_lKindMud, "sand and mud take dents");
+    fn_vCheck(fn_lKindOf(GLI_C_lSurfaceWater, GLI_C_ulSceneBlended) == C_lKindWater && fn_lKindOf(GLI_C_lSurfaceWater, 0) == C_lKindWater
+              && fn_lKindOf(GLI_C_lSurfaceSwamp, GLI_C_ulSceneBlended) == C_lKindWater && fn_lKindOf(GLI_C_lSurfaceSwamp, 0) == C_lKindWater, "water and a swamp make wet");
+    fn_vCheck(fn_lKindOf(GLI_C_lSurfaceFall, 0) == -1 && fn_lKindOf(GLI_C_lSurfaceFall, GLI_C_ulSceneBlended) == -1, "a waterfall's sheet is no ground");
+    fn_vCheck(fn_lKindOf(GLI_C_lSurfaceGrass, 0) == C_lKindGrown && fn_lKindOf(GLI_C_lSurfaceMoss, 0) == C_lKindGrown, "grass and moss are grown over");
+    fn_vCheck(fn_lKindOf(GLI_C_lSurfaceOther, 0) == C_lKindOther && fn_lKindOf(GLI_C_lSurfaceMetal, 0) == C_lKindOther, "stone, wood and metal get wet");
+    fn_vCheck(fn_lKindOf(GLI_C_lSurfaceOther, GLI_C_ulSceneBlended) == -1 && GLM_fn_lKindOfPrints(&stBare) == -1, "what is seen through, or has no texture, is no ground");
+}
+
+/* out of a river at x < 0 on rock */
+static void fn_vCheckWet(void)
+{
+    const float a3_xUpstairs[3] = { 5, 0, 0 }, a3_xOver[3] = { -5, 0, 3 }, a3_xIn[3] = { -5, 0, 0 };
+    const GLM_tdstPrint *p_stFirst;
+    float xSurface, xWas;
+    long i, lNb;
+
+    fn_vStart();
+    fn_vAddFloor(-20, 0, 0, C_lKindOther);
+    fn_vAddFloor(-20, 0, 1, C_lKindWater);
+    fn_vAddFloor(0, 20, 0, C_lKindOther);
+    fn_vAddFloor(0, 20, 5, C_lKindOther);
+    fn_vAddFloor(0, 20, 6, C_lKindWater);
+    fn_vCheck(GLM_fn_bIsInWater(&xSurface, a3_xIn) && xSurface == 1, "a foot in the river is in the water");
+    fn_vCheck(!GLM_fn_bIsInWater(&xSurface, a3_xOver), "one over it is not");
+    fn_vCheck(!GLM_fn_bIsInWater(&xSurface, a3_xUpstairs), "nor one under the floor of another pool");
+    fn_vFoot(5, 0.5f, 0);
+    fn_vFoot(5, 0, 0);
+    fn_vCheck(fn_lNbPrints() == 0, "a dry foot leaves nothing on rock");
+    fn_vFoot(-2, 0.5f, 0);
+    fn_vFoot(-2, 0, 0);
+    fn_vCheck(fn_lNbPrints() == 0, "none in the river");
+    p_stFirst = &GLM_gs_a_stPrint[GLM_gs_lNextPrint];
+    fn_vFoot(2, 0.5f, 0);
+    fn_vFoot(2, 0, 0);
+    fn_vCheck(fn_lNbPrints() == 1 && p_stFirst->xWet == 1, "a wet one leaves a wet print");
+    for ( xWas = 1, i = 0 ; i < 40 ; i++ )
+    {
+        const GLM_tdstPrint *p_stPrint = &GLM_gs_a_stPrint[GLM_gs_lNextPrint];
+
+        lNb = fn_lNbPrints();
+        fn_vFoot(3 + (float)(i % 2), 0.5f, 0);
+        fn_vFoot(3 + (float)(i % 2), 0, 9);
+        if ( fn_lNbPrints() == lNb )
+        {
+            break;
+        }
+        xWas = p_stPrint->xWet < xWas ? p_stPrint->xWet : 2;
+    }
+    fn_vCheck(i > 5 && i < 20 && xWas < 0.2f, "each step's is weaker, until there is none");
+    fn_vStart();
+    fn_vAddFloor(-20, 20, 0, C_lKindGrown);
+    GLM_gs_a2_stStep[0].xWet = 1;
+    fn_vFoot(2, 0.5f, 0);
+    fn_vFoot(2, 0, 0);
+    fn_vCheck(fn_lNbPrints() == 0 && GLM_gs_a2_stStep[0].xWet < 1, "in grass it dries without a print");
+    fn_vStart();
+    fn_vAddFloor(-20, 20, 0, C_lKindSand);
+    GLM_gs_a2_stStep[0].xWet = 1;
+    p_stFirst = &GLM_gs_a_stPrint[GLM_gs_lNextPrint];
+    fn_vFoot(2, 0.5f, 0);
+    fn_vFoot(2, 0, 0);
+    fn_vCheck(fn_lNbPrints() == 1 && p_stFirst->xWet == 0, "in sand it is a dent");
+}
+
 int main(void)
 {
     const float a3_a3_xWall[3][3] = { { 0, 0, 0 }, { 0, 5, 0 }, { 0.5f, 0, 5 } };
@@ -250,7 +337,7 @@ int main(void)
 
             fn_vAddFloor(-20, 20, xZ - 3, C_lKindSand);
             stFoot.a3_xSole[2] = xZ;
-            GLM_fn_vAddPrint(&stFoot, &GLM_gs_d_stPrintFace[0], xZ, 1000);
+            GLM_fn_vAddPrint(&stFoot, &GLM_gs_d_stPrintFace[0], xZ, 1000, 0);
         }
         fn_vCheck(fabsf(fn_xArea(&GLM_gs_a_stPrint[lFirst]) - xWhole) < 0.01f, "its print is whole, and the floor under it has none");
     }
@@ -271,7 +358,7 @@ int main(void)
     {
         GLM_tdstFoot stFoot = { { 0, 0, 0 }, { 0, 1 }, 0.38f, 0.27f };
 
-        GLM_fn_vAddPrint(&stFoot, &GLM_gs_d_stPrintFace[0], 0, 1000);
+        GLM_fn_vAddPrint(&stFoot, &GLM_gs_d_stPrintFace[0], 0, 1000, 0);
     }
     GLM_gs_lNbPrintFaces = 0;       /* nobody walks here */
     memset(&stScene, 0, sizeof(stScene));
@@ -296,5 +383,7 @@ int main(void)
     fn_vCheck(fn_lNbPrints() == C_lMaxPrints, "the oldest ones go");
 
     fn_vCheckFeet();
+    fn_vCheckKinds();
+    fn_vCheckWet();
     return gs_lNbFailed != 0;
 }

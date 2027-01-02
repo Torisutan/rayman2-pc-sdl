@@ -1,10 +1,10 @@
 /*
  ----------------------------------------------------------------------------------------
   GLM_prints.c : the played actor's footprints in sand and mud (GliShared/src/texture/tex_look.c
-  names those textures).
+  names those textures), and the wet ones that a foot which was in the water leaves on other ground.
 
-  Once a level, the faces that show such a texture are gathered, and the water's. Each frame looks how
-  high Rayman's two feet are over them. A foot that comes down leaves a print: the ground's faces under
+  Once a level, its flat faces are gathered: soft ground, other ground and water. Each frame looks how
+  high the actor's two feet are over them. A foot that comes down leaves a print: the ground's faces under
   it, cut to the print's rectangle, so it follows the ground and ends where that ends. It fades with the
   game's clock, which stands still in a pause.
 
@@ -13,6 +13,8 @@
  */
 #include "GLM_priv.h"
 #include "SCT/SctScene.h"
+#include "GLI/GLI_skins.h"
+#include "GLI/GLI_skinfeet.h"
 
 #include <SDL3/SDL.h>
 #include <math.h>
@@ -26,6 +28,9 @@
 #define C_lMaxPolygon   8           /* a triangle cut by four sides has seven corners at most */
 #define C_xSandLife     30.0f       /* seconds until a print is gone */
 #define C_xMudLife      20.0f       /* mud closes earlier */
+#define C_xWetLife      9.0f        /* a wet one dries */
+#define C_xWetKept      0.87f       /* each leaves so much of its water on the foot */
+#define C_xWetLeast     0.15f       /* a foot with less leaves none */
 #define C_xWhole        0.6f        /* it is as deep as at first for this part of them */
 #define C_xDown         0.26f       /* a sole so near to the ground may stand on it: what is drawn is not quite what he walks on */
 #define C_xUp           0.30f       /* and one so high has left it: the next time down is a step */
@@ -34,11 +39,14 @@
 #define C_xSame         0.45f       /* a foot that turns on the spot leaves no second print so near to its last */
 #define C_xUpCosine     0.6f        /* steeper ground keeps none */
 #define C_xAround       1.45f       /* the rectangle, for the sole's half length and width: the rim is outside of it */
+#define C_xDeepest      30.0f       /* water farther over a place is another one's */
 #define C_xThick        0.35f       /* faces take part whose plane is so far over or under the sole */
 
 #define C_lKindSand     0
 #define C_lKindMud      1
 #define C_lKindWater    2
+#define C_lKindOther    3           /* takes no dent, but gets wet */
+#define C_lKindGrown    4           /* grass and moss hide what is under them */
 
 typedef struct GLM_tdstPrintFace_
 {
@@ -65,6 +73,7 @@ typedef struct GLM_tdstPrint_
     uint32_t      ulNbCorners;      /* 0: none here */
     uint32_t      ulDraw;           /* this frame's record of its sector, C_ulNoDraw: not in the scene */
     float         xStrength;
+    float         xWet;             /* how wet the foot was; 0: a dent */
 } GLM_tdstPrint;
 
 typedef struct GLM_tdstFoot_
@@ -72,6 +81,7 @@ typedef struct GLM_tdstFoot_
     float a3_xSole[3];              /* under its middle, at its lowest point */
     float a2_xToe[2];               /* its long axis on the ground plan, to the toe */
     float xLong, xWide;             /* half of its size */
+    long  bRaised;                  /* it does not stand, however low it is; Rayman's own feet go by their height */
 } GLM_tdstFoot;
 
 /* the push constants of GLM_Print.vert */
@@ -81,6 +91,7 @@ typedef struct GLM_tdstPrintPush_
     float    xStrength;
     float    xDark;
     float    xRim;
+    float    xWet;
 } GLM_tdstPrintPush;
 
 #define C_ulNoDraw  0xFFFFFFFFu
@@ -104,6 +115,7 @@ static struct
     long  bPrinted;
     float a2_xLast[2];
     float a2_xWas[2];               /* where it was in the frame before */
+    float xWet;                     /* 1: it is in the water */
 } GLM_gs_a2_stStep[2];
 static float              GLM_gs_a2_xActorWas[2];
 static unsigned long      GLM_gs_ulStepTime = 0;       /* the game's clock in that frame, 0: there was none */
@@ -148,8 +160,13 @@ static long GLM_fn_lKindOfPrints(const GLI_tdstSceneMaterial *_p_stMaterial)
     {
         return -1;
     }
+    if ( !(_p_stMaterial->ulFlags & GLI_C_ulSceneBlended) && p_stLook->lSurface != GLI_C_lSurfaceSand
+         && p_stLook->lSurface != GLI_C_lSurfaceMud && !M_bSurfaceIsWater(p_stLook->lSurface) && p_stLook->lSurface != GLI_C_lSurfaceFall )
+    {
+        return M_bSurfaceGrows(p_stLook->lSurface) ? C_lKindGrown : C_lKindOther;
+    }
     return p_stLook->lSurface == GLI_C_lSurfaceSand ? C_lKindSand : p_stLook->lSurface == GLI_C_lSurfaceMud ? C_lKindMud
-           : p_stLook->lSurface == GLI_C_lSurfaceWater ? C_lKindWater : -1;
+           : M_bSurfaceIsWater(p_stLook->lSurface) ? C_lKindWater : -1;
 }
 
 static GLM_tdstPrintFace *GLM_fn_p_stNewPrintFace(void)
@@ -292,7 +309,7 @@ static void GLM_fn_vGatherPrintFaces(void)
         }
     }
     GLM_fn_vMakeRows();
-    SDL_Log("GliModern: %ld faces of sand, mud and water for footprints", GLM_gs_lNbPrintFaces);
+    SDL_Log("GliModern: %ld faces of ground and water for footprints", GLM_gs_lNbPrintFaces);
 }
 
 /* the height of a face's plane over a place of the ground plan */
@@ -328,7 +345,34 @@ static long GLM_fn_bHeightAt(float *_p_xZ, const GLM_tdstPrintFace *_p_stFace, f
     return 1;
 }
 
-/* the soft ground under a sole, NULL: none, or under water; _p_xZ: its height */
+/* the surface of the water a place is in; 0: it is in none. A floor between the two: that water is upstairs */
+long GLM_fn_bIsInWater(float *_p_xSurface, const float *_a3_xAt)
+{
+    float xZ, xWater = 1e30f, xFloor = 1e30f;
+    long i;
+
+    for ( i = GLM_fn_lNextFace(0, _a3_xAt, 0.0f) ; i < GLM_gs_lNbPrintFaces ; i = GLM_fn_lNextFace(i + 1, _a3_xAt, 0.0f) )
+    {
+        const GLM_tdstPrintFace *p_stFace = &GLM_gs_d_stPrintFace[i];
+
+        if ( !GLM_fn_bHeightAt(&xZ, p_stFace, _a3_xAt[0], _a3_xAt[1]) )
+        {
+            continue;
+        }
+        if ( p_stFace->lKind == C_lKindWater )
+        {
+            xWater = xZ > _a3_xAt[2] ? SDL_min(xWater, xZ) : xWater;
+        }
+        else if ( xZ > _a3_xAt[2] + C_xUnder )
+        {
+            xFloor = SDL_min(xFloor, xZ);
+        }
+    }
+    *_p_xSurface = xWater;
+    return xWater < _a3_xAt[2] + C_xDeepest && xWater < xFloor;
+}
+
+/* the ground under a sole, NULL: none, or under water; _p_xZ: its height */
 static const GLM_tdstPrintFace *GLM_fn_p_stGroundUnder(float *_p_xZ, const float *_a3_xSole)
 {
     const GLM_tdstPrintFace *p_stGround = NULL;
@@ -425,12 +469,64 @@ static long GLM_fn_bMeasureFoot(GLM_tdstFoot *_p_stOut, const SCT_tdstSceneObjec
         /* along the shoe's own axes: seen from above a tilted one is shorter than the print it leaves */
         a2_xSize[k] = 0.5f * (a2_xOwnMax[k] - a2_xOwnMin[k]) * sqrtf(a3_xAxis[0] * a3_xAxis[0] + a3_xAxis[1] * a3_xAxis[1] + a3_xAxis[2] * a3_xAxis[2]);
     }
+    _p_stOut->bRaised = 0;
     _p_stOut->xLong = a2_xSize[0];
     _p_stOut->xWide = a2_xSize[1];
     _p_stOut->a3_xSole[0] = a16_xFoot[12] + a2_xMiddle[0] * xToeX - a2_xMiddle[1] * xToeY;
     _p_stOut->a3_xSole[1] = a16_xFoot[13] + a2_xMiddle[0] * xToeY + a2_xMiddle[1] * xToeX;
     _p_stOut->a3_xSole[2] = xLow;
     return _p_stOut->xLong > 1e-3f && _p_stOut->xWide > 1e-3f;
+}
+
+/* a direction of an object in the world */
+static void GLM_fn_vTurned(float *_a3_xOut, const float *_a16_xObject, const float *_a3_x)
+{
+    long k;
+
+    for ( k = 0 ; k < 3 ; k++ )
+    {
+        _a3_xOut[k] = _a16_xObject[k] * _a3_x[0] + _a16_xObject[4 + k] * _a3_x[1] + _a16_xObject[8 + k] * _a3_x[2];
+    }
+}
+
+/* the feet of a skin's body, if that is what the object is; 0: it is not, or has none */
+static long GLM_fn_bFeetOfBody(GLM_tdstFoot *_a2_stOut, const SCT_tdstSceneObject *_p_stObject, const float *_a16_xActor)
+{
+    const float *a16_xBody = _p_stObject->stMatrix.a16_xValue;
+    GLI_tdstBodyFoot a2_stFoot[2];
+    long i, k;
+
+    if ( !GLI_fn_bGetSkinFeet(_p_stObject->p_stGeo, a2_stFoot) )
+    {
+        return 0;
+    }
+    for ( i = 0 ; i < 2 ; i++ )
+    {
+        GLM_tdstFoot *p_stOut = &_a2_stOut[i];
+        float a3_xToe[3], xToeX, xToeY, xLength;
+
+        GLM_fn_vTurned(p_stOut->a3_xSole, a16_xBody, a2_stFoot[i].a3_xSole);
+        for ( k = 0 ; k < 3 ; k++ )
+        {
+            p_stOut->a3_xSole[k] += a16_xBody[12 + k];
+        }
+        /* some characters hardly lift theirs, and GLM_fn_vStep's heights are Rayman's */
+        p_stOut->bRaised = !a2_stFoot[i].bOnGround;
+        /* halfway to the front, as a shoe of his; the steeper the foot, the less it says */
+        GLM_fn_vTurned(a3_xToe, a16_xBody, a2_stFoot[i].a3_xToe);
+        xToeX = a3_xToe[0] - _a16_xActor[4];
+        xToeY = a3_xToe[1] - _a16_xActor[5];
+        xLength = sqrtf(xToeX * xToeX + xToeY * xToeY);
+        if ( !(xLength > 1e-4f) )
+        {
+            return 0;
+        }
+        p_stOut->a2_xToe[0] = xToeX / xLength;
+        p_stOut->a2_xToe[1] = xToeY / xLength;
+        p_stOut->xLong = a2_stFoot[i].xLong;
+        p_stOut->xWide = a2_stFoot[i].xWide;
+    }
+    return 1;
 }
 
 /* the actor's two feet, in no order; 0: it shows none, or one */
@@ -447,7 +543,15 @@ static long GLM_fn_bFindTwoFeet(GLM_tdstFoot *_a2_stOut, const SCT_tdstScene *_p
     {
         const SCT_tdstSceneObject *p_stObject = &_p_stScene->d_stObject[i];
 
-        if ( p_stObject->hOwner == _p_stScene->hMainActor && GLM_fn_bIsFoot(_p_stScene, p_stObject) )
+        if ( p_stObject->hOwner != _p_stScene->hMainActor )
+        {
+            continue;
+        }
+        if ( GLM_fn_bFeetOfBody(_a2_stOut, p_stObject, _p_stActor->a16_xValue) )
+        {
+            return 1;
+        }
+        if ( GLM_fn_bIsFoot(_p_stScene, p_stObject) )
         {
             lNb += GLM_fn_bMeasureFoot(&_a2_stOut[lNb], p_stObject, _p_stActor->a16_xValue);
         }
@@ -530,7 +634,8 @@ static uint32_t GLM_fn_ulCutFace(GLM_tdstPrintCorner *_a_stOut, uint32_t _ulRoom
     return ulNb;
 }
 
-static void GLM_fn_vAddPrint(const GLM_tdstFoot *_p_stFoot, const GLM_tdstPrintFace *_p_stGround, float _xZ, unsigned long _ulTime)
+/* _xWet: how wet the foot is that leaves it on ground that takes no dent */
+static void GLM_fn_vAddPrint(const GLM_tdstFoot *_p_stFoot, const GLM_tdstPrintFace *_p_stGround, float _xZ, unsigned long _ulTime, float _xWet)
 {
     GLM_tdstPrint *p_stPrint = &GLM_gs_a_stPrint[GLM_gs_lNextPrint];
     GLM_tdstPrintCorner a_stCorner[C_lMaxCorners];
@@ -541,6 +646,7 @@ static void GLM_fn_vAddPrint(const GLM_tdstFoot *_p_stFoot, const GLM_tdstPrintF
     p_stPrint->hSector = _p_stGround->hSector;
     p_stPrint->ulTime = _ulTime;
     p_stPrint->lKind = _p_stGround->lKind;
+    p_stPrint->xWet = _p_stGround->lKind == C_lKindOther ? _xWet : 0.0f;
     p_stPrint->ulNbCorners = 0;
     p_stPrint->ulDraw = C_ulNoDraw;
     for ( i = GLM_fn_lNextFace(0, _p_stFoot->a3_xSole, xReach) ; i < GLM_gs_lNbPrintFaces ; i = GLM_fn_lNextFace(i + 1, _p_stFoot->a3_xSole, xReach) )
@@ -579,19 +685,28 @@ static void GLM_fn_vStep(long _lFoot, const GLM_tdstFoot *_p_stFoot, unsigned lo
     const GLM_tdstPrintFace *p_stGround = GLM_fn_p_stGroundUnder(&xZ, _p_stFoot->a3_xSole);
     float xOver = p_stGround != NULL ? _p_stFoot->a3_xSole[2] - xZ : 1e30f;
     long bFar = !GLM_gs_a2_stStep[_lFoot].bPrinted || xX * xX + xY * xY > C_xSame * C_xSame;
+    float *p_xWet = &GLM_gs_a2_stStep[_lFoot].xWet, xSurface;
 
     if ( GLM_fn_bLogs() )
     {
         SDL_Log("PRINT %lu foot %ld at %.2f %.2f %.2f over %.3f size %.2f %.2f toe %.2f %.2f up %ld", _ulTime, _lFoot, _p_stFoot->a3_xSole[0], _p_stFoot->a3_xSole[1],
                 _p_stFoot->a3_xSole[2], xOver, _p_stFoot->xLong, _p_stFoot->xWide, _p_stFoot->a2_xToe[0], _p_stFoot->a2_xToe[1], GLM_gs_a2_stStep[_lFoot].bUp);
     }
-    if ( xOver > C_xUp )
+    if ( GLM_fn_bIsInWater(&xSurface, _p_stFoot->a3_xSole) )
+    {
+        *p_xWet = 1.0f;
+    }
+    if ( xOver > C_xUp || _p_stFoot->bRaised )
     {
         GLM_gs_a2_stStep[_lFoot].bUp = 1;
     }
     else if ( xOver < C_xDown && bStands && bFar && GLM_gs_a2_stStep[_lFoot].bUp )
     {
-        GLM_fn_vAddPrint(_p_stFoot, p_stGround, xZ, _ulTime);
+        if ( p_stGround->lKind != C_lKindGrown && (p_stGround->lKind != C_lKindOther || *p_xWet >= C_xWetLeast) )
+        {
+            GLM_fn_vAddPrint(_p_stFoot, p_stGround, xZ, _ulTime, *p_xWet);
+        }
+        *p_xWet *= C_xWetKept;
         if ( GLM_fn_bLogs() )
         {
             SDL_Log("STEP %lu foot %ld at %.2f %.2f over %.3f toe %.2f %.2f corners %u", _ulTime, _lFoot, _p_stFoot->a3_xSole[0], _p_stFoot->a3_xSole[1], xOver,
@@ -687,7 +802,7 @@ long GLM_fn_bStartPrints(const SCT_tdstScene *_p_stScene)
     for ( i = 0 ; i < C_lMaxPrints ; i++ )
     {
         GLM_tdstPrint *p_stPrint = &GLM_gs_a_stPrint[i];
-        float xLife = p_stPrint->lKind == C_lKindMud ? C_xMudLife : C_xSandLife;
+        float xLife = p_stPrint->lKind == C_lKindMud ? C_xMudLife : p_stPrint->lKind == C_lKindOther ? C_xWetLife : C_xSandLife;
         float xAge = (float)(_p_stScene->ulTime - p_stPrint->ulTime) * 0.001f / xLife;
 
         if ( p_stPrint->ulNbCorners == 0 )
@@ -700,7 +815,8 @@ long GLM_fn_bStartPrints(const SCT_tdstScene *_p_stScene)
             p_stPrint->ulNbCorners = 0;
             continue;
         }
-        p_stPrint->xStrength = SDL_min((1.0f - xAge) / (1.0f - C_xWhole), 1.0f);
+        /* water dries from the first moment on */
+        p_stPrint->xStrength = p_stPrint->lKind == C_lKindOther ? 1.0f - xAge : SDL_min((1.0f - xAge) / (1.0f - C_xWhole), 1.0f);
         p_stPrint->ulDraw = C_ulNoDraw;
         GLM_gs_a_lLive[GLM_gs_lNbLive++] = i;
     }
@@ -749,6 +865,7 @@ void GLM_fn_vRecordPrints(void)
         stPush.xStrength = p_stPrint->xStrength;
         stPush.xDark = p_stPrint->lKind == C_lKindMud ? 0.44f : 0.36f;
         stPush.xRim = p_stPrint->lKind == C_lKindMud ? 0.40f : 0.24f;
+        stPush.xWet = p_stPrint->xWet;
         GLM_fn_vSetConstants(&stPush, sizeof(stPush));
         GLM_fn_vDraw((uint32_t)(GLM_gs_a_lLive[i] * C_lMaxCorners), p_stPrint->ulNbCorners);
         p_stPrint->ulDraw = C_ulNoDraw;     /* chosen anew each frame, and by none without a scene */
@@ -804,7 +921,7 @@ static long GLM_fn_bMakePrintPipeline(long _lColorFormat, long _lDepthFormat, lo
     return GLM_gs_hPrintPipeline != NULL;
 }
 
-/* the level's soft ground and what draws the prints: at its load, or in the frame that finds the setting switched on; without it the scene is drawn without prints */
+/* the level's ground and what draws the prints: at its load, or in the frame that finds the setting switched on; without it the scene is drawn without prints */
 void GLM_fn_vMakePrints(long _lColorFormat, long _lDepthFormat, long _lSamples)
 {
     static long s_bFailed = 0;

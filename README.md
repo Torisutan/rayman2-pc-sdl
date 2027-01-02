@@ -50,6 +50,11 @@ You need your own copy of the game. This repository contains no game data and no
 - Reading the Dreamcast level files, released in v0.11.0
 - PlayStation 4 (OpenOrbis), by SoftwareRat: build it yourself, released in v0.11.0
 
+**New since v0.12.0** (in the next release):
+
+- New: every character leaves its own footprints
+- New: wet footprints
+
 **In progress:**
 
 - Windows (32- and 64-bit) and Linux: builds released; all play identically (2026-12-25)
@@ -282,7 +287,7 @@ Gamepad (Xbox layout, other pads by position):
 - **Graphics**: renderer (OpenGL, Vulkan; macOS: Metal), [HD textures](#external-files), anisotropy (texture filtering), render scale, anti-aliasing, grass and surface depth (with Modern graphics on)
 - **Skin select** (64-bit): the character, then its skin, on a screen of their own with the character beside the list: up and down, Enter to choose, Esc for a step back. Rayman has the original, smooth (rounder), dark and dark smooth, and the skin files in `Skins` beside ubi.ini (`tools/skin_pack.py` makes one from pictures, [skins from Rayman Arena and Rayman 3](#external-files) add characters and looks); Ly has her own moves and voice and needs no file
 - **Modern graphics** (a new renderer in the making: 64-bit, Vulkan or Metal): on or off, quality (low to ultra: the settings here and in Graphics at once), shadows, glow light, bloom, water (detail: off, low or medium; reflections), TAA (smooth edges from several pictures, while anti-aliasing is off)
-- Footprints (in sand and mud, with Modern graphics on), Rumble
+- Footprints (in sand and mud, and wet ones out of the water, with Modern graphics on), Rumble
 - [Dreamcast levels](#external-files), with saves of their own
 
 F2 or a click of the right stick during play shows the original look (Modern graphics, HD textures, anisotropy, render scale, anti-aliasing, skin, Smooth NPCs and 3D objects) and, pressed again, your own settings. They are kept meanwhile. Options, Control changes the key (Keyboard) and the gamepad's button (Gamepad buttons, Next), or turns the button off.
