@@ -5,7 +5,7 @@
   Description : What Ly does in each of Rayman's states (GLI/GLI_lymoves.c)
  =======================================================================================
  */
-#include "GLI/GLI_bodymoves.h"
+#include "GLI/GLI_actormoves.h"
 
 /* the bones, by the channel that Ly's animations move them with */
 enum
@@ -22,17 +22,6 @@ enum
     GLI_C_lLyEyesOpen, GLI_C_lLyEyesHalf, GLI_C_lLyEyesClosed, GLI_C_lNbLyForms
 };
 
-#define GLI_C_lMaxLyObjects     64
-
-/* a family that has her: which shape each object of its table is */
-typedef struct GLI_tdstLySource_
-{
-    const GLI_tdstLevelFile *p_stLevel;
-    uint32_t                ulFamily;
-    const GLI_tdstSkinForms *d_stForms;     /* the skin's */
-    unsigned char           a_a_ucForm[GLI_C_lMaxLyObjects][GLI_C_lNbLyForms];      /* GLI_C_ucNoForm: not one of these */
-} GLI_tdstLySource;
-
 /* her own moves, which come first */
 enum
 {
@@ -46,12 +35,9 @@ enum
 /* her bones, as a skin file has those of its body */
 extern const GLI_tdstSkinSkeleton GLI_stLySkeleton;
 
-/**********************************************************************************************/
-/* Name: GLI_fn_bMakeLyMoves */
-/* Goal: The skin's own moves, its bones and its states. _p_stLy: her family in a level where she */
-/*       walks; _p_stFloating: the one she floats in. 0: something is not there */
-/**********************************************************************************************/
-long GLI_fn_bMakeLyMoves(GLI_tdstSkinFile *_p_stFile, const GLI_tdstLySource *_p_stLy, const GLI_tdstLySource *_p_stFloating);
+/* the states of Rayman in which she does what is her own; in the others she follows him */
+#define GLI_C_lNbLyStates       64
+extern const GLI_tdstActorStates GLI_a_stLyStates[GLI_C_lNbLyStates];
 
-/* the objects of her parts in a pose: the channel is the bone */
-long GLI_fn_bIsLyPose(const GLI_tdstLevelPose *_p_stPose);
+/* for her GLI_tdstActor: first the level in which she walks, then the one she floats in */
+long GLI_fn_bAddLyMoves(GLI_tdstActorMaker *_p_stMaker, const GLI_tdstActorSource *_a_stSource);

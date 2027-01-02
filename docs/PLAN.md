@@ -539,6 +539,9 @@ stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `origin
   the walk, the run, the side steps, the slide and the pull-up of Globox. `tools/arena_borrow.py` carries those over: both models were made
   in the same stance, so each of his 23 bones turns as the one of Globox's 17 at that place, his feet go where Globox's go, and the knee,
   which Globox has not, follows.
+- **An actor of the levels as a character** (`GLI/GLI_actor.c`, `GLI/GLI_actormoves.c`): what Ly is made with. She is a table
+  (`GLI_tdstActor`): the levels, how its family is known, its parts and bones, its size, its sounds, its own moves and the states of
+  Rayman it has them in. Another actor is another table and, where its own animations do not fit as they are, a function for its moves.
 - **Ly** (`GLI/GLI_ly.c`) is the same thing in memory as a file with a body: bones, moves, states that follow Rayman, sounds, a texture. The one
   difference is where it comes from: the game's own levels, so nothing is added to the game and nothing is asked of the player.
   `GLI/GLI_levelfile.c` reads the fix and the levels `Ly_10` and `Rhop_10` beside the level that is loaded (about 0.1 s): their blocks

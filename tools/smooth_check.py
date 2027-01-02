@@ -94,7 +94,7 @@ def main():
     check = build("check", ["GLI_smooth.c", "GLI_ball.c", "GLI_skinfile.c", "GLI_skinbody.c", "GLI_skins.c", "GLI_raymoves.c", "GLI_bodymoves.c", "GLI_levelfile.c"], ["-D__cdecl=", "-DRAYMAN2_DREAMCAST_LEVELS"], sdl)
     worn = build("worn", [], ["-I" + os.path.join(ROOT, "GliShared", "include"), "-include",
                               os.path.join(EXE_DIR, "include", "Linux_Precomp.h"), "-fcommon", "-DLINUX", "-DWIDE_POINTERS"], sdl)
-    poses = build("poses", ["GLI_levelfile.c", "GLI_bodymoves.c", "GLI_raymoves.c", "GLI_lymoves.c", "GLI_ly.c", "GLI_skinfile.c", "GLI_smooth.c"], ["-D__cdecl="], sdl)
+    poses = build("poses", ["GLI_levelfile.c", "GLI_bodymoves.c", "GLI_raymoves.c", "GLI_actor.c", "GLI_actormoves.c", "GLI_lymoves.c", "GLI_ly.c", "GLI_skinfile.c", "GLI_smooth.c"], ["-D__cdecl="], sdl)
     world = [os.path.join(sys.argv[1], "Data", "World", name) for name in ("Levels", "Sound")] if len(sys.argv) > 1 else []
     shutil.rmtree(os.path.join(OUT, "Skins"), ignore_errors=True)   # the program looks beside itself, too
     failed = subprocess.run([worn]).returncode
