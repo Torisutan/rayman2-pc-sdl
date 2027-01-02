@@ -14,7 +14,7 @@ layout(location = 1) in vec4 a_Normal;      /* the bed's; w: its radius, 1: C_xL
 layout(location = 2) in vec4 a_Color;       /* a: how flat it is pressed, 1: not */
 layout(location = 3) in uint a_Seed;
 layout(location = 4) in vec4 a_Light;       /* the bed's stored light */
-layout(push_constant) uniform GLM_tdstPebblePush { uint ulDraw; uint ulShape; } w;
+layout(push_constant) uniform GLM_tdstPebblePush { uint ulDraw; uint ulShape; float xGrown; } w;  /* the last one: GLM_pebbles.c's C_xGrown in a sea */
 layout(location = 0) out vec3 v_Normal;     /* in the world */
 layout(location = 1) out vec3 v_Own;        /* the place on the stone, 1: its radius */
 layout(location = 2) out vec3 v_Color;
@@ -46,11 +46,11 @@ void main()
     GLM_tdstDraw d = f.a_stDraw[w.ulDraw];
     vec3  stUp = normalize(a_Normal.xyz);
     uint  ulAround = a3_ulAround[w.ulShape], ulCorner = uint(gl_VertexIndex);
-    float xDistance = length(GLM_fn_vToCamera(d, vec4(a_Position.xyz, 1.0)));
+    float xDistance = length(GLM_fn_vToCamera(d, vec4(a_Position.xyz, 1.0))) / w.xGrown;
 
     /* what is left at this distance (GLM_pebbles.c GLM_fn_xPebblesAt): a stone sinks into the bed before it goes */
     float xNear = clamp((C_xFar - xDistance) / (C_xFar - C_xNear), 0.0, 1.0);
-    float xRadius = a_Normal.w * C_xLargest * smoothstep(0.0, 1.0, clamp((1.1 * xNear * xNear - a_Position.w) * 10.0, 0.0, 1.0));
+    float xRadius = a_Normal.w * C_xLargest * w.xGrown * smoothstep(0.0, 1.0, clamp((1.1 * xNear * xNear - a_Position.w) * 10.0, 0.0, 1.0));
 
     /* on a ball */
     vec3 stBall = vec3(0.0, 0.0, 1.0);

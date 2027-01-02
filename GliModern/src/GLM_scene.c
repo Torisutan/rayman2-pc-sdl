@@ -2426,6 +2426,7 @@ static void GLM_fn_vRecordOutputPass(const GLM_tdstHandOver *_p_stFrame)
     GLM_tdstRendering stRendering;
     long bBloom = GLM_fn_bIsBloomWanted(_p_stFrame);
     long bEnlarge = GLM_fn_bIsEnlargeWanted(_p_stFrame);
+    float xTurn, xUnder = GLM_fn_xUnder(&xTurn);
 
     GLM_fn_vUseImage(GLM_fn_lGetPicture(), 0, 0, 0);
     if ( bEnlarge )
@@ -2443,10 +2444,9 @@ static void GLM_fn_vRecordOutputPass(const GLM_tdstHandOver *_p_stFrame)
         GLM_fn_vDrawOverThird(GLM_C_lTargetShow, GLM_C_lImageScene, GLM_C_lImageMotion, GLM_C_lImageLast, _p_stFrame->stExtent,
                               (float)GLM_fn_lShowsMotion(), 0.0f);
     }
-    else if ( !GLM_fn_bShowsMap() && (bBloom || GLM_fn_bTones()) )
+    else if ( !GLM_fn_bShowsMap() && (bBloom || GLM_fn_bTones() || xUnder > 0.0f) )
     {
-        GLM_fn_vDrawOver(GLM_C_lTargetTone, GLM_fn_lGetPicture(), bBloom ? GLM_C_lImageBloom : -1,
-                         _p_stFrame->stExtent, bBloom ? GLM_C_xBloom : 0.0f, GLM_fn_bTones() ? 1.0f : 0.0f);
+        GLM_fn_vDrawTone(_p_stFrame, GLM_fn_lGetPicture(), bBloom, xUnder, xTurn);
     }
     else
     {
@@ -2523,6 +2523,24 @@ long GLM_fn_bMakeScene(const GLM_tdstHandOver *_p_stFrame)
     return 1;
 }
 
+/* where the camera is: the scene has the way into its space only */
+static void GLM_fn_vCameraInWorld(float *_a3_xOut, const SCT_tdstScene *_p_stScene)
+{
+    static const MTH3D_tdstVector s_a_stAxis[4] = { { 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, { 0.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, 0.0f } };
+    MTH3D_tdstVector a_stSeen[4];
+    long i;
+
+    for ( i = 0 ; i < 4 ; i++ )
+    {
+        POS_fn_vMulMatrixVertex(&a_stSeen[i], (POS_tdstCompletePosition *)&_p_stScene->stCamera, (MTH3D_tdstVector *)&s_a_stAxis[i]);
+    }
+    for ( i = 0 ; i < 3 ; i++ )
+    {
+        _a3_xOut[i] = -((a_stSeen[i].xX - a_stSeen[3].xX) * a_stSeen[3].xX + (a_stSeen[i].xY - a_stSeen[3].xY) * a_stSeen[3].xY
+                        + (a_stSeen[i].xZ - a_stSeen[3].xZ) * a_stSeen[3].xZ);
+    }
+}
+
 long GLM_fn_bDrawScene(const GLM_tdstHandOver *_p_stFrame, struct GLD_tdstViewportAttributes_ *_p_stVpt)
 {
     const SCT_tdstScene *p_stScene = SCT_fn_p_stGetScene();
@@ -2547,13 +2565,16 @@ long GLM_fn_bDrawScene(const GLM_tdstHandOver *_p_stFrame, struct GLD_tdstViewpo
     {
         static const MTH3D_tdstVector s_stUp = { 0.0f, 0.0f, 1.0f }, s_stZero = { 0.0f, 0.0f, 0.0f };
         MTH3D_tdstVector stTop, stOrigin;
+        float a3_xCamera[3];
 
+        GLM_fn_vCameraInWorld(a3_xCamera, p_stScene);
         POS_fn_vMulMatrixVertex(&stTop, (POS_tdstCompletePosition *)&p_stScene->stCamera, (MTH3D_tdstVector *)&s_stUp);
         POS_fn_vMulMatrixVertex(&stOrigin, (POS_tdstCompletePosition *)&p_stScene->stCamera, (MTH3D_tdstVector *)&s_stZero);
         stView.a4_xUp[0] = stTop.xX - stOrigin.xX;
         stView.a4_xUp[1] = stTop.xY - stOrigin.xY;
         stView.a4_xUp[2] = stTop.xZ - stOrigin.xZ;
         stView.a4_xUp[3] = -(stView.a4_xUp[0] * stOrigin.xX + stView.a4_xUp[1] * stOrigin.xY + stView.a4_xUp[2] * stOrigin.xZ);
+        GLM_fn_vSinkCamera(p_stScene, a3_xCamera);
         GLM_fn_vPlaceWater(stView.a4_xEast, &xNorth, &stView.a4_xWaveAmplitude[3], p_stScene, stView.a4_xUp);
     }
     stView.a4_xTarget[0] = _p_stFrame->stViewport.xWidth / _p_stFrame->xScreenWidth;

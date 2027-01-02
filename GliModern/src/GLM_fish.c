@@ -15,14 +15,19 @@
 #include <math.h>
 #include <string.h>
 
-#define C_lMaxPools     768
+#define C_lMaxPools     1536
 #define C_lMaxLinks     6           /* of a pool, to others that it overlaps */
-#define C_lMaxSchools   96
+#define C_lMaxSchools   384
 #define C_lMaxPerSchool 14
-#define C_lFewest       8
+#define C_xAlone        0.22f       /* the share of the fish that swim by themselves, */
+#define C_xFew          0.22f       /* and of two or three together; the others are more */
+#define C_lMany         4
 #define C_xApart        1.0f        /* pools' middles, as a part of the larger one's radius */
 #define C_xOverlap      0.85f       /* they are closer than this part of their radii together: there is a way from one to the other */
-#define C_xBetween      7.5f        /* units between two schools' first pools */
+#define C_xStorey       5.0f        /* with so much room over each other there are schools at more than one height, */
+#define C_lMaxStoreys   3           /* at so many at most */
+#define C_xLayer        0.5f        /* how high a school is, */
+#define C_xLayerOfRoom  0.10f       /* and this part of the pool's room more */
 #define C_xSeen         38.0f       /* none is drawn from here on; shaders/GLM_Fish.vert makes them small before */
 #define C_xAwake        60.0f       /* nor do they swim from here on */
 #define C_xLongestStep  0.1f        /* seconds: after a longer one they go on from where they were */
@@ -34,7 +39,8 @@
 #define C_xSpread       1.5f        /* how wide a school is at most, a radius */
 #define C_xPrivate      0.45f       /* fish closer together than this go apart */
 #define C_ulVertices    639u        /* shaders/GLM_Fish.vert */
-#define C_lNbKinds      3
+#define C_lNbKinds      3           /* of a river; then as many of a sea */
+#define C_xSeaFish      1.5f        /* those are so much larger */
 #define C_xTwoPi        6.28318531f
 
 typedef struct GLM_tdstFishPool_
@@ -62,7 +68,8 @@ typedef struct GLM_tdstFish_
 typedef struct GLM_tdstSchool_
 {
     GLM_tdstFish a_stFish[C_lMaxPerSchool];
-    long         lNbFish, lKind;
+    long         lNbFish, lKind, lStorey;
+    float        xLevel;            /* its height in a pool, 0: the lowest, 1: the highest */
     long         lFrom, lTo;        /* pools; the same one: it rests there */
     float        xWay;              /* 0: at the first, 1: at the other */
     float        xRest, xAlarm;     /* seconds */
@@ -80,7 +87,8 @@ typedef struct GLM_tdstFishPush_
     float    xBeat;             /* how wide the tail beats */
     float    xShade;
     float    xBed;              /* the height of the bed under it */
-    float    a3_xUnused[3];
+    float    xTop;              /* of the water there */
+    float    a2_xUnused[2];
 } GLM_tdstFishPush;
 
 typedef struct GLM_tdstFishDraw_
@@ -160,18 +168,44 @@ static void GLM_fn_vLinkPools(void)
     }
 }
 
-static void GLM_fn_vMakeSchool(GLM_tdstSchool *_p_stSchool, long _lPool)
+/* some swim alone */
+static long GLM_fn_lHowMany(uint32_t *_p_ulState)
+{
+    float xKind = GLM_fn_xFishRandom(_p_ulState), xNb = GLM_fn_xFishRandom(_p_ulState);
+
+    if ( xKind < C_xAlone )
+    {
+        return 1;
+    }
+    return xKind < C_xAlone + C_xFew ? 2 + (xNb < 0.5f) : SDL_min(C_lMany + (long)(xNb * (C_lMaxPerSchool - C_lMany + 1)), C_lMaxPerSchool);
+}
+
+/* the layer of a pool that a school is in now: in deep water it goes up and down a little */
+static void GLM_fn_vLayerOf(float *_p_xLow, float *_p_xHigh, const GLM_tdstSchool *_p_stSchool, const GLM_tdstPool *_p_stPool)
+{
+    float xRoom = _p_stPool->xHigh - _p_stPool->xLow, xLayer = SDL_min(xRoom, C_xLayer + C_xLayerOfRoom * xRoom);
+    float xLevel = SDL_clamp(_p_stSchool->xLevel + 0.08f * sinf(0.11f * _p_stSchool->xClock), 0.0f, 1.0f);
+
+    *_p_xLow = _p_stPool->xLow + xLevel * (xRoom - xLayer);
+    *_p_xHigh = *_p_xLow + xLayer;
+}
+
+static void GLM_fn_vMakeSchool(GLM_tdstSchool *_p_stSchool, long _lPool, long _lStorey)
 {
     const GLM_tdstPool *p_stPool = &GLM_gs_a_stPool[_lPool].stPool;
     uint32_t ulState = (uint32_t)(int32_t)floorf(p_stPool->a2_xMiddle[0] * 16.0f) * 31u + (uint32_t)(int32_t)floorf(p_stPool->a2_xMiddle[1] * 16.0f);
-    float xSize;
+    float xSize, xLow, xHigh;
     long i;
 
+    ulState += (uint32_t)_lStorey * 7919u;
     memset(_p_stSchool, 0, sizeof(*_p_stSchool));
     _p_stSchool->lFrom = _p_stSchool->lTo = _lPool;
-    _p_stSchool->lNbFish = C_lFewest + SDL_min((long)(GLM_fn_xFishRandom(&ulState) * (C_lMaxPerSchool - C_lFewest + 1)), C_lMaxPerSchool - C_lFewest);
+    _p_stSchool->lNbFish = GLM_fn_lHowMany(&ulState);
+    _p_stSchool->lStorey = _lStorey;
+    _p_stSchool->xLevel = GLM_fn_xFishRandom(&ulState);
+    GLM_fn_vLayerOf(&xLow, &xHigh, _p_stSchool, p_stPool);
     _p_stSchool->xRest = 3.0f * GLM_fn_xFishRandom(&ulState);
-    xSize = 0.50f + 0.20f * GLM_fn_xFishRandom(&ulState);
+    xSize = (0.50f + 0.20f * GLM_fn_xFishRandom(&ulState)) * (_p_stSchool->lNbFish < C_lMany ? 1.25f : 1.0f) * (p_stPool->bSea ? C_xSeaFish : 1.0f);
     for ( i = 0 ; i < _p_stSchool->lNbFish ; i++ )
     {
         GLM_tdstFish *p_stFish = &_p_stSchool->a_stFish[i];
@@ -187,7 +221,7 @@ static void GLM_fn_vMakeSchool(GLM_tdstSchool *_p_stSchool, long _lPool)
         p_stFish->lPool = _lPool;
         p_stFish->a3_xAt[0] = p_stPool->a2_xMiddle[0] + 0.8f * p_stPool->xRadius * p_stFish->a2_xOwn[0];
         p_stFish->a3_xAt[1] = p_stPool->a2_xMiddle[1] + 0.8f * p_stPool->xRadius * p_stFish->a2_xOwn[1];
-        p_stFish->a3_xAt[2] = p_stPool->xLow + p_stFish->xHigh * (p_stPool->xHigh - p_stPool->xLow);
+        p_stFish->a3_xAt[2] = xLow + p_stFish->xHigh * (xHigh - xLow);
     }
     _p_stSchool->ulState = ulState;
 }
@@ -203,10 +237,40 @@ static int SDLCALL GLM_fn_iComparePools(const void *_p_vA, const void *_p_vB)
     return 0;
 }
 
+/* schools at one more height, in the pools that have the room for it */
+static void GLM_fn_vPlaceStorey(long _lStorey)
+{
+    long i, j;
+
+    for ( i = 0 ; i < GLM_gs_lNbPools && GLM_gs_lNbSchools < C_lMaxSchools ; i++ )
+    {
+        const GLM_tdstPool *p_stPool = &GLM_gs_a_stPool[i].stPool;
+
+        if ( p_stPool->xHigh - p_stPool->xLow < C_xStorey * (float)_lStorey )
+        {
+            continue;
+        }
+        for ( j = 0 ; j < GLM_gs_lNbSchools ; j++ )
+        {
+            const GLM_tdstSchool *p_stOther = &GLM_gs_a_stSchool[j];
+
+            if ( p_stOther->lStorey == _lStorey && GLM_fn_xFlatDistance(GLM_gs_a_stPool[p_stOther->lFrom].stPool.a2_xMiddle, p_stPool->a2_xMiddle) < p_stPool->xBetween )
+            {
+                break;
+            }
+        }
+        if ( j == GLM_gs_lNbSchools )
+        {
+            GLM_fn_vMakeSchool(&GLM_gs_a_stSchool[j], i, _lStorey);
+            GLM_gs_a_stSchool[GLM_gs_lNbSchools++].lKind = j % C_lNbKinds + (p_stPool->bSea ? C_lNbKinds : 0);
+        }
+    }
+}
+
 /* the level's fish, from all the places with room for some; _d_stPool is sorted by this */
 void GLM_fn_vPlaceFish(GLM_tdstPool *_d_stPool, long _lNb)
 {
-    long i, j;
+    long i, j, lStorey;
 
     GLM_fn_vForgetFish();
     SDL_qsort(_d_stPool, (size_t)_lNb, sizeof(_d_stPool[0]), GLM_fn_iComparePools);
@@ -228,20 +292,9 @@ void GLM_fn_vPlaceFish(GLM_tdstPool *_d_stPool, long _lNb)
         }
     }
     GLM_fn_vLinkPools();
-    for ( i = 0 ; i < GLM_gs_lNbPools && GLM_gs_lNbSchools < C_lMaxSchools ; i++ )
+    for ( lStorey = 0 ; lStorey < C_lMaxStoreys ; lStorey++ )
     {
-        for ( j = 0 ; j < GLM_gs_lNbSchools ; j++ )
-        {
-            if ( GLM_fn_xFlatDistance(GLM_gs_a_stPool[GLM_gs_a_stSchool[j].lFrom].stPool.a2_xMiddle, GLM_gs_a_stPool[i].stPool.a2_xMiddle) < C_xBetween )
-            {
-                break;
-            }
-        }
-        if ( j == GLM_gs_lNbSchools )
-        {
-            GLM_fn_vMakeSchool(&GLM_gs_a_stSchool[j], i);
-            GLM_gs_a_stSchool[GLM_gs_lNbSchools++].lKind = j % C_lNbKinds;
-        }
+        GLM_fn_vPlaceStorey(lStorey);
     }
     SDL_Log("GliModern: %ld schools of fish, %ld pools", GLM_gs_lNbSchools, GLM_gs_lNbPools);
 }
@@ -379,8 +432,13 @@ static void GLM_fn_vWishSpeed(float *_a3_xOut, const GLM_tdstSchool *_p_stSchool
     float xMost = _p_stSchool->xAlarm > 0.0f ? C_xFleeSpeed : C_xCalmSpeed * (1.5f + 0.5f * sinf(1.3f * _p_stSchool->xClock + 2.1f * (float)_lFish));
     /* its place in the school goes round slowly */
     float xTurn = 0.22f * _p_stSchool->xClock + 0.6f * sinf(0.5f * _p_stSchool->xClock + 1.7f * (float)_lFish), xCos = cosf(xTurn), xSin = sinf(xTurn), xLong;
-    float a3_xTo[3], xLow = p_stFrom->xLow + xWay * (p_stTo->xLow - p_stFrom->xLow), xHigh = p_stFrom->xHigh + xWay * (p_stTo->xHigh - p_stFrom->xHigh);
+    float a3_xTo[3], xLow, xHigh, xNextLow, xNextHigh;
     long i, k;
+
+    GLM_fn_vLayerOf(&xLow, &xHigh, _p_stSchool, p_stFrom);
+    GLM_fn_vLayerOf(&xNextLow, &xNextHigh, _p_stSchool, p_stTo);
+    xLow += xWay * (xNextLow - xLow);
+    xHigh += xWay * (xNextHigh - xHigh);
 
     a3_xTo[0] = xSpread * (xCos * p_stFish->a2_xOwn[0] - xSin * p_stFish->a2_xOwn[1]);
     a3_xTo[1] = xSpread * (xSin * p_stFish->a2_xOwn[0] + xCos * p_stFish->a2_xOwn[1]);
@@ -617,6 +675,7 @@ void GLM_fn_vRecordFish(void)
             stPush.xBeat = SDL_min(0.06f + 0.05f * sqrtf(v[0] * v[0] + v[1] * v[1]), 0.15f);
             stPush.xShade = p_stFish->xShade;
             stPush.xBed = GLM_gs_a_stPool[p_stFish->lPool].stPool.xBed;
+            stPush.xTop = GLM_gs_a_stPool[p_stFish->lPool].stPool.xTop;
             GLM_fn_vSetConstants(&stPush, sizeof(stPush));
             GLM_fn_vDraw(0, C_ulVertices);
         }

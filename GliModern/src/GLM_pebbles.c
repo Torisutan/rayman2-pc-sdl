@@ -24,21 +24,28 @@
 #define C_xDensity      6.0f        /* stones a square unit before any is left out */
 #define C_lMaxPebbles   400000      /* 13 MB */
 #define C_lMaxPerFace   60000
+#define C_xMostOnSea    80000.0f    /* a sea's bed can be as large as the level's sky: so many places for a stone on all of it */
 #define C_lUploadPebbles 32768      /* sent at once: 1 MB */
 #define C_lMaxPoints    2500        /* SCT_fn_bGetSceneStartColors */
 #define C_xUpCosine     0.6f        /* stones roll off a steeper bed */
+#define C_xRockCosine   0.02f       /* a wall is over nothing */
 #define C_xFlatWater    0.8f        /* a fall is no water to lie under */
 #define C_xDeepest      8.0f        /* water farther over the bed is another one's */
+#define C_xDeepestSea   60.0f       /* but not over a sea's */
 #define C_xShallowest   0.08f
+#define C_xShallowestSea 1.0f       /* less is a sea far away, which is only to look at */
 #define C_xBank         4.0f        /* from here on the bank no longer counts */
 #define C_xShallow      1.2f        /* nor does the depth */
 #define C_xMiddle       0.16f       /* the share of the stones far from any bank */
+#define C_xMiddleOfSea  0.35f
 #define C_xPiece        0.25f       /* a bed's border is looked at every so far */
+#define C_xSeaPiece     2.0f
 #define C_xBeyond       0.10f       /* so far over it */
 #define C_xSameBed      0.5f        /* the bed goes on there if it is no higher or lower than this */
 #define C_xPatch        0.45f       /* turns a unit: how large the patches are */
 #define C_xSmallest     0.045f      /* a stone's radius */
 #define C_xLargest      0.34f       /* shaders/GLM_Pebble.vert has it too */
+#define C_xGrown        4.0f        /* a sea is deep, and its stones are seen from far over them: as much larger, farther apart and seen from as much farther */
 #define C_xOfAway       0.4f        /* nor is it larger than this part of the way to the bank, which would cut it off (shaders/GLM_Pebble.vert, its depth), */
 #define C_xAtBank       0.06f       /* and this */
 #define C_xOfDepth      0.45f       /* it is at most this part of the water's depth; */
@@ -55,9 +62,15 @@
 #define C_xPoolBank     0.50f       /* they stay so far from the bank, */
 #define C_xPoolUnder    0.22f       /* under the water */
 #define C_xPoolOver     0.16f       /* and over the bed, */
-#define C_xPoolHigh     0.5f        /* in so high a layer over that: GLM_Fish.vert gives them the bed's depth */
+#define C_xPoolHigh     0.5f        /* with so much room over that at least, where the water has it */
+#define C_xPoolRoof     0.4f        /* and under what juts out over the bed */
 #define C_xPoolSmallest 0.55f       /* a pool's radius */
 #define C_xPoolWidest   2.5f
+#define C_xBetween      7.5f        /* units between two schools' first pools */
+#define C_xSeaStep      5.0f        /* the same in a sea */
+#define C_xSeaWidest    3.5f
+#define C_xSeaBetween   10.5f
+#define C_xMostSeaPools 1500.0f     /* in a larger sea they are farther apart */
 
 /* a stone's shapes: the large close ones', the other near ones' and the far ones'; shaders/GLM_Pebble.vert */
 #define C_lShapeRound   0
@@ -97,6 +110,7 @@ typedef struct GLM_tdstBedFace_
     float a3_xNormal[3];            /* up */
     float a2_xMin[2], a2_xMax[2];
     long  lSector;
+    long  bSea;
 } GLM_tdstBedFace;
 
 typedef struct GLM_tdstBedFaces_
@@ -125,7 +139,7 @@ typedef struct GLM_tdstNewPebble_
 {
     GLM_tdstPebble stPebble;
     float          xRadius;
-    long           lSector, lX, lY;
+    long           lSector, bSea, lX, lY;
 } GLM_tdstNewPebble;
 
 typedef struct GLM_tdstPebbleCell_
@@ -135,6 +149,7 @@ typedef struct GLM_tdstPebbleCell_
     uint32_t    ulNbLarge;          /* the first ones, of C_xRoundRadius or more */
     float       a3_xCenter[3];
     float       xRadius;
+    float       xGrown;             /* C_xGrown in a sea, 1 elsewhere: its stones and the distances they are seen from */
 } GLM_tdstPebbleCell;
 
 typedef struct GLM_tdstPebbleDraw_
@@ -142,6 +157,7 @@ typedef struct GLM_tdstPebbleDraw_
     uint32_t ulFirst, ulNb;
     uint32_t ulDraw;
     long     lShape;
+    float    xGrown;
 } GLM_tdstPebbleDraw;
 
 /* the push constants of GLM_Pebble.vert */
@@ -149,9 +165,10 @@ typedef struct GLM_tdstPebblePush_
 {
     uint32_t ulDraw;
     uint32_t ulShape;
+    float    xGrown;
 } GLM_tdstPebblePush;
 
-static GLM_tdstBedFaces   GLM_gs_stBeds, GLM_gs_stWaters;      /* while the stones are made */
+static GLM_tdstBedFaces   GLM_gs_stBeds, GLM_gs_stWaters, GLM_gs_stRocks;      /* the last: all else that is solid; while the stones are made */
 static GLM_tdstBedPoint  *GLM_gs_d_stBorder = NULL;
 static long               GLM_gs_lNbBorder, GLM_gs_lMaxBorder;
 static GLM_tdstNewPebble *GLM_gs_d_stNewPebble = NULL;
@@ -168,7 +185,7 @@ static size_t             GLM_gs_ulPebbleIndices = 0;          /* where in it th
 static GLM_tdxHandleToPipeline GLM_gs_hPebblePipeline = NULL;
 static long               GLM_gs_lPebbleSamples;
 
-/* from Water detail's high on; R2_PEBBLES=0 or 1 in the environment goes first */
+/* R2_PEBBLES=0 or 1 in the environment goes first */
 static long GLM_fn_bPebbles(void)
 {
     static long s_lAsked = -2;      /* -1: nothing in the environment */
@@ -179,7 +196,7 @@ static long GLM_fn_bPebbles(void)
 
         s_lAsked = szValue != NULL && (szValue[0] == '0' || szValue[0] == '1') ? szValue[0] - '0' : -1;
     }
-    return s_lAsked >= 0 ? s_lAsked : GLD_PC_lGetQuality(GLD_PC_C_lQualityWater) >= 3;
+    return s_lAsked >= 0 ? s_lAsked : GLD_PC_lGetQuality(GLD_PC_C_lQualityPebbles) != 0;
 }
 
 /* room for one more in a list, twice as much when it is full; 0: there is none */
@@ -260,12 +277,13 @@ static void GLM_fn_vGatherBedElement(const SCT_tdstScene *_p_stLevel, const SCT_
     static ISI_tdstColor s_a_stColor[C_lMaxPoints];
     const GEO_tdstElementIndexedTriangles *p_stTriangles = (const GEO_tdstElementIndexedTriangles *)_p_stObject->p_stGeo->d_stListOfElements[_p_stElement->wIndex];
     const GLI_tdstTextureLook *p_stLook = _p_stElement->stMaterial.p_stTexture != NULL ? M_p_stLookOfTexture(_p_stElement->stMaterial.p_stTexture) : NULL;
-    long bBed = p_stLook != NULL && p_stLook->lSurface == GLI_C_lSurfaceBed, lFace, i;
-    GLM_tdstBedFaces *p_stList = bBed ? &GLM_gs_stBeds : &GLM_gs_stWaters;
+    long bSea = p_stLook != NULL && p_stLook->bSeaBed, bBed = bSea || (p_stLook != NULL && p_stLook->lSurface == GLI_C_lSurfaceBed), lFace, i;
+    long bWater = p_stLook != NULL && p_stLook->lSurface == GLI_C_lSurfaceWater;
+    GLM_tdstBedFaces *p_stList = bBed ? &GLM_gs_stBeds : bWater ? &GLM_gs_stWaters : &GLM_gs_stRocks;
     GEO_tdstColor stAmbient, stMul, stAdd;
 
     (void)_p_stLevel;
-    if ( p_stLook == NULL || (!bBed && p_stLook->lSurface != GLI_C_lSurfaceWater) )
+    if ( p_stLook == NULL || (!bBed && !bWater && (_p_stElement->stMaterial.ulFlags & GLI_C_ulSceneBlended)) )
     {
         return;
     }
@@ -300,7 +318,8 @@ static void GLM_fn_vGatherBedElement(const SCT_tdstScene *_p_stLevel, const SCT_
         }
         memcpy(p_stFace->a3_xMean, p_stLook->a3_xMean, sizeof(p_stFace->a3_xMean));
         p_stFace->lSector = _p_stObject->lSector;
-        GLM_fn_vKeepBedFace(p_stList, bBed ? C_xUpCosine : C_xFlatWater);
+        p_stFace->bSea = bSea;
+        GLM_fn_vKeepBedFace(p_stList, bBed ? C_xUpCosine : bWater ? C_xFlatWater : C_xRockCosine);
     }
 }
 
@@ -357,7 +376,7 @@ static long GLM_fn_bHeightOfBed(float *_p_xZ, const GLM_tdstBedFace *_p_stFace, 
 }
 
 /* how deep the water over a place of the bed is, 0: there is none */
-static float GLM_fn_xDepthOver(const float *_a3_xAt)
+static float GLM_fn_xDepthOver(const float *_a3_xAt, float _xDeepest)
 {
     float xDepth = 0.0f, xZ;
     long i;
@@ -367,13 +386,49 @@ static float GLM_fn_xDepthOver(const float *_a3_xAt)
         if ( GLM_fn_bHeightOfBed(&xZ, &GLM_gs_stWaters.d_stFace[i], _a3_xAt[0], _a3_xAt[1]) )
         {
             xZ -= _a3_xAt[2];
-            if ( xZ > 0.0f && xZ < C_xDeepest && (xDepth == 0.0f || xZ < xDepth) )
+            if ( xZ > 0.0f && xZ < _xDeepest && (xDepth == 0.0f || xZ < xDepth) )
             {
                 xDepth = xZ;
             }
         }
     }
     return xDepth;
+}
+
+static float GLM_fn_xDeepestOver(const GLM_tdstBedFace *_p_stBed)
+{
+    return _p_stBed->bSea ? C_xDeepestSea : C_xDeepest;
+}
+
+/* how high the lowest solid thing over a place is */
+static float GLM_fn_xRoofOver(float _xX, float _xY, float _xFrom)
+{
+    float xRoof = 1e9f, xZ;
+    long i;
+
+    for ( i = 0 ; i < GLM_gs_stRocks.lNb ; i++ )
+    {
+        if ( GLM_fn_bHeightOfBed(&xZ, &GLM_gs_stRocks.d_stFace[i], _xX, _xY) && xZ > _xFrom )
+        {
+            xRoof = SDL_min(xRoof, xZ);
+        }
+    }
+    return xRoof;
+}
+
+/* on the ground plan */
+static float GLM_fn_xAreaOfSea(void)
+{
+    float xArea = 0.0f;
+    long i;
+
+    for ( i = 0 ; i < GLM_gs_stBeds.lNb ; i++ )
+    {
+        const float (*a)[3] = (const float (*)[3])GLM_gs_stBeds.d_stFace[i].a3_a3_xCorner;
+
+        xArea += GLM_gs_stBeds.d_stFace[i].bSea ? 0.5f * fabsf((a[1][0] - a[0][0]) * (a[2][1] - a[0][1]) - (a[1][1] - a[0][1]) * (a[2][0] - a[0][0])) : 0.0f;
+    }
+    return xArea;
 }
 
 static long GLM_fn_bBedGoesOn(const float *_a3_xAt)
@@ -410,7 +465,7 @@ static void GLM_fn_vFindBorder(void)
                 continue;
             }
             xOut = (a3_xC[0] - a3_xA[0]) * xV - (a3_xC[1] - a3_xA[1]) * xU > 0.0f ? -C_xBeyond / xLength : C_xBeyond / xLength;
-            lNb = 1 + (long)(xLength / C_xPiece);
+            lNb = 1 + (long)(xLength / (GLM_gs_stBeds.d_stFace[lFace].bSea ? C_xSeaPiece : C_xPiece));
             for ( i = 0 ; i < lNb ; i++ )
             {
                 float xAt = ((float)i + 0.5f) / (float)lNb, a3_xOn[3], a3_xOver[3];
@@ -477,13 +532,17 @@ static uint32_t GLM_fn_ulPackBytes(const float *_a3_x, float _xLast, float _xSca
     return ulOut;
 }
 
-/* a stone's own colour: one of the kinds below, a little like the bed, and somewhat lighter than that */
-static uint32_t GLM_fn_ulColorOfStone(const float *_a3_xMean, uint32_t *_p_ulState)
+/* a stone's own colour: one of the kinds below, a little like the bed, and somewhat lighter than that; in a sea they are like shells and corals */
+static uint32_t GLM_fn_ulColorOfStone(const float *_a3_xMean, long _bSea, uint32_t *_p_ulState)
 {
     static const float s_a_a3_xKind[][3] = {
         { 1.00f, 1.00f, 0.96f }, { 1.08f, 0.99f, 0.84f }, { 0.90f, 1.00f, 1.06f }, { 1.20f, 0.96f, 0.72f }, { 0.92f, 1.06f, 0.84f }, { 0.74f, 0.76f, 0.78f },
         { 1.16f, 0.88f, 0.76f }, { 1.42f, 1.40f, 1.28f } };
-    const float *a3_xKind = s_a_a3_xKind[GLM_fn_ulNextOf(_p_ulState) % (sizeof(s_a_a3_xKind) / sizeof(s_a_a3_xKind[0]))];
+    static const float s_a_a3_xSeaKind[][3] = {
+        { 1.60f, 1.48f, 1.20f }, { 1.66f, 1.10f, 0.96f }, { 1.72f, 1.68f, 1.56f }, { 1.30f, 1.10f, 0.84f }, { 0.84f, 1.20f, 1.24f }, { 1.50f, 0.84f, 0.74f },
+        { 1.20f, 1.02f, 1.36f }, { 1.00f, 0.96f, 0.86f } };
+    const uint32_t ulKind = GLM_fn_ulNextOf(_p_ulState) % (sizeof(s_a_a3_xKind) / sizeof(s_a_a3_xKind[0]));
+    const float *a3_xKind = _bSea ? s_a_a3_xSeaKind[ulKind] : s_a_a3_xKind[ulKind];
     float xGrey = (_a3_xMean[0] + _a3_xMean[1] + _a3_xMean[2]) / 3.0f, xBright = SDL_clamp(1.5f * xGrey, 0.24f, 0.55f) * (0.78f + 0.44f * GLM_fn_xNextOf(_p_ulState));
     float a3_xColor[3];
     long k;
@@ -503,10 +562,11 @@ static float GLM_fn_xMostInWater(float _xDepth)
     return SDL_max(C_xOfDepth * _xDepth, SDL_min(C_xFlatOfDepth * _xDepth, C_xFlatRadius));
 }
 
-static void GLM_fn_vStrewBed(const GLM_tdstBedFace *_p_stFace)
+static void GLM_fn_vStrewBed(const GLM_tdstBedFace *_p_stFace, float _xDensity)
 {
     const float (*a)[3] = (const float (*)[3])_p_stFace->a3_a3_xCorner;
     float xArea = 0.5f * fabsf((a[1][0] - a[0][0]) * (a[2][1] - a[0][1]) - (a[1][1] - a[0][1]) * (a[2][0] - a[0][0])) / _p_stFace->a3_xNormal[2];
+    const float xGrown = _p_stFace->bSea ? C_xGrown : 1.0f;
     uint32_t ulState = 0;
     long i, k, m, lNb;
 
@@ -514,7 +574,7 @@ static void GLM_fn_vStrewBed(const GLM_tdstBedFace *_p_stFace)
     {
         ulState = ulState * 31u + (uint32_t)(int32_t)floorf(a[k / 3][k % 3] * 64.0f + 0.5f);
     }
-    lNb = (long)SDL_min(xArea * C_xDensity + GLM_fn_xNextOf(&ulState), (float)C_lMaxPerFace);
+    lNb = (long)SDL_min(xArea * _xDensity + GLM_fn_xNextOf(&ulState), (float)C_lMaxPerFace);
     for ( i = 0 ; i < lNb && GLM_gs_lNbNewPebbles < C_lMaxPebbles ; i++ )
     {
         float xRoot = sqrtf(GLM_fn_xNextOf(&ulState)), xOther = GLM_fn_xNextOf(&ulState), xLeft = GLM_fn_xNextOf(&ulState), xSize = GLM_fn_xNextOf(&ulState);
@@ -535,42 +595,45 @@ static void GLM_fn_vStrewBed(const GLM_tdstBedFace *_p_stFace)
         }
         /* the cheap half first */
         xLeft /= GLM_fn_xPatch(a3_xAt[0], a3_xAt[1]);
-        if ( xLeft >= 1.0f || (xDepth = GLM_fn_xDepthOver(a3_xAt)) < C_xShallowest )
+        if ( xLeft >= 1.0f || (xDepth = GLM_fn_xDepthOver(a3_xAt, GLM_fn_xDeepestOver(_p_stFace))) < (_p_stFace->bSea ? C_xShallowestSea : C_xShallowest) )
         {
             continue;
         }
         xAway = GLM_fn_xAwayFromBank(a3_xAt);
-        if ( xLeft >= GLM_fn_xShareOfStones(xAway, xDepth)
+        if ( xLeft >= (_p_stFace->bSea ? SDL_max(GLM_fn_xShareOfStones(xAway, xDepth), C_xMiddleOfSea) : GLM_fn_xShareOfStones(xAway, xDepth))
              || !GLM_fn_bRoomForOne((void **)&GLM_gs_d_stNewPebble, &GLM_gs_lMaxNewPebbles, GLM_gs_lNbNewPebbles, sizeof(GLM_tdstNewPebble)) )
         {
             continue;
         }
         p_stNew = &GLM_gs_d_stNewPebble[GLM_gs_lNbNewPebbles++];
         /* most are small */
-        p_stNew->xRadius = SDL_min(C_xSmallest + (C_xLargest - C_xSmallest) * xSize * xSize * xSize * xSize, SDL_min(GLM_fn_xMostInWater(xDepth), C_xAtBank + C_xOfAway * xAway));
+        p_stNew->xRadius = SDL_min(C_xSmallest + (C_xLargest - C_xSmallest) * xSize * xSize * xSize * xSize, SDL_min(GLM_fn_xMostInWater(xDepth), C_xAtBank + C_xOfAway * xAway) / xGrown);
+        p_stNew->bSea = _p_stFace->bSea;
         memcpy(p_stNew->stPebble.a3_xPosition, a3_xAt, sizeof(a3_xAt));
         p_stNew->stPebble.ulNormal = GLM_fn_ulPackBytes(_p_stFace->a3_xNormal, p_stNew->xRadius / C_xLargest, 127.0f);
-        p_stNew->stPebble.ulColor = GLM_fn_ulColorOfStone(_p_stFace->a3_xMean, &ulOwn)
-                                    | (uint32_t)(255.0f * SDL_min(C_xOfDepth * xDepth / p_stNew->xRadius, 1.0f)) << 24;
+        p_stNew->stPebble.ulColor = GLM_fn_ulColorOfStone(_p_stFace->a3_xMean, _p_stFace->bSea, &ulOwn)
+                                    | (uint32_t)(255.0f * SDL_min(C_xOfDepth * xDepth / (p_stNew->xRadius * xGrown), 1.0f)) << 24;
         p_stNew->stPebble.ulLight = GLM_fn_ulPackBytes(a3_xLight, 0.0f, 255.0f);
         p_stNew->stPebble.ulSeed = ulSeed;
         p_stNew->lSector = _p_stFace->lSector;
-        p_stNew->lX = (long)floorf(a3_xAt[0] / C_xCell);
-        p_stNew->lY = (long)floorf(a3_xAt[1] / C_xCell);
+        p_stNew->lX = (long)floorf(a3_xAt[0] / (C_xCell * xGrown));
+        p_stNew->lY = (long)floorf(a3_xAt[1] / (C_xCell * xGrown));
     }
 }
 
+/* in a sea C_xGrown times that */
 static float GLM_fn_xRadiusOf(const GLM_tdstPebble *_p_stPebble)
 {
     return (float)(_p_stPebble->ulNormal >> 24) / 127.0f * C_xLargest;
 }
 
-/* by sector and cell, in one the largest first */
+/* by sector, kind and cell, in one the largest first */
 static int SDLCALL GLM_fn_iComparePebbles(const void *_p_vA, const void *_p_vB)
 {
     const GLM_tdstNewPebble *p_stA = (const GLM_tdstNewPebble *)_p_vA, *p_stB = (const GLM_tdstNewPebble *)_p_vB;
 
     if ( p_stA->lSector != p_stB->lSector ) return p_stA->lSector < p_stB->lSector ? -1 : 1;
+    if ( p_stA->bSea != p_stB->bSea ) return p_stA->bSea < p_stB->bSea ? -1 : 1;
     if ( p_stA->lY != p_stB->lY ) return p_stA->lY < p_stB->lY ? -1 : 1;
     if ( p_stA->lX != p_stB->lX ) return p_stA->lX < p_stB->lX ? -1 : 1;
     if ( p_stA->xRadius != p_stB->xRadius ) return p_stA->xRadius > p_stB->xRadius ? -1 : 1;
@@ -578,7 +641,7 @@ static int SDLCALL GLM_fn_iComparePebbles(const void *_p_vA, const void *_p_vB)
     return 0;
 }
 
-static void GLM_fn_vMakePebbleCell(GLM_tdstPebbleCell *_p_stCell, long _lFirst, long _lNb)
+static void GLM_fn_vMakePebbleCell(GLM_tdstPebbleCell *_p_stCell, long _lFirst, long _lNb, float _xGrown)
 {
     float a3_xMin[3] = { 0.0f, 0.0f, 0.0f }, a3_xMax[3] = { 0.0f, 0.0f, 0.0f }, xRadius2 = 0.0f;
     long i, k;
@@ -586,6 +649,7 @@ static void GLM_fn_vMakePebbleCell(GLM_tdstPebbleCell *_p_stCell, long _lFirst, 
     _p_stCell->ulFirst = (uint32_t)_lFirst;
     _p_stCell->ulNb = (uint32_t)_lNb;
     _p_stCell->ulNbLarge = 0;
+    _p_stCell->xGrown = _xGrown;
     for ( i = 0 ; i < _lNb ; i++ )
     {
         GLM_tdstPebble *p_stPebble = &GLM_gs_d_stPebble[_lFirst + i];
@@ -603,7 +667,7 @@ static void GLM_fn_vMakePebbleCell(GLM_tdstPebbleCell *_p_stCell, long _lFirst, 
         _p_stCell->a3_xCenter[k] = 0.5f * (a3_xMin[k] + a3_xMax[k]);
         xRadius2 += 0.25f * (a3_xMax[k] - a3_xMin[k]) * (a3_xMax[k] - a3_xMin[k]);
     }
-    _p_stCell->xRadius = sqrtf(xRadius2) + 2.0f * C_xLargest;
+    _p_stCell->xRadius = sqrtf(xRadius2) + 2.0f * C_xLargest * _xGrown;
 }
 
 static void GLM_fn_vSortPebbles(const SCT_tdstScene *_p_stLevel)
@@ -622,11 +686,11 @@ static void GLM_fn_vSortPebbles(const SCT_tdstScene *_p_stLevel)
         const GLM_tdstNewPebble *p_stNew = &GLM_gs_d_stNewPebble[i], *p_stNext = p_stNew + 1;
 
         GLM_gs_d_stPebble[i] = p_stNew->stPebble;
-        if ( (i + 1 == GLM_gs_lNbNewPebbles || p_stNext->lSector != p_stNew->lSector || p_stNext->lX != p_stNew->lX || p_stNext->lY != p_stNew->lY)
+        if ( (i + 1 == GLM_gs_lNbNewPebbles || p_stNext->lSector != p_stNew->lSector || p_stNext->bSea != p_stNew->bSea || p_stNext->lX != p_stNew->lX || p_stNext->lY != p_stNew->lY)
              && GLM_gs_lNbPebbleCells < C_lMaxCells )
         {
             GLM_gs_a_stPebbleCell[GLM_gs_lNbPebbleCells].hSector = _p_stLevel->d_stSector[p_stNew->lSector].hSprObj;
-            GLM_fn_vMakePebbleCell(&GLM_gs_a_stPebbleCell[GLM_gs_lNbPebbleCells++], lFirst, i + 1 - lFirst);
+            GLM_fn_vMakePebbleCell(&GLM_gs_a_stPebbleCell[GLM_gs_lNbPebbleCells++], lFirst, i + 1 - lFirst, p_stNew->bSea ? C_xGrown : 1.0f);
             lFirst = i + 1;
         }
     }
@@ -635,13 +699,14 @@ static void GLM_fn_vSortPebbles(const SCT_tdstScene *_p_stLevel)
 /* from the gathered beds and water */
 static void GLM_fn_vMakeStones(const SCT_tdstScene *_p_stLevel)
 {
+    const float xOnSea = SDL_min(C_xDensity / (C_xGrown * C_xGrown), C_xMostOnSea / SDL_max(GLM_fn_xAreaOfSea(), 1.0f));
     long i;
 
     GLM_gs_lNbNewPebbles = 0;
     GLM_fn_vFindBorder();
     for ( i = 0 ; i < GLM_gs_stBeds.lNb ; i++ )
     {
-        GLM_fn_vStrewBed(&GLM_gs_stBeds.d_stFace[i]);
+        GLM_fn_vStrewBed(&GLM_gs_stBeds.d_stFace[i], GLM_gs_stBeds.d_stFace[i].bSea ? xOnSea : C_xDensity);
     }
     if ( GLM_gs_lNbNewPebbles != 0 )
     {
@@ -650,12 +715,13 @@ static void GLM_fn_vMakeStones(const SCT_tdstScene *_p_stLevel)
 }
 
 /* the widest round place over a place of a bed that is all under water; 0: there is no room for a fish */
-static long GLM_fn_bMeasurePool(GLM_tdstPool *_p_stOut, const float *_a3_xAt)
+static long GLM_fn_bMeasurePool(GLM_tdstPool *_p_stOut, const float *_a3_xAt, const GLM_tdstBedFace *_p_stBed)
 {
-    float xDepth = GLM_fn_xDepthOver(_a3_xAt), xRadius;
+    const float xDeepest = GLM_fn_xDeepestOver(_p_stBed), xWidest = _p_stBed->bSea ? C_xSeaWidest : C_xPoolWidest;
+    float xDepth = GLM_fn_xDepthOver(_a3_xAt, xDeepest), xRadius, xLeast;
     long i;
 
-    for ( xRadius = SDL_min(GLM_fn_xAwayFromBank(_a3_xAt) - C_xPoolBank, C_xPoolWidest) ; xDepth > 0.0f && xRadius >= C_xPoolSmallest ; xRadius *= 0.7f )
+    for ( xRadius = SDL_min(GLM_fn_xAwayFromBank(_a3_xAt) - C_xPoolBank, xWidest) ; xDepth > 0.0f && xRadius >= C_xPoolSmallest ; xRadius *= 0.7f )
     {
         float xBed = _a3_xAt[2], xTop = _a3_xAt[2] + xDepth;
 
@@ -668,12 +734,12 @@ static long GLM_fn_bMeasurePool(GLM_tdstPool *_p_stOut, const float *_a3_xAt)
             a3_xRim[1] = _a3_xAt[1] + (xRadius + C_xPoolBank) * sinf(0.7853982f * (float)i);
             for ( j = 0, a3_xRim[2] = -1e9f ; j < GLM_gs_stBeds.lNb ; j++ )
             {
-                if ( GLM_fn_bHeightOfBed(&xZ, &GLM_gs_stBeds.d_stFace[j], a3_xRim[0], a3_xRim[1]) && fabsf(xZ - _a3_xAt[2]) < C_xDeepest )
+                if ( GLM_fn_bHeightOfBed(&xZ, &GLM_gs_stBeds.d_stFace[j], a3_xRim[0], a3_xRim[1]) && fabsf(xZ - _a3_xAt[2]) < xDeepest )
                 {
                     a3_xRim[2] = SDL_max(a3_xRim[2], xZ);
                 }
             }
-            xOver = a3_xRim[2] > -1e9f ? GLM_fn_xDepthOver(a3_xRim) : 0.0f;
+            xOver = a3_xRim[2] > -1e9f ? GLM_fn_xDepthOver(a3_xRim, xDeepest) : 0.0f;
             if ( !(xOver > 0.0f) )
             {
                 break;
@@ -688,33 +754,50 @@ static long GLM_fn_bMeasurePool(GLM_tdstPool *_p_stOut, const float *_a3_xAt)
             _p_stOut->xRadius = xRadius;
             _p_stOut->xBed = xBed;
             _p_stOut->xLow = xBed + C_xPoolOver;
-            _p_stOut->xHigh = SDL_min(xTop - C_xPoolUnder, xBed + C_xPoolOver + C_xPoolHigh);
+            _p_stOut->xTop = xTop;
+            _p_stOut->xHigh = xTop - C_xPoolUnder;
+            xLeast = SDL_min(_p_stOut->xHigh, _p_stOut->xLow + C_xPoolHigh);
+            for ( i = 0 ; i < 9 && _p_stOut->xHigh > xLeast ; i++ )
+            {
+                float xOut = i < 8 ? xRadius : 0.0f;
+                float xRoof = GLM_fn_xRoofOver(_a3_xAt[0] + xOut * cosf(0.7853982f * (float)i), _a3_xAt[1] + xOut * sinf(0.7853982f * (float)i), xBed);
+
+                _p_stOut->xHigh = SDL_min(_p_stOut->xHigh, xRoof - C_xPoolRoof);
+            }
+            /* a sea's bed goes on under the land */
+            if ( _p_stOut->xHigh < xLeast && _p_stBed->bSea )
+            {
+                return 0;
+            }
+            _p_stOut->xHigh = SDL_max(_p_stOut->xHigh, xLeast);
             return 1;
         }
     }
     return 0;
 }
 
-/* the places with room for fish, every C_xPoolStep units */
+/* the places with room for fish, every C_xPoolStep units, in a sea every C_xSeaStep or more */
 static void GLM_fn_vFindPools(const SCT_tdstScene *_p_stLevel)
 {
     GLM_tdstPool *d_stPool = NULL;
+    const float xSeaStep = SDL_max(C_xSeaStep, sqrtf(GLM_fn_xAreaOfSea() / C_xMostSeaPools));
     long lNb = 0, lMax = 0, lFace, lX, lY, k;
 
     for ( lFace = 0 ; lFace < GLM_gs_stBeds.lNb ; lFace++ )
     {
         const GLM_tdstBedFace *p_stFace = &GLM_gs_stBeds.d_stFace[lFace];
+        const float xPace = p_stFace->bSea ? xSeaStep : C_xPoolStep;
 
-        for ( lX = (long)ceilf(p_stFace->a2_xMin[0] / C_xPoolStep) ; (float)lX * C_xPoolStep <= p_stFace->a2_xMax[0] ; lX++ )
+        for ( lX = (long)ceilf(p_stFace->a2_xMin[0] / xPace) ; (float)lX * xPace <= p_stFace->a2_xMax[0] ; lX++ )
         {
-            for ( lY = (long)ceilf(p_stFace->a2_xMin[1] / C_xPoolStep) ; (float)lY * C_xPoolStep <= p_stFace->a2_xMax[1] ; lY++ )
+            for ( lY = (long)ceilf(p_stFace->a2_xMin[1] / xPace) ; (float)lY * xPace <= p_stFace->a2_xMax[1] ; lY++ )
             {
                 float a3_xAt[3];
 
-                a3_xAt[0] = (float)lX * C_xPoolStep;
-                a3_xAt[1] = (float)lY * C_xPoolStep;
+                a3_xAt[0] = (float)lX * xPace;
+                a3_xAt[1] = (float)lY * xPace;
                 if ( !GLM_fn_bHeightOfBed(&a3_xAt[2], p_stFace, a3_xAt[0], a3_xAt[1]) || !GLM_fn_bRoomForOne((void **)&d_stPool, &lMax, lNb, sizeof(*d_stPool))
-                     || !GLM_fn_bMeasurePool(&d_stPool[lNb], a3_xAt) )
+                     || !GLM_fn_bMeasurePool(&d_stPool[lNb], a3_xAt, p_stFace) )
                 {
                     continue;
                 }
@@ -722,6 +805,8 @@ static void GLM_fn_vFindPools(const SCT_tdstScene *_p_stLevel)
                 {
                     d_stPool[lNb].a3_xLight[k] = (p_stFace->a3_a3_xLight[0][k] + p_stFace->a3_a3_xLight[1][k] + p_stFace->a3_a3_xLight[2][k]) / 3.0f;
                 }
+                d_stPool[lNb].xBetween = p_stFace->bSea ? C_xSeaBetween * xPace / C_xSeaStep : C_xBetween;
+                d_stPool[lNb].bSea = p_stFace->bSea;
                 d_stPool[lNb++].hSector = _p_stLevel->d_stSector[p_stFace->lSector].hSprObj;
             }
         }
@@ -739,6 +824,8 @@ static void GLM_fn_vDropBeds(void)
     free(GLM_gs_stWaters.d_stFace);
     memset(&GLM_gs_stBeds, 0, sizeof(GLM_gs_stBeds));
     memset(&GLM_gs_stWaters, 0, sizeof(GLM_gs_stWaters));
+    free(GLM_gs_stRocks.d_stFace);
+    memset(&GLM_gs_stRocks, 0, sizeof(GLM_gs_stRocks));
     free(GLM_gs_d_stBorder);
     GLM_gs_d_stBorder = NULL;
     GLM_gs_lNbBorder = GLM_gs_lMaxBorder = 0;
@@ -933,7 +1020,7 @@ static float GLM_fn_xPebblesAt(float _xDistance)
 }
 
 /* there is room for all: a cell is chosen once a frame */
-static void GLM_fn_vAddPebbleDraw(uint32_t _ulFirst, uint32_t _ulNb, uint32_t _ulDraw, long _lShape)
+static void GLM_fn_vAddPebbleDraw(uint32_t _ulFirst, uint32_t _ulNb, uint32_t _ulDraw, long _lShape, float _xGrown)
 {
     GLM_tdstPebbleDraw *p_stDraw;
 
@@ -946,6 +1033,7 @@ static void GLM_fn_vAddPebbleDraw(uint32_t _ulFirst, uint32_t _ulNb, uint32_t _u
     p_stDraw->ulNb = _ulNb;
     p_stDraw->ulDraw = _ulDraw;
     p_stDraw->lShape = _lShape;
+    p_stDraw->xGrown = _xGrown;
 }
 
 /* the cells of a sector that are in sight, to be drawn with the record _ulDraw, whose matrix is world to camera; how many draws they are */
@@ -976,15 +1064,15 @@ long GLM_fn_lChoosePebbles(const void *_hSector, const float *_a12_xCamera, cons
                 break;
             }
         }
-        xDistance = SDL_max(sqrtf(a3_xAt[0] * a3_xAt[0] + a3_xAt[1] * a3_xAt[1] + a3_xAt[2] * a3_xAt[2]) - p_stCell->xRadius, 0.0f);
+        xDistance = SDL_max(sqrtf(a3_xAt[0] * a3_xAt[0] + a3_xAt[1] * a3_xAt[1] + a3_xAt[2] * a3_xAt[2]) - p_stCell->xRadius, 0.0f) / p_stCell->xGrown;
         if ( i < 4 || a3_xAt[2] < -p_stCell->xRadius || xDistance >= C_xFar )
         {
             continue;
         }
         ulNb = (uint32_t)SDL_min(ceilf(GLM_fn_xPebblesAt(xDistance) * (float)p_stCell->ulNb), (float)p_stCell->ulNb);
         ulRound = xDistance < C_xRound ? SDL_min(p_stCell->ulNbLarge, ulNb) : 0;
-        GLM_fn_vAddPebbleDraw(p_stCell->ulFirst, ulRound, _ulDraw, C_lShapeRound);
-        GLM_fn_vAddPebbleDraw(p_stCell->ulFirst + ulRound, ulNb - ulRound, _ulDraw, xDistance > C_xSimple ? C_lShapeFar : C_lShapeNear);
+        GLM_fn_vAddPebbleDraw(p_stCell->ulFirst, ulRound, _ulDraw, C_lShapeRound, p_stCell->xGrown);
+        GLM_fn_vAddPebbleDraw(p_stCell->ulFirst + ulRound, ulNb - ulRound, _ulDraw, xDistance > C_xSimple ? C_lShapeFar : C_lShapeNear, p_stCell->xGrown);
     }
     return GLM_gs_lNbPebbleDraws - lBefore;
 }
@@ -1016,6 +1104,7 @@ void GLM_fn_vRecordPebbles(void)
             }
             stPush.ulDraw = p_stDraw->ulDraw;
             stPush.ulShape = (uint32_t)lShape;
+            stPush.xGrown = p_stDraw->xGrown;
             GLM_fn_vSetConstants(&stPush, sizeof(stPush));
             GLM_fn_vDrawManyIndexed(p_stShape->ulNbIndices, p_stDraw->ulFirst, p_stDraw->ulNb);
         }

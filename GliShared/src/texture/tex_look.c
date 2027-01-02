@@ -43,6 +43,12 @@ static long GLI_fn_bBrightTexture(const char *_szName)
     return 0;
 }
 
+/* beside its kind of surface: one of them counts as wet stone */
+static long GLI_fn_bSeaBedTexture(const char *_szName)
+{
+    return SDL_strncasecmp(_szName, "beach_sable_ss", 14) == 0 || SDL_strncasecmp(_szName, "fond02", 6) == 0;
+}
+
 /* what the texture shows, by how its file's name begins: the engine has no mark for it. Each name was looked at in the
    levels; the list is docs/PLAN.md's "Kinds of surface" */
 static long GLI_fn_lSurfaceOfTexture(const char *_szName)
@@ -119,6 +125,7 @@ void __cdecl GLI_fn_vMakeTextureLook(GLI_tdstTextureLook *p_stLook, const struct
     GLI_fn_vMeanOfTexture(p_stLook->a3_xMean, p_ucTexels, lWidth * lHeight, bAlphaFormat, p_ucKey);
     p_stLook->lSurface = GLI_fn_lSurfaceOfTexture(GLI_fn_szNameOfTexture(p_stTexture));
     p_stLook->bBright = GLI_fn_bBrightTexture(GLI_fn_szNameOfTexture(p_stTexture));
+    p_stLook->bSeaBed = GLI_fn_bSeaBedTexture(GLI_fn_szNameOfTexture(p_stTexture));
     if ( M_bSurfaceGrows(p_stLook->lSurface) )
     {
         /* the engine's buffer holds the next texture soon */

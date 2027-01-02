@@ -168,14 +168,25 @@
       "id": "modernwater",
       "label": "Water Detail",
       "group": "Modern Graphics",
-      "help": "Water ripples, flows and has a depth, with foam along its edge. Medium also bends and lights the ground below and takes a fast card, High adds loose stones on river beds, Off is the original water. With Modern Graphics only.",
+      "help": "Water ripples, flows and has a depth, with foam along its edge. Medium also bends and lights the ground below and takes a fast card, Off is the original water. With Modern Graphics only.",
       "choices": [
-        { "label": "High", "set": { "Rayman2/ModernWater": "3" } },
         { "label": "Medium", "set": { "Rayman2/ModernWater": "2" } },
         { "label": "Low", "set": { "Rayman2/ModernWater": "1" } },
         { "label": "Off", "set": { "Rayman2/ModernWater": "0" } }
       ],
       "defaults": { "Rayman2/ModernWater": "1" },
+      "when": { "Rayman2/ModernGraphics": "1" }
+    },
+    {
+      "id": "modernpebbles",
+      "label": "Underwater Pebbles",
+      "group": "Modern Graphics",
+      "help": "Loose stones on river and sea beds. With Modern Graphics only.",
+      "choices": [
+        { "label": "On", "set": { "Rayman2/ModernPebbles": "1" } },
+        { "label": "Off", "set": { "Rayman2/ModernPebbles": "0" } }
+      ],
+      "defaults": { "Rayman2/ModernPebbles": "0" },
       "when": { "Rayman2/ModernGraphics": "1" }
     },
     {
@@ -188,6 +199,18 @@
         { "label": "Off", "set": { "Rayman2/ModernWildlife": "0" } }
       ],
       "defaults": { "Rayman2/ModernWildlife": "0" },
+      "when": { "Rayman2/ModernGraphics": "1" }
+    },
+    {
+      "id": "modernunderwater",
+      "label": "Underwater Effect",
+      "group": "Modern Graphics",
+      "help": "While the camera is under water the picture sways a little, its rim is darker and softer, and light falls in from above. With Modern Graphics only.",
+      "choices": [
+        { "label": "On", "set": { "Rayman2/ModernUnderwater": "1" } },
+        { "label": "Off", "set": { "Rayman2/ModernUnderwater": "0" } }
+      ],
+      "defaults": { "Rayman2/ModernUnderwater": "0" },
       "when": { "Rayman2/ModernGraphics": "1" }
     },
     {

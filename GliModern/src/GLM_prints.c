@@ -275,13 +275,19 @@ static long GLM_fn_lNextFace(long _lFace, const float *_a2_xAt, float _xReach)
     return SDL_min(_lFace, GLM_gs_lNbPrintFaces);
 }
 
+/* for what asks where the water is, not for prints */
+static long GLM_fn_bWantsOtherFaces(void)
+{
+    return GLM_fn_bWet() || GLM_fn_bUnderEffect();
+}
+
 static void GLM_fn_vGatherPrintFaces(void)
 {
     const SCT_tdstScene *p_stLevel = SCT_fn_p_stBuildLevelScenery();
     long lObject, lElement;
 
     GLM_gs_bPrintFaces = 1;
-    GLM_gs_bOtherFaces = GLM_fn_bWet();
+    GLM_gs_bOtherFaces = GLM_fn_bWantsOtherFaces();
     GLM_gs_lNbPrintFaces = 0;
     for ( lObject = 0 ; p_stLevel != NULL && lObject < p_stLevel->lNbObjects ; lObject++ )
     {
@@ -866,7 +872,7 @@ void GLM_fn_vMakePrints(long _lColorFormat, long _lDepthFormat, long _lSamples)
 {
     static long s_bFailed = 0;
 
-    if ( !GLM_fn_bPrints() && !GLM_fn_bWet() )
+    if ( !GLM_fn_bPrints() && !GLM_fn_bWantsOtherFaces() )
     {
         if ( GLM_gs_bPrintFaces )
         {
@@ -874,7 +880,7 @@ void GLM_fn_vMakePrints(long _lColorFormat, long _lDepthFormat, long _lSamples)
         }
         return;
     }
-    if ( !GLM_gs_bPrintFaces || GLM_gs_bOtherFaces != GLM_fn_bWet() )
+    if ( !GLM_gs_bPrintFaces || GLM_gs_bOtherFaces != GLM_fn_bWantsOtherFaces() )
     {
         GLM_fn_vDropPrints();
         GLM_fn_vGatherPrintFaces();

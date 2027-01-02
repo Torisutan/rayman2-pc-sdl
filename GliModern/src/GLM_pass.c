@@ -20,7 +20,7 @@ static long GLM_gs_a_lTargetSamples[GLM_C_lNbTargets];
 static const struct
 {
     long     lFragment;
-    uint32_t ulStep;        /* GLM_Bloom.frag's */
+    uint32_t ulStep;        /* GLM_Bloom.frag's, or GLM_Tone.frag's 1: from under water */
     long     lMix;
 } GLM_gs_a_stOver[GLM_C_lNbTargets] =
 {
@@ -37,6 +37,7 @@ static const struct
     { GLM_C_lShaderBloomFragment, 1, GLM_C_lMixNone },
     { GLM_C_lShaderRippleFragment, 0, GLM_C_lMixNone },
     { GLM_C_lShaderImageFragment, 0, GLM_C_lMixNone },
+    { GLM_C_lShaderToneFragment, 1, GLM_C_lMixNone },
 };
 
 /* the passes' times (R2_VK_PASSTIMES=FILE): a line every C_lNbTimedFrames frames */
@@ -86,7 +87,28 @@ void GLM_fn_vDrawOverThird(long _lTarget, long _lImage, long _lSecond, long _lTh
     a4_xOver[1] = 1.0f / (float)_stExtent.ulHeight;
     a4_xOver[2] = _xFirst;
     a4_xOver[3] = _xSecond;
-    GLM_fn_vDrawWhole(GLM_gs_a_hImagePipeline[_lTarget], a3_lImage, _stExtent, a4_xOver);
+    GLM_fn_vDrawWhole(GLM_gs_a_hImagePipeline[_lTarget], a3_lImage, _stExtent, a4_xOver, 4);
+}
+
+void GLM_fn_vDrawTone(const GLM_tdstHandOver *_p_stFrame, long _lImage, long _bBloom, float _xUnder, float _xTurn)
+{
+    const GLM_tdstRect *p_stClip = &_p_stFrame->stClipWindow;
+    long a3_lImage[3];
+    float a10_xOver[GLM_C_ulMaxOver];
+
+    a3_lImage[0] = a3_lImage[2] = _lImage;
+    a3_lImage[1] = _bBloom ? GLM_C_lImageBloom : _lImage;
+    a10_xOver[0] = 1.0f / (float)_p_stFrame->stExtent.ulWidth;
+    a10_xOver[1] = 1.0f / (float)_p_stFrame->stExtent.ulHeight;
+    a10_xOver[2] = _bBloom ? GLM_C_xBloom : 0.0f;
+    a10_xOver[3] = GLM_fn_bTones() ? 1.0f : 0.0f;
+    a10_xOver[4] = (float)p_stClip->lLeft;
+    a10_xOver[5] = (float)p_stClip->lTop;
+    a10_xOver[6] = (float)p_stClip->ulWidth;
+    a10_xOver[7] = (float)p_stClip->ulHeight;
+    a10_xOver[8] = _xUnder;
+    a10_xOver[9] = _xTurn;
+    GLM_fn_vDrawWhole(GLM_gs_a_hImagePipeline[_xUnder > 0.0f ? GLM_C_lTargetUnder : GLM_C_lTargetTone], a3_lImage, _p_stFrame->stExtent, a10_xOver, GLM_C_ulMaxOver);
 }
 
 void GLM_fn_vDrawOver(long _lTarget, long _lImage, long _lSecond, GLM_tdstExtent _stExtent, float _xFirst, float _xSecond)

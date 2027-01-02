@@ -530,12 +530,11 @@ static void fn_vGrassText(char *szValue, long lValue, long lLanguage)
 }
 static const long gs_a_lGrass[] = { 0, 1, 2 };
 
-/* off: the original's water; low: the light kind; medium: all of it; high: loose stones on river beds, too */
-static char *const gs_a_a_szWater[3][C_lNbLanguages] =
+/* off: the original's water; low: the light kind; medium: all of it */
+static char *const gs_a_a_szWater[2][C_lNbLanguages] =
 {
     { "LOW", "BAS", "BAJO", "BASSO", "NIEDRIG" },
-    { "MEDIUM", "MOYEN", "MEDIO", "MEDIO", "MITTEL" },
-    { "HIGH", "HAUT", "ALTO", "ALTO", "HOCH" }
+    { "MEDIUM", "MOYEN", "MEDIO", "MEDIO", "MITTEL" }
 };
 
 static void fn_vWaterText(char *szValue, long lValue, long lLanguage)
@@ -545,7 +544,7 @@ static void fn_vWaterText(char *szValue, long lValue, long lLanguage)
     else
         strcpy(szValue, gs_a_a_szWater[lValue - 1][lLanguage]);
 }
-static const long gs_a_lWater[] = { 0, 1, 2, 3 };
+static const long gs_a_lWater[] = { 0, 1, 2 };
 #endif /* RAYMAN2_MODERN */
 
 static const long gs_a_lOnOff[] = { 0, 1 };
@@ -1040,9 +1039,15 @@ static tdstSetting gs_a_stSettings[] =
     { GAM_C_hModernWater, "R2:AdvancedSettings:ModernWater", GAM_C_szIniModernWater,
       &gs_stKindWater, fn_bModernOn, GLD_PC_C_lQualityWater, NULL, NULL,
       { "/C:WATER DETAIL - %s", "/C:D\xE9TAIL EAU - %s", "/C:DETALLE AGUA - %s", "/C:DETTAGLIO ACQUA - %s", "/C:WASSERDETAIL - %s" } },
+    { GAM_C_hModernPebbles, "R2:AdvancedSettings:ModernPebbles", GAM_C_szIniModernPebbles,
+      &gs_stKindOff, fn_bModernOn, GLD_PC_C_lQualityPebbles, NULL, NULL,
+      { "/C:UNDERWATER PEBBLES - %s", "/C:GALETS SOUS EAU - %s", "/C:GUIJARROS EN AGUA - %s", "/C:CIOTTOLI IN ACQUA - %s", "/C:KIESEL IM WASSER - %s" } },
     { GAM_C_hModernWildlife, "R2:AdvancedSettings:ModernWildlife", GAM_C_szIniModernWildlife,
       &gs_stKindOff, fn_bModernOn, GLD_PC_C_lQualityWildlife, NULL, NULL,
       { "/C:WATER WILDLIFE - %s", "/C:FAUNE AQUATIQUE - %s", "/C:FAUNA DEL AGUA - %s", "/C:FAUNA ACQUATICA - %s", "/C:WASSERTIERE - %s" } },
+    { GAM_C_hModernUnderwater, "R2:AdvancedSettings:ModernUnderwater", GAM_C_szIniModernUnderwater,
+      &gs_stKindOff, fn_bModernOn, GLD_PC_C_lQualityUnderwater, NULL, NULL,
+      { "/C:UNDERWATER EFFECT - %s", "/C:EFFET SOUS EAU - %s", "/C:EFECTO SUBMARINO - %s", "/C:EFFETTO SUBACQUEO - %s", "/C:UNTERWASSEREFFEKT - %s" } },
     { GAM_C_hModernGrass, "R2:AdvancedSettings:ModernGrass", GAM_C_szIniModernGrass,
       &gs_stKindGrass, fn_bModernOn, GLD_PC_C_lQualityGrass, NULL, NULL,
       { "/C:GRASS - %s", "/C:HERBE - %s", "/C:HIERBA - %s", "/C:ERBA - %s", "/C:GRAS - %s" } },
@@ -1428,14 +1433,16 @@ static tdstPage gs_stGraphics = { gs_a_stGraphicsEntries, M_lNbOf(gs_a_stGraphic
 #endif /* GRAPHICS_PAGE */
 
 #ifdef RAYMAN2_MODERN
-/* The water page, opened from the Modern graphics page: how it moves, what it mirrors and what lives in it */
+/* The water page, opened from the Modern graphics page: how it moves, what it mirrors, what lies and lives in it */
 static const tdstPageEntry gs_a_stWaterEntries[] =
 {
     { GAM_C_hModernWater, NULL, NULL },
     { GAM_C_hModernMirror, NULL, NULL },
-    { GAM_C_hModernWildlife, NULL, NULL }
+    { GAM_C_hModernPebbles, NULL, NULL },
+    { GAM_C_hModernWildlife, NULL, NULL },
+    { GAM_C_hModernUnderwater, NULL, NULL }
 };
-_Static_assert(GAM_C_hModernWildlife < GAM_C_hFirstAdvancedSettingsText + GAM_C_lNbAdvancedSettingsTexts, "the water page's texts are not looked up here");
+_Static_assert(GAM_C_hModernPebbles < GAM_C_hFirstAdvancedSettingsText + GAM_C_lNbAdvancedSettingsTexts, "the water page's texts are not looked up here");
 static tdstPage gs_stWater = { gs_a_stWaterEntries, M_lNbOf(gs_a_stWaterEntries), GAM_C_hWaterTitle, TRUE };
 
 /* The Modern graphics page: the modern renderer (docs/PLAN.md "Modern renderer"), its children after it */

@@ -15,6 +15,7 @@ set(R2_GLM_SOURCES
   src/GLM_scene.c
   src/GLM_shadow.c
   src/GLM_spray.c
+  src/GLM_under.c
   src/GLM_wet.c
   src/GLM_steady.c src/GLM_enlarge.c
   src/GLM_water.c)

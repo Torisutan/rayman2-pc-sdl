@@ -855,7 +855,7 @@ static id<MTLTexture> GLM_fn_hGetDrawTexture(uint32_t _ulDraw)
 }
 
 /* over a whole target: its three images */
-void GLM_fn_vDrawWhole(GLM_tdxHandleToPipeline _hPipeline, const long *_a3_lImage, GLM_tdstExtent _stExtent, const float *_a4_xConstants)
+void GLM_fn_vDrawWhole(GLM_tdxHandleToPipeline _hPipeline, const long *_a3_lImage, GLM_tdstExtent _stExtent, const float *_a_xConstants, uint32_t _ulNbConstants)
 {
     long i;
 
@@ -866,7 +866,7 @@ void GLM_fn_vDrawWhole(GLM_tdxHandleToPipeline _hPipeline, const long *_a3_lImag
     GLM_gs_stPass.hBound = NULL;        /* other images than the last time */
     GLM_fn_vSetViewport(0.0f, 0.0f, (float)_stExtent.ulWidth, (float)_stExtent.ulHeight);
     GLM_fn_vSetPipeline(_hPipeline);
-    GLM_fn_vSetConstants(_a4_xConstants, 4 * sizeof(float));
+    GLM_fn_vSetConstants(_a_xConstants, _ulNbConstants * (uint32_t)sizeof(float));
     GLM_fn_vPrepareDraw();
     [GLM_gs_hEncoder drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
 }

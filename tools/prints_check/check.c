@@ -8,6 +8,7 @@ static long gs_lSetting = 1;
 static long gs_bWet = 0;
 
 long GLM_fn_bWet(void) { return gs_bWet; }
+long GLM_fn_bUnderEffect(void) { return 0; }
 
 long __cdecl GLD_PC_lGetQuality(long lQuality)
 {

@@ -233,12 +233,13 @@ void GLM_fn_vBeginRendering(const GLM_tdstRendering *_p_stRendering);
 void GLM_fn_vEndRendering(void);
 
 /* over a whole target of _stExtent, in a rendering: three images read, four constants for the fragment shader */
-void GLM_fn_vDrawWhole(GLM_tdxHandleToPipeline _hPipeline, const long *_a3_lImage, GLM_tdstExtent _stExtent, const float *_a4_xConstants);
+void GLM_fn_vDrawWhole(GLM_tdxHandleToPipeline _hPipeline, const long *_a3_lImage, GLM_tdstExtent _stExtent, const float *_a_xConstants, uint32_t _ulNbConstants);
 
 /* ---- The scene's data ---------------------------------------------------------------- */
 /* a buffer for each frame in flight, written by the CPU. All its draws read it from the start to ulColors, and the three parts of it here;
    with it the textures, the shadow map, the glows, and the depth and the mirrored picture where something asks for them */
 #define GLM_C_ulAlign           256u    /* where a part of it may start, on any device */
+#define GLM_C_ulMaxOver         10u     /* floats: an image's own (GLM_fn_vDrawWhole), at least the first four */
 #define GLM_C_ulMaxConstants    112u    /* bytes: a draw's own (GLM_fn_vSetConstants) */
 
 typedef struct GLM_tdstSceneRoom_

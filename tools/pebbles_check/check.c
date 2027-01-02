@@ -8,7 +8,7 @@ static long gs_lSetting = 1, gs_bFish = 0;
 
 long __cdecl GLD_PC_lGetQuality(long lQuality)
 {
-    return lQuality == GLD_PC_C_lQualityWater ? 2 + gs_lSetting : 0;
+    return lQuality == GLD_PC_C_lQualityPebbles ? gs_lSetting : 0;
 }
 
 /* what the file asks of the device and the engine */
@@ -240,6 +240,43 @@ int main(void)
     GLM_fn_vMakeStones(&gs_stLevel);
     GLM_fn_vFindPools(&gs_stLevel);
     fn_vCheck(gs_lNbPools == 0 && GLM_gs_lNbPebbles > 0, "none in shallow water, which has stones");
+
+    /* a sea, far under its surface, with a ship over one end of it and land over the other */
+    fn_vStart();
+    fn_vAddFloor(&GLM_gs_stBeds, 0, 30, 0, 0);
+    fn_vAddFloor(&GLM_gs_stBeds, 30, 90, 0, 0);
+    for ( i = 0 ; i < GLM_gs_stBeds.lNb ; i++ )
+    {
+        GLM_gs_stBeds.d_stFace[i].bSea = 1;
+    }
+    fn_vAddFloor(&GLM_gs_stWaters, 0, 90, 20, 20);
+    fn_vAddFloor(&GLM_gs_stRocks, 60, 75, 10, 10);
+    fn_vAddFloor(&GLM_gs_stRocks, 75, 90, 0.2f, 0.2f);
+    GLM_fn_vMakeStones(&gs_stLevel);
+    GLM_fn_vFindPools(&gs_stLevel);
+    fn_vCheck(GLM_gs_lNbPebbles > 0, "a sea's bed has stones, however deep it is");
+    for ( i = 0, bGood = 1 ; i < GLM_gs_lNbPebbleCells ; i++ )
+    {
+        bGood &= GLM_gs_a_stPebbleCell[i].xGrown == C_xGrown;
+    }
+    fn_vCheck(bGood, "they are larger than a river's");
+    {
+        static float a12_xFar[12];
+
+        memcpy(a12_xFar, s_a12_xCamera, sizeof(a12_xFar));
+        a12_xFar[11] = 200.0f;
+        GLM_gs_lNbPebbleDraws = 0;
+        fn_vCheck(GLM_fn_lChoosePebbles(&gs_stSector, a12_xFar, s_a4_a3_xAll, 3) != 0 && GLM_gs_a_stPebbleDraw[0].xGrown == C_xGrown, "and seen from farther");
+        GLM_gs_lNbPebbleDraws = 0;
+    }
+    for ( i = 0, lNb = 0, bGood = gs_lNbPools > 10 ; i < gs_lNbPools ; i++ )
+    {
+        const GLM_tdstPool *p = &gs_a_stPool[i];
+
+        lNb += p->xHigh > 19.0f;
+        bGood &= p->xTop == 20.0f && p->xHigh < 20.0f && (p->a2_xMiddle[0] + p->xRadius < 60.0f || p->xHigh < 10.0f) && p->a2_xMiddle[0] + p->xRadius < 75.0f;
+    }
+    fn_vCheck(bGood && lNb > 5, "its fish swim up to the surface, but not through a ship, and not in the land");
 
     for ( j = 0, bGood = 1 ; j < C_lNbShapes ; j++ )
     {

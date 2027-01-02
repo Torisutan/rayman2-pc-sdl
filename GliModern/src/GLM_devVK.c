@@ -749,7 +749,7 @@ long GLM_fn_bOpenImages(void)
     a3_hSetLayout[0] = a3_hSetLayout[1] = a3_hSetLayout[2] = GLM_gs_hImageSetLayout;
     stRange.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
     stRange.offset = 0;
-    stRange.size = 4 * sizeof(float);
+    stRange.size = GLM_C_ulMaxOver * sizeof(float);
     memset(&stLayout, 0, sizeof(stLayout));
     stLayout.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
     stLayout.setLayoutCount = 3;
@@ -759,7 +759,7 @@ long GLM_fn_bOpenImages(void)
     return M_VK(CreatePipelineLayout)(GLI_g_hVKDevice, &stLayout, NULL, &GLM_gs_hImageLayout) == VK_SUCCESS;
 }
 
-void GLM_fn_vDrawWhole(GLM_tdxHandleToPipeline _hPipeline, const long *_a3_lImage, GLM_tdstExtent _stExtent, const float *_a4_xConstants)
+void GLM_fn_vDrawWhole(GLM_tdxHandleToPipeline _hPipeline, const long *_a3_lImage, GLM_tdstExtent _stExtent, const float *_a_xConstants, uint32_t _ulNbConstants)
 {
     VkDescriptorSet a3_hSet[3];
     VkViewport stViewport;
@@ -776,7 +776,7 @@ void GLM_fn_vDrawWhole(GLM_tdxHandleToPipeline _hPipeline, const long *_a3_lImag
     M_VK(CmdSetViewport)(GLM_gs_hCommands, 0, 1, &stViewport);
     M_VK(CmdBindPipeline)(GLM_gs_hCommands, VK_PIPELINE_BIND_POINT_GRAPHICS, (VkPipeline)_hPipeline);
     M_VK(CmdBindDescriptorSets)(GLM_gs_hCommands, VK_PIPELINE_BIND_POINT_GRAPHICS, GLM_gs_hImageLayout, 0, 3, a3_hSet, 0, NULL);
-    M_VK(CmdPushConstants)(GLM_gs_hCommands, GLM_gs_hImageLayout, VK_SHADER_STAGE_FRAGMENT_BIT, 0, 4 * sizeof(float), _a4_xConstants);
+    M_VK(CmdPushConstants)(GLM_gs_hCommands, GLM_gs_hImageLayout, VK_SHADER_STAGE_FRAGMENT_BIT, 0, _ulNbConstants * (uint32_t)sizeof(float), _a_xConstants);
     M_VK(CmdDraw)(GLM_gs_hCommands, 3, 1, 0, 0);
 }
 

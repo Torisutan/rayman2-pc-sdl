@@ -25,6 +25,9 @@
 #define C_xGravity      16.0f
 #define C_xLongest      1.5f        /* seconds a drop falls at most */
 #define C_xLongStep     0.1f        /* a longer step of the clock counts as this */
+#define C_xWidestHole   8.0f        /* the levels' water surfaces have holes, up to this wide */
+#define C_xUnderHole    1.0f        /* so far under the surface an actor is under a hole, and not on the bank */
+#define C_xSameSurface  0.1f
 
 /* GLM_Drop.vert */
 typedef struct GLM_tdstDropPush_
@@ -55,6 +58,7 @@ static float         GLM_gs_xOutFor = 0.0f;             /* seconds since it left
 static float         GLM_gs_xOwed = 0.0f;               /* a part of the next drop */
 static unsigned long GLM_gs_ulWetTime = 0;              /* the game's clock, 0: not yet */
 static float         GLM_gs_a3_xActorWas[3];
+static float         GLM_gs_a3_xSurfaceWas[3];          /* where it was in the water last, at the surface */
 static uint32_t      GLM_gs_ulRandom = 1;
 static GLM_tdstDrop  GLM_gs_a_stDrop[C_lMaxDrops];
 static long          GLM_gs_lNextDrop = 0, GLM_gs_lDropSector = -1;
@@ -63,7 +67,7 @@ static long          GLM_gs_bDropsChosen = 0;
 static GLM_tdxHandleToPipeline GLM_gs_hDropPipeline = NULL;
 static long          GLM_gs_lDropSamples = 0;
 
-/* with the spray: Water detail's medium and high. R2_WET, 0 or 1, says it for a run */
+/* with the spray: Water detail's medium. R2_WET, 0 or 1, says it for a run */
 long GLM_fn_bWet(void)
 {
     static long s_lSaid = -2;
@@ -223,10 +227,32 @@ static void GLM_fn_vMoveDrops(float _xStep)
     }
 }
 
+/* A place that moves is in the water; _bWas: it was, then it still is under a hole in the surface, and under a ledge below it.
+   _a3_xSurface: where that was last, at the surface */
+long GLM_fn_bStaysInWater(float *_a3_xSurface, long _bWas, const float *_a3_xAt)
+{
+    float xSurface, xX, xY;
+
+    if ( GLM_fn_bIsInWater(&xSurface, _a3_xAt) )
+    {
+        _a3_xSurface[0] = _a3_xAt[0];
+        _a3_xSurface[1] = _a3_xAt[1];
+        _a3_xSurface[2] = xSurface;
+        return 1;
+    }
+    if ( !_bWas || _a3_xAt[2] > _a3_xSurface[2] - C_xUnderHole )
+    {
+        return 0;
+    }
+    xX = _a3_xAt[0] - _a3_xSurface[0];
+    xY = _a3_xAt[1] - _a3_xSurface[1];
+    return SDL_fabsf(xSurface - _a3_xSurface[2]) < C_xSameSurface || xX * xX + xY * xY < C_xWidestHole * C_xWidestHole;
+}
+
 /* before the scene is collected: how wet the actor is now, and its drops; they go by the game's clock */
 void GLM_fn_vWetActor(const SCT_tdstScene *_p_stScene)
 {
-    float a3_xLowest[3], a3_xSpeed[3], xSurface, xStep, xRate;
+    float a3_xLowest[3], a3_xSpeed[3], xStep, xRate;
     long bThere, k;
 
     GLM_gs_bDropsChosen = 0;
@@ -248,9 +274,9 @@ void GLM_fn_vWetActor(const SCT_tdstScene *_p_stScene)
     xStep = GLM_gs_ulWetTime != 0 ? SDL_min(0.001f * (float)(_p_stScene->ulTime - GLM_gs_ulWetTime), C_xLongStep) : 0.0f;
     GLM_gs_ulWetTime = _p_stScene->ulTime;
     GLM_fn_vMoveDrops(xStep);
-    if ( bThere && GLM_fn_bIsInWater(&xSurface, a3_xLowest) )
+    if ( bThere && GLM_fn_bStaysInWater(GLM_gs_a3_xSurfaceWas, GLM_gs_xWet >= 1.0f, a3_xLowest) )
     {
-        GLM_gs_xLine = SDL_max(GLM_gs_xWet > 0.0f ? GLM_gs_xLine : 0.0f, xSurface - a3_xLowest[2] + C_xSplash);
+        GLM_gs_xLine = SDL_max(GLM_gs_xWet > 0.0f ? GLM_gs_xLine : 0.0f, GLM_gs_a3_xSurfaceWas[2] - a3_xLowest[2] + C_xSplash);
         GLM_gs_xWet = 1.0f;
         GLM_gs_xOutFor = GLM_gs_xOwed = 0.0f;
     }

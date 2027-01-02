@@ -17,6 +17,7 @@ layout(push_constant) uniform GLM_tdstFishPush
     float xBeat;
     float xShade;
     float xBed;         /* the height of the bed under it */
+    float xTop;         /* and of the water over it */
 } w;
 layout(location = 0) out vec3 v_Normal;     /* in the world */
 layout(location = 1) out vec3 v_Own;        /* from the nose, 0, to the tail, 1; from its belly, -1, to its back, 1; 1: a fin.
@@ -111,10 +112,12 @@ void main()
     vec3 cam = GLM_fn_vToCamera(d, vec4(stWorld, 1.0));
 
     gl_Position = xLength > 0.0 ? GLM_fn_vToScreen(cam, 0.0) : vec4(0.0, 0.0, 0.0, 1.0);
-    /* nearly the bed's depth, as the stones have and for the same reason: without it the water draws foam around each fish (GLM_Pebble.vert) */
+    /* nearly the bed's depth, as the stones have and for the same reason: without it the water draws foam around each fish (GLM_Pebble.vert).
+       Not for a camera under the water: that one can be lower than the fish, and sees what it is behind */
     vec3  stUpSeen = GLM_fn_vToCamera(d, vec4(0.0, 0.0, 1.0, 0.0));
     float xOver = -dot(GLM_fn_vToCamera(d, vec4(w.v_At.xy, w.xBed, 1.0)), stUpSeen);
-    gl_Position.z *= mix(1.0, -dot(cam, stUpSeen) / max(xOver, 0.3), (1.0 - C_xFlatDepth) * smoothstep(0.8, 1.3, xOver));
+    float xDry = smoothstep(0.0, 0.3, xOver - (w.xTop - w.xBed));
+    gl_Position.z *= mix(1.0, -dot(cam, stUpSeen) / max(xOver, 0.3), (1.0 - C_xFlatDepth) * smoothstep(0.8, 1.3, xOver) * xDry);
 
     v_Normal = -stAhead * stNormal.x + stSide * stNormal.y + stUp * stNormal.z;
     v_Lit = w.v_Light.rgb * w.xShade;
