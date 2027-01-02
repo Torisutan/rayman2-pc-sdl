@@ -1786,7 +1786,7 @@ static void GLM_fn_vThingsAt(uint32_t *_a_ulOut, const GLM_tdstGrassCell *_p_stC
     }
 }
 
-/* the pause menu draws the menu's own over an empty world: no scenery, no grass */
+/* the pause menu draws the menu's own over an empty world: no scenery, no grass and no stones */
 long GLM_fn_bHasScenery(const SCT_tdstScene *_p_stScene)
 {
     long i;

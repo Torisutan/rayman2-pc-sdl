@@ -78,7 +78,8 @@ long GLM_fn_bMakeEnlarge(const GLM_tdstHandOver *_p_stFrame)
     long lSamples = bEnlarge ? 1 : _p_stFrame->lSamples;
 
     if ( !GLM_fn_bMakeImagePipeline(GLM_C_lTargetDriver, lFormat, GLM_C_lFormatNone, lSamples)
-         || !GLM_fn_bMakeImagePipeline(GLM_C_lTargetTone, lFormat, GLM_C_lFormatNone, lSamples) )
+         || !GLM_fn_bMakeImagePipeline(GLM_C_lTargetTone, lFormat, GLM_C_lFormatNone, lSamples)
+         || !GLM_fn_bMakeImagePipeline(GLM_C_lTargetUnder, lFormat, GLM_C_lFormatNone, lSamples) )
     {
         return 0;
     }

@@ -58,7 +58,8 @@ void GLM_fn_vCloseScene(void);
 #define GLM_C_lTargetMirror     10
 #define GLM_C_lTargetRipple     11
 #define GLM_C_lTargetBelow      12
-#define GLM_C_lNbTargets        13
+#define GLM_C_lTargetUnder      13      /* GLM_C_lTargetTone, seen from under water */
+#define GLM_C_lNbTargets        14
 
 #define GLM_C_lMaxPasses        16
 
@@ -75,6 +76,8 @@ typedef struct GLM_tdstPass_
 long GLM_fn_bMakeImagePipeline(long _lTarget, long _lFormat, long _lDepthFormat, long _lSamples);
 void GLM_fn_vDrawImage(long _lTarget, long _lImage);
 void GLM_fn_vDrawOver(long _lTarget, long _lImage, long _lSecond, GLM_tdstExtent _stExtent, float _xFirst, float _xSecond);
+/* the finished picture; _xUnder above 0: seen from under water (GLM_under.c) */
+void GLM_fn_vDrawTone(const GLM_tdstHandOver *_p_stFrame, long _lImage, long _bBloom, float _xUnder, float _xTurn);
 void GLM_fn_vDrawOverThird(long _lTarget, long _lImage, long _lSecond, long _lThird, GLM_tdstExtent _stExtent, float _xFirst, float _xSecond);
 void GLM_fn_vRunPasses(const GLM_tdstHandOver *_p_stFrame, const GLM_tdstPass *_d_stPass, long _lNbPasses);
 void GLM_fn_vClosePasses(void);
@@ -154,6 +157,69 @@ long GLM_fn_bMakeBelow(long _lFormat, GLM_tdstExtent _stExtent);
 void GLM_fn_vPlaceWater(float *_a4_xEast, float *_p_xNorth, float *_p_xTime, const struct SCT_tdstScene_ *_p_stScene, const float *_a3_xUp);
 void GLM_fn_vRecordRipples(const GLM_tdstHandOver *_p_stFrame);
 void GLM_fn_vRecordBelow(const GLM_tdstHandOver *_p_stFrame);
+
+/* ---- Stones on river beds (GLM_pebbles.c) ------------------------------------------ */
+void GLM_fn_vForgetPebbles(void);
+void GLM_fn_vMakePebbles(long _lColorFormat, long _lDepthFormat, long _lSamples);
+long GLM_fn_bStartPebbles(void);
+long GLM_fn_lChoosePebbles(const void *_hSector, const float *_a12_xCamera, const float _a4_a3_xPlane[4][3], uint32_t _ulDraw);
+void GLM_fn_vRecordPebbles(void);
+void GLM_fn_vClosePebbles(void);
+
+/* ---- Fish in them (GLM_fish.c) ------------------------------------------------------ */
+/* room for fish over a bed: a round place, all of it under water */
+typedef struct GLM_tdstPool_
+{
+    float       a2_xMiddle[2], xRadius;
+    float       xBed;               /* its highest place */
+    float       xLow, xHigh;        /* a fish's middle is between these */
+    float       xTop;               /* the water's surface */
+    float       xBetween;           /* so far from here the next school starts, a unit of the ground plan */
+    long        bSea;
+    float       a3_xLight[3];       /* the bed's stored light in its middle */
+    const void *hSector;
+} GLM_tdstPool;
+
+long GLM_fn_bFish(void);
+void GLM_fn_vPlaceFish(GLM_tdstPool *_d_stPool, long _lNb);
+void GLM_fn_vForgetFish(void);
+void GLM_fn_vMakeFish(long _lColorFormat, long _lDepthFormat, long _lSamples);
+void GLM_fn_vClearFish(void);
+long GLM_fn_bSwimFish(const struct SCT_tdstScene_ *_p_stScene, const float *_a12_xCamera);
+long GLM_fn_lChooseFish(const void *_hSector, const float *_a12_xCamera, const float _a4_a3_xPlane[4][3], uint32_t _ulDraw);
+void GLM_fn_vRecordFish(void);
+void GLM_fn_vCloseFish(void);
+
+/* ---- Spray at waterfalls (GLM_spray.c) --------------------------------------------- */
+long GLM_fn_bSpray(void);
+void GLM_fn_vClearSpray(const float *_a3_xEast, const float *_a3_xUp);
+void GLM_fn_vAddSpray(const float *_a3_xFoot, float _xWidth, float _xHeight, uint32_t _ulDraw);
+long GLM_fn_lGetNbSprays(void);
+void GLM_fn_vAddSprayWater(const float *_a3_xA, const float *_a3_xB, const float *_a3_xC);
+void GLM_fn_vMakeSpray(long _lColorFormat, long _lDepthFormat, long _lSamples);
+void GLM_fn_vRecordSpray(void);
+void GLM_fn_vCloseSpray(void);
+
+/* ---- Wet from the water (GLM_wet.c) ------------------------------------------------ */
+long GLM_fn_bWet(void);
+void GLM_fn_vForgetWet(void);
+void GLM_fn_vWetActor(const struct SCT_tdstScene_ *_p_stScene);
+float GLM_fn_xWetOf(const struct SCT_tdstSceneObject_ *_p_stObject);     /* 0: dry */
+long GLM_fn_lSectorOfDrops(void);       /* in the scene's d_stSector; -1: no drops */
+void GLM_fn_vChooseDrops(uint32_t _ulDraw);
+void GLM_fn_vMakeDrops(long _lColorFormat, long _lDepthFormat, long _lSamples);
+void GLM_fn_vRecordDrops(void);
+void GLM_fn_vCloseDrops(void);
+long GLM_fn_bStaysInWater(float *_a3_xSurface, long _bWas, const float *_a3_xAt);
+/* GLM_prints.c, whose faces they are */
+long GLM_fn_bIsInWater(float *_p_xSurface, const float *_a3_xAt);
+float GLM_fn_xLandsOn(const float *_a3_xFrom);
+
+/* ---- The camera under water (GLM_under.c) ------------------------------------------- */
+long GLM_fn_bUnderEffect(void);
+void GLM_fn_vForgetUnder(void);
+void GLM_fn_vSinkCamera(const struct SCT_tdstScene_ *_p_stScene, const float *_a3_xCamera);
+float GLM_fn_xUnder(float *_p_xTurn);
 
 /* ---- What glows (GLM_glow.c) ------------------------------------------------------- */
 #define GLM_C_lMaxGlows     32

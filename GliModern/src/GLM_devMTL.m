@@ -67,7 +67,8 @@ static const char *const GLM_gs_a_szShader[GLM_C_lNbShaders] =
     GLM_gs_a_cShowFragment, GLM_gs_a_cSteadyFragment, GLM_gs_a_cEnlargeFragment, GLM_gs_a_cImageVertex, GLM_gs_a_cStillFragment,
     GLM_gs_a_cMovedVertex, GLM_gs_a_cMovedFragment, GLM_gs_a_cRestlessVertex, GLM_gs_a_cRestlessFragment, GLM_gs_a_cGrassVertex, GLM_gs_a_cGrassFragment,
     GLM_gs_a_cPrintVertex, GLM_gs_a_cPrintFragment,
-    GLM_gs_a_cRippleFragment
+    GLM_gs_a_cRippleFragment, GLM_gs_a_cPebbleVertex, GLM_gs_a_cPebbleFragment, GLM_gs_a_cFishVertex, GLM_gs_a_cFishFragment,
+    GLM_gs_a_cSprayVertex, GLM_gs_a_cSprayFragment, GLM_gs_a_cDropVertex, GLM_gs_a_cDropFragment
 };
 
 typedef struct GLM_tdstShader_
@@ -854,7 +855,7 @@ static id<MTLTexture> GLM_fn_hGetDrawTexture(uint32_t _ulDraw)
 }
 
 /* over a whole target: its three images */
-void GLM_fn_vDrawWhole(GLM_tdxHandleToPipeline _hPipeline, const long *_a3_lImage, GLM_tdstExtent _stExtent, const float *_a4_xConstants)
+void GLM_fn_vDrawWhole(GLM_tdxHandleToPipeline _hPipeline, const long *_a3_lImage, GLM_tdstExtent _stExtent, const float *_a_xConstants, uint32_t _ulNbConstants)
 {
     long i;
 
@@ -865,7 +866,7 @@ void GLM_fn_vDrawWhole(GLM_tdxHandleToPipeline _hPipeline, const long *_a3_lImag
     GLM_gs_stPass.hBound = NULL;        /* other images than the last time */
     GLM_fn_vSetViewport(0.0f, 0.0f, (float)_stExtent.ulWidth, (float)_stExtent.ulHeight);
     GLM_fn_vSetPipeline(_hPipeline);
-    GLM_fn_vSetConstants(_a4_xConstants, 4 * sizeof(float));
+    GLM_fn_vSetConstants(_a_xConstants, _ulNbConstants * (uint32_t)sizeof(float));
     GLM_fn_vPrepareDraw();
     [GLM_gs_hEncoder drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
 }

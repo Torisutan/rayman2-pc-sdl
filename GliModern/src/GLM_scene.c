@@ -53,6 +53,8 @@
 #define C_ulMetal        0x0040ul
 #define C_ulWet          0x0080ul
 #define C_ulGloss        0x00C0ul
+#define C_xWetDarker     0.42f       /* what is wet from the water (GLM_wet.c) has so much less colour */
+#define C_xWetShines     0.25f       /* and wetter than this it shines */
 #define C_lPaintedShift  21
 #define C_lSamplerShift  8
 #define C_ulTexture      0x0400ul
@@ -259,6 +261,10 @@ void GLM_fn_vCloseScene(void)
     GLM_fn_vForgetBounce();
     GLM_fn_vCloseGrass();
     GLM_fn_vClosePrints();
+    GLM_fn_vClosePebbles();
+    GLM_fn_vCloseFish();
+    GLM_fn_vCloseSpray();
+    GLM_fn_vCloseDrops();
     GLM_fn_vClosePasses();
     GLM_fn_vCloseImages();
     GLM_fn_vDropPipelines();
@@ -1459,8 +1465,38 @@ static void GLM_fn_vAddSky(GLM_tdstFrame *_p_stData, const SCT_tdstSceneSky *_p_
 static float GLM_gs_a16_a4_xFall[16][4];
 static long  GLM_gs_lNbFalls = 0;
 
-/* where a waterfall lands: the middle of its lowest points. 0: it is none */
-static long GLM_fn_bAddFall(const GEO_tdstGeometricObject *_p_stGeo, const GEO_tdstElementIndexedTriangles *_p_stElement, const float (*_a_a3_xCamera)[3], const float *_a3_xUp)
+#define C_lMaxWaters    64
+
+/* the frame's see-through water, for the spray of the falls into it */
+static struct
+{
+    const GEO_tdstGeometricObject         *p_stGeo;
+    const GEO_tdstElementIndexedTriangles *p_stElement;
+    float a12_xCamera[12];
+} GLM_gs_a_stWater[C_lMaxWaters];
+static long GLM_gs_lNbWaters = 0;
+
+static long GLM_fn_bIsSteep(const float *_a3_xA, const float *_a3_xB, const float *_a3_xC, const float *_a3_xUp)
+{
+    float p[3], q[3], n[3], xUp;
+    long k;
+
+    for ( k = 0 ; k < 3 ; k++ )
+    {
+        p[k] = _a3_xB[k] - _a3_xA[k];
+        q[k] = _a3_xC[k] - _a3_xA[k];
+    }
+    n[0] = p[1] * q[2] - p[2] * q[1];
+    n[1] = p[2] * q[0] - p[0] * q[2];
+    n[2] = p[0] * q[1] - p[1] * q[0];
+    xUp = n[0] * _a3_xUp[0] + n[1] * _a3_xUp[1] + n[2] * _a3_xUp[2];
+    return xUp * xUp < 0.25f * (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
+}
+
+/* where a waterfall lands: the middle of its lowest points. 0: it is none. _bFoam 0: a stream's own water, whose
+   steep faces may be a fall, for the spray only */
+static long GLM_fn_bAddFall(const GEO_tdstGeometricObject *_p_stGeo, const GEO_tdstElementIndexedTriangles *_p_stElement, const float (*_a_a3_xCamera)[3], const float *_a3_xUp,
+                            uint32_t _ulDraw, long _bFoam)
 {
     float xLow = 1e30f, xHigh = -1e30f, a3_xFoot[3] = { 0.0f, 0.0f, 0.0f }, xLong = 0.0f, xWide = 0.0f;
     long i, k, lPass;
@@ -1473,9 +1509,14 @@ static long GLM_fn_bAddFall(const GEO_tdstGeometricObject *_p_stGeo, const GEO_t
         {
             const float *a3_xAt = _a_a3_xCamera[_p_stElement->d_stListOfFacesTripled[i / 3].a3_xIndex[i % 3]];
             const float *a3_xNext = _a_a3_xCamera[_p_stElement->d_stListOfFacesTripled[i / 3].a3_xIndex[(i + 1) % 3]];
+            const float *a3_xThird = _a_a3_xCamera[_p_stElement->d_stListOfFacesTripled[i / 3].a3_xIndex[(i + 2) % 3]];
             float xUp = a3_xAt[0] * _a3_xUp[0] + a3_xAt[1] * _a3_xUp[1] + a3_xAt[2] * _a3_xUp[2];
             float xNextUp = a3_xNext[0] * _a3_xUp[0] + a3_xNext[1] * _a3_xUp[1] + a3_xNext[2] * _a3_xUp[2];
 
+            if ( !_bFoam && !GLM_fn_bIsSteep(a3_xAt, a3_xNext, a3_xThird, _a3_xUp) )
+            {
+                continue;
+            }
             if ( lPass == 0 )
             {
                 xLow = SDL_min(xLow, xUp);
@@ -1514,6 +1555,20 @@ static long GLM_fn_bAddFall(const GEO_tdstGeometricObject *_p_stGeo, const GEO_t
             a3_xFoot[k] /= xLong;
         }
     }
+    /* lowest edges that lie apart: two falls, and no foot between them */
+    if ( !_bFoam && xWide > xLong * xLong )
+    {
+        return 0;
+    }
+    if ( GLM_fn_bSpray() )
+    {
+        GLM_fn_vAddSpray(a3_xFoot, SDL_clamp(xWide / xLong, 0.5f, 12.0f), xHigh - xLow, _ulDraw);
+        GLM_gs_bReadsDepth = 1;
+    }
+    if ( !_bFoam )
+    {
+        return 1;
+    }
     for ( i = 0 ; i < GLM_gs_lNbFalls ; i++ )
     {
         float *a4_xFall = GLM_gs_a16_a4_xFall[i];
@@ -1534,6 +1589,39 @@ static long GLM_fn_bAddFall(const GEO_tdstGeometricObject *_p_stGeo, const GEO_t
         a4_xFall[4 * C_lMaxFalls] = xHigh - xLow;
     }
     return 1;
+}
+
+static void GLM_fn_vSprayOnWater(void)
+{
+    long i, lFace, j, k;
+
+    for ( i = 0 ; i < GLM_gs_lNbWaters && GLM_fn_lGetNbSprays() != 0 ; i++ )
+    {
+        const float *m = GLM_gs_a_stWater[i].a12_xCamera;
+
+        for ( lFace = 0 ; lFace < GLM_gs_a_stWater[i].p_stElement->xNbFaces ; lFace++ )
+        {
+            float a3_a3_xAt[3][3];
+
+            for ( j = 0 ; j < 3 ; j++ )
+            {
+                const MTH3D_tdstVector *p = &GLM_gs_a_stWater[i].p_stGeo->d_stListOfPoints[GLM_gs_a_stWater[i].p_stElement->d_stListOfFacesTripled[lFace].a3_xIndex[j]];
+
+                for ( k = 0 ; k < 3 ; k++ )
+                {
+                    a3_a3_xAt[j][k] = m[4 * k] * p->xX + m[4 * k + 1] * p->xY + m[4 * k + 2] * p->xZ + m[4 * k + 3];
+                }
+            }
+            GLM_fn_vAddSprayWater(a3_a3_xAt[0], a3_a3_xAt[1], a3_a3_xAt[2]);
+        }
+    }
+}
+
+static void GLM_fn_vDarken(GEO_tdstColor *_p_stColor, float _xPart)
+{
+    _p_stColor->xR *= _xPart;
+    _p_stColor->xG *= _xPart;
+    _p_stColor->xB *= _xPart;
 }
 
 /* the records of the scene's elements into the frame's buffer, the opaque ones' draws into GLM_gs_a_stCall */
@@ -1574,7 +1662,7 @@ static long GLM_fn_lCollect(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_st
         GEO_tdstColor stAmbient;
         float a4_xSphere[4];
         long bPrepared = 0, bMorph = 0, bPoints = 0, bRelief, bSeen, lPainted = -1;
-        float xFlatDepth = 0.0f, xHandOffset = 0.0f;
+        float xFlatDepth = 0.0f, xHandOffset = 0.0f, xWet = 0.0f;
         uint32_t ulObjectFlags = 0, ulShadows = 0, ulOwnShadows;
 
         if ( lSprite < _p_stScene->lNbSprites && _p_stScene->d_stSprite[lSprite].lObject == lObject )
@@ -1632,6 +1720,7 @@ static long GLM_fn_lCollect(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_st
                 }
                 ulShadows = GLM_fn_ulShadowsOn(p_stObject, a4_xSphere);
                 lPainted = GLI_fn_lGetPaintedLight(p_stObject->p_stGeo);
+                xWet = GLM_fn_xWetOf(p_stObject);
                 xFlatDepth = GLI_fn_xGetFlatDepth(p_stObject->p_stGeo, &p_stObject->stMatrix, &stCamera);
                 xHandOffset = xFlatDepth > 0.0f ? 0.0f : GLI_fn_xGetHandOffset(p_stObject->p_stGeo, &p_stObject->stMatrix, &stCamera);
                 stDraw.ulFirstLight = (uint32_t)lNbLights;
@@ -1666,6 +1755,11 @@ static long GLM_fn_lCollect(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_st
                 }
             }
             GLI_fn_vGetSceneMaterialColors(p_stMaterial, &stAmbient, &stMul, &stAdd);
+            if ( xWet > 0.0f && !bBlended )
+            {
+                GLM_fn_vDarken(&stMul, 1.0f - C_xWetDarker * xWet);
+                GLM_fn_vDarken(&stAdd, 1.0f - C_xWetDarker * xWet);
+            }
             memcpy(stDraw.a4_xColorsMul, &stMul, sizeof(stDraw.a4_xColorsMul));
             memcpy(stDraw.a4_xColorsAdd, &stAdd, sizeof(stDraw.a4_xColorsAdd));
             stDraw.a4_xUV[0] = p_stMaterial->a2_xAddUV[0];
@@ -1679,6 +1773,10 @@ static long GLM_fn_lCollect(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_st
                 stDraw.xDepthOffset = C_xFlatDraw - xFlatDepth;
             }
             stDraw.ulFlags = ulObjectFlags | GLM_fn_ulMaterialFlags(_p_stData, p_stMaterial, &stDraw.ulTexture);
+            if ( xWet > C_xWetShines && lPainted < 0 && !bBlended && (stDraw.ulFlags & (C_ulTexture | C_ulMetal)) == C_ulTexture && GLM_fn_bShine() )
+            {
+                stDraw.ulFlags |= C_ulWet;
+            }
             if ( lPainted >= 0 && (stDraw.ulFlags & C_ulTexture) && GLM_fn_bShine() )
             {
                 stDraw.ulFlags |= C_ulGloss | (uint32_t)lPainted << C_lPaintedShift;
@@ -1752,6 +1850,17 @@ static long GLM_fn_lCollect(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_st
                                                           (const GEO_tdstElementIndexedTriangles *)p_stObject->p_stGeo->d_stListOfElements[p_stElement->wIndex]);
                         GLM_gs_bRipples = 1;
                         GLM_gs_bBelow |= GLM_fn_bRichWater();
+                        if ( !(stDraw.ulFlags & (C_ulSea | C_ulSwamp)) )
+                        {
+                            GLM_fn_bAddFall(p_stObject->p_stGeo, (const GEO_tdstElementIndexedTriangles *)p_stObject->p_stGeo->d_stListOfElements[p_stElement->wIndex],
+                                            (const float (*)[3])s_a_a3_xCamera, _p_stView->a4_xUp, (uint32_t)lNbDraws, 0);
+                        }
+                        if ( GLM_gs_lNbWaters < C_lMaxWaters )
+                        {
+                            GLM_gs_a_stWater[GLM_gs_lNbWaters].p_stGeo = p_stObject->p_stGeo;
+                            GLM_gs_a_stWater[GLM_gs_lNbWaters].p_stElement = (const GEO_tdstElementIndexedTriangles *)p_stObject->p_stGeo->d_stListOfElements[p_stElement->wIndex];
+                            memcpy(GLM_gs_a_stWater[GLM_gs_lNbWaters++].a12_xCamera, stDraw.a12_xCamera, sizeof(stDraw.a12_xCamera));
+                        }
                     }
                     if ( !bMist && GLM_fn_bMirror() )
                     {
@@ -1763,7 +1872,7 @@ static long GLM_fn_lCollect(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_st
                 if ( (stDraw.ulFlags & (C_ulTexture | C_ulChrome)) == C_ulTexture && bNatural
                      && M_p_stLookOfTexture(p_stMaterial->p_stTexture)->lSurface == GLI_C_lSurfaceFall
                      && GLM_fn_bAddFall(p_stObject->p_stGeo, (const GEO_tdstElementIndexedTriangles *)p_stObject->p_stGeo->d_stListOfElements[p_stElement->wIndex],
-                                        (const float (*)[3])s_a_a3_xCamera, _p_stView->a4_xUp) )
+                                        (const float (*)[3])s_a_a3_xCamera, _p_stView->a4_xUp, (uint32_t)lNbDraws, 1) )
                 {
                     stDraw.ulFlags |= C_ulNatural | C_ulFall | C_ulStreams | 1ul << C_lRippleShift;
                     GLM_gs_bRipples = 1;
@@ -1922,6 +2031,69 @@ static void GLM_fn_vAddPrints(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_
         const SCT_tdstSceneSector *p_stSector = &_p_stScene->d_stSector[lSector];
 
         if ( GLM_fn_lChoosePrints(p_stSector->hSprObj, (uint32_t)GLM_gs_lNbDraws) != 0 )
+        {
+            stDraw.ulFlags = p_stSector->bFog ? GLM_fn_ulMakeFog(&stDraw, &p_stSector->stFog) : 0;
+            memcpy(&d_stOut[GLM_gs_lNbDraws++], &stDraw, sizeof(stDraw));
+        }
+    }
+}
+
+/* what drips from the played actor: one record, world to camera, with its sector's fog */
+static void GLM_fn_vAddDrops(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_stScene)
+{
+    GLM_tdstDraw *d_stOut = (GLM_tdstDraw *)(_p_stData->p_ucMapped + C_ulDrawOffset);
+    long lSector = GLM_fn_lSectorOfDrops(), i;
+    GLI_tdstHwMatrix stCamera;
+    GLM_tdstDraw stDraw;
+
+    if ( lSector < 0 || lSector >= _p_stScene->lNbSectors || GLM_gs_lNbDraws >= C_lMaxDraws )
+    {
+        return;
+    }
+    GLI_fn_vHwMatrixOfPosition(&stCamera, (POS_tdstCompletePosition *)&_p_stScene->stCamera);
+    memset(&stDraw, 0, sizeof(stDraw));
+    for ( i = 0 ; i < 12 ; i++ )
+    {
+        stDraw.a12_xCamera[i] = stCamera.a16_xValue[4 * (i % 4) + i / 4];
+    }
+    stDraw.ulFlags = _p_stScene->d_stSector[lSector].bFog ? GLM_fn_ulMakeFog(&stDraw, &_p_stScene->d_stSector[lSector].stFog) : 0;
+    GLM_fn_vChooseDrops((uint32_t)GLM_gs_lNbDraws);
+    memcpy(&d_stOut[GLM_gs_lNbDraws++], &stDraw, sizeof(stDraw));
+}
+
+/* the stones on the beds of the scene's sectors and the fish over them: a record for each sector that has some in sight, world to camera, and its fog */
+static void GLM_fn_vAddPebbles(GLM_tdstFrame *_p_stData, const SCT_tdstScene *_p_stScene, const GLM_tdstView *_p_stView,
+                               const struct GLD_tdstViewportAttributes_ *_p_stVpt)
+{
+    GLM_tdstDraw *d_stOut = (GLM_tdstDraw *)(_p_stData->p_ucMapped + C_ulDrawOffset);
+    GLI_tdstHwMatrix stCamera;
+    GLM_tdstDraw stDraw;
+    float a4_a3_xPlane[4][3];
+    long bStones = GLM_fn_bStartPebbles(), bFish, lSector, i;
+
+    GLM_fn_vClearFish();
+    if ( !(bStones || GLM_fn_bFish()) || !GLM_fn_bHasScenery(_p_stScene) )
+    {
+        return;
+    }
+    GLM_fn_vMakePlanes(a4_a3_xPlane, _p_stView, _p_stVpt);
+    GLI_fn_vHwMatrixOfPosition(&stCamera, (POS_tdstCompletePosition *)&_p_stScene->stCamera);
+    memset(&stDraw, 0, sizeof(stDraw));
+    for ( i = 0 ; i < 12 ; i++ )
+    {
+        stDraw.a12_xCamera[i] = stCamera.a16_xValue[4 * (i % 4) + i / 4];
+    }
+    bFish = GLM_fn_bSwimFish(_p_stScene, stDraw.a12_xCamera);
+    for ( lSector = 0 ; lSector < _p_stScene->lNbSectors && GLM_gs_lNbDraws < C_lMaxDraws ; lSector++ )
+    {
+        const SCT_tdstSceneSector *p_stSector = &_p_stScene->d_stSector[lSector];
+        long lNb = bStones ? GLM_fn_lChoosePebbles(p_stSector->hSprObj, stDraw.a12_xCamera, (const float (*)[3])a4_a3_xPlane, (uint32_t)GLM_gs_lNbDraws) : 0;
+
+        if ( bFish )
+        {
+            lNb += GLM_fn_lChooseFish(p_stSector->hSprObj, stDraw.a12_xCamera, (const float (*)[3])a4_a3_xPlane, (uint32_t)GLM_gs_lNbDraws);
+        }
+        if ( lNb != 0 )
         {
             stDraw.ulFlags = p_stSector->bFog ? GLM_fn_ulMakeFog(&stDraw, &p_stSector->stFog) : 0;
             memcpy(&d_stOut[GLM_gs_lNbDraws++], &stDraw, sizeof(stDraw));
@@ -2181,12 +2353,19 @@ static void GLM_fn_vRecordPartOfScene(const GLM_tdstHandOver *_p_stFrame, long _
         GLM_fn_vRecordShade(_p_stFrame);
         GLM_fn_vRecordPrints();
         GLM_fn_vRecordGrass();
+        GLM_fn_vRecordPebbles();
+        GLM_fn_vRecordFish();
         GLM_fn_vRecordSky(SCT_fn_p_stGetScene());
         GLM_fn_vRecordCalls(GLM_gs_lNbEarly, GLM_gs_lNbCalls);
     }
     if ( _bLast )
     {
         GLM_fn_vRecordBlended();
+        GLM_fn_vRecordDrops();
+        if ( !_bFirst )
+        {
+            GLM_fn_vRecordSpray();
+        }
     }
     GLM_fn_vEndRendering();
 }
@@ -2247,6 +2426,7 @@ static void GLM_fn_vRecordOutputPass(const GLM_tdstHandOver *_p_stFrame)
     GLM_tdstRendering stRendering;
     long bBloom = GLM_fn_bIsBloomWanted(_p_stFrame);
     long bEnlarge = GLM_fn_bIsEnlargeWanted(_p_stFrame);
+    float xTurn, xUnder = GLM_fn_xUnder(&xTurn);
 
     GLM_fn_vUseImage(GLM_fn_lGetPicture(), 0, 0, 0);
     if ( bEnlarge )
@@ -2264,10 +2444,9 @@ static void GLM_fn_vRecordOutputPass(const GLM_tdstHandOver *_p_stFrame)
         GLM_fn_vDrawOverThird(GLM_C_lTargetShow, GLM_C_lImageScene, GLM_C_lImageMotion, GLM_C_lImageLast, _p_stFrame->stExtent,
                               (float)GLM_fn_lShowsMotion(), 0.0f);
     }
-    else if ( !GLM_fn_bShowsMap() && (bBloom || GLM_fn_bTones()) )
+    else if ( !GLM_fn_bShowsMap() && (bBloom || GLM_fn_bTones() || xUnder > 0.0f) )
     {
-        GLM_fn_vDrawOver(GLM_C_lTargetTone, GLM_fn_lGetPicture(), bBloom ? GLM_C_lImageBloom : -1,
-                         _p_stFrame->stExtent, bBloom ? GLM_C_xBloom : 0.0f, GLM_fn_bTones() ? 1.0f : 0.0f);
+        GLM_fn_vDrawTone(_p_stFrame, GLM_fn_lGetPicture(), bBloom, xUnder, xTurn);
     }
     else
     {
@@ -2336,8 +2515,30 @@ long GLM_fn_bMakeScene(const GLM_tdstHandOver *_p_stFrame)
     }
     GLM_fn_vMakeGrass(C_lSceneColorFormat, C_lSceneDepthFormat, _p_stFrame->lSamples);
     GLM_fn_vMakePrints(C_lSceneColorFormat, C_lSceneDepthFormat, _p_stFrame->lSamples);
+    GLM_fn_vMakePebbles(C_lSceneColorFormat, C_lSceneDepthFormat, _p_stFrame->lSamples);
+    GLM_fn_vMakeFish(C_lSceneColorFormat, C_lSceneDepthFormat, _p_stFrame->lSamples);
+    GLM_fn_vMakeSpray(C_lSceneColorFormat, C_lSceneDepthFormat, _p_stFrame->lSamples);
+    GLM_fn_vMakeDrops(C_lSceneColorFormat, C_lSceneDepthFormat, _p_stFrame->lSamples);
     GLM_fn_vPipelinesMade();
     return 1;
+}
+
+/* where the camera is: the scene has the way into its space only */
+static void GLM_fn_vCameraInWorld(float *_a3_xOut, const SCT_tdstScene *_p_stScene)
+{
+    static const MTH3D_tdstVector s_a_stAxis[4] = { { 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, { 0.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, 0.0f } };
+    MTH3D_tdstVector a_stSeen[4];
+    long i;
+
+    for ( i = 0 ; i < 4 ; i++ )
+    {
+        POS_fn_vMulMatrixVertex(&a_stSeen[i], (POS_tdstCompletePosition *)&_p_stScene->stCamera, (MTH3D_tdstVector *)&s_a_stAxis[i]);
+    }
+    for ( i = 0 ; i < 3 ; i++ )
+    {
+        _a3_xOut[i] = -((a_stSeen[i].xX - a_stSeen[3].xX) * a_stSeen[3].xX + (a_stSeen[i].xY - a_stSeen[3].xY) * a_stSeen[3].xY
+                        + (a_stSeen[i].xZ - a_stSeen[3].xZ) * a_stSeen[3].xZ);
+    }
 }
 
 long GLM_fn_bDrawScene(const GLM_tdstHandOver *_p_stFrame, struct GLD_tdstViewportAttributes_ *_p_stVpt)
@@ -2364,13 +2565,16 @@ long GLM_fn_bDrawScene(const GLM_tdstHandOver *_p_stFrame, struct GLD_tdstViewpo
     {
         static const MTH3D_tdstVector s_stUp = { 0.0f, 0.0f, 1.0f }, s_stZero = { 0.0f, 0.0f, 0.0f };
         MTH3D_tdstVector stTop, stOrigin;
+        float a3_xCamera[3];
 
+        GLM_fn_vCameraInWorld(a3_xCamera, p_stScene);
         POS_fn_vMulMatrixVertex(&stTop, (POS_tdstCompletePosition *)&p_stScene->stCamera, (MTH3D_tdstVector *)&s_stUp);
         POS_fn_vMulMatrixVertex(&stOrigin, (POS_tdstCompletePosition *)&p_stScene->stCamera, (MTH3D_tdstVector *)&s_stZero);
         stView.a4_xUp[0] = stTop.xX - stOrigin.xX;
         stView.a4_xUp[1] = stTop.xY - stOrigin.xY;
         stView.a4_xUp[2] = stTop.xZ - stOrigin.xZ;
         stView.a4_xUp[3] = -(stView.a4_xUp[0] * stOrigin.xX + stView.a4_xUp[1] * stOrigin.xY + stView.a4_xUp[2] * stOrigin.xZ);
+        GLM_fn_vSinkCamera(p_stScene, a3_xCamera);
         GLM_fn_vPlaceWater(stView.a4_xEast, &xNorth, &stView.a4_xWaveAmplitude[3], p_stScene, stView.a4_xUp);
     }
     stView.a4_xTarget[0] = _p_stFrame->stViewport.xWidth / _p_stFrame->xScreenWidth;
@@ -2383,13 +2587,22 @@ long GLM_fn_bDrawScene(const GLM_tdstHandOver *_p_stFrame, struct GLD_tdstViewpo
     memset(GLM_gs_a16_a4_xFall, 0, sizeof(GLM_gs_a16_a4_xFall));
     GLM_gs_a16_a4_xFall[C_lMaxFalls][2] = xNorth;
     GLM_gs_lNbFalls = 0;
+    GLM_gs_lNbWaters = 0;
+    GLM_fn_vClearSpray(stView.a4_xEast, stView.a4_xUp);
+    if ( p_stScene != NULL )
+    {
+        GLM_fn_vWetActor(p_stScene);
+    }
     GLM_gs_lNbCalls = p_stScene != NULL ? GLM_fn_lCollect(p_stData, p_stScene, &stView, _p_stVpt) : 0;
+    GLM_fn_vSprayOnWater();
     memcpy(((GLM_tdstView *)p_stData->p_ucMapped)->a16_a4_xFall, GLM_gs_a16_a4_xFall, sizeof(GLM_gs_a16_a4_xFall));
     SDL_qsort(GLM_gs_a_stCall, (size_t)GLM_gs_lNbCalls, sizeof(GLM_gs_a_stCall[0]), GLM_fn_iCompareCalls);
     if ( p_stScene != NULL )
     {
         GLM_fn_vAddPrints(p_stData, p_stScene);
+        GLM_fn_vAddDrops(p_stData, p_stScene);
         GLM_fn_vAddGrass(p_stData, p_stScene, &stView, _p_stVpt);
+        GLM_fn_vAddPebbles(p_stData, p_stScene, &stView, _p_stVpt);
         GLM_fn_vWriteBlended(p_stData);
     }
     else

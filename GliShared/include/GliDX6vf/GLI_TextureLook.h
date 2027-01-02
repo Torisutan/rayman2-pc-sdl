@@ -26,6 +26,7 @@ struct GLI_tdstTexture_;
 #define GLI_C_lSurfaceMud       11
 #define GLI_C_lSurfaceSwamp     12      /* GLI_C_lSurfaceWater, slow and murky */
 #define GLI_C_lSurfaceFall      13      /* a waterfall's sheets */
+#define GLI_C_lSurfaceBed       14      /* of a river or a pond, with loose stones on it */
 #define M_bSurfaceIsWater(l)    ((l) == GLI_C_lSurfaceWater || (l) == GLI_C_lSurfaceSwamp)
 #define M_bSurfaceGrows(l)      ((l) == GLI_C_lSurfaceGrass || ((l) >= GLI_C_lSurfaceMoss && (l) <= GLI_C_lSurfaceAutumn))
 
@@ -42,6 +43,7 @@ typedef struct GLI_tdstTextureLook_
     float           a3_xMean[3];        /* the mean of its colours times their alpha, 0 to 1: what a glowing one lights */
     long            lSurface;           /* GLI_C_lSurface* */
     long            bBright;            /* a lit lamp, lava, gold: its bright texels are drawn brighter than white, for the bloom */
+    long            bSeaBed;            /* the ground of a sea, whatever its lSurface is */
     unsigned char   *d_ucTexels;        /* of an M_bSurfaceGrows one, RGBA, else NULL */
     long            lWidth, lHeight;    /* of d_ucTexels */
     GLI_tdstRelief  stRelief;

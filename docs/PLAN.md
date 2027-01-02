@@ -344,6 +344,26 @@ comes first and clears the target itself: ending a pass and going on with it cos
   (as first made, in one program: 22.5 / 8.0); a swamp over half of it (Jail_10) 6.1 / 1.4, low 10.7 / 2.5, medium 15.3 / 3.7; a level without water (Earth_30) as before. The cards' clocks differ from run to run.
   What is left is spread over all of it: ripples, flow, foam and the ground a tenth to a fifth each. On an M1 Pro, 1280x720 on a 1080p screen, MSAA 4x, before this, river (Learn_10) /
   sea (Whale_05) / lake: the water as before 1.9 / 2.1 / 2.0, the light kind 2.6 / 3.8 / 2.8; with reflections 2.7 / 3.7 / 3.1, all of it 3.4 / 5.2 / 4.4.
+- River stones and fish (2.1.2027; "Underwater pebbles", `ModernPebbles`, and "Water wildlife", `ModernWildlife`, both off by default, on the Water page and with any Water detail; `R2_PEBBLES` and `R2_FISH`, 0 or 1, say it for a run):
+  at a level's load `GLM_pebbles.c` looks for faces with the river bed's textures under water and strews loose stones on them, at the same places each time, more and smaller ones at the
+  banks. A stone is no mesh: `GLM_Pebble.vert` makes its shape from its number, round ones close by; in shallow water they are pressed flat. On the way it finds places that are all under
+  water, and in those `GLM_fish.c` has fish in three colours, one alone, two or three, or a school of up to 14, which swim from one to the next and dart away from the played actor;
+  `GLM_Fish.vert` has their shape. Each school has a height of its own between the bed and the surface, or what juts out below that, and where there are 5 units of room or more there are
+  schools over each other, three at most. A sea's bed counts as well (`bSeaBed` of the texture's look: Whale Bay and others), with water up to 60 units over it, larger fish and stones in colours of their own, and places
+  farther apart; the stones are four times as large (`C_xGrown`) and seen from four times as far, as one swims high over them; stones lie there only from a depth of 1 on, as the shallow seas are far away and as wide as the sky.
+  Both take the bed's light, not the moving lights or Rayman's shadow, and are for the look only. Both write nearly the bed's depth, so the water draws no foam around them; the fish only for a camera over the water.
+  `tools/pebbles_check.py` checks both on made-up beds.
+- Spray at waterfalls (2.1.2027; "Water detail" medium, `R2_SPRAY`): 32 puffs that face the camera rise where a sheet lands, drift outwards, grow and thin out (`GLM_spray.c`,
+  `GLM_Spray.vert`). The falls are those the water's foam knows, and the steep faces of a stream's own water, 4 units high or more; each one's foot is put on the highest water over its
+  end, as the main menu's sheet goes on far below. Drawn after all blended triangles, faded before what is behind them by the depth, not lit, as the sheets are not. None from under
+  water. `tools/pebbles_check.py` checks where they stand.
+- Wet from the water (2.1.2027; "Water detail" medium, `R2_WET`): the played actor's parts that were under water, and a little over it, are darker and shine once it is out, and drip;
+  after 16 s of the game's clock it is dry (`GLM_wet.c`, `GLM_Drop.vert`). It goes by the drawn parts of the played actor, not by their names, so any skin gets wet. Water is what
+  `GLM_prints.c` gathers as such, unless a floor is between; under a hole in the surface, as The Fairy Glade has one, the actor is still in it. `tools/pebbles_check.py` and `tools/prints_check.py` check it.
+- The camera under water (2.1.2027; "Underwater camera", `ModernUnderwater`, off by default, on the Water page; `R2_UNDER`, 0 or 1, says it for a run): the finished picture sways by up to
+  2.2 % of its height, its rim is soft and turns to the water's blue, it loses some red, and light falls in from above in beams (`GLM_Tone.frag`'s second kind, so nothing is spent without it). `GLM_under.c` says how much:
+  from none at the surface to all of it half a unit below, over 0.2 s at least where the picture cuts. It goes by the camera, not by Rayman, with the faces of `GLM_prints.c` and under holes
+  in the surface as the wet look does; displays and text are drawn later and stand still. It costs 0.5 ms a frame at 1280x720 on an M1 Pro, only while under water. `tools/pebbles_check.py` checks when it is there.
 - Level water mirrors what is on the screen (31.12.2026, "Water reflections", on the Water page, of the quality levels ultra only): the scene without its blended triangles at half size, 12 steps
   along the reflection's way through the depth, a weak share that grows towards the horizon; what the screen does not show is not mirrored. Full HD, GPU ms a frame on the MX130:
   Whale_05 1.1 to 2.7 more (0.2 of it the half-size picture), Learn_30 0.4 to 0.8, levels without such water nothing; on the Intel UHD about 6 in Whale_05 (30.12.2026). Fewer steps or

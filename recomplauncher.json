@@ -178,6 +178,42 @@
       "when": { "Rayman2/ModernGraphics": "1" }
     },
     {
+      "id": "modernpebbles",
+      "label": "Underwater Pebbles",
+      "group": "Modern Graphics",
+      "help": "Loose stones on river and sea beds. With Modern Graphics only.",
+      "choices": [
+        { "label": "On", "set": { "Rayman2/ModernPebbles": "1" } },
+        { "label": "Off", "set": { "Rayman2/ModernPebbles": "0" } }
+      ],
+      "defaults": { "Rayman2/ModernPebbles": "0" },
+      "when": { "Rayman2/ModernGraphics": "1" }
+    },
+    {
+      "id": "modernwildlife",
+      "label": "Water Wildlife",
+      "group": "Modern Graphics",
+      "help": "Schools of small fish in the rivers, which dart away from Rayman. With Modern Graphics only.",
+      "choices": [
+        { "label": "On", "set": { "Rayman2/ModernWildlife": "1" } },
+        { "label": "Off", "set": { "Rayman2/ModernWildlife": "0" } }
+      ],
+      "defaults": { "Rayman2/ModernWildlife": "0" },
+      "when": { "Rayman2/ModernGraphics": "1" }
+    },
+    {
+      "id": "modernunderwater",
+      "label": "Underwater Camera Effect",
+      "group": "Modern Graphics",
+      "help": "While the camera is under water the picture sways a little, its rim is darker and softer, and light falls in from above. With Modern Graphics only.",
+      "choices": [
+        { "label": "On", "set": { "Rayman2/ModernUnderwater": "1" } },
+        { "label": "Off", "set": { "Rayman2/ModernUnderwater": "0" } }
+      ],
+      "defaults": { "Rayman2/ModernUnderwater": "0" },
+      "when": { "Rayman2/ModernGraphics": "1" }
+    },
+    {
       "id": "moderngrass",
       "label": "Grass",
       "group": "Modern Graphics",

@@ -45,7 +45,10 @@ long __cdecl GLD_PC_lGetVerticalSyncInEffect(void);
 #define GLD_PC_C_lQualityRelief         10   /* depth in planks and carved stones: 0 none (default), 1 on; made as the textures are loaded */
 #define GLD_PC_C_lQualityPrints         11   /* the played actor's footprints in sand and mud: 0 none (default), 1 on */
 #define GLD_PC_C_lQualityWater          12   /* water that ripples, flows and has a depth: 0 the original's, 1 low: the light kind (default), 2 medium: all of it */
-#define GLD_PC_C_lNbQualities           13
+#define GLD_PC_C_lQualityWildlife       13   /* small fish in the water: 0 none (default), 1 on */
+#define GLD_PC_C_lQualityUnderwater     14   /* the picture bends while the camera is under water: 0 not (default), 1 on */
+#define GLD_PC_C_lQualityPebbles        15   /* loose stones on river and sea beds: 0 none (default), 1 on */
+#define GLD_PC_C_lNbQualities           16
 void __cdecl GLD_PC_vSetQuality(long lQuality, long lValue);
 long __cdecl GLD_PC_lGetQuality(long lQuality);
 void __cdecl GLD_PC_vSetQualityLimit(long lQuality, long lLimit);
