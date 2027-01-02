@@ -6,8 +6,10 @@
 
   He is an actor of some levels, of which one is enough. There he is nearly twice as high as
   Rayman. He stands, runs, jumps, falls, lands and gets up by himself; he walks as he runs, only
-  slower. Hit, he hops back. For Rayman's hair he has the propeller of the flying bomb that he carries with
-  him, over his head. What he never does is Rayman's own animation (GLI/GLI_raymoves.c).
+  slower. Hit, he hops back. For Rayman's hair he has the flying bomb that he carries with him: he hangs
+  from it by one hand, and throws with the other. In the game the round of the bomb is a picture that turns
+  to the camera, which a body does not have: here it is a ball with that picture. What he never does is
+  Rayman's own animation (GLI/GLI_raymoves.c).
  =======================================================================================
  */
 
@@ -15,6 +17,7 @@
 
 #include <math.h>
 #include <stdlib.h>
+#include <string.h>
 
 #define M_Nb(list)          ((long)(sizeof(list) / sizeof((list)[0])))
 
@@ -46,11 +49,20 @@
 #define C_ulFlyStartFrames  6u
 #define C_ulFlyEndFrames    5u
 #define C_xFlyHeight        0.35f   /* higher than he dangles: with his feet where he falls */
-#define C_xMiddleOfHead     0.2f    /* from its joint */
-#define C_xOverHead         0.36f   /* the propeller, from there */
+#define C_xBombSize         0.7f    /* as he has it in the game: these three are its measures there */
+#define C_xBallSize         0.905f
+#define C_xOverBomb         1.06f   /* the propeller, from the middle */
 #define C_ulTurnFrames      8u      /* in which it goes round */
 #define C_ulFlyTurns        4u      /* in which his legs sway to and fro */
 #define C_xSway             0.35f   /* how far they get to where he falls */
+#define C_ulThrowFrames     10u     /* as many as Rayman's */
+#define C_ulSwingFrames     3u      /* of those, until the arm is ahead */
+#define C_lBallRound        16      /* faces around the ball, and from its top to its bottom */
+#define C_lBallHigh         10
+#define C_lNbBallPoints     ((C_lBallHigh + 1) * (C_lBallRound + 1))
+#define C_lNbBallFaces      (2 * C_lBallHigh * C_lBallRound)
+#define C_lPictureSize      128
+#define C_szBallPicture     "textures_objets\\divers\\bombe_boum_nz.tga"
 
 static const unsigned char gs_a_ucChannel[GLI_C_lNbSpyBones] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 22, 23, 28, 29 };
 
@@ -152,6 +164,8 @@ static const GLI_tdstActorStates gs_a_stStates[] =
     { 22, 22, GLI_C_lSpyFlyStart }, { 25, 25, GLI_C_lSpyFlyStart },
     { 23, 23, GLI_C_lSpyFly }, { 26, 26, GLI_C_lSpyFly },
     { 24, 24, GLI_C_lSpyFlyEnd }, { 27, 27, GLI_C_lSpyFlyEnd },
+    { 201, 202, GLI_C_lSpyFlyAim }, { 204, 204, GLI_C_lSpyFlyAim }, { 274, 274, GLI_C_lSpyFlyAim }, { 277, 277, GLI_C_lSpyFlyAim },
+    { 203, 203, GLI_C_lSpyFlyThrow }, { 272, 273, GLI_C_lSpyFlyThrow }, { 275, 276, GLI_C_lSpyFlyThrow },
     { 169, 169, GLI_C_lSpyFlatStart },
     { 168, 168, GLI_C_lSpyFlat },
     { 146, 146, GLI_C_lSpyFlatEnd },
@@ -191,26 +205,122 @@ static long fn_bAddRun(GLI_tdstActorMaker *_p_stMaker, const GLI_tdstActorSource
     return bAdded;
 }
 
-/* _xOut: 0 it is in his head, 1 it is over it */
-static void fn_vPutPropeller(GLI_tdstActorPose *_p_stPose, uint32_t _ulFrame, MTH_tdxReal _xOut)
+/* the shortest turn from one direction to another, each of length 1 and not opposite */
+static void fn_vTurnBetween(GLI_tdstPlace *_p_stTurn, const MTH_tdxReal *_a3_xFrom, const MTH_tdxReal *_a3_xTo)
 {
-    const MTH_tdxReal xAngle = 6.2831853f * (MTH_tdxReal)_ulFrame / (MTH_tdxReal)C_ulTurnFrames, xCos = cosf(xAngle), xSin = sinf(xAngle);
-    /* it is flat in y, and level however he holds his head */
-    const GLI_tdstPlace stTurn = { { { xCos, xSin, 0.0f }, { 0.0f, 0.0f, 1.0f }, { xSin, -xCos, 0.0f } }, { 0.0f, 0.0f, 0.0f } };
-    const GLI_tdstPlace *p_stHead = &_p_stPose->stBones.a_stBone[GLI_C_lSpyHead];
-    GLI_tdstPlace *p_stPropeller = &_p_stPose->stBones.a_stBone[GLI_C_lSpyPropeller];
-    long i;
+    MTH_tdxReal a3_xAxis[3], xCos = 0.0f;
+    long i, j;
 
-    *p_stPropeller = stTurn;
+    memset(_p_stTurn, 0, sizeof(*_p_stTurn));
     for (i = 0; i < 3; i++)
-        p_stPropeller->a3_xPlace[i] = p_stHead->a3_xPlace[i] + C_xMiddleOfHead * p_stHead->a_a_xAxis[2][i];
-    p_stPropeller->a3_xPlace[2] += _xOut * C_xOverHead;
-    _p_stPose->a_ucForm[GLI_C_lSpyFormPropeller] = 0;
+    {
+        a3_xAxis[i] = _a3_xFrom[(i + 1) % 3] * _a3_xTo[(i + 2) % 3] - _a3_xFrom[(i + 2) % 3] * _a3_xTo[(i + 1) % 3];
+        xCos += _a3_xFrom[i] * _a3_xTo[i];
+    }
+    for (i = 0; i < 3; i++)
+    {
+        for (j = 0; j < 3; j++)
+            _p_stTurn->a_a_xAxis[i][j] = a3_xAxis[i] * a3_xAxis[j] / (1.0f + xCos);
+        _p_stTurn->a_a_xAxis[i][i] += xCos;
+        _p_stTurn->a_a_xAxis[i][(i + 1) % 3] += a3_xAxis[(i + 2) % 3];
+        _p_stTurn->a_a_xAxis[i][(i + 2) % 3] -= a3_xAxis[(i + 1) % 3];
+    }
 }
 
-/* as he dangles, and a little as he falls: one alone is stiff */
+/* A bone and what it carries, _lNb of them, point another way. First forwards or backwards, then to the side:
+   so the palm stays where it is, on the side of his body */
+static void fn_vPoint(GLI_tdstPlace *_a_stBone, const long *_a_lBone, long _lNb, const MTH_tdxReal *_a3_xWay)
+{
+    const MTH_tdxReal *p_xFrom = _a_stBone[_a_lBone[0]].a3_xPlace, *p_xTo = _a_stBone[_a_lBone[1]].a3_xPlace;
+    const MTH_tdxReal xWay = sqrtf(_a3_xWay[0] * _a3_xWay[0] + _a3_xWay[1] * _a3_xWay[1] + _a3_xWay[2] * _a3_xWay[2]);
+    MTH_tdxReal a3_xOld[3], a3_xNew[3], a3_xUpright[3], a3_xFrom[3], xLength = 0.0f, xAngle;
+    GLI_tdstPlace stTurn = { { { 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f } }, { 0.0f, 0.0f, 0.0f } }, stSide;
+    long i, j;
+
+    for (i = 0; i < 3; i++)
+    {
+        a3_xFrom[i] = p_xFrom[i];
+        a3_xOld[i] = p_xTo[i] - p_xFrom[i];
+        a3_xNew[i] = _a3_xWay[i] / xWay;
+        xLength += a3_xOld[i] * a3_xOld[i];
+    }
+    xLength = sqrtf(xLength);
+    for (i = 0; i < 3; i++)
+        a3_xOld[i] /= xLength;
+    xAngle = atan2f(a3_xNew[2], a3_xNew[1]) - atan2f(a3_xOld[2], a3_xOld[1]);
+    stTurn.a_a_xAxis[1][1] = stTurn.a_a_xAxis[2][2] = cosf(xAngle);
+    stTurn.a_a_xAxis[1][2] = sinf(xAngle);
+    stTurn.a_a_xAxis[2][1] = -sinf(xAngle);
+    GLI_fn_vTurn(a3_xUpright, &stTurn, a3_xOld);
+    fn_vTurnBetween(&stSide, a3_xUpright, a3_xNew);
+    GLI_fn_vJoinPlaces(&stTurn, &stSide, &stTurn);
+    for (i = 0; i < _lNb; i++)
+    {
+        GLI_tdstPlace *p_stBone = &_a_stBone[_a_lBone[i]];
+        MTH_tdxReal a3_x[3], a3_xAway[3];
+
+        for (j = 0; j < 3; j++)
+            a3_x[j] = p_stBone->a3_xPlace[j] - a3_xFrom[j];
+        GLI_fn_vTurn(a3_xAway, &stTurn, a3_x);
+        GLI_fn_vJoinPlaces(p_stBone, &stTurn, p_stBone);
+        for (j = 0; j < 3; j++)
+            p_stBone->a3_xPlace[j] = a3_xFrom[j] + a3_xAway[j];
+    }
+}
+
+static void fn_vPointArm(GLI_tdstActorPose *_p_stPose, const long *_a3_lArm, const MTH_tdxReal *_a3_xUpper, const MTH_tdxReal *_a3_xLower)
+{
+    fn_vPoint(_p_stPose->stBones.a_stBone, _a3_lArm, 3, _a3_xUpper);
+    fn_vPoint(_p_stPose->stBones.a_stBone, _a3_lArm + 1, 2, _a3_xLower);
+}
+
+/* _xOut: 0 it is in his hand and not seen yet, 1 he hangs from it */
+static void fn_vPutBomb(GLI_tdstActorPose *_p_stPose, uint32_t _ulFrame, MTH_tdxReal _xOut)
+{
+    static const MTH_tdxReal a3_xFromHand[3] = { 0.4f, -0.07f, 0.47f };
+    const MTH_tdxReal xAngle = 6.2831853f * (MTH_tdxReal)_ulFrame / (MTH_tdxReal)C_ulTurnFrames, xSize = C_xBombSize * _xOut;
+    const MTH_tdxReal xCos = xSize * cosf(xAngle), xSin = xSize * sinf(xAngle);
+    const GLI_tdstPlace stBomb = { { { xSize, 0.0f, 0.0f }, { 0.0f, xSize, 0.0f }, { 0.0f, 0.0f, xSize } }, { 0.0f, 0.0f, 0.0f } };
+    /* it is flat in y */
+    const GLI_tdstPlace stPropeller = { { { xCos, xSin, 0.0f }, { 0.0f, 0.0f, xSize }, { xSin, -xCos, 0.0f } }, { 0.0f, 0.0f, 0.0f } };
+    GLI_tdstPlace *a_stBone = _p_stPose->stBones.a_stBone;
+    long i;
+
+    a_stBone[GLI_C_lSpyBomb] = stBomb;
+    a_stBone[GLI_C_lSpyPropeller] = stPropeller;
+    for (i = 0; i < 3; i++)
+    {
+        /* up first: on the way there his arm is beside it */
+        const MTH_tdxReal xWay = i == 2 ? _xOut : _xOut * _xOut * _xOut;
+
+        a_stBone[GLI_C_lSpyBomb].a3_xPlace[i] = a_stBone[GLI_C_lSpyPropeller].a3_xPlace[i] = a_stBone[GLI_C_lSpyHandRight].a3_xPlace[i] + xWay * a3_xFromHand[i];
+    }
+    a_stBone[GLI_C_lSpyPropeller].a3_xPlace[2] += C_xOverBomb * C_xSize * xSize;
+    _p_stPose->a_ucForm[GLI_C_lSpyFormBomb] = _p_stPose->a_ucForm[GLI_C_lSpyFormPropeller] = 0;
+}
+
+/* the free arm. _xAhead: 0 it is about to throw, 1 it has */
+static void fn_vAim(GLI_tdstActorPose *_p_stPose, MTH_tdxReal _xAhead)
+{
+    static const long a3_lArm[3] = { GLI_C_lSpyShoulderLeft, GLI_C_lSpyArmLeft, GLI_C_lSpyHandLeft };
+    static const MTH_tdxReal a2_a3_xUpper[2][3] = { { 0.5f, 0.1f, -0.85f }, { 0.15f, -0.95f, 0.1f } }, a2_a3_xLower[2][3] = { { 0.35f, -0.9f, 0.1f }, { -0.05f, -1.0f, 0.15f } };
+    MTH_tdxReal a3_xUpper[3], a3_xLower[3];
+    long i;
+
+    for (i = 0; i < 3; i++)
+    {
+        a3_xUpper[i] = a2_a3_xUpper[0][i] + _xAhead * (a2_a3_xUpper[1][i] - a2_a3_xUpper[0][i]);
+        a3_xLower[i] = a2_a3_xLower[0][i] + _xAhead * (a2_a3_xLower[1][i] - a2_a3_xLower[0][i]);
+    }
+    fn_vPointArm(_p_stPose, a3_lArm, a3_xUpper, a3_xLower);
+    _p_stPose->a_ucForm[GLI_C_lSpyFormHandLeft] = _xAhead < 0.5f ? C_ucFist : 0;
+}
+
+/* as he dangles, and a little as he falls: one alone is stiff. One arm is up */
 static void fn_vSway(GLI_tdstActorPose *_a_stTo, const GLI_tdstActor *_p_stActor, const GLI_tdstActorPoses *_p_stDangle, const GLI_tdstActorPoses *_p_stFall)
 {
+    static const long a3_lArm[3] = { GLI_C_lSpyShoulderRight, GLI_C_lSpyArmRight, GLI_C_lSpyHandRight };
+    static const MTH_tdxReal a3_xUpper[3] = { -0.25f, -0.1f, 0.95f }, a3_xLower[3] = { 0.05f, -0.1f, 1.0f };
     uint32_t i;
 
     for (i = 0; i < C_ulFlyTurns * C_ulTurnFrames; i++)
@@ -219,7 +329,26 @@ static void fn_vSway(GLI_tdstActorPose *_a_stTo, const GLI_tdstActor *_p_stActor
 
         GLI_fn_vMixActorPoses(&_a_stTo[i], _p_stActor, &_p_stDangle->d_stPose[i % _p_stDangle->ulNb], &_p_stFall->d_stPose[i % _p_stFall->ulNb], C_xSway * (0.5f - 0.5f * cosf(xAngle)));
         fn_vRaise(&_a_stTo[i], C_xFlyHeight);
+        fn_vPointArm(&_a_stTo[i], a3_lArm, a3_xUpper, a3_xLower);
+        _a_stTo[i].a_ucForm[GLI_C_lSpyFormHandRight] = 0;
     }
+}
+
+/* he throws as he flies, which Rayman does in states of their own */
+static long fn_bAddFlyingThrows(GLI_tdstActorMaker *_p_stMaker, GLI_tdstActorPose *_d_stFly, uint32_t _ulNbFly)
+{
+    GLI_tdstActorPose a_stThrow[C_ulThrowFrames];
+    uint32_t i;
+
+    for (i = 0; i < C_ulThrowFrames; i++)
+    {
+        a_stThrow[i] = _d_stFly[i];
+        fn_vAim(&a_stThrow[i], fminf((MTH_tdxReal)(i + 1) / (MTH_tdxReal)C_ulSwingFrames, 1.0f));
+    }
+    for (i = 0; i < _ulNbFly; i++)
+        fn_vAim(&_d_stFly[i], 0.0f);
+    return GLI_fn_bAddActorMove(_p_stMaker, _d_stFly, _ulNbFly, GLI_C_xActorRate, GLI_C_ulMoveLoops, 0.0f)
+           && GLI_fn_bAddActorMove(_p_stMaker, a_stThrow, C_ulThrowFrames, GLI_C_xActorRate, 0, 0.0f);
 }
 
 static long fn_bAddFlights(GLI_tdstActorMaker *_p_stMaker, const GLI_tdstActorSource *_p_stSource)
@@ -241,7 +370,7 @@ static long fn_bAddFlights(GLI_tdstActorMaker *_p_stMaker, const GLI_tdstActorSo
 
             /* it ends where the flight begins */
             GLI_fn_vMixActorPoses(&a_stStart[i], _p_stMaker->p_stActor, &stFall.d_stPose[i % stFall.ulNb], &d_stFly[ulNbFly - C_ulFlyStartFrames + i], xOut);
-            fn_vPutPropeller(&a_stStart[i], ulNbFly - C_ulFlyStartFrames + i, xOut);
+            fn_vPutBomb(&a_stStart[i], ulNbFly - C_ulFlyStartFrames + i, xOut);
         }
         for (i = 0; i < C_ulFlyEndFrames; i++)
         {
@@ -249,13 +378,14 @@ static long fn_bAddFlights(GLI_tdstActorMaker *_p_stMaker, const GLI_tdstActorSo
 
             GLI_fn_vMixActorPoses(&a_stEnd[i], _p_stMaker->p_stActor, &d_stFly[i], &stFall.d_stPose[0], xIn);
             if (i + 1 < C_ulFlyEndFrames)
-                fn_vPutPropeller(&a_stEnd[i], i, 1.0f - xIn);
+                fn_vPutBomb(&a_stEnd[i], i, 1.0f - xIn);
         }
         for (i = 0; i < ulNbFly; i++)
-            fn_vPutPropeller(&d_stFly[i], i, 1.0f);
+            fn_vPutBomb(&d_stFly[i], i, 1.0f);
         bAdded = GLI_fn_bAddActorMove(_p_stMaker, a_stStart, C_ulFlyStartFrames, GLI_C_xActorRate, 0, 0.0f)
                  && GLI_fn_bAddActorMove(_p_stMaker, d_stFly, ulNbFly, GLI_C_xActorRate, GLI_C_ulMoveLoops, 0.0f)
-                 && GLI_fn_bAddActorMove(_p_stMaker, a_stEnd, C_ulFlyEndFrames, GLI_C_xActorRate, 0, 0.0f);
+                 && GLI_fn_bAddActorMove(_p_stMaker, a_stEnd, C_ulFlyEndFrames, GLI_C_xActorRate, 0, 0.0f)
+                 && fn_bAddFlyingThrows(_p_stMaker, d_stFly, ulNbFly);
     }
     free(d_stFly);
     free(stFall.d_stPose);
@@ -352,7 +482,141 @@ static const GLI_tdstActor gs_stSpyglass =
     .p_stPlan = &gs_stPlan, .p_fn_bPaint = fn_bPaint
 };
 
+/* where the picture of the ball is in his texture: in its last corner. 0: something is there */
+static long fn_bPlanBall(long _lWidth, long _lHeight)
+{
+    const long a2_lAt[2] = { _lWidth - C_lPictureSize, _lHeight - C_lPictureSize };
+    GLI_tdstActorPicture *p_stPicture = &gs_stPlan.a_stPicture[gs_stPlan.lNbPictures];
+    long i;
+
+    if (gs_stPlan.lNbPictures >= GLI_C_lMaxActorPictures)
+        return 0;
+    for (i = 0; i < gs_stPlan.lNbPictures; i++)
+    {
+        const GLI_tdstActorPicture *p_stOther = &gs_stPlan.a_stPicture[i];
+
+        if (p_stOther->a2_lAt[0] + p_stOther->a2_lSize[0] > a2_lAt[0] && p_stOther->a2_lAt[1] + p_stOther->a2_lSize[1] > a2_lAt[1])
+            return 0;
+    }
+    memset(p_stPicture, 0, sizeof(*p_stPicture));
+    memcpy(p_stPicture->szName, C_szBallPicture, sizeof(C_szBallPicture));
+    p_stPicture->lWidth = p_stPicture->lHeight = p_stPicture->a2_lSize[0] = p_stPicture->a2_lSize[1] = C_lPictureSize;
+    p_stPicture->a2_lAt[0] = a2_lAt[0];
+    p_stPicture->a2_lAt[1] = a2_lAt[1];
+    gs_stPlan.lNbPictures++;
+    return 1;
+}
+
+/* _xSize: of a hidden one almost nothing. The picture is on its front and on its back */
+static void fn_vRoundBall(MTH_tdxReal *_d_xPoint, MTH_tdxReal *_d_xNormal, MTH_tdxReal *_d_xUV, MTH_tdxReal _xSize)
+{
+    long i, j;
+
+    for (i = 0; i < C_lNbBallPoints; i++)
+    {
+        const MTH_tdxReal xDown = 3.1415927f * (MTH_tdxReal)(i / (C_lBallRound + 1)) / (MTH_tdxReal)C_lBallHigh;
+        const MTH_tdxReal xAround = 6.2831853f * (MTH_tdxReal)(i % (C_lBallRound + 1)) / (MTH_tdxReal)C_lBallRound;
+        const MTH_tdxReal a3_xWay[3] = { sinf(xDown) * cosf(xAround), sinf(xDown) * sinf(xAround), cosf(xDown) };
+        const MTH_tdxReal xFromMiddle = hypotf(a3_xWay[0], a3_xWay[2]);
+        /* as far from the picture's middle as from the ball's front: no part of it is drawn out */
+        const MTH_tdxReal xInPicture = xFromMiddle > 0.0f ? 0.46f * asinf(fminf(xFromMiddle, 1.0f)) / 1.5707963f / xFromMiddle : 0.0f;
+
+        for (j = 0; j < 3; j++)
+        {
+            _d_xPoint[3 * i + j] = _xSize * a3_xWay[j];
+            _d_xNormal[3 * i + j] = a3_xWay[j];
+        }
+        if (_d_xUV == NULL)
+            continue;
+        _d_xUV[2 * i] = 0.5f + xInPicture * a3_xWay[0];
+        _d_xUV[2 * i + 1] = 0.5f + xInPicture * a3_xWay[2];
+    }
+}
+
+/* the points of the bomb and its forms, with a ball after them; after the body's others, as they belong together */
+static long fn_bAddBall(GLI_tdstSkinFile *_p_stFile)
+{
+    GLI_tdstSkinBody *p_stBody = &_p_stFile->stBody;
+    GLI_tdstSkinForms *p_stForms = (GLI_tdstSkinForms *)&_p_stFile->d_stForms[GLI_C_lSpyFormBomb];
+    const long lOld = p_stForms->lNbPoints, lNb = lOld + C_lNbBallPoints, lFirst = p_stBody->lNbPoints, lNbPoints = lFirst + lNb;
+    const long lWidth = _p_stFile->a_stTexture[0].lWidth, lHeight = _p_stFile->a_stTexture[0].lHeight;
+    MTH_tdxReal *d_xPoint = (MTH_tdxReal *)GLI_fn_p_vOwn(_p_stFile, (size_t)lNbPoints * 3 * sizeof(MTH_tdxReal));
+    MTH_tdxReal *d_xNormal = (MTH_tdxReal *)GLI_fn_p_vOwn(_p_stFile, (size_t)lNbPoints * 3 * sizeof(MTH_tdxReal));
+    MTH_tdxReal *d_xUV = (MTH_tdxReal *)GLI_fn_p_vOwn(_p_stFile, (size_t)(p_stBody->lNbUV + C_lNbBallPoints) * 2 * sizeof(MTH_tdxReal));
+    MTH_tdxReal *d_xFormPoint = (MTH_tdxReal *)GLI_fn_p_vOwn(_p_stFile, (size_t)(2 * lNb) * 3 * sizeof(MTH_tdxReal));
+    MTH_tdxReal *d_xFormNormal = (MTH_tdxReal *)GLI_fn_p_vOwn(_p_stFile, (size_t)(2 * lNb) * 3 * sizeof(MTH_tdxReal));
+    GLI_tdstSkinWeight *d_stWeight = (GLI_tdstSkinWeight *)GLI_fn_p_vOwn(_p_stFile, (size_t)lNbPoints * sizeof(GLI_tdstSkinWeight));
+    unsigned short *d_uwFace = (unsigned short *)GLI_fn_p_vOwn(_p_stFile, (size_t)(p_stBody->lNbFaces + C_lNbBallFaces) * 6 * sizeof(unsigned short));
+    long i, j;
+
+    if (d_xPoint == NULL || d_xNormal == NULL || d_xUV == NULL || d_xFormPoint == NULL || d_xFormNormal == NULL || d_stWeight == NULL || d_uwFace == NULL
+     || lNbPoints > GLI_C_lSmoothMaxPoints || p_stForms->lNbForms != 2 || !fn_bPlanBall(lWidth, lHeight))
+        return 0;
+    for (i = 0; i < 2; i++)
+    {
+        memcpy(&d_xFormPoint[3 * i * lNb], &p_stForms->d_xPoint[3 * i * lOld], (size_t)lOld * 3 * sizeof(MTH_tdxReal));
+        memcpy(&d_xFormNormal[3 * i * lNb], &p_stForms->d_xNormal[3 * i * lOld], (size_t)lOld * 3 * sizeof(MTH_tdxReal));
+        fn_vRoundBall(&d_xFormPoint[3 * (i * lNb + lOld)], &d_xFormNormal[3 * (i * lNb + lOld)], i == 0 ? &d_xUV[2 * p_stBody->lNbUV] : NULL,
+                      C_xBallSize * C_xSize * (i == 0 ? 1.0f : C_xHidden));
+    }
+    memcpy(d_xPoint, p_stBody->d_xPoint, (size_t)lFirst * 3 * sizeof(MTH_tdxReal));
+    memcpy(d_xNormal, p_stBody->d_xNormal, (size_t)lFirst * 3 * sizeof(MTH_tdxReal));
+    /* no face has the old ones any more */
+    memcpy(&d_xPoint[3 * p_stForms->lFirstPoint], &p_stForms->d_xPoint[3 * lOld], (size_t)lOld * 3 * sizeof(MTH_tdxReal));
+    memcpy(&d_xPoint[3 * lFirst], d_xFormPoint, (size_t)lNb * 3 * sizeof(MTH_tdxReal));
+    memcpy(&d_xNormal[3 * lFirst], d_xFormNormal, (size_t)lNb * 3 * sizeof(MTH_tdxReal));
+    memcpy(d_xUV, p_stBody->d_xUV, (size_t)p_stBody->lNbUV * 2 * sizeof(MTH_tdxReal));
+    memcpy(d_stWeight, p_stBody->d_stWeight, (size_t)lFirst * sizeof(GLI_tdstSkinWeight));
+    memcpy(d_uwFace, p_stBody->d_uwFace, (size_t)p_stBody->lNbFaces * 6 * sizeof(unsigned short));
+    for (i = 0; i < lNb; i++)
+        d_stWeight[lFirst + i] = p_stBody->d_stWeight[p_stForms->lFirstPoint];
+    for (i = 0; i < p_stBody->lNbFaces; i++)
+    {
+        for (j = 0; j < 3; j++)
+        {
+            if (d_uwFace[6 * i + j] >= p_stForms->lFirstPoint && d_uwFace[6 * i + j] < p_stForms->lFirstPoint + lOld)
+                d_uwFace[6 * i + j] = (unsigned short)(d_uwFace[6 * i + j] - p_stForms->lFirstPoint + lFirst);
+        }
+    }
+    for (i = 0; i < C_lNbBallPoints; i++)
+    {
+        MTH_tdxReal *p_xUV = &d_xUV[2 * (p_stBody->lNbUV + i)];
+
+        p_xUV[0] = 1.0f - (1.0f - p_xUV[0]) * (MTH_tdxReal)C_lPictureSize / (MTH_tdxReal)lWidth;
+        p_xUV[1] = 1.0f - (1.0f - p_xUV[1]) * (MTH_tdxReal)C_lPictureSize / (MTH_tdxReal)lHeight;
+    }
+    for (i = 0; i < C_lNbBallFaces; i++)
+    {
+        const long lCorner = i / 2 / C_lBallRound * (C_lBallRound + 1) + i / 2 % C_lBallRound, lBelow = lCorner + C_lBallRound + 1;
+        const long a3_lPoint[3] = { i % 2 == 0 ? lCorner : lCorner + 1, lBelow, i % 2 == 0 ? lCorner + 1 : lBelow + 1 };
+
+        for (j = 0; j < 3; j++)
+        {
+            d_uwFace[6 * (p_stBody->lNbFaces + i) + j] = (unsigned short)(lFirst + lOld + a3_lPoint[j]);
+            d_uwFace[6 * (p_stBody->lNbFaces + i) + 3 + j] = (unsigned short)(p_stBody->lNbUV + a3_lPoint[j]);
+        }
+    }
+    p_stForms->lFirstPoint = lFirst;
+    p_stForms->lNbPoints = lNb;
+    p_stForms->d_xPoint = d_xFormPoint;
+    p_stForms->d_xNormal = d_xFormNormal;
+    p_stBody->d_xPoint = d_xPoint;
+    p_stBody->d_xNormal = d_xNormal;
+    p_stBody->d_xUV = d_xUV;
+    p_stBody->d_stWeight = d_stWeight;
+    p_stBody->d_uwFace = d_uwFace;
+    p_stBody->lNbPoints = lNbPoints;
+    p_stBody->lNbUV += C_lNbBallPoints;
+    p_stBody->lNbFaces += C_lNbBallFaces;
+    return 1;
+}
+
 GLI_tdstSkinFile *GLI_fn_p_stMakeSpyglass(const char *_szLevels, const char *_szSounds)
 {
-    return GLI_fn_p_stMakeActor(&gs_stSpyglass, _szLevels, _szSounds);
+    GLI_tdstSkinFile *p_stFile = GLI_fn_p_stMakeActor(&gs_stSpyglass, _szLevels, _szSounds);
+
+    if (p_stFile == NULL || fn_bAddBall(p_stFile))
+        return p_stFile;
+    GLI_fn_vFreeSkinFile(p_stFile);
+    return NULL;
 }

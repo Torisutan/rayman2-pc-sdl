@@ -1358,12 +1358,61 @@ static long fn_lNbSeen(const GLI_tdstSkinFile *p_stFile, long lMove, long lForm)
     return lNb;
 }
 
+/* He hangs from his bomb: one hand is on the round of it, the other is not, his head and hat are below it, its
+   propeller is level and on top */
+static void fn_vCheckHanging(const GLI_tdstSkinFile *p_stFile, long lMove)
+{
+    const float xRadius = 0.905f * 0.6f * 0.7f;
+    long lNbBad = 0, i, j, k;
+
+    for (i = 0; i < (long)p_stFile->d_stMove[lMove].ulNbFrames; i++)
+    {
+        const float *p_xFrame = &p_stFile->d_p_xMatrix[lMove][12 * p_stFile->stBody.lNbMatrices * i], *p_xBomb = &p_xFrame[12 * GLI_C_lSpyBomb];
+        float a2_xNearest[2] = { 9.0f, 9.0f }, xLow, xHigh, xOfHead, xOfRotor, xBottom;
+
+        for (j = 0; j < p_stFile->stBody.lNbPoints; j++)
+        {
+            const long lOf = p_stFile->stBody.d_stWeight[j].a4_ucMatrix[0];
+            const float *p_x = &p_xFrame[12 * lOf], *p_xPoint = &p_stFile->stBody.d_xPoint[3 * j];
+            float xAway = 0.0f;
+
+            if (lOf != GLI_C_lSpyHandRight && lOf != GLI_C_lSpyHandLeft)
+                continue;
+            for (k = 0; k < p_stFile->lNbForms; k++)
+            {
+                const GLI_tdstSkinForms *p_stForms = &p_stFile->d_stForms[k];
+
+                if (j >= p_stForms->lFirstPoint && j < p_stForms->lFirstPoint + p_stForms->lNbPoints)
+                    p_xPoint = &p_stForms->d_xPoint[3 * (p_stFile->d_p_ucForm[lMove][p_stFile->lNbForms * i + k] * p_stForms->lNbPoints + j - p_stForms->lFirstPoint)];
+            }
+            for (k = 0; k < 3; k++)
+            {
+                float x = p_x[4 * k] * p_xPoint[0] + p_x[4 * k + 1] * p_xPoint[1] + p_x[4 * k + 2] * p_xPoint[2] + p_x[4 * k + 3] - p_xBomb[4 * k + 3];
+
+                xAway += x * x;
+            }
+            a2_xNearest[lOf == GLI_C_lSpyHandLeft] = fminf(a2_xNearest[lOf == GLI_C_lSpyHandLeft], sqrtf(xAway) - xRadius);
+        }
+        fn_vHeightOf(&xOfRotor, &xHigh, p_stFile, lMove, i, GLI_C_lSpyPropeller);
+        fn_vHeightOf(&xBottom, &xLow, p_stFile, lMove, i, GLI_C_lSpyBomb);
+        lNbBad += !(xHigh - xOfRotor < 0.01f && xOfRotor > p_xBomb[11] + xRadius && xOfRotor < p_xBomb[11] + 1.4f * xRadius);
+        fn_vHeightOf(&xLow, &xOfHead, p_stFile, lMove, i, GLI_C_lSpyHead);
+        fn_vHeightOf(&xLow, &xHigh, p_stFile, lMove, i, GLI_C_lSpyScarf);
+        lNbBad += !(fmaxf(xOfHead, xHigh) < xBottom);
+        lNbBad += !(a2_xNearest[0] > -0.06f && a2_xNearest[0] < 0.04f && a2_xNearest[1] > 0.3f);
+        if (i == 0)
+            printf("  hanging, move %ld: hand %.3f from the bomb, the other %.2f, head %.2f below it\n", lMove, (double)a2_xNearest[0], (double)a2_xNearest[1], (double)(xBottom - fmaxf(xOfHead, xHigh)));
+    }
+    M_CHECK(lNbBad == 0);
+}
+
 static void fn_vCheckSpyglass(const char *szLevels, const char *szSounds)
 {
     static const long s_a_lOnGround[] = { GLI_C_lSpyIdle, GLI_C_lSpyWait, GLI_C_lSpyWalk, GLI_C_lSpyRun, GLI_C_lSpyLand, GLI_C_lSpyFlat, GLI_C_lSpyFlatEnd };
+    static const long s_a_lThrowsFlying[] = { 201, 202, 203, 204, 272, 273, 274, 275, 276, 277 };
     static const long s_a_lFollows[] = { 10, 33, 53, 72, 88, 89, 90, 95, 99, 119, 192, 263 };
     GLI_tdstSkinFile *p_stFile = GLI_fn_p_stMakeSpyglass(szLevels, szSounds);
-    float xLow, xHigh, xOfRotor, xOfHead, xUnused, xLowest;
+    float xLow, xHigh, xOfHead, xUnused, xLowest;
     long lNbBad = 0, i, j;
     size_t ulNbFrames;
 
@@ -1393,22 +1442,20 @@ static void fn_vCheckSpyglass(const char *szLevels, const char *szSounds)
     }
     M_CHECK(lNbBad == 0);
     M_CHECK(p_stFile->d_stMove[GLI_C_lSpyWalk].xSpeed > 0.5f && p_stFile->d_stMove[GLI_C_lSpyWalk].xSpeed < p_stFile->d_stMove[GLI_C_lSpyRun].xSpeed);
-    /* he has his bomb only while he waits, and its propeller also over his head as he flies */
+    /* he has his bomb, all of it, while he waits and as he flies */
     for (i = 0; i < p_stFile->lNbMoves; i++)
     {
-        lNbBad += (fn_lNbSeen(p_stFile, i, GLI_C_lSpyFormBomb) > 0) != (i == GLI_C_lSpyWait);
-        lNbBad += (fn_lNbSeen(p_stFile, i, GLI_C_lSpyFormPropeller) > 0) != (i == GLI_C_lSpyWait || (i >= GLI_C_lSpyFlyStart && i <= GLI_C_lSpyFlyEnd));
+        lNbBad += (fn_lNbSeen(p_stFile, i, GLI_C_lSpyFormBomb) > 0) != (i == GLI_C_lSpyWait || (i >= GLI_C_lSpyFlyStart && i <= GLI_C_lSpyFlyThrow));
+        lNbBad += (fn_lNbSeen(p_stFile, i, GLI_C_lSpyFormPropeller) > 0) != (i == GLI_C_lSpyWait || (i >= GLI_C_lSpyFlyStart && i <= GLI_C_lSpyFlyThrow));
     }
     M_CHECK(lNbBad == 0);
     M_CHECK(fn_lNbSeen(p_stFile, GLI_C_lSpyWait, GLI_C_lSpyFormBomb) < (long)p_stFile->d_stMove[GLI_C_lSpyWait].ulNbFrames / 2);
     M_CHECK(fn_lNbSeen(p_stFile, GLI_C_lSpyFly, GLI_C_lSpyFormPropeller) == (long)p_stFile->d_stMove[GLI_C_lSpyFly].ulNbFrames);
-    for (i = 0; i < (long)p_stFile->d_stMove[GLI_C_lSpyFly].ulNbFrames; i++)
-    {
-        fn_vHeightOf(&xOfRotor, &xHigh, p_stFile, GLI_C_lSpyFly, i, GLI_C_lSpyPropeller);
-        fn_vHeightOf(&xUnused, &xOfHead, p_stFile, GLI_C_lSpyFly, i, GLI_C_lSpyHead);
-        lNbBad += !(xOfRotor > xOfHead && xOfRotor < xOfHead + 0.3f && xHigh - xOfRotor < 0.01f);
-    }
-    M_CHECK(lNbBad == 0);
+    fn_vCheckHanging(p_stFile, GLI_C_lSpyFly);
+    fn_vCheckHanging(p_stFile, GLI_C_lSpyFlyAim);
+    fn_vCheckHanging(p_stFile, GLI_C_lSpyFlyThrow);
+    for (i = 0; i < (long)(sizeof(s_a_lThrowsFlying) / sizeof(s_a_lThrowsFlying[0])); i++)
+        M_CHECK(p_stFile->d_stState[s_a_lThrowsFlying[i]].ulMove == GLI_C_lSpyFlyAim || p_stFile->d_stState[s_a_lThrowsFlying[i]].ulMove == GLI_C_lSpyFlyThrow);
     for (i = 0; i < 6; i++)
         M_CHECK(p_stFile->d_stState[22 + i].ulMove == (uint32_t)(GLI_C_lSpyFlyStart + i % 3));
     /* his legs sway as he flies, and nothing jumps, also not from the last frame to the first */

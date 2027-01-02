@@ -561,8 +561,10 @@ stands for, after its GPU twins. `RaymanSkin` in ubi.ini names the skin: `origin
 - **The pirate with the spyglass** (`GLI/GLI_spyglass.c`; `big_pirat` in the textures, `Pirate_lunette` in the logs of the Dreamcast version) is an actor of `Bonux`, among others. There he is 3.8 high, here 0.6 of
   that. He has 20 parts in every state and the flying bomb in one: what is not in a pose is hidden in the bone it hangs on. Standing, running,
   jumping, falling and landing are his own; he walks as he runs, slower, looks at his bomb when he is left alone, hops back when he is hit, and
-  gets up when something has flattened him. For the helicopter the propeller of the bomb turns over his head while he hangs as he does on
-  his way up in a jump, state 7, and his legs sway towards how he falls, state 9. He throws, climbs, swims, rides and carries as Rayman does. None of the sounds in the banks says it is his: he is silent, and his propeller is Rayman's.
+  gets up when something has flattened him. For the helicopter he hangs from his bomb by one hand, as he
+  does on his way up in a jump, state 7, and his legs sway towards how he falls, state 9; what Rayman throws as he flies (states 201-204 and
+  272-277) he throws with the other. The round of the bomb is a picture that turns to the camera (object 23 of his table, `bombe_boum`),
+  which a body does not have: `fn_bAddBall` puts a ball with that picture in its place. He throws, climbs, swims, rides and carries as Rayman does. None of the sounds in the banks says it is his: he is silent, and his propeller is Rayman's.
 - A file has textures for the original's parts, pieces or a body, never two of them. With pieces or a body the entries of the menu are
   colours: each has the texture of its own number, for the same shapes.
 - **Characters and skins** (`GAM/GAM_characters.c`): the menu has characters, each with skins. A file without a body has skins of

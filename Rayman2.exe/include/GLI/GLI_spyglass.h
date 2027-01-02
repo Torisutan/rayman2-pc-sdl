@@ -30,7 +30,7 @@ enum
 enum
 {
     GLI_C_lSpyIdle, GLI_C_lSpyWait, GLI_C_lSpyWalk, GLI_C_lSpyRun, GLI_C_lSpyJump, GLI_C_lSpyFall, GLI_C_lSpyLand, GLI_C_lSpyFlyStart, GLI_C_lSpyFly, GLI_C_lSpyFlyEnd,
-    GLI_C_lSpyFlatStart, GLI_C_lSpyFlat, GLI_C_lSpyFlatEnd, GLI_C_lSpyHit, GLI_C_lNbSpyMoves
+    GLI_C_lSpyFlyAim, GLI_C_lSpyFlyThrow, GLI_C_lSpyFlatStart, GLI_C_lSpyFlat, GLI_C_lSpyFlatEnd, GLI_C_lSpyHit, GLI_C_lNbSpyMoves
 };
 
 /* his shape and his moves: GLI_fn_p_stMakeActor (GLI/GLI_actor.h). He has no voice, and Rayman's is not heard */
